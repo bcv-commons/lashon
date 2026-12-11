@@ -2,7 +2,14 @@
 
 *lashon* (Hebrew לָשׁוֹן: tongue, language). Language structure analysis from translated texts.
 
-**Status: being set up (December 2026). The kit format (version 0.5) is settled for a first use; code and the first kits follow in steps.**
+**Status (December 2026): being set up.** What exists now:
+- the kit format, version 0.5, settled for a first use ([`docs/kit-format.md`](docs/kit-format.md));
+- the rule language that kits write target-side rules in ([`docs/rule-language.md`](docs/rule-language.md));
+- two example kits used to settle the format (Hindi, Swahili; [`kits-draft/`](kits-draft/));
+- an import layout that files every text by its licence ([`import/`](import/));
+- a survey of existing research and resources we may build on, with licences ([`research/`](research/)).
+
+Next: the code and the first real kits move here in steps from the alignment project, which keeps working meanwhile.
 
 lashon learns how a language builds its words and sentences from texts that exist in translation, and keeps what it learns as a
 versioned **language kit**: one per language, made once, improved over time, usable by any program.
@@ -28,6 +35,13 @@ lashon grows out of Bible-alignment work in [anaf](https://github.com/bcv-common
 Greek source), with [geza](https://github.com/bcv-commons/geza) (source-side analysis) and a drafting project as its first users.
 The Bible is the first corpus because it exists in more languages than any other text, with a source analysed word by word.
 
+## What already exists elsewhere
+
+A survey of about 90 methods and 75 resources (`research/SUMMARY.md`) found no open project that keeps a maintained, versioned
+description per language learned from parallel text; the closest work publishes papers or one-off tables. lashon plans to take in
+open resources as checks and baselines (Grambank and WALS as answer keys, CLDF as a publishing form, Morfessor as a fixed baseline for
+every cut, collections of linguists' glossed examples), each only after its licence is read again on its own page.
+
 ## Not only the Bible
 
 The analysis needs a **parallel text**: the same content in two or more languages, aligned by sentence or verse. Any such text can
@@ -39,16 +53,16 @@ on the local machine only, and publishes what was learned from them (word cuts, 
 
 People interested only in language structure, not in Bible translation, are welcome.
 
-## Layout (planned)
+## Layout
 
 ```
-docs/        scope, kit format (docs/kit-format.md), rule language, how results are judged
+docs/        scope, kit format, rule language
 import/      translated texts, filed by licence; texts outside the open licences stay local, what is learned from them is published
 kits-draft/  example kits used to settle the format
 record/      held-back material and tables every kit refers to
 research/    survey of existing work and resources we may build on (with licences)
-kits/        one folder per language (later; possibly a dataset of its own)
-lashon/      the code (comes here from anaf in steps)
+kits/        one folder per language (to come; possibly a dataset of its own)
+lashon/      the code (to come, from anaf in steps)
 ```
 
 ## Licence
