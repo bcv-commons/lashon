@@ -25,6 +25,11 @@ Background: an internal proposal of 2026-12-11, with feedback from geza and the 
 6. **Corpus-neutral core.** Methods take a parallel text through an adapter; nothing in the core assumes verses, Hebrew or Greek.
    The Bible adapter is the first; identifiers of a corpus stay in its adapter.
 7. **Source side by reference**: a kit's record names the source tables and versions it was learned against.
+8. **Greek words have one place.** The Hebrew tools stay as they are; tools that work with Greek words are added beside them, in
+   a part of their own (`lashon/greek/`). All other code is shared with the alignment project, which keeps Greek words out of its
+   tools. In the shared code Greek is named only by identifier (`grc:` ids, ending codes, meaning codes) and never written as a
+   word, in Greek script or in Latin letters; this holds for comments and data files too. Shared code never imports from the Greek
+   part. Greek text that only passes through as data (the forms and lemmas the source reader hands on) is not affected.
 
 ## Corpus adapters (planned)
 | Adapter | Units | Source analysis | Status |
