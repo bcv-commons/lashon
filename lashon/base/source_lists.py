@@ -6,6 +6,8 @@ model and a measured repair name the version they were fitted or measured with (
 
     hand-1     the lists as the modules carried them until 2026-12-12 (written by hand, the frequent words)
     hand-2     hand-1 with its confirmed faults corrected (step A of source_classes_v1); only where a consumer has one
+    table-0.2  the trust score's sets taken from the source project's class table 0.2 (first function) with the hand lists' named
+               additions (step C1 of source_classes_v1, a CANDIDATE under reading); read from the table when asked for
 
 Sets taken from the source project's class table (`lashon.base.source_classes`) come as further versions when their steps are
 measured; until then every consumer reads hand-1 unless it is told otherwise.
@@ -58,14 +60,35 @@ def _hand_2() -> dict:
 
 _VERSIONS = {"hand-1": _HAND_1, "hand-2": _hand_2()}
 
+# step C1: the table's classes for the trust score. The named additions are the hand lists' own choices (PROPOSAL section 4), kept by
+# name; hbo:3509a stays a preposition tested after the conjunctions, as in hand-2.
+TABLE_FUNCTIONS = {"ART": {"article"}, "PREP": {"preposition"},
+                   "CONJ": {"conjunction_coord", "conjunction_subord", "conjunction_other"},
+                   "PRON": {"personal_pronoun", "demonstrative", "interrogative", "reflexive_pronoun", "indefinite_pronoun"}}
+TABLE_ADDITIONS = {"PREP": {"hbo:6440"},                                    # a noun, used as "before"
+                   "CONJ": {"hbo:3651", "hbo:0389", "hbo:0834", "grc:3739"}}   # two adverbs, two relative words
+
+
+def _table_trust(version: str) -> dict:
+    from lashon.base import source_classes
+    s = {k: set(source_classes.function_set(f, version=version)) | TABLE_ADDITIONS.get(k, set()) for k, f in TABLE_FUNCTIONS.items()}
+    late = set(_hand_2()["trust_score"]["PREP_LATE"])
+    s["PREP"] -= late
+    s["PREP_LATE"] = late
+    return {"trust_score": s}
+
+
+_LAZY = {"table-0.2": lambda: _table_trust("0.2")}           # read from the pinned table only when asked for
+
 
 def versions(consumer: str) -> list[str]:
-    return [v for v, d in _VERSIONS.items() if consumer in d]
+    return [v for v, d in _VERSIONS.items() if consumer in d] + (["table-0.2"] if consumer == "trust_score" else [])
 
 
 def lists(consumer: str, version: str = DEFAULT) -> dict[str, frozenset[str]]:
     """The named sets one consumer reads, in one version."""
     try:
-        return {name: frozenset(ids) for name, ids in _VERSIONS[version][consumer].items()}
+        d = _LAZY[version]() if version in _LAZY else _VERSIONS[version]
+        return {name: frozenset(ids) for name, ids in d[consumer].items()}
     except KeyError:
         raise KeyError(f"source_lists: no version {version!r} of the lists of {consumer!r} (there is: {versions(consumer)})") from None

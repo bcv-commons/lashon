@@ -66,3 +66,17 @@ def test_function_sets_of_the_pinned_table():
     assert {"hbo:3808", "grc:3756", "grc:3762"} <= neg and "grc:2532" not in neg
     assert SC.function_set({"negation"}, side="grc") == {l for l in neg if l.startswith("grc:")}
     assert SC.function_set({"article"}, version="0.3") == SC.function_set({"article"})       # first functions: the same in 0.2 and 0.3
+
+
+def test_table_version_equals_the_step_c1_candidate():
+    from lashon.base import source_classes
+    try:
+        source_classes.load("0.2")
+    except (FileNotFoundError, OSError):
+        import pytest; pytest.skip("the class table is not on this machine")
+    t = SL.lists("trust_score", "table-0.2")
+    assert {k: len(v) for k, v in t.items()} == {"ART": 6, "PREP": 84, "CONJ": 82, "PRON": 109, "PREP_LATE": 1}
+    assert "table-0.2" in SL.versions("trust_score") and "table-0.2" not in SL.versions("split_gen")
+    import pytest
+    with pytest.raises(KeyError):
+        SL.lists("small_word_reattach", "table-0.2")
