@@ -7,3 +7,6 @@
   the text); `removable` is `switch off` for the repair (its setting in repairs.yaml) and `with the repair` for the list. The list's
   row on HINIRV/tanakh stays `confirmed`: verb_complex_pooled_v1 read HINIRV's SEALED-1, which holds 97 Tanakh chapters and 41
   New Testament chapters.
+- 2026-12-12.1: the alignment builder reads this kit (its `kit_settings`; the configuration stays as fallback). Check: HINIRV
+  (198 files) and HINWTC (81 files) built from the kit and from the configuration are byte-identical, and equal the published
+  files; the manifest entries differ only in the note "settings from lashon kit hin".

@@ -45,16 +45,37 @@ def _config() -> dict:
     return json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
 
 
+def from_kit(name: str, iso: str) -> dict | None:
+    """The switch as the language's kit holds it (lashon `kits.switches`), or None: no kit for `iso`, the kit does not hold the switch,
+    or ALIGNER_KITS=0 (the check build that reads the configuration only). A kit's switch REPLACES the configuration entry; where the
+    kit does not hold the switch, the configuration is read as before (it stays as the fallback until the owner removes an entry)."""
+    if os.environ.get("ALIGNER_KITS", "") == "0":
+        return None
+    from lashon import kits
+    if iso not in kits.available():
+        return None
+    return kits.switches(iso).get(name)
+
+
+def source(name: str, iso: str) -> str:
+    """Where the switch's setting for `iso` is read from: "lashon kit <iso>" or "config" (for the manifest note)."""
+    return f"lashon kit {iso}" if from_kit(name, iso) is not None else "config"
+
+
 def setting(name: str, iso: str):
-    """The switch's value for `iso` (None = off)."""
+    """The switch's value for `iso` (None = off): from the language's kit where it holds the switch, else the configuration."""
     if os.environ.get(f"ALIGNER_{name.upper()}", "") == "0":
         return None
-    v = _config().get(name, {}).get(iso, {}).get("value")
+    k = from_kit(name, iso)
+    v = k["value"] if k is not None else _config().get(name, {}).get(iso, {}).get("value")
     return v or None
 
 
 def measured_on(name: str, iso: str) -> list[str]:
-    """The editions the switch was measured on for `iso` (config `measured_on`; a trust model's `fitted_on`)."""
+    """The editions the switch was measured on for `iso` (kit, else config `measured_on`; a trust model's `fitted_on`)."""
+    k = from_kit(name, iso)
+    if k is not None:
+        return list(k["measured_on"])
     e = _config().get(name, {}).get(iso, {})
     return list(e.get("measured_on") or ([e["fitted_on"]] if e.get("fitted_on") else []))
 

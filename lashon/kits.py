@@ -48,6 +48,11 @@ class Kit:
         r = self.repair(rid) or {}
         return list(r.get("measured_on") or [])
 
+    def published_as(self, text: str, route: str) -> str:
+        """The alignment project's edition for a place (kit.yaml `texts[].published_as`); the text id where none is named."""
+        t = next((x for x in self.meta.get("texts") or [] if x.get("id") == text), {})
+        return (t.get("published_as") or {}).get(route, text)
+
 
 def _yaml(p: Path):
     return yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None
@@ -71,7 +76,7 @@ def available() -> list[str]:
 
 
 # repair id -> how its setting reads in the alignment project's switch configuration
-_SWITCH_VALUE = {"verb_complex": lambda s: f"arm {s['arm']}"}
+_SWITCH_VALUE = {"verb_complex": lambda s: f"arm {s['arm']}", "kind_mismatch": lambda s: s["value"]}
 
 
 def switches(iso: str) -> dict:
@@ -82,7 +87,7 @@ def switches(iso: str) -> dict:
         if rid not in _SWITCH_VALUE:
             continue
         s = r.get("setting") or {}
-        texts = sorted({m["text"] for m in r.get("measured_on") or []})
+        texts = sorted({k.published_as(m["text"], m.get("route", "")) for m in r.get("measured_on") or []})
         out[rid] = {"value": _SWITCH_VALUE[rid](s), "measured_on": texts,
                     **({"list": k.list_items(Path(s["list"]).stem)} if s.get("list") else {})}
     return out

@@ -143,7 +143,7 @@ def enabled(iso: str, edition: str | None = None) -> str | None:
     """"drop+mark" / "mark" when the config switches the LANGUAGE on (every edition of it), else None."""
     if os.environ.get("ALIGNER_KIND_MISMATCH", "") == "0":
         return None
-    return lsw._config().get("kind_mismatch", {}).get(iso, {}).get("value") or None
+    return lsw.setting("kind_mismatch", iso)
 
 
 def source_kinds(man: dict, spine_db: Path | None = None):

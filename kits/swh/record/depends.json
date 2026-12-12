@@ -1,0 +1,10 @@
+{"depends": [
+ {"table": "labelled cut of swh_ulb", "dataset": "alignment project, generated cuts", "revision": "delivery swh_ulb@c612340a9a69 (cut specification v0.5.5, content sha256 ddf33b33b489)",
+  "key": "written token -> parts", "used_for": ["repairs/kind_mismatch (target word kinds)"], "public": false, "licence": "CC-BY-4.0"},
+ {"table": "Hebrew Bible word kinds per part", "dataset": "alignment project, hbo_kinds.tsv.gz (MACULA Hebrew class and verb form, via the source project's part-context 0.4 590fb4aadff2)",
+  "revision": "sha256 d4df10d2807f", "key": "part id", "used_for": ["repairs/kind_mismatch (source kinds, route tanakh)"], "public": false, "licence": "CC-BY-4.0 (MACULA)"},
+ {"table": "parts spine (Greek ending codes)", "dataset": "alignment project, lexeme-spine-macula-parts-v1.1.db",
+  "revision": "sha256 9b487aaaf2d5", "key": "word id", "used_for": ["repairs/kind_mismatch (source kinds, route grc)"], "public": false, "licence": "CC-BY-4.0 (MACULA)"},
+ {"table": "Hebrew New Testament words (class, form)", "dataset": "bcv-commons/hebrew-nt-source, edition heb_scg",
+  "revision": "as pinned by the alignment project's edition swh-hm_ulb", "key": "scg: unit id", "used_for": ["repairs/kind_mismatch (source kinds, route heb_scg)"], "public": true, "licence": "CC-BY-4.0"}
+]}

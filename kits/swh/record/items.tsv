@@ -1,0 +1,4 @@
+section	file	item	text	route	evidence	basis	origin	licence	verdict	removable	carried_by
+repairs	repairs.yaml	kind_mismatch	swh_ulb	heb_scg	confirmed	found	alignment project builder	CC-BY-4.0	bantu_kind_check_v1 (D5 drop; D1-D3 mark)	switch off	
+repairs	repairs.yaml	kind_mismatch	swh_ulb	grc	carried	found	alignment project builder	CC-BY-4.0		switch off	
+repairs	repairs.yaml	kind_mismatch	swh_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0		switch off	

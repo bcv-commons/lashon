@@ -1,0 +1,21 @@
+kit: swh
+glottocode: swah1253
+name: Swahili
+format: 0.6
+version: 2026-12-12.1
+licence: CC-BY-4.0
+other_licences: []
+skippable: []
+sections: [repairs, record]
+texts:                          # published_as: the alignment project's edition for a place, where its name differs from the text id
+  - {id: swh_ulb, work: bible, parts: 66 books, routes: [grc, tanakh, heb_scg], published_as: {heb_scg: swh-hm_ulb},
+     cut: "swh_ulb@c612340a9a69 (labelled cut, cut specification v0.5.5, noun repair)"}
+  - {id: swh_bib, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: swh_onmm, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: swh_swa, work: bible, parts: 26 books, routes: [grc]}
+no_cut:
+  - {text: swh_bib, why: "published aligned by whole words; its cut (swh_bib@497167b7dc4b) is a development state, not pinned"}
+  - {text: swh_onmm, why: "published aligned by whole words; no cut yet"}
+  - {text: swh_swa, why: "published aligned by whole words; no cut yet"}
+depends: record/depends.json
+local_files: []

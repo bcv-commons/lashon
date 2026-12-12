@@ -44,3 +44,38 @@ def test_items_tsv_rows_have_every_column():
         n = len(rows[0].split("\t"))
         assert rows[0].split("\t")[-1] == "carried_by"
         assert all(len(r.split("\t")) == n for r in rows), iso
+
+
+def test_swahili_kit_equals_the_alignment_projects_configuration():
+    cfg_file = ANAF_ROOT / "config" / "language_switches.json"
+    if not cfg_file.exists():
+        pytest.skip("the alignment project's configuration is not on this machine")
+    cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+    got = kits.switches("swh")
+    assert set(got) == {s for s, langs in cfg.items() if not s.startswith("_") and "swh" in langs}
+    for switch, g in got.items():
+        want = cfg[switch]["swh"]
+        assert g["value"] == want["value"] and g["measured_on"] == sorted(want["measured_on"]), switch
+    r = kits.load("swh").repair("kind_mismatch")
+    assert r["kind"] == "remove" and r["measured_on"] == [{"text": "swh_ulb", "route": "heb_scg"}]
+    assert kits.load("swh").published_as("swh_ulb", "heb_scg") == "swh-hm_ulb"
+    assert kits.load("swh").published_as("swh_ulb", "grc") == "swh_ulb"
+
+
+def test_switch_reader_takes_the_kit_first_and_gives_the_same_settings(monkeypatch):
+    from lashon.repairs import language_switches as lsw
+    if not (ANAF_ROOT / "config" / "language_switches.json").exists():
+        pytest.skip("the alignment project's configuration is not on this machine")
+    for iso in kits.available():
+        for name in kits.switches(iso):
+            monkeypatch.delenv("ALIGNER_KITS", raising=False)
+            kit = (lsw.setting(name, iso), lsw.measured_on(name, iso), lsw.source(name, iso))
+            monkeypatch.setenv("ALIGNER_KITS", "0")
+            cfg = (lsw.setting(name, iso), lsw.measured_on(name, iso), lsw.source(name, iso))
+            assert kit[0] == cfg[0] and sorted(kit[1]) == sorted(cfg[1]), (iso, name)
+            assert kit[2] == f"lashon kit {iso}" and cfg[2] == "config"
+    monkeypatch.delenv("ALIGNER_KITS", raising=False)
+    from lashon.repairs import kind_mismatch
+    assert kind_mismatch.enabled("swh") == "drop+mark"
+    monkeypatch.setenv("ALIGNER_KIND_MISMATCH", "0")
+    assert kind_mismatch.enabled("swh") is None
