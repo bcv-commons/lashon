@@ -1,0 +1,55 @@
+kit: swh
+glottocode: swah1253
+name: Swahili
+format: 0.6
+version: 2026-12-11.draft
+licence: CC-BY-4.0
+other_licences:
+  - {file: nouns/swh_ulb.fills.tsv, licence: CC-BY-SA-4.0, source: "UBS semantic domains, through the noun relations (rule P1)"}
+  - {file: rules/swh.tbta.rules, licence: "TBTA-derived; published as the owner's TBTA agreement allows", source: TBTA}
+sections: [cut, grammar, lists, profile, lexicon, nouns, rules, repairs, trust, record]
+texts:
+  - {id: swh_ulb, work: bible, licence_folder: CC-BY-SA, parts: 66 books, routes: [grc, tanakh, heb_scg]}
+  - {id: swh_bib, work: bible, licence_folder: non-free, parts: 66 books, routes: [grc, tanakh]}
+no_cut:
+  - {text: swh_bib, why: "published aligned by whole words; its cut (swh_bib@497167b7dc4b) is a development state, not pinned"}
+cut:
+  spec: {file: cut/spec.json, version: 0.5.5, origin: "cut specification (bcv-override/0.1), dataset bcv-commons/language-analysis@5285ea4c8ace"}
+  texts:
+    - {id: swh_ulb, delivery: "swh_ulb@c612340a9a69", link: stems, extra: noun repair,
+       learned_by: {program: lexeme_aligner.family_split, place: swh_ulb, date: 2026-12-02},
+       now_at: "swh_ulb.split.json.gz (alignment project, generated cuts)"}
+grammar:
+  - {file: grammar/swh.json, basis: model, evidence: development,
+     now_at: "swh.json (alignment project, internal grammar files; sha256 7546d2f1d242)", note: "per-rule basis to be set when copied"}
+lists:
+  - {file: lists/function_words.json, method: "the closed function words of cut specification v0.5.2",
+     basis: cited, now_at: "cut.json `function_words` (drafting project; sha256 bd88ce5a6675)"}
+profile:
+  - {feature: "subject before verb", value: 0.825, counts: 13228, place: swh_ulb/tanakh, basis: found, evidence: development,
+     method: "language laboratory L2 (order of linked subject, object and verb)",
+     now_at: "swh_ulb+parts.json (alignment project, language laboratory L2; sha256 8e3b13585131)"}
+  - {feature: "object before verb", value: 0.088, counts: 11236, place: swh_ulb/tanakh, basis: found, evidence: development}
+lexicon:
+  - {file: lexicon/swh_ulb.tsv, place: [swh_ulb/grc, swh_ulb/tanakh], basis: found, evidence: development,
+     now_at: "swh_ulb.dictionary.tsv (alignment project, dictionary work; sha256 462811be4676)",
+     note: "word, category, feature, value, counts, evidence per row; counts by book to be added (rule 6)"}
+nouns:
+  - {file: nouns/swh_ulb.classes.tsv, columns: [class_form, class_agreement],
+     origin: "noun tables v5.1, without the filled cells", default: true, now_at: "swh_ulb.all.tsv (alignment project, noun tables v5.1; sha256 ac2c54c1aec4)"}
+  - {file: nouns/swh_ulb.fills.tsv, columns: [noun, class_agreement, filled_by], licence: CC-BY-SA-4.0, default: false,
+     note: "the cells rule P1 filled; a reader that wants them joins this file by noun (format 0.6: a share-alike file of its own)"}
+  - {file: nouns/swh_ulb.classes.v5.tsv, origin: "noun tables v5 (without the fills)", default: false,
+     note: "the drafting project's drafter still reads v5", now_at: "swh_ulb.all.tsv (alignment project, noun tables v5; sha256 ccff8fab24a7)"}
+  # the fills: evidence of rule P1 = development (noun_persons2_v1 held on 19 nouns); UBS-derived, CC BY-SA 4.0
+rules:
+  - {file: rules/swh.rules, language: rk-rule/2, basis: model, evidence: development, note: "written from the grammar file (Ashton named, not page-checked)",
+     now_at: "swh.rules (drafting project; sha256 edf04102e3ba)"}
+  - {file: rules/swh.tbta.rules, language: rk-rule/2, basis: cited, evidence: development, origin: "TBTA (its own Swahili tables restated; every line names it)",
+     licence: "TBTA-derived; origin TBTA; published as the owner's TBTA agreement allows; removable", removable: own file,
+     now_at: "tbta-swh.rules (drafting project; sha256 8679f04c7d58)",
+     note: "the example of a file derived from a source with its own conditions"}
+trust:
+  - {file: trust/signals.tsv, rows: "registered counts only"}
+  - {file: trust/models/swh.M2.json, fitted_on: {text: swh_ulb, route: heb_scg, cut: "swh_ulb@c612340a9a69"},
+     read_on: [{text: swh_bib, route: heb_scg, cut: "swh_bib@497167b7dc4b"}], verdict: trust_score_v1 (R1)}

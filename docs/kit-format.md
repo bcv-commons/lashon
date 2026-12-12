@@ -1,4 +1,4 @@
-# Language kit format (format 0.5, 2026-12-11; SETTLED by the drafting project's reading, open points in section 8 stay open)
+# Language kit format (format 0.6, 2026-12-12; read and agreed by the drafting project, open points in section 8 stay open)
 
 A **kit** is everything lashon knows about one language, in one versioned folder. It is made once and improved over time;
 programs pin a kit version and apply it to every text of the language.
@@ -6,9 +6,10 @@ programs pin a kit version and apply it to every text of the language.
 Sources of this draft:
 - the proposal (internal, 2026-12-11) and the feedback of the source-side project (geza) and the drafting project;
 - the drafting project's completeness review of 0.4 (internal, 2026-12-11);
-- the owner's decisions of 2026-12-11.
+- the owner's decisions of 2026-12-11 and 2026-12-12 (Greek words have one place: `docs/scope.md`, principle 8), with the answers
+  of the source project and the drafting project to them.
 
-**One version number.** This document is format 0.5; a kit names the format version it follows (`format: 0.5`). The number
+**One version number.** This document is format 0.6; a kit names the format version it follows (`format: 0.6`). The number
 changes with every change of this document that changes what a kit holds.
 
 ## 1. Folder
@@ -26,7 +27,11 @@ kits/<iso>/
   repairs.yaml        alignment repairs that are on for this language
   trust/              measured reliability of signals; fitted trust models
   record/             evidence per item and place; origin and licence; verdict copies; held-back material
+  greek/              what can only be said with Greek words; a reader may skip it
 ```
+
+Every section except `greek/` is written with identifiers only (rule 10). `greek/` is listed in `kit.yaml` under `skippable`; a
+kit is complete for every builder and reader without it.
 
 A kit has only the sections that exist for the language. `<iso>` is the ISO 639-3 code; `kit.yaml` also gives the Glottolog code.
 
@@ -39,6 +44,8 @@ that crosses languages, and the tables every kit's rules refer to.
   example `swh_ulb`. A text id never names a route.
 - **Route**: the source a text was aligned against. Values now: `grc` (the Greek New Testament), `tanakh` (the Hebrew Bible),
   `heb_scg` and `heb_mod` (two Hebrew New Testaments). A future source adds a value. A text is aligned on one or more routes.
+  A route's source edition is recorded with the route in `record/depends.json` (for `grc`: which Greek text the source spine is
+  built on), since alignments against different editions of the Greek are otherwise not told apart.
 - **Place**: a (text, route) pair, written `{text: swh_ulb, route: heb_scg}` or `swh_ulb/heb_scg`. Everything that is measured is
   measured on a place. (The alignment project's edition ids such as `swh-hm_ulb` are that project's names for a place; a kit
   writes the pair.)
@@ -54,6 +61,27 @@ that crosses languages, and the tables every kit's rules refer to.
    One item can be `confirmed` on one place and `carried` on others (Hindi's helper-verb list: confirmed on `HINIRV/grc` and
    `HINIRV/tanakh`, carried on `HINWTC/grc`, `hin_HNDSKV/grc`, `hin_cvb/grc`). A consumer reads the level of the place it uses, never a single
    level of the item.
+
+   **Carried between routes.** Where an item learned on one route is applied on another (Greek New Testament, Hebrew Bible, a
+   Hebrew New Testament), `record/items.tsv` says how it got there in the column `carried_by`:
+   - `same_id`: by the identical lexeme id (between the Hebrew Bible and a Hebrew New Testament, which share the `hbo:` ids).
+     On a Hebrew New Testament this rests on that edition's lexeme tagging, which is machine-made (`hebrew-nt-source`,
+     `lexeme_basis`); the `hbo:new...` ids exist only in the Hebrew New Testaments and cannot carry.
+   - `occurrence`: word by word over a Hebrew New Testament (the source project's `hebrew-nt-bridge`, its `kept` class): each
+     Greek word has its Hebrew word part in the same verse. The bridge and the `hebrew-nt-source` version it was built on are
+     pinned TOGETHER in `record/depends.json`; where the versions differ, part ids are joined through the source's `id_map.tsv`
+     (a recut shifts part ids).
+   - `concept`: by concept code (the Greek concept table mapped onto the Hebrew concept codes). The row names the confidence cut
+     it used; the item is share-alike (rule 3) and sits in a file of its own; the rule on the 28 editions applies (record/).
+     Coverage is partial and the row says so: Hebrew concept codes exist only for the lexemes that translations split, and not
+     for the held-back chapters; the Greek table labels content words only. A word outside these has no concept code, which
+     means "not covered", never "no carry possible".
+   - `candidates`: a lexeme bridge (Septuagint links, the lexeme bridge model, a Hebrew New Testament's pair counts) used ONLY
+     as a list of candidates. A bridge is a translation correspondence, not sameness of meaning: an item never rests on it
+     alone and needs its own evidence at the place.
+   - empty: the item does not depend on the source words (a repair's setting, a cut).
+
+   The level at the place an item was carried to stays `carried` until it is measured there.
 2. **Basis beside evidence.** Where an item states something about the language (grammar rules, rule lines, noun classes,
    profile values), `basis` says where it came from: `cited` (a source checked page by page), `found` (read from texts by a
    stated procedure), `model` (a language model's knowledge, not checked against a source). `evidence` says how well it was
@@ -61,6 +89,12 @@ that crosses languages, and the tables every kit's rules refer to.
 3. **Origin and licence per file, and per row where rows differ** (`origin`, `licence`). Items derived from a source with its
    own conditions sit in their own file, named in `record/items.tsv` with `removable: own file`, so that they can be removed in
    one step (example: a TBTA-derived file, section 5, rules/).
+
+   **Share-alike sources.** A table under CC BY-SA 4.0 (today: the Hebrew and the Greek concept tables, the UBS semantic domains
+   and what derives from them, such as the `relation` column of the noun relations) makes what is learned from it share-alike.
+   Such items sit in FILES of their own, licensed CC BY-SA 4.0 and listed in `kit.yaml` under `other_licences` with the source
+   table; the kit's `licence` line covers the other files only. A share-alike COLUMN inside a CC BY file is not enough. An item
+   carried by concept code (rule 1) is such an item.
 4. **Texts are named by id**, never copied. For a text outside the open licence folders a kit publishes no word positions and
    nothing from which the running text can be rebuilt.
 5. **Source-side tables are pinned, never copied**: `record/depends.json`. A new source version shows which kit items to
@@ -74,8 +108,17 @@ that crosses languages, and the tables every kit's rules refer to.
    published kit (for example a cut whose form the rights holder has not agreed to).
 9. **What a build learns from a text is stored.** A repair or a cut that learns something from the text itself (the text's own
    list, its own cut) writes the result into the kit: the file, its checksum and the build that learned it (`learned_by`:
-   program, version, place, date). A later build of the same text reads the stored result; it learns again only when the text or
+   program, version, the program file's checksum, place, date; the checksum because a version number alone does not always tell
+   two states of a program apart). A later build of the same text reads the stored result; it learns again only when the text or
    the program changed, and then stores the new result beside the old. A verdict names the stored result it judged.
+10. **Greek words have one place.** Outside `greek/` no file of a kit holds a Greek word, in Greek script or in Latin letters, a
+    Greek lemma, or a gloss of a Greek word. A source word is named there by identifier only: its lexeme id (`grc:2316`,
+    `hbo:0430`), a function name of the pinned class table (section 5, lists/), a concept code, an entity code (section 5,
+    lexicon/), an ending or feature code. This holds for comments, notes and example fields too. Hebrew is not restricted by
+    this rule. The repository's check (`python -m lashon.greek_rule`) reads every kit file outside `greek/` and fails on Greek
+    script. A Greek word in Latin letters or a gloss it cannot see: the display pin (section 5, record/) is the ONLY table a
+    kit's generator may join words from, so such a word can only enter by hand, and every hand-written text field is a review
+    point, named in the kit's `record/changes.md`.
 
 ## 4. `kit.yaml`
 
@@ -83,11 +126,14 @@ that crosses languages, and the tables every kit's rules refer to.
 kit: swh                 # ISO 639-3
 glottocode: swah1253
 name: Swahili
-format: 0.5              # the format version this kit follows
+format: 0.6              # the format version this kit follows
 version: 2026-12-11.1    # date + counter; `sum` is the checksum of the kit's file list with checksums
 sum: ""
 licence: CC-BY-4.0       # files under another licence are listed under `other_licences`
-sections: [cut, grammar, lists, profile, lexicon, nouns, rules, repairs, trust, record]
+other_licences:          # {file, licence, source}: share-alike files (rule 3) and files with a source's own conditions
+  - {file: nouns/swh_ulb.fills.tsv, licence: CC-BY-SA-4.0, source: "UBS semantic domains, through the noun relations"}
+skippable: [greek]       # sections a reader may leave unopened (rule 10)
+sections: [cut, grammar, lists, profile, lexicon, nouns, rules, repairs, trust, record, greek]
 texts:                   # every text the kit was learned from or applies to
   - {id: swh_ulb, work: bible, licence_folder: CC-BY-SA, parts: 66 books, routes: [grc, tanakh, heb_scg]}
   - {id: swh_bib, work: bible, licence_folder: non-free, parts: 66 books, routes: [grc, tanakh]}
@@ -124,6 +170,13 @@ a list pooled over the language's texts as `lists/<name>.json`.
 Examples: helper verbs that follow a finite verb word (the verb-complex repair); the closed function words of a cut
 specification.
 
+**Classes of source words by name.** Where a list or a rule line refers to a class of source words (negation, article, personal
+pronoun, preposition ...), it names the function of the source project's class table (`source-lexeme-classes`, pinned in
+`record/depends.json` with its version) and is read from that table directly; the names are not copied into another
+vocabulary. The first function is the rule; a second function only where the item names it. An id list stays possible for a
+set the table has no function for; it is then keyed by lexeme id and says why. An item names the table version it was measured
+with: a new version means measure again where the function's membership changed.
+
 ### profile/
 Typological features, one row each: feature id (Grambank / WALS id where one exists), value read from the texts, how it was
 read (counts, place), `evidence`, `basis`.
@@ -143,6 +196,10 @@ routes never collide), the route it was read on, stem, count, counts by part of 
 stem base (`stem_base`), so that one verb is one answer. The lexeme ids' dataset and revision are in `record/depends.json`.
 Keyed by lexeme and unit (verse, sentence), never by word position, for texts outside the open folders.
 
+**Names** of persons, places and groups are keyed by the source project's entity code (`entity-mentions`, pinned; one code per
+entity across the Hebrew Bible and the Greek New Testament), in `lexicon/names.tsv`: entity code, route, the form(s) in the
+language, counts by part of the work. A name is never keyed by its Greek or Hebrew spelling outside `greek/`.
+
 ### nouns/
 Noun classes in two columns (class by form, class by agreement) with the evidence roles (subject, object, "of", adjective ...)
 and the forms found or cited, each with its procedure. The number column is the CLASS's own (2, 4, 6, 8, 10, 13 are plural),
@@ -151,6 +208,10 @@ not the number of the pattern a noun was found in.
 **Filled rows**: where a rule filled cells the evidence did not give, the table says so per row (`filled_by`: the rule), and
 `record/items.tsv` gives that rule's own evidence (for example: rule P1, `development`, held on 19 nouns). Where two versions of a
 table are in use (one with the fills, one without), the kit names both and says which is the default.
+
+Fills learned from a share-alike table (rule 3; today rule P1, from the UBS domains) are a FILE of their own
+(`nouns/<text>.fills.tsv`, CC BY-SA 4.0, joined by noun). The default table is the classes file WITHOUT them; a reader that
+wants the fills opts in and makes the join itself, so that the default stays under the kit's own licence.
 
 ### rules/
 Target-side rules as readable lines (condition -> form), each with `origin`, `evidence` and `basis`, in the drafting project's
@@ -211,6 +272,9 @@ How a consumer applies a repair (owner, 2026-12-11):
   lexeme), because a recut can shift ids below the word. `used_for` keeps "measure again" narrow. A table given by path and
   checksum is local: `public: false`, and `kit.yaml` lists it like a local file, so a published kit says plainly that it rests
   on a table others cannot fetch.
+  Each entry also names the table's own `licence`. The **display pin** (lexeme id -> word, for readers) is an entry like any
+  other with `"used_for": ["display"]`: the source project's word spine release, plus `hebrew-nt-source` `new_lexemes.tsv` for
+  lexemes only a Hebrew New Testament has. No builder loads it; only the generator of a reader's rendering (`greek/`) does.
 - `rules.md`: conditions an item must honour. First rule (from the source project, narrowed 2026-12-11): "The Hebrew concept
   table (hebrew-word-concepts-model) was formed with 28 openly licensed translations as one input: the model saw how each edition
   GROUPS a word's occurrences, never its wording. A kit that learns from one of those 28 EDITIONS may use the table, but must not
@@ -223,6 +287,20 @@ How a consumer applies a repair (owner, 2026-12-11):
 - `verdicts/`: read-only copies of the verdicts that items cite; the source of record stays with whoever gave the verdict.
 - `held_back.json`: this language's held-back material (units no builder reads).
 - `changes.md`: one dated line per change of the kit.
+- `source_faults.tsv`: faults of a source table found while building the kit (word id, table and version, what is wrong, the date
+  it was reported to the source project). The source project corrects its own tables; a kit never patches a pinned table.
+
+### greek/
+Material that needs the Greek word itself, each file with `origin`, `evidence` and `basis` like any other:
+- loanword evidence (a word of the language set beside the Greek form it was taken from);
+- name adaptation stated in letters (which letters of the language render which Greek letters), where it is not stated by
+  entity code alone;
+- a reader's rendering: any file of the kit written out again with the Greek and Hebrew words beside the ids, generated from the
+  kit and the display pin, never edited by hand.
+
+Nothing outside `greek/` refers into it. No item's evidence, and no repair, list or rule that a builder applies, depends on a
+file in `greek/`: what a builder needs from it is written into another section as identifiers (for example the result "this
+entity is written so in the language"). That is what makes skipping it safe.
 
 ## 6. Repository-level record (`record/` at the top)
 
@@ -276,6 +354,10 @@ Settled since 0.4: the `removed` channel's form in the alignment files (items `s
 carried; written by the alignment project's builder).
 
 ## Changes
+- 0.6 (2026-12-12): Greek words have one place (rule 10, the skippable `greek/` section); classes of source words by the pinned
+  class table; names by entity code; licence per pinned table and the display pin; share-alike items in files of their own (the
+  noun tables' fills among them, default table without fills); `carried_by` with `same_id`, `occurrence`, `concept`,
+  `candidates`; routes name their source edition; `source_faults.tsv`.
 - 0.5 (2026-12-11): evidence per (item, place); text and route apart; `basis`; learned results stored (rule 9); repository-level
   held-back record with the closed list pinned; reserved languages' profiles without keys, read through the guard; filled rows;
   trust models name place and cut; every text has a cut entry or a reason; rule vocabulary pinned; one format number.

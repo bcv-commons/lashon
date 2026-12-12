@@ -1,0 +1,9 @@
+repairs:
+  - id: kind_mismatch
+    kind: remove               # a link whose source and target word kinds do not fit and that fewer than three runs made
+    setting: {drop: "runs < 3", mark: "runs = 3"}
+    measured_on: [{text: swh_ulb, route: heb_scg}]
+    verdict: bantu_kind_check_v1 (D5)
+    # applied at every Swahili place that has a labelled cut; every deleted link goes to the side channel `removed`, marked
+    # `carried` outside swh_ulb/heb_scg; the three-run mismatches are marked. A place built with one run only marks (its
+    # condition cannot be evaluated there).

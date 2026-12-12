@@ -23,11 +23,12 @@ import json
 import sqlite3
 from pathlib import Path
 
+from lashon.base import source_lists
 from lashon.base.config import ANAF_ROOT as REPO  # noqa: E402  (was parents[2] in anaf)
 RULE = "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: {rules})"
 RULES = ("of-construct", "the-construct", "possessive-suffix", "possessive-pronoun", "of-genitive", "to-article", "of-genitive-np")
-ART = {"hbo:1886a", "grc:3588"}
-PRON = {"grc:846", "grc:1473", "grc:4771", "grc:2249", "grc:5210", "grc:1438", "grc:4572", "grc:1683"}
+_LISTS = source_lists.lists("small_word_reattach")      # lashon.base.source_lists: one place for every module's sets of small source words
+ART, PRON = _LISTS["ART"], _LISTS["PRON"]
 DENSE = ("method", "conf", "runs")
 DENSE_SPACED = ("rend", "pairs", "lexn", "dom")
 COUNTS = ("rend", "pairs", "lexn")                    # a new item has no count of its own: 0 (= withheld, as the card defines it)

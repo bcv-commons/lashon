@@ -8,8 +8,8 @@ a Greek word written in Latin letters (the rule forbids it too; review covers it
     python -m lashon.greek_rule            every shared file of this repository
     python -m lashon.greek_rule FILE ...   these files (a file that is not a shared file of this repository passes)
 
-Exit status 1 when anything is found. The two exceptions below are fixed: one file keeps two lines it had before the rule
-(by checksum, so they cannot change or grow), one file maps a phonetic letter of a target language's spelling.
+Exit status 1 when anything is found. One exception is fixed: one file maps a phonetic letter of a target language's spelling.
+(`PINNED_LINES` held two lines of split_gen.py until they became identifiers, 2026-12-12; the mechanism stays for a like case.)
 """
 from __future__ import annotations
 
@@ -27,9 +27,8 @@ SCANNED = ("lashon", "tests", "kits", "kits-draft")
 SKIP_DIRS = {"__pycache__", ".git"}
 BINARY = {".parquet", ".db", ".pyc", ".png", ".jpg", ".pdf", ".zip", ".pkl"}
 
-# lines kept from before the rule (2026-12-12): sha256 of the line, first 16 characters. Converting them to identifiers changes
-# what a production cut gate reads, so that waits for its own decision; until then they may not change.
-PINNED_LINES = {"lashon/cuts/split_gen.py": {"50935ef3488550be", "2f532f364a634f85"}}
+# lines kept from before the rule: file -> sha256 of each line, first 16 characters (a pinned line may not change or grow). None now.
+PINNED_LINES: dict[str, set[str]] = {}
 # single letters of the Greek block that a target language's spelling uses as phonetic letters
 LETTERS = {"lashon/cuts/family_split/nouncut/number.py": {"\u03b2"}}
 

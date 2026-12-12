@@ -22,14 +22,15 @@ import os
 import sqlite3
 from pathlib import Path
 
+from lashon.base import source_lists
 from lashon.repairs import language_switches as lsw
 
 from lashon.base.config import ANAF_ROOT as REPO  # noqa: E402  (was parents[2] in anaf)
 CHANNEL = "trust"
-ART = {"hbo:1886a", "grc:3588"}
-PREP = {"hbo:" + x for x in "3807a 0871a 4480 0413 5921 5973 5704 0854 8478 1157 0310 6440 5048 3644".split()} | {"grc:" + x for x in "1722 1519 1537 1909 4314 1223 2596 3326 5259 575 3844 5228 4012 4253 1715 3694 891 3360 4862 473 5228 1799 1715 3844".split()}
-CONJ = {"hbo:" + x for x in "2050a 2050b 3588 0518 0834 0176 1571 3651 6435 0389".split()} | {"grc:" + x for x in "2532 1161 1063 3754 3767 235 2443 5613 1487 2228 3739 5037 1437 3704 2531 3305 3761 3777 4133".split()}
-PRON = {"grc:" + x for x in "846 1473 4771 2249 5210 1438 4572 1683 3778 1565 5101 5100".split()} | {"hbo:" + x for x in "2967a 3509a 3509b 3509c 3641b 3963a 5105a 5204a 1930a 2050c 1886d 0859 1931 0589 0595 0587 1992".split()}
+# the sets of small source words: lashon.base.source_lists (one place for every module); hand-1 = the lists this module carried
+# until 2026-12-12. A model names the version it was fitted with (`lists`; none named = hand-1).
+_LISTS = source_lists.lists("trust_score")
+ART, PREP, CONJ, PRON = _LISTS["ART"], _LISTS["PREP"], _LISTS["CONJ"], _LISTS["PRON"]
 
 
 def pbin(v) -> str:
@@ -37,7 +38,9 @@ def pbin(v) -> str:
     return "0" if n == 0 else "1" if n == 1 else "2-4" if n < 5 else "5-19" if n < 20 else "20+"
 
 
-def kinds(spine_db, books) -> dict:
+def kinds(spine_db, books, lists: dict | None = None) -> dict:
+    ART, PREP, CONJ, PRON = ((lists or _LISTS)[n] for n in ("ART", "PREP", "CONJ", "PRON"))
+    PREP_LATE = (lists or _LISTS).get("PREP_LATE", frozenset())      # prepositions tested after the conjunctions (source_lists, hand-2)
     db = sqlite3.connect(f"file:{spine_db}?mode=ro", uri=True); P = collections.defaultdict(list); q = ",".join("?" * len(books))
     for key, lex, cont, kind, st, case, te, mo, stem in db.execute(
             f"select key,lexeme,is_content,part_kind,state,case_,tense,mood,stem from spine_words where book in ({q})", list(books)):
@@ -51,6 +54,7 @@ def kinds(spine_db, books) -> dict:
         elif lexes & ART: k = "article"
         elif lexes & PREP: k = "preposition"
         elif lexes & CONJ: k = "conjunction"
+        elif lexes & PREP_LATE: k = "preposition"
         elif lexes & PRON or any(kd == "suffix" for _, _, kd, *_ in ps): k = "pronoun or suffix"
         else: k = "other function"
         K[w] = f"{src} {k}"
@@ -105,7 +109,7 @@ def apply_edition(root: Path, iso: str, edition: str, usj_dir: Path, spine_db: P
     from lashon.base.usj_source import read_verses, tokenize
     m = model(iso)
     man = json.loads((root / "manifest.json").read_text(encoding="utf-8"))["languages"][iso]["editions"][edition]
-    books = sorted(man["books"]); K = kinds(spine_db, books); _, feat = lsw.verb_features(spine_db, books)
+    books = sorted(man["books"]); K = kinds(spine_db, books, source_lists.lists("trust_score", m.get("lists", source_lists.DEFAULT))); _, feat = lsw.verb_features(spine_db, books)
     featw = {k[:11]: f for k, f in feat.items()}; allow = lsw._table(iso)
     stop = {l.strip().lower() for l in open(REPO / f"publish/target-stopwords/{iso}.txt", encoding="utf-8") if l.strip() and not l.startswith("#")}
     vm = json.loads((root / "_index" / man["verse_map"]).read_text(encoding="utf-8"))["map"] if man.get("verse_map") else {}

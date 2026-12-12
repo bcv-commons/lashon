@@ -21,18 +21,30 @@ content_stable ranked split variants as gold does; cut agreement with a hand spl
 import argparse
 import collections
 import gzip
+import hashlib
 import json
 import sys
 import unicodedata
 from datetime import date
 from pathlib import Path
 
+from lashon.base import source_lists  # noqa: E402
 from lashon.base.config import ANAF_ROOT as REPO  # noqa: E402  (was parents[2] in anaf)
 MORPH = REPO / "publish/target-morphology"
-NEG = {"οὐ", "μή", "οὐδέ", "μηδέ", "οὐχί", "οὔτε", "μήτε", "οὐδείς", "μηδείς", "οὐκέτι", "μηκέτι", "οὔπω", "μήπω",
-       "לֹא", "אַל", "אַיִן", "בִּלְתִּי", "בַּל", "בְּלִי"}
+# negation: the Hebrew words by lemma, as before; the Greek ones by lexeme id (lashon.base.source_lists: Greek words have one place,
+# docs/scope.md principle 8). The ids are the lexemes of the thirteen Greek words this list held until 2026-12-12.
+NEG = {"לֹא", "אַל", "אַיִן", "בִּלְתִּי", "בַּל", "בְּלִי"}
+_LISTS = source_lists.lists("split_gen")
+NEG_GRC, PRON_GRC = _LISTS["NEG_GRC"], _LISTS["PRON_GRC"]
 MIN_COUNT, MIN_STEMS, MIN_LIFT, MIN_HALF_LIFT, MIN_STEM_LEN, MIN_SHARE, MIN_AFFIX_LEN = 20, 10, 2.0, 1.5, 3, 0.1, 2
 VERSION = "0.1"
+
+
+def code_sum() -> str:
+    """sha256 (first 12 characters) of this file. A cut generated with it names this sum beside VERSION in its `learned_by`
+    (research's condition, source_classes_v1 step D, 2026-12-12: the output can differ within version 0.1 since the Greek word
+    lists became identifiers)."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
 
 
 def _engine():
@@ -45,18 +57,17 @@ def _plain(w: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", w.lower()) if not unicodedata.combining(c))
 
 
-PRON = {"αὐτός", "σύ", "ἐγώ", "ἡμεῖς", "ὑμεῖς", "ἑαυτοῦ", "σεαυτοῦ", "ἐμαυτοῦ"}
 
 
 def source_features(tok) -> set[str]:
     """The features of one source word (a HebToken) an affix may render."""
     f = set()
     lemma = unicodedata.normalize("NFC", tok.lemma or "")
-    if lemma in NEG:
+    if lemma in NEG or getattr(tok, "lexeme", None) in NEG_GRC:
         f.add("neg")
     if not tok.is_content and lemma:
         f.add(f"fn={lemma}")
-    if lemma in PRON and getattr(tok, "case_", None) in ("accusative", "dative"):
+    if getattr(tok, "lexeme", None) in PRON_GRC and getattr(tok, "case_", None) in ("accusative", "dative"):
         f.add("obj")                                      # an object pronoun: what a verb's object marker renders
     for name in ("person", "tense", "mood", "case_", "stem", "voice"):
         v = getattr(tok, name, None)

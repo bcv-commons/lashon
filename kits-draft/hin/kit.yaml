@@ -1,7 +1,7 @@
 kit: hin
 glottocode: hind1269
 name: Hindi
-format: 0.5
+format: 0.6
 version: 2026-12-11.draft
 licence: CC-BY-4.0
 sections: [lists, profile, repairs, record]

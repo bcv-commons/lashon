@@ -1,0 +1,10 @@
+section	file	item	text	route	evidence	basis	origin	licence	verdict	removable	carried_by
+repairs	repairs.yaml	kind_mismatch	swh_ulb	heb_scg	confirmed		anaf builder	CC-BY-4.0	bantu_kind_check_v1	no	
+repairs	repairs.yaml	kind_mismatch	swh_ulb	grc	carried		anaf builder	CC-BY-4.0		no	
+repairs	repairs.yaml	kind_mismatch	swh_ulb	tanakh	carried		anaf builder	CC-BY-4.0		no	
+trust	trust/models/swh.M2.json	M2	swh_bib	heb_scg	confirmed	found	anaf trust_score_v1	CC-BY-4.0	trust_score_v1	no	
+trust	trust/models/swh.M2.json	M2	swh_ulb	grc	carried	found	anaf trust_score_v1	CC-BY-4.0		no	
+nouns	nouns/swh_ulb.fills.tsv	P1 fills	swh_ulb		development	found	rule P1 (noun_persons2_v1)	CC-BY-SA-4.0	noun_persons2_v1	own file	
+rules	rules/swh.tbta.rules	*	swh_ulb		development	cited	TBTA (derived)	TBTA-derived; origin TBTA; published as the owner's TBTA agreement allows; removable		own file	
+rules	rules/swh.rules	*	swh_ulb		development	model	drafting project (from grammar/swh.json)	CC-BY-4.0		no	
+trust	trust/models/swh.M2.json	kind mark value	swh_ulb	grc	carried		anaf bantu_kind_check_v1	CC-BY-4.0		no	

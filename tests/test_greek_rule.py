@@ -97,6 +97,5 @@ def test_exceptions_are_narrow(tmp_path, monkeypatch):
     assert R.findings(tmp_path / "lashon/cuts/split_gen.py")
 
 
-def test_the_pinned_lines_are_still_the_two_of_2026_12_12():
-    text = (ROOT / "lashon/cuts/split_gen.py").read_text(encoding="utf-8")
-    assert {R._line_sum(l) for l in text.split("\n") if R.GREEK.search(l)} == R.PINNED_LINES["lashon/cuts/split_gen.py"]
+def test_no_line_is_pinned_any_more():
+    assert R.PINNED_LINES == {}          # split_gen.py's two lines became identifiers (source_classes_v1 step D, 2026-12-12)
