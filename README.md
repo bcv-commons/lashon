@@ -4,12 +4,16 @@
 
 **Status (December 2026): being set up.** What exists now:
 - the kit format, version 0.5, settled for a first use ([`docs/kit-format.md`](docs/kit-format.md));
-- the rule language that kits write target-side rules in ([`docs/rule-language.md`](docs/rule-language.md));
+- the rule language that kits write target-side rules in (`rk-rule/2`; its specification follows in `docs/`);
 - two example kits used to settle the format (Hindi, Swahili; [`kits-draft/`](kits-draft/));
 - an import layout that files every text by its licence ([`import/`](import/));
 - a survey of existing research and resources we may build on, with licences ([`research/`](research/)).
 
-Next: the code and the first real kits move here in steps from the alignment project, which keeps working meanwhile.
+- the code (`lashon/`), moved from the alignment project anaf on 2026-12-11: reading a translated text and its source, the
+  word-cut learner (built first for Bantu languages), learned word lists and profiles, and the per-language repairs the
+  alignment builder applies. anaf now imports it from here.
+
+Next: the first real kits (Hindi, then Swahili), read by the alignment builder in place of its own configuration.
 
 lashon learns how a language builds its words and sentences from texts that exist in translation, and keeps what it learns as a
 versioned **language kit**: one per language, made once, improved over time, usable by any program.
@@ -62,12 +66,15 @@ kits-draft/  example kits used to settle the format
 record/      held-back material and tables every kit refers to
 research/    survey of existing work and resources we may build on (with licences)
 kits/        one folder per language (to come; possibly a dataset of its own)
-lashon/      the code (to come, from anaf in steps)
+lashon/      the code: base/ (texts, verse references, versification, the source, the paired corpus), cuts/ (word cuts),
+             lists/ (learned word lists), profile/ (typology), repairs/ (per-language rules for alignments),
+             adapters/ (the one place that reaches into anaf, only when it is installed)
+tests/       checks that lashon stands alone
 ```
 
 ## Licence
 
-- Code: Apache-2.0 (`LICENSE`).
+- Code: MIT (`LICENSE`; `NOTICE` says where it came from).
 - Language kits and other data made here: CC BY 4.0, unless a file's record states another licence it inherits.
 - Material that may not be republished (protected texts, grammar books, answer keys under non-commercial licences) is never in this
   repository.

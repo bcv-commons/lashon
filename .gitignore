@@ -1,0 +1,39 @@
+# Imported texts are filed by licence (import/README.md): CC0/, CC-BY/ and CC-BY-SA/ are kept; non-free/, CC-ND/ and CC-NC/
+# keep only their descriptions; any other folder under import/ stays out until it is added here.
+import/*
+!import/README.md
+!import/_template/
+!import/CC0/
+!import/CC-BY/
+!import/CC-BY-SA/
+!import/non-free/
+!import/CC-ND/
+!import/CC-NC/
+import/non-free/*/*/*
+!import/non-free/*/*/text.yaml
+!import/non-free/*/*/README.md
+!import/non-free/*/*/*.py
+!import/non-free/*/*/.gitignore
+!import/non-free/*/*/fetch.lock.json
+import/CC-ND/*/*/*
+!import/CC-ND/*/*/text.yaml
+!import/CC-ND/*/*/README.md
+!import/CC-ND/*/*/*.py
+!import/CC-ND/*/*/.gitignore
+!import/CC-ND/*/*/fetch.lock.json
+import/CC-NC/*/*/*
+!import/CC-NC/*/*/text.yaml
+!import/CC-NC/*/*/README.md
+!import/CC-NC/*/*/*.py
+!import/CC-NC/*/*/.gitignore
+!import/CC-NC/*/*/fetch.lock.json
+
+# local material that never enters the repository (answer keys under restrictive licences, internal tables, work files)
+/local/
+/work/
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+CLAUDE.local.md

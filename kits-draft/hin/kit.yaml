@@ -1,0 +1,20 @@
+kit: hin
+glottocode: hind1269
+name: Hindi
+format: 0.5
+version: 2026-12-11.draft
+licence: CC-BY-4.0
+sections: [lists, profile, repairs, record]
+texts:
+  - {id: HINIRV, work: bible, parts: 66 books}
+  - {id: HINWTC, work: bible, parts: 27 books}
+  - {id: hin_HNDSKV, work: bible, parts: 27 books}
+  - {id: hin_cvb, work: bible, parts: 66 books}
+lists:
+  - file: lists/helper_verbs.json        # today: anaf config/language-switches/verb_complex.hin.json (sha256 a89c103d1264)
+    items: 26
+    learned_from: [HINIRV/grc, HINWTC/grc, hin_HNDSKV/grc, hin_cvb/grc]
+    method: words that follow a finite-verb word (relative to the text's base rate), learned from each text's own links, pooled
+    # evidence per place: record/items.tsv (confirmed on HINIRV/grc and HINIRV/tanakh: verb_complex_v1's CONFIRM part held 231 chapters of both Testaments, 5,587 verses; carried on HINWTC, hin_HNDSKV, hin_cvb)
+profile:
+  - {feature: "object before verb", value: 0.55, place: hin_cvb/tanakh, basis: found, evidence: development}

@@ -1,0 +1,7 @@
+lashon
+Copyright (c) 2026 the bcv-commons contributors. Code under the MIT License (LICENSE).
+
+The code under lashon/ came from anaf (github.com/bcv-commons/anaf, GPL-3.0-or-later) on 2026-12-11. Its author
+relicensed it under the MIT License for this repository. anaf now imports it from here.
+
+lashon/vendor/bibles/ is a verbatim copy of bcv-commons/bibles' verse-text tools (CC0 1.0; see its LICENSE and VERSION).

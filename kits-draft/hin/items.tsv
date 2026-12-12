@@ -1,0 +1,6 @@
+section	file	item	text	route	evidence	basis	origin	licence	verdict	removable
+lists	lists/helper_verbs.json	helper_verbs	HINIRV	grc	confirmed	found	anaf verb_complex	CC-BY-4.0	verb_complex_v1, verb_complex_pooled_v1	no
+lists	lists/helper_verbs.json	helper_verbs	HINWTC	grc	carried	found	anaf verb_complex	CC-BY-4.0		no
+lists	lists/helper_verbs.json	helper_verbs	hin_HNDSKV	grc	carried	found	anaf verb_complex	CC-BY-4.0		no
+lists	lists/helper_verbs.json	helper_verbs	hin_cvb	grc	carried	found	anaf verb_complex	CC-BY-4.0		no
+lists	lists/helper_verbs.json	helper_verbs	HINIRV	tanakh	confirmed	found	anaf verb_complex	CC-BY-4.0	verb_complex_v1, verb_complex_pooled_v1	no

@@ -1,0 +1,33 @@
+# Copy this folder to import/<licence>/<language>/<text-id>/ (CC0, CC-BY, CC-BY-SA, CC-ND, CC-NC or non-free; see import/README.md)
+# and put the text in text/ (or give a fetch recipe below).
+# One text = one translation of one work.
+
+id: ""                          # unique text id, e.g. swh_ulb, tico19_swh, storybook_lug_0042
+name: ""                        # human-readable name
+language: ""                    # ISO 639-3 code (the folder name); a more precise BCP 47 tag may follow in `language_tag`
+# language_tag: ""
+script: ""                      # ISO 15924, e.g. Latn, Cyrl, Deva
+
+work: ""                        # the work this text translates: bible | udhr | tico19 | smol | <book id> ...
+units: ""                       # how it divides: verse | sentence | paragraph; unit ids are shared by all texts of the work
+source_language: ""             # the language it was translated from, if known (pivot), e.g. eng, hbo+grc
+parts: []                       # which parts of the work are present (books, chapters, files); empty = all
+
+text_dir: text
+format: ""                      # free description of the files (USJ, one .txt per book, TSV id<TAB>sentence, ...)
+
+# How a clone gets the text when it is not in git (a command, or why it is not available); not needed with fetch:
+# get_text: ""
+# fetch:
+#   source: ""                  # helloao | ebible | huggingface | url ...
+#   id: ""
+#   revision: ""                # pinned revision or checksum
+
+source: ""                      # where the text comes from (URL, publisher, file)
+licence: ""                     # as stated on the source's own page; 'private use only' if unclear. Must match the licence folder.
+attribution: ""                 # required credit line (CC BY, CC BY-SA)
+licence_checked: ""             # date and page where the licence was read
+# agreement: ""                 # anything a rights holder has agreed to beyond the licence, with date and scope
+
+# Units that no builder may read (set aside for testing); the registry in record/ names the same.
+held_back: []

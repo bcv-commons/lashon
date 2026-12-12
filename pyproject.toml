@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lashon"
+version = "0.1.0"
+description = "lashon: language structure analysis from translated texts; one versioned kit per language."
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+tables = ["pyarrow"]
+stats = ["numpy", "scipy"]
+
+[project.urls]
+Repository = "https://github.com/bcv-commons/lashon"
+
+[tool.setuptools.packages.find]
+include = ["lashon*"]
+
+[tool.setuptools.package-data]
+"lashon.vendor.bibles" = ["LICENSE", "VERSION", "CHANGELOG.md"]
