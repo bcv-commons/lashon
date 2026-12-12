@@ -235,7 +235,8 @@ def apply_edition(root: Path, iso: str, edition: str, usj_dir: Path, write: bool
                 tmp = p.with_name(p.name + ".tmp"); tmp.write_text(json.dumps(doc, ensure_ascii=False) + "\n", encoding="utf-8"); os.replace(tmp, p)
     if write:
         note = RULE + ("" if mode == "drop+mark" and three else "; mark only" + ("" if three else " (this edition has one run; the rule "
-               "removes only once it is built in three runs)")) + lsw.carried_note("kind_mismatch", iso, edition)
+               "removes only once it is built in three runs)")) + lsw.carried_note("kind_mismatch", iso, edition) + (
+               "" if lsw.source("kind_mismatch", iso) == "config" else f"; settings from {lsw.source('kind_mismatch', iso)}")
         def put(doc):
             doc["languages"][iso]["editions"][edition]["kind_mismatch"] = note
         update_json(root / "manifest.json", put)

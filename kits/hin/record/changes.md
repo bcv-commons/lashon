@@ -10,3 +10,5 @@
 - 2026-12-12.1: the alignment builder reads this kit (its `kit_settings`; the configuration stays as fallback). Check: HINIRV
   (198 files) and HINWTC (81 files) built from the kit and from the configuration are byte-identical, and equal the published
   files; the manifest entries differ only in the note "settings from lashon kit hin".
+- 2026-12-12.1: checked again through lashon's kit-first switch reader (alignment project, kit-hin-check2): HINIRV (198 files) and
+  HINWTC (81 files), kit and configuration, 0 files differ, both equal to the published files.
