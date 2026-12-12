@@ -2,3 +2,9 @@ section	file	item	text	route	evidence	basis	origin	licence	verdict	removable	car
 repairs	repairs.yaml	kind_mismatch	swh_ulb	heb_scg	confirmed	found	alignment project builder	CC-BY-4.0	bantu_kind_check_v1 (D5 drop; D1-D3 mark)	switch off	
 repairs	repairs.yaml	kind_mismatch	swh_ulb	grc	carried	found	alignment project builder	CC-BY-4.0		switch off	
 repairs	repairs.yaml	kind_mismatch	swh_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0		switch off	
+nouns	nouns/swh_ulb.classes.tsv	noun classes (form, agreement), arm all	swh_ulb	grc	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/swh_ulb.classes.tsv	noun classes (form, agreement), arm all	swh_ulb	tanakh	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/swh_ulb.classes.tsv	noun classes (form, agreement), arm all	swh_ulb	heb_scg	carried	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/swh_ulb.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	swh_ulb	grc	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/swh_ulb.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	swh_ulb	tanakh	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/swh_ulb.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	swh_ulb	heb_scg	carried	found	alignment project, noun tables v5	CC-BY-4.0		with the file	

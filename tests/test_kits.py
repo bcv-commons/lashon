@@ -79,3 +79,13 @@ def test_switch_reader_takes_the_kit_first_and_gives_the_same_settings(monkeypat
     assert kind_mismatch.enabled("swh") == "drop+mark"
     monkeypatch.setenv("ALIGNER_KIND_MISMATCH", "0")
     assert kind_mismatch.enabled("swh") is None
+
+
+def test_noun_tables_are_the_copied_files():
+    import csv, hashlib
+    for iso in kits.available():
+        for n in kits.load(iso).meta.get("nouns") or []:
+            p = kits.load(iso).path / n["file"]
+            assert hashlib.sha256(p.read_bytes()).hexdigest()[:12] == n["copied_from"]["sha256"], p
+            head = next(csv.reader(open(p, encoding="utf-8"), delimiter="\t"))
+            assert all(c in head for c in n["columns"]) and "class_agreement_filled_by" not in head

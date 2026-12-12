@@ -11,3 +11,10 @@
   fallback). Check (alignment project, kit-swh-check): the kind step on copies of the published swh-hm_ulb (54 files) and swh_ulb
   (132 files), from the kit and from the configuration: 0 files differ, manifest entries equal; swh_ulb's meta files equal the
   published ones. From the next build the step's manifest note names the kit ("; settings from lashon kit swh").
+- 2026-12-12.2: the noun table of swh_ulb (2,375 nouns; class of the form and class of the agreement), copied byte for byte from
+  the two-column table of noun-roles-v5, arm all (equal to version 5.1 without the cells rule P1 filled). Evidence development: the class rules
+  were shaped on reported faults, and the drafting project's key counts on them are not an independent test. The P1 fills are left
+  out (CC BY-SA source, not published; the owner's decision).
+- 2026-12-12.2 (after the drafting project's check): the second arm, nosubj (classes learned without the subject's agreement), as
+  nouns/swh_ulb.classes.nosubj.tsv, not the default: the file for checks of subject agreement. Rows per route: development on
+  swh_ulb/grc and swh_ulb/tanakh (the whole swh_ulb dump), carried on swh_ulb/heb_scg (used there, never measured there).

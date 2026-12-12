@@ -2,11 +2,11 @@ kit: swh
 glottocode: swah1253
 name: Swahili
 format: 0.6
-version: 2026-12-12.1
+version: 2026-12-12.2
 licence: CC-BY-4.0
 other_licences: []
 skippable: []
-sections: [repairs, record]
+sections: [nouns, repairs, record]
 texts:                          # published_as: the alignment project's edition for a place, where its name differs from the text id
   - {id: swh_ulb, work: bible, parts: 66 books, routes: [grc, tanakh, heb_scg], published_as: {heb_scg: swh-hm_ulb},
      cut: "swh_ulb@c612340a9a69 (labelled cut, cut specification v0.5.5, noun repair)"}
@@ -17,5 +17,20 @@ no_cut:
   - {text: swh_bib, why: "published aligned by whole words; its cut (swh_bib@497167b7dc4b) is a development state, not pinned"}
   - {text: swh_onmm, why: "published aligned by whole words; no cut yet"}
   - {text: swh_swa, why: "published aligned by whole words; no cut yet"}
+nouns:
+  - {file: nouns/swh_ulb.classes.tsv, text: swh_ulb, default: true, basis: found, evidence: development,
+     columns: [class_form, class_agreement],
+     origin: "the standard noun tables, version 5 (= version 5.1 without the cells rule P1 filled); arm `all` (every role of agreement)",
+     learned_by: {program: "the alignment project's Bantu noun cut (control arm, FAMILY_SPLIT_CLASS_FIX=glide,pair,lone,cap,vowel,fill,weak) and its two-column step",
+                  place: "swh_ulb, the whole Bible", date: 2026-12-08},
+     copied_from: {file: "swh_ulb.all.tsv (alignment project, noun tables v5)", sha256: ccff8fab24a7, date: 2026-12-12}}
+  - {file: nouns/swh_ulb.classes.nosubj.tsv, text: swh_ulb, default: false, basis: found, evidence: development,
+     columns: [class_form, class_agreement],
+     use: "for checks of subject agreement: classes learned without subject prefixes, so such checks are not circular",
+     origin: "the standard noun tables, version 5; arm `nosubj` (the subject's agreement left out, in the learning and in the reading)",
+     learned_by: {program: "as the file above, arm nosubj", place: "swh_ulb, the whole Bible", date: 2026-12-08},
+     copied_from: {file: "swh_ulb.nosubj.tsv (alignment project, noun tables v5)", sha256: 631130db3fb6, date: 2026-12-12}}
+  # Not here: the cells rule P1 fills (version 5.1). They rest on a CC BY-SA table and are not published; as a file of their own
+  # (nouns/swh_ulb.fills.tsv, CC BY-SA) only on the owner's decision.
 depends: record/depends.json
 local_files: []

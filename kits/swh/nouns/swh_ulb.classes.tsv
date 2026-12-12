@@ -1,0 +1,2376 @@
+surface	count	number	class_one_column	class_form	form_candidates	class_agreement	agreement_candidates	p_agreement	observations	relation	partner	agreement_seen	number_of_class
+mungu	3771	pl	1	3	3	1	1	0.96	1558	agrees as 1 or 2	miungu	possessive:w=704 of:wa=405 subject:a=346 subject:hi=64 subject:ku=15 subject:hu=10 subject:u=7 subject:ha=7	
+nchi	2069	sg	9				9 6	0.89	840			of:ya=462 possessive:y=156 quantifier:y=84 subject:i=66 demonstrative:hii=46 quantifier:z=9 subject:ku=9 subject:wa=8	
+siku	1845	sg/pl	9/10			9/10	10	1.0	242		siku	of:za=97 possessive:z=60 quantifier:z=34 demonstrative:hizo=19 subject:zi=16 demonstrative:hizi=11 of:ya=3 subject:ha=2	
+bwana	1387	sg	1		5 9		1 3	0.68	517		mabwana	possessive:w=331 subject:hi=88 subject:a=60 of:wa=19 subject:ya=11 subject:ku=4 possessive:z=2 subject:ha=2	
+baba	1171	sg	1		5 9		9 6	0.66	903		mababa	possessive:y=593 possessive:z=153 subject:a=59 of:wa=55 subject:wa=29 subject:ha=7 subject:ku=5 subject:i=2	
+mtu	1084	sg	1	1	1	1	1	1.0	260	same	watu	subject:a=88 of:wa=83 demonstrative:huyu=35 subject:ku=24 subject:ha=10 subject:hu=10 quantifier:yey=6 subject:wa=4	sg
+watu	1011	pl	2	2	2	2	2	1.0	446	same	mtu	of:wa=129 subject:wa=106 quantifier:w=84 possessive:w=71 demonstrative:hawa=22 subject:ku=18 subject:a=10 subject:u=6	pl
+jina	767	sg	5		5 9	5	5	1.0	635		majina	possessive:l=411 of:la=186 subject:li=17 subject:i=6 demonstrative:hili=5 subject:u=5 subject:ha=3 subject:a=2	sg
+mkono	714	sg	3	3	3		11 3	0.47	530		mikono	possessive:w=315 of:wa=163 subject:u=44 possessive:y=2 subject:wa=2 subject:hu=2 subject:ku=1 subject:i=1	
+ndugu	688	sg/pl	2/1				9 6	0.68	187		ndugu	possessive:y=152 possessive:z=15 subject:a=9 of:wa=7 of:za=1 subject:ha=1 subject:ku=1 subject:i=1	
+roho	593	sg	1			9	9	0.96	244			possessive:y=69 of:wa=52 of:ya=50 subject:a=21 subject:i=21 possessive:w=14 possessive:z=12 of:za=5	sg
+dhambi	591	sg/pl	9/10			9/10	10	1.0	115		dhambi	possessive:z=76 of:za=20 quantifier:z=12 subject:zi=3 quantifier:w=1 quantifier:yey=1 of:ya=1 subject:ha=1	
+maneno	540	pl	6	6	6	6	6	0.94	349	same	neno	of:ya=117 possessive:y=110 demonstrative:haya=64 quantifier:y=46 subject:u=4 subject:ya=4 subject:ha=2 subject:ma=2	pl
+neno	538	sg	5		5 9	5	5	1.0	408		maneno	of:la=274 possessive:l=77 subject:li=37 demonstrative:hili=13 subject:ha=3 subject:ku=2 demonstrative:haya=1 subject:u=1	sg
+miaka	509	sg	4	4	4	4	4	0.91	31	same	mwaka	possessive:y=14 of:ya=7 demonstrative:hii=5 subject:ku=1 subject:i=1 demonstrative:ni=1 subject:hi=1 of:na=1	pl
+sauti	507	sg	9				9 6	0.83	283			of:ya=129 possessive:y=100 of:za=21 possessive:z=16 subject:i=10 subject:ha=3 subject:zi=2 subject:hu=2	
+mikono	506	pl	4	4	4		4 6	0.76	326		mkono	possessive:y=223 of:ya=80 subject:i=12 subject:ku=3 subject:hi=2 subject:ha=2 demonstrative:huu=2 of:na=2	
+sheria	503	sg	9/10			9/10	10	1.0	70		sheria	possessive:z=52 quantifier:z=6 of:za=6 possessive:y=3 demonstrative:hizi=1 quantifier:yey=1 of:ya=1	
+agano	460	sg	5		5 9	5	5	1.0	270		maagano	possessive:l=177 of:la=64 demonstrative:hili=13 subject:u=8 subject:ku=3 subject:hu=2 of:kwa=2 quantifier:y=1	sg
+dhahabu	450	sg	9			9	9	0.98	22			of:ya=5 subject:i=4 possessive:z=4 possessive:y=4 quantifier:z=2 quantifier:y=1 subject:zi=1 subject:ha=1	sg
+mtumishi	450	sg	1	1	1		1 3	0.85	417		watumishi	possessive:w=304 subject:a=58 of:wa=45 subject:wa=4 subject:ku=3 subject:hi=1 subject:na=1 demonstrative:huyu=1	
+moto	445	sg	3		9		11 3	0.68	53			subject:u=27 of:wa=13 subject:ha=4 possessive:w=3 subject:hu=3 subject:ku=1 subject:ki=1 subject:i=1	
+haki	442	sg	9				9 6	0.77	109			possessive:y=73 of:ya=14 subject:hu=5 subject:i=5 possessive:z=3 of:za=3 subject:a=3 subject:wa=3	
+kazi	436	sg	9/10			9/10	10	0.99	36		kazi	possessive:z=15 of:za=9 possessive:y=7 of:ya=2 subject:zi=2 demonstrative:hizi=1	
+amri	421	sg/pl					9 6	0.87	86		amri	of:ya=46 possessive:z=13 demonstrative:hii=8 of:za=8 possessive:y=4 quantifier:z=4 subject:a=2 subject:ku=1	
+kuhani	410	sg	1		5 9		1 9	0.8	155		makuhani	subject:a=89 subject:ku=20 subject:u=16 of:wa=9 subject:wa=9 subject:ki=6 subject:na=4 subject:ya=2	
+milele	406	sg			9		4 6	0.59	21			of:na=19 demonstrative:hii=1 demonstrative:huu=1	
+damu	405	sg	9			9	9	0.91	139			of:ya=55 possessive:y=55 subject:i=13 quantifier:y=4 demonstrative:hii=4 possessive:z=4 subject:u=2 of:za=2	sg
+watumishi	392	pl	2	2	2	2	2	0.99	370	same	mtumishi	possessive:w=224 of:wa=62 subject:wa=46 quantifier:w=26 subject:a=7 subject:ha=2 demonstrative:hawa=2 quantifier:z=1	pl
+upanga	386	sg	14		11 14		11 3	0.53	84		mapanga	possessive:w=41 subject:u=17 of:wa=14 subject:ku=4 subject:ha=3 subject:wa=2 subject:na=2 demonstrative:hawa=1	
+mbinguni	371	sg/pl	9/10	10	10 4 6		9 6 7 5 10 11 3	0.32	1			quantifier:y=1	
+madhabahu	369	sg	6	6	6		9 6	0.85	77		dhabahu	of:ya=43 possessive:z=15 possessive:y=8 subject:i=3 of:za=3 subject:zi=2 quantifier:z=2 subject:ki=1	
+nguvu	366	sg	9			10	10	0.91	171			possessive:z=91 possessive:y=27 of:za=23 of:ya=18 quantifier:z=5 subject:zi=4 subject:i=2 subject:a=1	pl
+makuhani	358	pl	2	6	6	2	2	1.0	85	agrees as 1 or 2	kuhani	subject:wa=41 possessive:w=14 of:wa=7 quantifier:w=7 subject:ha=5 subject:a=5 subject:ku=4 subject:i=2	
+dunia	349	sg	9			9	9	0.91	58			quantifier:y=27 subject:i=16 demonstrative:hii=6 subject:wa=3 subject:ku=2 quantifier:w=2 subject:u=1 subject:na=1	sg
+mwaka	349	sg	3	3	3		11 3	0.68	22		miaka	of:wa=16 subject:u=2 demonstrative:huo=2 subject:ku=1 demonstrative:huu=1	
+sadaka	347	sg	9/10			9/10	10 9	0.73	26		sadaka	possessive:z=11 of:ya=6 of:za=4 quantifier:y=2 possessive:y=2 of:kwa=1	
+fedha	346	sg	9				9 10	0.79	20			possessive:y=6 possessive:z=5 subject:ha=3 quantifier:z=2 of:za=1 subject:zi=1 quantifier:y=1 subject:wa=1	
+mwili	344	sg	3	3	3		3 11 1	0.41	134		miili	possessive:w=92 of:wa=23 quantifier:w=8 subject:wa=3 subject:u=3 subject:a=3 subject:i=1 of:ya=1	
+hema	335	sg	9		5 9		9 5 6	0.58	213		mahema	of:ya=121 of:la=41 possessive:y=20 possessive:l=10 possessive:z=10 of:za=6 subject:i=3 quantifier:y=2	
+utukufu	320	sg	14		11 14		3 11	0.54	188			of:wa=85 possessive:w=72 subject:u=21 quantifier:w=4 subject:a=2 subject:ki=2 subject:ku=1 subject:hi=1	
+mlima	315	sg	3	3	3		3 11	0.54	81		milima	of:wa=66 demonstrative:huu=10 possessive:w=2 quantifier:w=1 subject:ki=1 subject:u=1	
+amani	315	sg	9				9 6	0.75	22			possessive:y=7 of:ya=5 subject:ku=4 subject:i=2 possessive:kw=1 subject:wa=1 subject:ma=1 quantifier:y=1	
+majeshi	309	pl	6	6	6		6 9	0.56	34		jeshi	possessive:y=13 of:ya=11 quantifier:y=5 subject:wa=1 subject:hu=1 demonstrative:haya=1 demonstrative:hili=1 quantifier:w=1	
+uso	306	pl	11		5 9		11 3 1	0.38	226		nyuso	possessive:w=156 of:wa=60 subject:u=4 quantifier:w=2 subject:ha=1 subject:hu=1 of:vya=1 subject:wa=1	
+mwanamke	305	sg	1		1 3 18	1	1	1.0	55			subject:a=39 demonstrative:huyu=8 subject:ki=2 subject:ku=2 demonstrative:hiki=1 subject:wa=1 subject:li=1 possessive:w=1	sg
+usiku	301	sg	14		11 14		3 11	0.56	20			quantifier:w=11 demonstrative:huu=3 demonstrative:huo=2 demonstrative:hili=1 subject:u=1 subject:li=1 subject:i=1	
+ufalme	301	sg	11	11	11		3 11 1	0.48	200		falme	of:wa=109 possessive:w=65 quantifier:w=13 subject:u=7 quantifier:y=3 subject:ku=1 subject:a=1 demonstrative:huo=1	
+kondoo	300	sg/pl					1 2 3 11	0.31	22			of:wa=10 possessive:w=7 possessive:z=2 subject:a=1 subject:ku=1 demonstrative:hili=1	
+wakati	298	sg	11	11	11		3 11	0.5	70		nyakati	of:wa=40 quantifier:w=11 possessive:w=8 demonstrative:huo=6 demonstrative:huu=2 subject:u=1 subject:wa=1 subject:ku=1	
+malaika	284	sg/pl	1/2		9		9 10 3 2	0.39	27		malaika	possessive:z=8 of:wa=7 possessive:w=6 quantifier:w=4 subject:wa=2	
+mafuta	282	sg	6		9		6 9	0.52	60			of:ya=31 quantifier:y=11 possessive:y=10 subject:u=2 subject:a=2 subject:ma=2 subject:ku=1 quantifier:yey=1	
+mke	281	sg	1	1	1		1 3 11	0.75	165		wake	possessive:w=69 of:wa=69 subject:a=16 subject:wa=5 demonstrative:huyu=2 subject:ku=2 subject:na=1 subject:i=1	
+mwezi	279	sg	3	3	3		3 11	0.59	31		miezi	of:wa=20 demonstrative:huu=5 subject:u=2 possessive:w=1 of:kwa=1 demonstrative:huo=1 subject:ha=1	
+mama	276	sg	1		9		9 6	0.69	212			possessive:y=182 subject:a=17 of:wa=8 possessive:z=4 subject:i=1	
+leo	262	sg				8	8	0.91	14			demonstrative:hivi=5 demonstrative:hii=4 demonstrative:ni=2 demonstrative:hawa=1 demonstrative:hili=1 demonstrative:hapa=1	pl
+kabila	261	sg	5		5 9	5	5	1.0	160		makabila	of:la=110 of:ya=26 of:za=8 quantifier:z=6 possessive:z=3 possessive:l=3 subject:a=2 subject:na=2	sg
+maisha	258	sg/pl	6/4		9		9 6	0.68	65		maisha	possessive:y=43 quantifier:z=14 quantifier:y=5 of:ya=2 subject:ya=1	
+hasira	256	sg	9			9	9	0.93	158			possessive:y=97 of:ya=17 subject:i=16 subject:ha=12 possessive:z=10 subject:hi=3 subject:hu=2 subject:ku=1	sg
+chakula	247	sg	7	7	7	7	7	1.0	36	same	vyakula	possessive:ch=19 of:cha=10 subject:ku=2 of:kwa=2 subject:ki=1 subject:na=1 demonstrative:hawa=1	sg
+miguu	247	pl	4	4	4		4 6	0.77	179		mguu	possessive:y=152 of:ya=10 subject:i=8 subject:ha=2 subject:hu=2 subject:ku=2 subject:u=2 subject:ya=1	
+imani	244	sg	9				9 6	0.68	35			possessive:y=32 of:ya=2 quantifier:y=1	
+sehemu	242	sg	9/10			9/10	10	1.0	17		sehemu	possessive:z=6 of:za=5 quantifier:z=2 subject:a=1 subject:ku=1 subject:zi=1 of:ya=1	
+mahali	238	sg	8		9	1	1	1.0	34			demonstrative:hapa=25 subject:ha=2 subject:ku=2 quantifier:w=2 subject:i=1 quantifier:z=1 demonstrative:ni=1	sg
+lango	238	sg	5		5 9	5	5	1.0	89		malango	of:la=80 subject:li=3 demonstrative:hili=2 subject:ku=2 possessive:l=1 of:na=1	sg
+miungu	238	pl	4	4	4		4 6	0.61	97		mungu	possessive:y=42 of:ya=33 quantifier:y=11 of:wa=4 subject:na=3 subject:hu=2 subject:i=1 subject:wa=1	
+nyumba	231	sg	9	9	9		9 6	0.84	102		majumba	of:ya=54 possessive:y=29 possessive:z=7 demonstrative:hiyo=3 quantifier:y=3 subject:i=2 of:za=2 demonstrative:hii=2	
+kichwa	227	sg	7	7	7	7	7	1.0	141	same	vichwa	possessive:ch=107 of:cha=32 subject:na=1 subject:ki=1	sg
+hekima	227	sg	9				9 6	0.89	49			possessive:y=19 of:ya=12 quantifier:y=6 possessive:z=3 subject:i=3 subject:hu=3 demonstrative:hii=2 subject:ha=1	
+adui	226	pl	5		5 9	10	10	0.94	172		maadui	possessive:z=110 possessive:y=19 subject:wa=13 subject:a=11 quantifier:w=7 of:wa=5 possessive:w=4 subject:hu=3	pl
+vita	223	sg	8	8	8 14 5 7 19	8	8	0.98	17	same		subject:ku=6 subject:i=3 possessive:vy=3 subject:wa=1 possessive:y=1 of:vya=1 quantifier:z=1 of:na=1	pl
+nabii	223	sg	1		5 9	1	1	0.99	44		manabii	subject:a=34 subject:ha=3 of:wa=2 possessive:w=1 subject:hu=1 subject:ya=1 subject:wa=1 subject:i=1	sg
+manabii	223	pl	2	6	6	2	2	0.98	55	agrees as 1 or 2	nabii	possessive:w=22 of:wa=12 quantifier:w=8 subject:wa=7 demonstrative:hawa=2 subject:u=2 subject:ha=1 possessive:z=1	
+wanafunzi	222	pl	2	2	2		2 11	0.89	109		mwanafunzi	possessive:w=101 of:wa=6 quantifier:w=2	
+mbingu	220	pl	10	10	10 4 6	10	10	0.96	23	same		subject:zi=8 subject:i=4 subject:hu=3 of:za=2 quantifier:z=2 subject:ku=2 subject:u=1 quantifier:y=1	pl
+ombe	219	sg					9 3 1	0.84	35			possessive:w=11 possessive:z=9 of:wa=5 subject:a=4 subject:wa=3 subject:zi=1 quantifier:w=1 subject:ha=1	
+viongozi	218	pl	2	8	8	2	2	1.0	152	agrees as 1 or 2	kiongozi	of:wa=73 subject:wa=31 quantifier:w=18 possessive:w=18 demonstrative:hawa=8 subject:hu=2 subject:a=1 subject:ku=1	
+moyo	214	sg	3	9	9		3 11	0.51	162		mioyo	possessive:w=112 quantifier:w=24 subject:u=12 of:wa=10 subject:wa=1 subject:na=1 demonstrative:hili=1 quantifier:y=1	
+watoto	214	pl	2	2	2	2	2	0.95	101	same	mtoto	possessive:w=68 of:wa=18 subject:wa=6 quantifier:w=5 subject:a=2 subject:na=1 subject:u=1	pl
+matendo	212	pl	6	6	6		9 6	0.55	148		tendo	possessive:y=99 of:ya=26 quantifier:y=16 demonstrative:haya=3 quantifier:w=1 subject:ku=1 subject:ma=1 subject:ya=1	
+mkate	204	sg	3	3	3		3 11	0.56	50		mikate	of:wa=23 possessive:w=15 demonstrative:huu=5 subject:ku=2 quantifier:w=2 of:kwa=1 subject:u=1 subject:wa=1	
+wanyama	199	sg	2	2	2	2	2	0.99	68	same	mnyama	of:wa=27 possessive:w=18 quantifier:w=12 subject:wa=7 demonstrative:ni=1 subject:a=1 subject:hu=1 subject:ki=1	pl
+urithi	199	sg	14		11 14		3 11	0.51	105			possessive:w=61 of:wa=25 demonstrative:huu=11 subject:u=5 subject:zi=1 subject:ha=1 demonstrative:hii=1	
+milima	196	pl	4	4	4	4	4	0.95	56	same	mlima	of:ya=35 subject:i=10 possessive:y=3 quantifier:y=2 subject:hu=2 subject:ku=2 demonstrative:hii=1 of:wa=1	pl
+kuteketezwa	193	sg	9				9 10 7 5	0.37	4			subject:ku=1 quantifier:z=1 of:za=1 subject:wa=1	
+furaha	192	sg	9				9 6	0.84	51			possessive:y=23 of:ya=16 quantifier:y=5 subject:i=3 subject:ku=1 quantifier:yey=1 subject:zi=1 quantifier:z=1	
+uovu	185	sg	14		11 14		11 3	0.53	89		maovu	possessive:w=47 of:wa=19 quantifier:w=9 subject:u=6 subject:hu=3 subject:ku=2 subject:ha=2 subject:na=1	
+hukumu	184	sg	9/10			9/10	10	0.99	16		hukumu	possessive:z=11 possessive:y=3 of:ya=1 of:za=1	
+sanduku	179	sg	5			5	5	1.0	132			of:la=122 subject:li=7 subject:ku=2 of:na=1	sg
+wanaume	177	pl	2	2	2	2	2	1.0	62	same	mwanaume	subject:wa=21 quantifier:w=14 of:wa=14 demonstrative:hawa=5 possessive:w=4 subject:ku=2 of:ya=1 subject:a=1	pl
+mfalme	176	sg	1	1	1		1 9	0.87	30		wafalme	subject:a=18 of:wa=5 subject:ma=2 possessive:w=1 subject:wa=1 subject:hi=1 subject:ku=1 subject:u=1	
+jeshi	173	sg	5		5 9	5	5	1.0	77		majeshi	of:la=33 possessive:l=25 quantifier:l=10 subject:a=2 quantifier:w=2 demonstrative:hili=2 subject:i=2 quantifier:y=1	sg
+nguo	172	sg/pl	9/10			9/10	10	1.0	85			possessive:z=67 of:ya=6 possessive:y=4 of:za=4 subject:ha=1 subject:zi=1 quantifier:z=1 subject:i=1	
+ukoo	172	sg	14	11	11		3 11 1	0.41	120		koo	of:wa=101 possessive:w=11 subject:u=3 subject:wa=2 quantifier:w=1 demonstrative:huu=1 of:ya=1	
+mavazi	169	pl	6	6	6		9 6	0.71	86		vazi	possessive:y=66 of:ya=13 subject:ha=2 subject:a=1 subject:ya=1 subject:i=1 quantifier:y=1 subject:ku=1	
+mji	165	sg	3	3	3		11 3	0.78	38		miji	of:wa=17 demonstrative:huo=4 demonstrative:huu=4 subject:na=3 subject:u=3 possessive:w=3 subject:ku=2 subject:wa=2	
+uongo	165	sg	14		11 14		11 3 2 1	0.56	5			possessive:w=2 demonstrative:hawa=1 subject:ku=1 quantifier:w=1	
+nguzo	164	sg/pl	10/9				9 6	0.84	31		nguzo	of:ya=21 possessive:y=5 subject:i=2 subject:ha=1 of:za=1 possessive:z=1	
+sabato	159	sg/pl	9/10			9/10	10 9	0.73	29			possessive:z=16 of:ya=6 possessive:y=4 of:za=1 subject:wa=1 demonstrative:hili=1	
+wakuu	158	pl	2	2	2	2	2	0.99	99	same	mkuu	of:wa=45 possessive:w=17 quantifier:w=13 subject:wa=13 subject:ki=3 demonstrative:hawa=3 quantifier:y=3 subject:hu=2	pl
+kitabu	158	sg	7	7	7	7	7	1.0	106	same	vitabu	of:cha=83 demonstrative:hiki=14 possessive:ch=2 demonstrative:haya=2 quantifier:y=2 demonstrative:hii=1 subject:u=1 subject:ki=1	sg
+ardhi	157	sg	9				9 6	0.76	33			possessive:y=16 quantifier:y=4 possessive:z=3 subject:i=3 of:ya=3 subject:ma=2 subject:ha=1 subject:hi=1	
+miti	156	pl	4	4	4	4	4	0.92	63	same	mti	of:ya=32 quantifier:y=12 subject:i=8 possessive:y=7 subject:hi=1 of:kwa=1 subject:ha=1 subject:ki=1	pl
+mwisho	156	sg	3	3	3		3 11	0.49	63		miisho	of:wa=41 possessive:w=13 subject:u=4 subject:i=2 demonstrative:huu=1 quantifier:w=1 of:ya=1	
+uhai	154	sg	14	11	11		3 11 1	0.44	80		hai	possessive:w=61 of:wa=11 subject:u=4 quantifier:vy=1 quantifier:w=1 subject:i=1 subject:wa=1	
+uzima	153	sg/pl	14		11 14		1 3 11	0.47	15			of:wa=6 possessive:w=4 subject:a=2 demonstrative:huu=2 of:na=1	
+jua	152	sg	5			5	5	1.0	16			subject:li=6 subject:wa=3 subject:a=3 possessive:l=1 subject:ku=1 subject:ma=1 of:la=1	sg
+sanamu	152	sg/pl	10/9				9 6	0.9	19		sanamu	possessive:y=9 of:ya=7 subject:i=2 subject:a=1	
+mkuu	151	sg	1	1	1	1	1	0.92	58	same	wakuu	of:wa=41 subject:a=12 subject:ha=2 possessive:w=2 of:kwa=1	sg
+mmoja	150	sg	1		1 3 18 9	1	1	0.94	18			subject:a=9 subject:ku=3 subject:ha=2 subject:wa=2 demonstrative:hawa=1 of:wa=1	sg
+wanawake	149	pl	2		2	2	2	1.0	27			subject:wa=11 quantifier:w=8 subject:ha=2 possessive:w=2 of:wa=1 subject:a=1 possessive:z=1 demonstrative:hii=1	pl
+punda	148	sg/pl	1/2			9/10	10	0.95	9		punda	possessive:z=4 possessive:w=3 subject:na=1 subject:hu=1	
+mataifa	146	pl	6	6	6		6 9	0.53	23		taifa	quantifier:y=20 subject:ya=2 subject:wa=1	
+shaba	146	sg	9				9 11 3 6	0.64	4			of:ya=1 subject:u=1 possessive:y=1 subject:ku=1	
+ishara	145	sg/pl	9/10			9/10	9	0.98	26			of:ya=9 demonstrative:hizi=5 demonstrative:hii=3 possessive:z=3 quantifier:z=2 of:za=2 subject:i=1 subject:a=1	
+njia	145	sg/pl	9/10			9/10	10	1.0	39		njia	possessive:z=21 of:za=10 quantifier:z=3 possessive:y=3 of:ya=2	
+kinywa	143	sg	7	7	7	7	7	1.0	127	same	vinywa	possessive:ch=82 of:cha=29 subject:hu=7 subject:ki=6 subject:ku=1 quantifier:y=1 subject:ha=1	sg
+kusanyiko	143	sg	5		5 9	5	5	1.0	63		makusanyiko	quantifier:l=24 of:la=22 subject:wa=6 subject:li=4 subject:na=2 subject:i=2 subject:ku=2 demonstrative:hiyo=1	sg
+kaka	141	sg/pl	1/2			9/10	10	1.0	42		kaka	possessive:z=29 subject:wa=6 possessive:y=5 subject:a=1 quantifier:w=1	
+mkononi	141	sg	18		1 3 18 9	7	7	0.96	117			possessive:mw=88 of:mwa=24 of:wa=1 subject:u=1 of:kwa=1 demonstrative:huu=1 possessive:w=1	sg
+kweli	141	sg	9				9 6	0.67	15			possessive:y=10 of:ya=4 quantifier:y=1	
+wokovu	141	sg			11 14		1 11 3	0.35	75			possessive:w=62 of:wa=9 demonstrative:huyu=1 quantifier:y=1 subject:u=1 subject:ha=1	
+mti	140	sg	3	3	3		3 1 11	0.34	37		miti	of:wa=34 possessive:w=2 subject:i=1	
+hekalu	140	sg	5			5	5	1.0	40			of:la=23 possessive:l=10 demonstrative:hili=3 subject:ku=1 quantifier:w=1 subject:li=1 possessive:z=1	sg
+upande	139	sg	11	11	11		3 1 11	0.39	72		pande	of:wa=57 possessive:w=13 subject:i=1 demonstrative:huu=1	
+giza	138	sg	5			5	5	1.0	9			subject:li=4 possessive:l=2 subject:ku=1 subject:i=1 of:ya=1	sg
+upendo	138	sg			11 14		1 11 3	0.48	43			possessive:w=26 of:wa=14 subject:a=1 subject:hu=1 subject:ha=1	
+hofu	133	sg	9				9 6	0.81	60			of:ya=35 possessive:y=9 subject:i=7 subject:wa=3 subject:ku=3 of:za=1 subject:hu=1 subject:ki=1	
+unga	133	sg			11 14		9 6	0.83	10			of:ya=4 of:na=1 of:wa=1 possessive:w=1 subject:i=1 subject:zi=1 of:vya=1	
+jioni	132	sg	9				9 3	0.86	6			subject:i=6	
+muda	132	sg/pl	3		1 3 18		3 11	0.52	19			quantifier:w=8 demonstrative:huo=3 demonstrative:huu=2 possessive:w=2 of:wa=2 subject:a=1 subject:u=1	
+ndege	131	sg					3 11 2 1	0.37	63			of:wa=46 subject:wa=8 quantifier:w=6 subject:a=2 subject:ki=1	
+nyama	131	sg	9	9	9		9 6	0.83	41			possessive:y=19 of:ya=15 subject:i=2 subject:ha=2 of:za=1 subject:ku=1 possessive:z=1	
+mtoto	131	sg	1	1	1	1	1	1.0	28	same	watoto	subject:a=13 demonstrative:huyu=5 of:wa=5 subject:ku=2 possessive:w=2 subject:ha=1	sg
+neema	131	sg	9				9 6	0.72	48			of:ya=33 possessive:y=12 subject:i=1 demonstrative:hii=1 quantifier:y=1	
+duniani	130	sg					3 11	0.57	6			quantifier:w=6	
+ulimwengu	130	sg	14		11 14	3	3	0.9	19			demonstrative:huu=12 quantifier:w=4 subject:u=2 of:wa=1	sg
+dhabihu	129	sg/pl	9/10			9/10	10	1.0	15		dhabihu	possessive:z=10 of:ya=2 quantifier:z=1 of:za=1 subject:ha=1	
+uzao	127	sg	1/2		11 14		2 11 1 3	0.4	15		uzao	possessive:w=8 of:wa=5 demonstrative:hawa=1 subject:na=1	
+koo	124	pl	10	10	10	10	10	1.0	91	same	ukoo	possessive:z=36 of:za=33 demonstrative:hizi=15 demonstrative:hawa=2 possessive:l=2 subject:zi=1 subject:i=1 subject:ku=1	pl
+upepo	123	sg	14		11 14		11 3	0.55	31		pepo	of:wa=16 subject:u=6 possessive:w=2 subject:ku=2 subject:hu=2 subject:ya=1 subject:wa=1 subject:ki=1	
+divai	123	sg	9			9	9	0.96	14			possessive:y=4 of:ya=4 subject:i=3 quantifier:y=1 subject:ya=1 subject:a=1	sg
+mnyama	122	sg	1	1	1	1	1	0.98	18	same	wanyama	of:wa=8 subject:a=5 quantifier:yey=1 possessive:w=1 subject:na=1 subject:u=1 subject:ku=1	sg
+kifo	122	sg	7		7	7	7	1.0	23			possessive:ch=10 of:cha=8 demonstrative:ni=2 subject:na=1 subject:ha=1 subject:ki=1	sg
+hai	121	sg	2	10	10	2	2	0.98	6	agrees as 1 or 2	uhai	subject:wa=2 quantifier:w=2 subject:a=1 of:cha=1	
+aibu	121	sg	9				9 6	0.84	50			possessive:y=27 of:ya=15 subject:i=3 demonstrative:hiki=1 subject:hu=1 subject:na=1 subject:ha=1 subject:u=1	
+maadui	121	pl	6	6	6	10	10	1.0	109	different	adui	possessive:z=70 possessive:w=11 quantifier:w=10 subject:wa=8 subject:u=3 subject:ma=3 of:wa=3 subject:i=1	
+mioyo	121	sg	4	4	4		4 6	0.86	81		moyo	possessive:y=63 subject:i=6 of:ya=6 quantifier:y=4 subject:na=1 subject:ku=1	
+matunda	120	sg	6	6	6		6 9	0.52	62		tunda	of:ya=29 possessive:y=25 quantifier:y=2 subject:ya=2 subject:ma=1 quantifier:z=1 demonstrative:hii=1 demonstrative:hawa=1	
+mababu	119	pl	2		6	10	10	1.0	91			possessive:z=81 subject:wa=5 subject:i=1 demonstrative:hawa=1 quantifier:w=1 subject:a=1 subject:ha=1	pl
+dada	118	sg	1/2			9/10	10	1.0	9		dada	possessive:z=8 possessive:y=1	
+tamko	118	sg	5			5	5	1.0	96			of:la=92 of:ya=3 demonstrative:hili=1	sg
+nusu	117	sg	9				6 9	0.53	71			of:ya=57 possessive:y=5 subject:wa=4 subject:i=2 subject:na=1 subject:ki=1 subject:u=1	
+mateso	116	sg/pl	6		9		9 6	0.58	40			possessive:y=27 of:ya=7 quantifier:y=4 demonstrative:hizo=1 demonstrative:haya=1	
+malisho	116	sg/pl	6/9		6		9 6	0.85	15		malisho	possessive:y=10 of:ya=3 subject:i=1 subject:ku=1	
+midomo	116	sg/pl	4		4		4 6	0.88	84			possessive:y=57 of:ya=9 subject:hu=9 subject:i=8 subject:ya=1	
+njaa	115	sg	9				9 3 11	0.73	11			subject:ku=4 subject:i=3 possessive:y=2 subject:u=1 subject:ha=1	
+ghadhabu	115	sg	9			9	9	0.91	65			possessive:y=45 of:ya=9 subject:i=7 quantifier:y=2 subject:ku=1 subject:a=1	sg
+kwanza	114	sg					6 2 9 11	0.37	9		kwanza	of:wa=5 of:ya=2 subject:ya=1 subject:wa=1	
+kambi	114	sg	9				9 6	0.86	33			of:ya=23 subject:i=2 possessive:z=2 possessive:y=2 subject:ku=1 quantifier:z=1 subject:hi=1 of:za=1	
+fimbo	114	sg	9				9 6	0.82	46			of:ya=23 possessive:y=10 subject:ku=4 subject:i=3 subject:ha=2 subject:hu=2 quantifier:z=1 subject:ki=1	
+kizazi	113	sg	7	7	7	7	7	1.0	42	same	vizazi	demonstrative:hiki=20 possessive:ch=8 subject:ki=4 of:cha=4 demonstrative:hawa=2 subject:a=2 quantifier:w=1 subject:wa=1	sg
+mbuzi	113	sg/pl		10	10 4 6		2 1 3 9	0.42	6			possessive:w=3 subject:i=1 subject:wa=1 subject:a=1	
+babu	113	pl	2/1				9 6	0.57	28		babu	possessive:y=23 subject:a=3 of:wa=1 possessive:w=1	
+enzi	113	sg	9			7	7	1.0	32			of:cha=18 possessive:y=9 of:ya=4 subject:hu=1	sg
+eneo	111	sg	5			5	5	1.0	31			of:la=15 possessive:l=7 demonstrative:hili=5 subject:li=2 quantifier:l=1 quantifier:w=1	sg
+heshima	111	sg	9				9 6	0.85	20			possessive:y=10 of:ya=3 quantifier:z=2 subject:i=1 of:wa=1 quantifier:w=1 possessive:z=1 demonstrative:hii=1	
+nuru	110	sg	9				9 6	0.75	32			of:ya=17 possessive:y=7 subject:ku=2 subject:i=2 subject:wa=1 subject:u=1 subject:na=1 subject:hu=1	
+kijana	110	sg	1	7	7	1	1	1.0	27	agrees as 1 or 2	vijana	subject:a=13 demonstrative:huyu=4 subject:ha=3 subject:ku=2 possessive:w=2 subject:u=1 of:wa=1 subject:hi=1	
+simba	110	sg/pl	1				1 9	0.85	10			subject:a=5 subject:u=1 subject:ku=1 possessive:w=1 subject:hu=1 subject:wa=1	
+ngome	110	sg/pl	9/10			9/10	10	0.99	29		ngome	possessive:z=13 of:za=5 of:ya=4 possessive:y=2 quantifier:z=2 subject:zi=1 quantifier:y=1 subject:i=1	
+asema	110	sg	18				7 9 6	0.63	16			subject:hi=6 subject:ya=4 demonstrative:hili=2 subject:u=2 demonstrative:haya=1 demonstrative:hawa=1	
+nafaka	109	sg	9			9	9	0.92	11			subject:i=4 of:ya=2 possessive:z=2 of:za=2 quantifier:z=1	sg
+jirani	109	sg	9		5 9		9 6	0.68	92		majirani	possessive:y=88 possessive:z=3 subject:u=1	
+mbao	109	pl	10	6	6	10	10	1.0	31	different	kibao	of:za=25 possessive:z=3 quantifier:z=1 subject:ku=1 subject:wa=1	
+ngozi	108	sg	9/10			9/10	10	1.0	15		ngozi	of:za=11 of:ya=3 possessive:z=1	
+urefu	108	sg	14		11 14		1 3 11	0.35	31			possessive:w=20 of:wa=11	
+kiti	107	sg	7	7	7	7	7	1.0	55	same	viti	possessive:ch=33 of:cha=16 subject:ki=4 subject:wa=1 subject:ku=1	sg
+maagizo	107	pl	6	6	6		9 6	0.58	76		agizo	possessive:y=56 of:ya=11 quantifier:y=5 demonstrative:haya=3 subject:i=1	
+uaminifu	106	sg	14		11 14		11 3 1	0.41	33			possessive:w=26 of:wa=3 quantifier:w=1 demonstrative:haya=1 subject:u=1 of:la=1	
+maarifa	106	sg	6		9		6 9	0.54	23			of:ya=11 possessive:y=6 quantifier:y=2 subject:ya=1 of:na=1 subject:hu=1 quantifier:w=1	
+mchana	104	sg			1 3 18 9		3 11 9 7	0.38	1			subject:u=1	
+mwanaume	104	sg	1	1	1	1	1	0.99	19	same	wanaume	subject:a=10 subject:ku=4 of:wa=3 subject:wa=1 quantifier:yey=1	sg
+chuma	104	sg			7 12 15 17		9 7 1 10 11 5	0.35	2			possessive:z=1 subject:hu=1	
+vyombo	102	pl	8	8	8	8	8	1.0	66	same	chombo	of:vya=23 possessive:vy=22 quantifier:vy=19 demonstrative:hivi=1 of:ya=1	pl
+mamlaka	101	sg	6		9		6 9	0.67	24			possessive:y=11 of:ya=7 subject:a=2 demonstrative:haya=2 quantifier:y=2	
+maombi	101	sg	9		9		9 6	0.72	55			possessive:y=44 of:ya=6 subject:na=1 subject:zi=1 subject:ya=1 subject:hu=1 subject:i=1	
+vichwa	101	sg	8	8	8	8	8	1.0	64	same	kichwa	possessive:vy=40 of:vya=20 demonstrative:hawa=3 of:wa=1	pl
+mikononi	100	sg/pl	18		9		4 7	0.52	77			possessive:mw=48 of:mwa=28 demonstrative:huu=1	
+mtumwa	100	sg	1		1 3 18 9	1	1	0.99	30			possessive:w=15 subject:a=8 of:wa=4 demonstrative:huyu=2 subject:ku=1	sg
+kiongozi	99	sg	1	7	7		1 3	0.76	10		viongozi	of:wa=8 subject:a=1 possessive:w=1	
+magari	99	sg	6	6	6		6 9	0.53	25		gari	possessive:y=12 of:ya=7 quantifier:y=2 subject:a=2 subject:wa=1 subject:ya=1	
+mlango	98	sg	3	3	3		3 11 1	0.38	36		milango	of:wa=34 possessive:w=1 subject:u=1	
+umati	98	sg/pl			11 14		2 3	0.85	7			quantifier:w=4 of:wa=2 subject:wa=1	
+taa	97	sg/pl	9/10			9/10	9	0.98	24			possessive:y=7 possessive:z=6 subject:i=5 of:ya=4 subject:na=1 subject:hu=1	
+ndoto	96	sg	9			9	9	0.93	14			possessive:z=5 possessive:y=5 demonstrative:hii=1 of:za=1 of:ya=1 subject:u=1	sg
+malango	96	pl	6	6	6		6 9	0.81	48		lango	of:ya=20 possessive:y=18 subject:ya=4 demonstrative:haya=3 demonstrative:huu=1 quantifier:y=1 subject:wa=1	
+jambo	95	sg	5			5	5	1.0	44			demonstrative:hili=34 subject:li=5 subject:hi=1 subject:a=1 subject:ku=1 of:la=1 subject:ki=1	sg
+masikio	94	pl	6	6	6		6 9	0.67	61		sikio	possessive:y=45 of:ya=10 subject:ma=2 subject:ya=2 subject:wa=1 subject:ki=1	
+mikate	94	pl	4	4	4		6 4	0.56	8		mkate	of:ya=5 possessive:y=2 subject:ha=1	
+mifupa	93	pl	4	4	4	4	4	0.93	82	same	mfupa	possessive:y=48 of:ya=15 subject:i=10 quantifier:y=4 demonstrative:hii=2 subject:u=1 subject:hi=1 subject:a=1	pl
+ngao	93	sg/pl	9/10				9 6	0.77	32			possessive:y=11 of:ya=7 of:za=7 possessive:w=2 possessive:z=2 subject:na=1 quantifier:z=1 quantifier:w=1	
+majina	92	pl	6	6	6	6	6	0.98	64	same	jina	of:ya=29 possessive:y=17 demonstrative:haya=15 subject:wa=1 quantifier:z=1 subject:ha=1	pl
+vizazi	92	pl	8	8	8	8	8	1.0	29	same	kizazi	possessive:vy=16 of:vya=6 demonstrative:hivi=5 quantifier:vy=2	pl
+upana	92	sg	14		11 14		1 3 11	0.35	22			possessive:w=12 of:wa=10	
+vijana	91	pl	2	8	8	2	2	1.0	38	agrees as 1 or 2	kijana	possessive:w=17 subject:wa=10 of:wa=6 subject:ha=1 quantifier:w=1 subject:ya=1 subject:na=1 demonstrative:hawa=1	
+wingu	90	sg	5		5 9	5	5	1.0	16		mawingu	subject:li=9 of:la=3 subject:ku=1 subject:i=1 possessive:l=1 subject:ki=1	sg
+mali	90	sg	9		9		10 9	0.58	50			possessive:z=24 quantifier:z=7 possessive:y=7 of:ya=7 subject:zi=2 quantifier:y=1 of:za=1 subject:a=1	
+mvinyo	90	sg	3		1 3 18 9		3 1 11	0.53	10			possessive:w=6 of:wa=2 possessive:y=1 of:kwa=1	
+vazi	90	sg	5		5 9	5	5	1.0	40		mavazi	possessive:l=27 of:la=12 subject:li=1	sg
+mashariki	89	sg	18		9		9 11	0.85	8			of:mwa=3 subject:u=2 of:wa=1 subject:hu=1 of:ya=1	
+mavuno	89	sg	6		9		6 9	0.57	36			of:ya=18 possessive:y=12 quantifier:y=3 subject:ya=3	
+uharibifu	89	sg	14		11 14		3 11	0.52	16			of:wa=4 subject:u=4 possessive:w=4 demonstrative:huu=2 subject:ha=1 subject:ku=1	
+ahadi	88	sg	9			9	9	0.94	31			of:ya=13 possessive:y=8 subject:i=3 subject:ha=2 of:za=2 quantifier:z=1 demonstrative:hii=1 subject:ku=1	sg
+ufahamu	88	sg	14		11 14		11 3	0.54	21			possessive:w=10 of:wa=5 subject:u=2 quantifier:w=2 demonstrative:ni=1 subject:ha=1	
+mdomo	87	sg	3		1 3 18 9		11 3 1	0.47	78			possessive:w=57 of:wa=13 subject:u=4 subject:hu=2 subject:i=1 subject:wa=1	
+zawadi	86	sg/pl	9/10			9/10	9 6	0.89	21			possessive:z=6 possessive:y=5 demonstrative:hii=3 of:ya=3 quantifier:z=1 subject:ku=1 subject:hu=1 subject:zi=1	
+mizabibu	85	sg/pl			9	4	4	0.94	14			possessive:y=9 of:ya=2 subject:i=2 of:la=1	pl
+maji	85	sg/pl	6		9		6 9	0.87	6			of:ya=4 demonstrative:haya=1 possessive:y=1	
+kundi	85	sg	5		5 9	5	5	1.0	35		makundi	of:la=15 possessive:l=10 subject:li=5 quantifier:l=3 subject:wa=1 demonstrative:hawa=1	sg
+ua	85	sg	5		5 9		9 3 11	0.59	11		maua	of:wa=4 of:la=3 of:ya=1 possessive:w=1 possessive:z=1 subject:i=1	
+sikukuu	85	sg/pl	9/10				9 6	0.81	31			of:ya=16 possessive:z=8 possessive:y=2 of:za=1 demonstrative:huu=1 of:kwa=1 quantifier:z=1 demonstrative:hii=1	
+mvua	84	sg	9		1 3 18 9	9	9	0.99	12			subject:i=4 subject:ku=3 of:ya=2 subject:ha=1 subject:na=1 possessive:y=1	sg
+tarumbeta	84	sg/pl	9/10			9/10	10	0.99	3			of:za=2 possessive:z=1	
+mafarisayo	83	pl	6	6	6		2 10 8 6 9	0.42	1		farisayo	quantifier:w=1	
+maono	82	sg	6		9		6 9	0.61	19			of:ya=13 subject:ya=2 quantifier:y=1 subject:ha=1 subject:ku=1 possessive:y=1	
+matawi	82	pl	6		6		6 9	0.51	33			possessive:y=23 of:ya=4 subject:i=2 subject:ma=2 subject:ya=1 subject:ku=1	
+nyumbani	81	sg		9	9	9	9	0.94	37	same		possessive:kw=26 possessive:mw=6 of:mwa=3 of:kwa=2	sg
+utajiri	80	sg			11 14		1 3 11	0.39	27			possessive:w=12 of:wa=8 quantifier:w=2 subject:a=2 of:na=1 subject:ku=1 subject:wa=1	
+mwanga	79	sg	3		1 3 18		3 11	0.6	30			of:wa=13 possessive:w=7 subject:u=5 subject:i=3 subject:hu=1 of:kwa=1	
+kitani	79	sg/pl			7		10 9 6 7	0.65	1			of:za=1	
+nyota	78	sg/pl			4 10	9/10	10	1.0	31			of:za=9 quantifier:z=9 subject:zi=4 of:ya=3 of:wa=2 subject:ha=2 subject:ma=1 subject:li=1	
+macho	78	pl	6	6	6		9 6	0.69	34		jicho	possessive:y=32 of:ya=2	
+familia	77	sg/pl	10/9				6 9	0.7	21		familia	possessive:z=6 possessive:y=6 of:ya=6 subject:wa=2 quantifier:w=1	
+mauti	77	sg	9		9		9 6	0.5	8			possessive:y=4 subject:hu=1 subject:wa=1 of:ya=1 demonstrative:hii=1	
+bahari	76	sg	9				9 6	0.9	7			of:ya=6 subject:i=1	
+mgeni	75	sg	1	1	1	1	1	1.0	5	same	wageni	subject:a=2 quantifier:yey=1 possessive:w=1 subject:ku=1	sg
+ushuhuda	75	sg	14		11 14		1 3 11	0.35	21			of:wa=13 possessive:w=8	
+milango	75	pl	4	4	4		4 6	0.8	44		mlango	of:ya=26 possessive:y=12 subject:i=4 quantifier:y=1 subject:wa=1	
+injili	75	sg	9				9 6	0.72	29			of:ya=24 possessive:y=3 demonstrative:hii=2	
+wajumbe	74	pl	2	2	2	2	2	1.0	16	same	mjumbe	subject:wa=6 of:wa=6 possessive:w=3 subject:ha=1	pl
+makabila	74	pl	6	6	6		6 9	0.57	38		kabila	of:ya=19 quantifier:y=9 possessive:y=7 demonstrative:haya=1 quantifier:w=1 subject:wa=1	
+mateka	74	sg			9		11 3 9	0.42	19			of:wa=7 quantifier:w=4 possessive:w=3 of:ya=2 possessive:y=1 subject:ku=1 subject:wa=1	
+meza	73	sg	9		9		9 6	0.9	21			possessive:y=8 of:ya=7 of:za=1 subject:i=1 quantifier:z=1 subject:zi=1 demonstrative:hii=1 possessive:z=1	
+nafsi	72	sg	9				9 6	0.76	59			possessive:y=44 possessive:z=7 quantifier:y=3 subject:u=1 quantifier:w=1 subject:zi=1 subject:i=1 of:za=1	
+hazina	72	sg/pl	9/10				9 6	0.81	33			of:ya=9 possessive:y=8 possessive:z=7 of:za=5 of:wa=1 of:kwa=1 subject:zi=1 quantifier:z=1	
+sifa	71	sg	9			10	10	0.96	31			possessive:z=20 of:za=4 of:ya=3 of:kwa=2 possessive:y=1 demonstrative:hii=1	pl
+silaha	71	sg/pl	9/10			9/10	10	0.99	36			possessive:z=11 possessive:w=9 of:za=8 of:ya=3 possessive:y=2 subject:zi=1 of:wa=1 quantifier:z=1	
+miili	71	sg	4	4	4		4 6	0.86	48		mwili	possessive:y=32 quantifier:y=6 of:ya=4 subject:i=4 subject:na=1 possessive:w=1	
+fahari	70	sg	9		5 9		9 6	0.83	14		mafahari	of:ya=9 possessive:y=3 subject:i=1 possessive:z=1	
+lugha	69	sg/pl	9/10				9 6	0.76	14			possessive:y=6 possessive:z=4 of:ya=2 of:na=1 of:za=1	
+mwanamume	69	sg			1 3 18	1	1	0.98	14			subject:a=6 subject:ku=3 subject:ma=1 subject:na=1 demonstrative:huyu=1 subject:ha=1 subject:wa=1	sg
+shamba	68	sg	5		5 9	5	5	1.0	25		mashamba	possessive:l=15 of:la=6 subject:a=2 demonstrative:hili=1 subject:li=1	sg
+taji	68	sg/pl	9/10				9 6	0.8	21			of:ya=11 possessive:y=4 of:la=2 subject:a=1 subject:i=1 subject:li=1 possessive:z=1	
+jiwe	68	sg	5			5	5	1.0	8			of:la=5 demonstrative:hili=2 subject:li=1	sg
+mfano	67	sg	3	3	3		3 11	0.68	22		mifano	of:wa=13 demonstrative:huu=6 possessive:w=3	
+kila	67	sg			7		9 3 1 11 7	0.34	2			subject:u=1 subject:a=1	
+watumwa	67	pl	2		2	2	2	0.95	16			possessive:w=10 of:wa=3 subject:na=1 quantifier:w=1 subject:wa=1	pl
+pasaka	67	sg	9				9 1 7	0.73	2			demonstrative:hii=2	
+maovu	67	sg	6	6	6		6 9	0.79	38		uovu	possessive:y=17 subject:ya=7 of:ya=4 quantifier:w=4 quantifier:y=3 subject:ha=1 demonstrative:hii=1 subject:u=1	
+shimo	66	sg	5		5 9	5	5	1.0	5		mashimo	of:la=2 demonstrative:hili=1 possessive:l=1 of:kwa=1	sg
+ugonjwa	66	sg	14		11 14		3 11	0.72	21		magonjwa	of:wa=6 possessive:w=6 subject:u=2 subject:i=2 demonstrative:huu=2 subject:ha=1 subject:ku=1 subject:ma=1	
+mapenzi	66	sg			9		9 6	0.57	46			of:ya=27 possessive:y=16 quantifier:y=2 subject:ya=1	
+baraka	65	sg	9			10	10	0.99	21			of:za=7 possessive:z=4 possessive:y=2 of:ya=2 subject:zi=2 demonstrative:hizi=2 quantifier:z=1 demonstrative:hii=1	pl
+hatia	65	sg	9				9 6	0.8	11			possessive:y=5 of:ya=3 of:kwa=1 subject:ha=1 possessive:z=1	
+pesa	65	sg	9				9 6	0.88	13			possessive:y=5 subject:i=2 quantifier:z=2 possessive:z=1 subject:ki=1 quantifier:y=1 subject:wa=1	
+mpumbavu	65	sg	18	1	1		8 11	0.79	6		wapumbavu	subject:hu=5 subject:ku=1	
+kanisa	65	sg	5		5 9	5	5	1.0	10		makanisa	of:la=10	sg
+vyumba	64	pl	8	8	8	8	8	1.0	14	same	chumba	possessive:vy=6 of:vya=6 quantifier:vy=1 subject:hu=1	pl
+mkewe	64	sg	1		1 3 18 9	1	1	0.99	10			subject:a=7 demonstrative:huyu=1 demonstrative:hawa=1 subject:ki=1	sg
+kikombe	64	sg	7	7	7	7	7	1.0	30	same	vikombe	of:cha=16 possessive:ch=6 demonstrative:hiki=5 subject:na=1 subject:ku=1 subject:u=1	sg
+saa	64	sg	9			9	9	1.0	7			demonstrative:hiyo=3 possessive:y=2 demonstrative:hii=2	sg
+mwanzo	63	sg	3		1 3 18		1 3 11	0.36	25			of:wa=22 possessive:w=3	
+chumba	63	sg	7	7	7	7	7	1.0	13	same	vyumba	of:cha=10 possessive:ch=2 of:ya=1	sg
+mwalimu	63	sg	1	1	1	1	1	0.95	9	same	waalimu	possessive:w=5 subject:a=2 subject:ha=1 of:wa=1	sg
+majani	62	sg	6		9	6	6	0.9	18			possessive:y=8 of:ya=3 subject:ma=2 subject:hu=2 subject:ya=1 subject:ku=1 subject:u=1	pl
+harufu	62	sg	9				6 9	0.68	13			of:ya=11 subject:wa=1 possessive:y=1	
+ngamia	62	pl					10 2	0.51	15			possessive:w=7 possessive:z=4 quantifier:w=1 subject:wa=1 subject:a=1 of:wa=1	
+mifugo	62	sg	9		9		9 6 4	0.35	33			possessive:y=18 possessive:w=5 subject:i=3 of:ya=2 quantifier:y=2 subject:wa=1 quantifier:w=1 subject:ku=1	
+mzaliwa	62	sg	3		1 3 18 9		1 11 3	0.39	16			possessive:w=10 of:wa=3 subject:a=1 subject:i=1 subject:zi=1	
+matukio	62	sg/pl	6		6		9 6	0.62	7			of:ya=5 of:cha=2	
+mabawa	61	pl	6	6	6		9 6	0.69	35		bawa	possessive:y=22 of:ya=10 quantifier:w=1 subject:hu=1 subject:na=1	
+udongo	61	sg	14		11 14		3 11	0.52	7			of:wa=3 possessive:w=2 quantifier:w=1 subject:u=1	
+kilio	61	sg	7		7	7	7	1.0	29			possessive:ch=12 of:cha=9 subject:ki=3 of:na=2 subject:ku=1 subject:na=1 subject:u=1	sg
+asali	61	sg	9				9 3	0.88	3			subject:i=1 demonstrative:hii=1 possessive:y=1	
+makosa	61	pl	6	6	6		9 6	0.56	44		kosa	possessive:y=32 quantifier:y=4 of:ya=3 subject:ya=3 quantifier:z=1 subject:ha=1	
+kamba	61	sg/pl				9/10	10	1.0	26			of:za=13 possessive:z=4 subject:zi=4 subject:ha=3 of:ya=1 possessive:y=1	
+nyoka	60	sg	1	9	9		1 9	0.78	6			subject:a=4 possessive:z=1 of:wa=1	
+kelele	60	sg	9				10 9	0.81	22			of:za=11 of:ya=4 subject:i=2 subject:na=1 subject:ku=1 possessive:z=1 subject:hu=1 possessive:y=1	
+kura	60	sg					3 11	0.88	13			subject:u=7 subject:a=1 subject:na=1 of:kwa=1 possessive:y=1 subject:ki=1 subject:ma=1	
+kiburi	60	sg	7		7	7	7	1.0	30			of:cha=16 possessive:ch=5 subject:ki=5 quantifier:w=1 subject:hu=1 subject:wa=1 subject:a=1	sg
+ulimi	60	sg	11	11	11		11 3 1	0.52	42		ndimi	possessive:w=26 of:wa=6 subject:u=3 subject:hu=3 subject:ma=1 subject:ku=1 subject:ya=1 subject:li=1	
+mavumbi	59	sg	9		9		6 9	0.51	17			of:ya=9 possessive:y=3 subject:a=1 quantifier:w=1 subject:ku=1 subject:ya=1 subject:zi=1	
+kaburi	59	sg	5		5 9	5	5	1.0	21		makaburi	possessive:l=12 of:la=8 of:za=1	sg
+ukuta	59	sg	11	11	11		3 11	0.54	12		kuta	of:wa=7 possessive:w=3 subject:u=2	
+ujumbe	59	sg	14		11 14		3 11	0.69	19			of:wa=7 demonstrative:huu=6 possessive:w=4 subject:li=1 subject:u=1	
+nyuso	58	pl	10	4	4	10	10	1.0	35	different	uso	possessive:z=30 subject:a=2 of:za=1 subject:ki=1 subject:na=1	
+huduma	58	sg	9			9	9	0.92	27			of:ya=12 possessive:y=6 demonstrative:hii=5 quantifier:vy=1 quantifier:y=1 subject:hi=1 possessive:z=1	sg
+machukizo	58	pl	6	6	6		6 9	0.75	30		chukizo	possessive:y=11 quantifier:y=7 of:ya=6 demonstrative:haya=4 subject:ya=1 subject:hi=1	
+mbegu	57	sg	9		1 3 18 9	9	9	0.93	20			of:ya=6 possessive:y=5 of:za=2 possessive:z=2 quantifier:z=2 subject:ha=1 subject:a=1 subject:i=1	sg
+mipaka	57	sg	4	4	4		4 6	0.6	31		mpaka	of:ya=15 possessive:y=15 subject:ku=1	
+utawala	57	sg	14		11 14		3 11	0.46	45			of:wa=19 possessive:w=17 quantifier:w=4 subject:i=2 quantifier:y=1 subject:hu=1 subject:u=1	
+mume	56	sg	1		1 3 18		1 3	0.89	29			possessive:w=20 subject:a=5 of:wa=3 subject:wa=1	
+upinde	56	sg	11	11	11		11 3	0.61	26		pinde	possessive:w=12 of:wa=7 subject:u=4 subject:ha=1 subject:zi=1 subject:na=1	
+mambo	56	sg/pl	6		6	6	6	1.0	29			demonstrative:haya=16 quantifier:y=9 of:ya=2 possessive:y=1 demonstrative:ni=1	pl
+kiapo	56	sg	7	7	7	7	7	1.0	10	same	viapo	possessive:ch=5 demonstrative:hiki=2 of:cha=2 of:kwa=1	sg
+laana	56	sg	9			9	9	0.96	23			quantifier:z=7 demonstrative:hizi=4 of:ya=4 subject:zi=2 demonstrative:hii=2 subject:i=2 possessive:y=2	sg
+pepo	56	pl	5		5 9		9 10 11 3 7 1 5	0.28	1		mapepo	demonstrative:hizi=1	
+mitume	56	pl	4	4	4		2 10	0.54	4		mtume	of:wa=2 demonstrative:hizi=1 quantifier:w=1	
+tumbo	55	sg	5			5	5	1.0	30			possessive:l=20 of:la=6 subject:li=3 subject:ya=1	sg
+mawingu	55	pl	6	6	6		9 6	0.52	12		wingu	of:ya=6 possessive:y=2 subject:ku=2 subject:ya=1 subject:hu=1	
+maziwa	55	sg	6		9		6 9	0.84	16			possessive:y=9 of:ya=5 subject:ma=1 subject:wa=1	
+wanadamu	55	pl			2		8 6 9 2 7	0.35	1			subject:ki=1	
+walinzi	55	pl	2		2		2 6	0.84	4			possessive:w=2 subject:wa=1 subject:na=1	
+uwepo	54	sg/pl	2	13	13 11 14 2 8		3 11 2 1	0.31	35			possessive:w=21 of:wa=13 subject:u=1	
+mguu	54	sg	3	3	3		11 3 1	0.58	36		miguu	possessive:w=25 of:wa=4 subject:u=3 subject:ku=2 subject:ha=2	
+pazia	54	sg	5		5 9	5	5	1.0	9		mapazia	of:la=7 subject:li=1 possessive:l=1	sg
+tamaa	54	sg/pl	9/10			9/10	10	0.97	18			of:za=7 possessive:z=5 of:ya=4 subject:i=1 possessive:y=1	
+siri	54	sg/pl	9/10			9/10	9	0.99	10			of:ya=4 of:za=3 subject:i=1 demonstrative:hii=1 demonstrative:huu=1	
+mawazo	53	sg/pl	6		6	6	6	0.92	46			possessive:y=26 of:ya=10 subject:ma=4 subject:ya=3 quantifier:y=1 subject:ki=1 subject:wa=1	pl
+pumzi	52	sg	9				9 6	0.51	28			of:ya=13 possessive:y=7 subject:u=2 subject:ki=2 subject:a=1 subject:wa=1 subject:na=1 subject:i=1	
+kichwani	52	sg	18		7		7 9	0.83	15			possessive:mw=11 possessive:kw=2 of:mwa=2	
+pembe	52	sg/pl	9/10			9/10	9	0.95	6			of:ya=3 subject:i=1 of:za=1 possessive:z=1	
+uzuri	52	sg	14		11 14		11 3 1	0.41	23			possessive:w=17 of:wa=5 subject:u=1	
+udanganyifu	52	sg	14		11 14		11 3	0.53	7			possessive:w=2 of:wa=2 subject:u=1 of:na=1 quantifier:w=1	
+waandishi	52	pl	2	2	2		2 1 3	0.84	3		mwandishi	possessive:w=2 of:wa=1	
+nira	51	sg	9			9	9	0.92	19			possessive:y=9 of:ya=7 subject:i=2 subject:na=1	sg
+nyekundu	51	sg	9	9	9		9 1 5 11 6	0.63	2			of:ya=1 demonstrative:hii=1	
+vitani	51	sg	8	8	8 14 5 7 19		9 1 7 11 3	0.44	1			demonstrative:hii=1	
+idadi	51	sg	9				9 6	0.74	24			of:ya=15 subject:wa=2 subject:i=2 possessive:y=2 subject:u=1 demonstrative:hii=1 subject:hi=1	
+hekaluni	51	sg	18				7 9 11	0.65	2			possessive:mw=1 of:mwa=1	
+mafundisho	51	sg	6		9		6 9	0.59	28			possessive:y=12 of:ya=11 quantifier:y=2 subject:a=1 subject:ya=1 demonstrative:haya=1	
+mipango	51	sg/pl	4		4		4 6	0.87	32			possessive:y=15 of:ya=8 subject:i=2 subject:hu=2 quantifier:y=2 subject:ha=1 subject:zi=1 subject:na=1	
+kisima	50	sg	7	7	7	7	7	1.0	15	same	visima	of:cha=13 demonstrative:hiki=1 possessive:ch=1	sg
+mjane	50	sg	1	1	1	1	1	1.0	5	same	wajane	demonstrative:huyu=3 of:wa=2	sg
+miezi	50	pl	4	4	4		6 4	0.63	3		mwezi	possessive:y=2 of:wa=1	
+wanakondoo	50	pl	2	2	2		2 10 6 8 9	0.54	1		mwanakondoo	possessive:w=1	
+nyara	50	sg	10	9	9	10	10	1.0	7	different		possessive:z=3 of:za=3 subject:wa=1	
+ukiwa	50	sg			11 14		1 9 11 3	0.32	7			of:wa=2 subject:ku=1 quantifier:y=1 subject:ha=1 demonstrative:hii=1 of:na=1	
+shetani	50	sg	1			1	1	0.98	7			subject:a=7	sg
+anga	49	sg/pl	5			5	5	1.0	6			subject:li=2 subject:ku=1 of:la=1 quantifier:l=1 subject:zi=1	sg
+mwana	49	sg	1		1 3 18		1 9	0.87	14			of:wa=6 subject:a=3 possessive:w=2 subject:ha=1 demonstrative:hii=1 subject:hi=1	
+rehema	49	sg/pl	9/10			9/10	9 10	0.71	6			possessive:z=3 possessive:y=1 possessive:kw=1 of:ya=1	
+rafiki	49	sg	1			9	9	0.93	35			possessive:y=17 possessive:z=12 of:wa=3 subject:a=2 demonstrative:huyu=1	sg
+shingo	49	sg/pl	9/10				9 6	0.79	35			possessive:y=20 possessive:z=6 of:ya=4 of:za=3 possessive:l=1 subject:a=1	
+ujana	49	pl	2	13	13 11 14 2 8		2 11	0.84	40			possessive:w=39 subject:u=1	
+mishale	49	pl	4	4	4		4 6	0.89	19		mshale	possessive:y=13 subject:i=3 of:ya=1 subject:hu=1 subject:wa=1	
+falme	49	pl	10	10	10	10	10	1.0	23	same	ufalme	quantifier:z=13 of:za=5 subject:ya=2 demonstrative:hizi=1 quantifier:y=1 subject:ha=1	pl
+mierezi	49	pl	4	4	4	4	4	0.96	11	same	mwerezi	of:ya=6 possessive:y=2 subject:i=2 quantifier:y=1	pl
+faida	48	sg	9				9 6	0.82	8			possessive:y=4 of:ya=2 of:kwa=1 subject:na=1	
+mzabibu	48	sg	3		1 3 18 9		11 3	0.57	10			possessive:w=5 of:wa=2 demonstrative:huu=1 subject:ha=1 subject:u=1	
+mkwe	48	sg	1		1 3 18 9	1	1	0.95	32			possessive:w=20 subject:a=7 of:wa=5	sg
+wageni	48	sg	2	2	2		2 8	0.88	8		mgeni	subject:ku=3 subject:wa=2 of:wa=1 quantifier:w=1 subject:a=1	
+nyakati	47	pl	10	4	4	10	10	1.0	12	different	wakati	quantifier:z=4 of:za=4 demonstrative:hizi=3 possessive:z=1	
+pete	47	sg/pl	9/10			9/10	9	0.93	18			of:za=6 of:ya=6 possessive:y=3 possessive:z=2 subject:hi=1	
+binti	47	sg	9		5 9		9 6	0.88	17		mabinti	possessive:y=7 of:wa=4 possessive:z=2 subject:a=1 subject:ma=1 subject:u=1 of:za=1	
+vijiji	47	pl	8	8	8	8	8	1.0	16	same	kijiji	possessive:vy=13 of:vya=3	pl
+kitu	47	sg	7		7	7	7	0.99	4			subject:ki=1 subject:ha=1 subject:na=1 of:cha=1	sg
+mchanga	47	sg	3		1 3 18 9		1 3 11	0.4	8			of:wa=7 subject:ku=1	
+chukizo	47	sg	15		5 9		7 9 3	0.53	20		machukizo	of:kwa=12 subject:ku=2 of:ya=2 of:la=2 quantifier:vy=1 of:wa=1	
+mtego	47	sg	3	3	3		3 9 1 11	0.41	4		mitego	of:wa=2 of:kwa=1 possessive:w=1	
+askari	47	pl	3		5 9		3 1 11 2	0.33	11		maaskari	of:wa=4 possessive:w=4 subject:wa=1 subject:a=1 quantifier:w=1	
+kike	46	sg/pl	2		7		2 8 11 1	0.56	3			demonstrative:hawa=1 subject:hu=1 of:wa=1	
+uwezo	46	sg	1		11 14		1 3 11	0.34	23			possessive:w=16 of:wa=4 subject:ku=1 quantifier:y=1 quantifier:z=1	
+ndama	46	sg/pl	1				9 6	0.83	9			of:ya=2 of:wa=2 of:kwa=1 demonstrative:huyu=1 subject:a=1 subject:wa=1 possessive:y=1	
+meno	46	pl	6	6	6		9 6	0.67	25		jino	possessive:y=19 of:ya=6	
+meli	46	sg/pl	9/10		9	9/10	9	0.91	5			of:ya=2 of:za=1 quantifier:z=1 subject:i=1	
+kubwa	46	sg	9				9 5	0.87	7			of:ya=3 demonstrative:hii=1 subject:i=1 subject:na=1 of:la=1	
+tangazo	46	sg	5			5	5	1.0	41			of:la=40 demonstrative:ni=1	sg
+wimbo	46	sg	11	11	11		3 11	0.84	18		nyimbo	demonstrative:huu=8 of:wa=6 subject:u=2 subject:zi=1 possessive:w=1	
+ujasiri	46	sg	14		11 14		3 11	0.57	11			quantifier:w=3 possessive:w=3 of:wa=3 of:la=1 demonstrative:huu=1	
+tunda	45	sg	5		5 9	5	5	1.0	25		matunda	of:la=18 possessive:l=6 demonstrative:hili=1	sg
+mazao	45	sg	6		9		9 6	0.53	24			possessive:y=13 of:ya=10 subject:ya=1	
+sherehe	45	sg	9				9 6	0.8	12			of:ya=9 of:za=2 possessive:z=1	
+nywele	45	sg	10	10	10	10	10	1.0	28	same	unywele	possessive:z=17 of:za=6 quantifier:z=2 subject:ma=2 subject:zi=1	pl
+vitu	45	sg/pl	8		8	8	8	1.0	15			possessive:vy=5 of:vya=5 quantifier:vy=2 quantifier:z=1 quantifier:w=1 of:na=1	pl
+magunia	45	sg	6	6	6		6 9	0.7	9		gunia	possessive:y=7 of:ya=1 subject:wa=1	
+farasi	45	sg/pl	2				6 11 9 3	0.28	6			of:ya=1 quantifier:y=1 quantifier:w=1 possessive:w=1 subject:u=1 subject:wa=1	
+manukato	45	sg/pl	6		6		6 9	0.85	6			possessive:y=2 demonstrative:haya=2 quantifier:yey=1 subject:i=1	
+kisasi	45	sg	7		7	7	7	1.0	8			possessive:ch=4 of:cha=2 subject:a=1 of:kwa=1	sg
+akili	45	sg	9				9 10	0.58	26			possessive:z=12 possessive:y=6 of:za=2 of:ya=2 subject:a=2 subject:i=1 subject:ya=1	
+dhiki	45	sg	9				9 6	0.77	10			possessive:y=5 of:ya=3 subject:a=1 subject:na=1	
+makutano	45	sg/pl	9/10		9		6 2 9	0.57	5			of:ya=2 quantifier:w=2 demonstrative:hawa=1	
+mpenzi	45	sg	1		1 3 18 9		1 3 11	0.73	48			possessive:w=41 subject:a=4 subject:ma=1 demonstrative:huyu=1 subject:i=1	
+yahwe	44	sg/pl					9 7	0.83	4			demonstrative:hii=1 subject:hi=1 subject:a=1 of:kwa=1	
+wingi	44	sg	14		11 14		11 3	0.46	32			of:wa=25 subject:wa=2 subject:u=2 possessive:w=1 subject:ku=1 quantifier:w=1	
+huzuni	44	sg	9			9	9	0.96	7			possessive:y=3 of:ya=1 possessive:z=1 subject:na=1 subject:i=1	sg
+efa	44	sg/pl	9/10				9 6	0.87	3			of:ya=2 subject:i=1	
+sikio	44	sg	5		5 9	5	5	1.0	22		masikio	possessive:l=16 of:la=2 subject:na=1 subject:li=1 subject:ha=1 subject:zi=1	sg
+makerubi	44	pl	6	6	6		2 8	0.89	5		kerubi	subject:wa=3 demonstrative:hawa=1 subject:ku=1	
+mkuki	44	sg	3	3	3		1 11 3	0.35	13		mikuki	possessive:w=11 of:wa=2	
+mashahidi	44	pl	6	6	6	2	2	0.98	7	agrees as 1 or 2	shahidi	of:wa=3 possessive:w=3 subject:wa=1	
+mwonekano	43	sg	3		1 3 18		3 11	0.48	26			of:wa=15 possessive:w=6 subject:u=3 subject:ya=1 subject:a=1	
+ukweli	43	sg	14		11 14		3 11 9	0.44	5			subject:ma=1 possessive:w=1 quantifier:w=1 of:wa=1 of:ya=1	
+radi	43	sg/pl	9/10				9 6	0.56	5			of:na=2 of:za=1 subject:u=1 possessive:y=1	
+mbwa	43	sg/pl		10	10 4 6	2	2	1.0	10	agrees as 1 or 2		subject:wa=6 subject:a=2 of:wa=1 possessive:w=1	
+bakuli	43	sg	5		5 9	5	5	1.0	13		mabakuli	possessive:l=8 of:ya=3 possessive:z=1 subject:ku=1	sg
+maskani	43	sg	9		9	9	9	0.98	8			subject:i=2 of:ya=2 possessive:y=2 demonstrative:huu=1 subject:ya=1	sg
+maandiko	43	pl	6	6	6		9 6	0.67	4		andiko	quantifier:y=2 of:na=1 of:ya=1	
+thamani	43	sg	8			8	8	1.0	7			of:vya=3 of:ya=1 subject:i=1 quantifier:vy=1 subject:wa=1	pl
+mita	43	sg/pl			9				0				
+maumivu	42	sg/pl	6		9		6 9	0.53	16			possessive:y=9 of:ya=3 subject:ku=2 subject:ya=1 subject:u=1	
+moshi	42	sg	3		9		11 1 3	0.5	9			of:wa=5 subject:hu=1 subject:ha=1 possessive:w=1 demonstrative:hivi=1	
+mjakazi	42	sg	1	1	1		1 3 11	0.56	37		wajakazi	possessive:w=27 of:wa=5 subject:a=2 subject:ku=1 subject:na=1 subject:ha=1	
+maombolezo	42	sg	6		9		6 9	0.68	4			of:ya=2 possessive:y=1 subject:ya=1	
+habari	42	sg	9				9 10	0.7	11			demonstrative:hizi=2 subject:i=2 possessive:z=2 subject:zi=1 quantifier:z=1 subject:a=1 quantifier:y=1 possessive:y=1	
+peke	42	sg	9				9 6	0.68	29			possessive:y=29	
+mawe	42	sg/pl	6		9	6	6	0.99	5			demonstrative:haya=3 subject:ku=1 subject:na=1	pl
+mabaki	42	sg	6		9		6 9	0.83	35			of:ya=24 subject:ya=3 of:wa=2 quantifier:y=2 subject:wa=2 subject:na=1 quantifier:w=1	
+tauni	42	sg	9				9 3	0.81	8			subject:i=4 subject:wa=1 subject:u=1 subject:a=1 subject:zi=1	
+kivuli	41	sg	7	7	7	7	7	1.0	18	same	vivuli	of:cha=10 possessive:ch=7 subject:ki=1	sg
+kufa	41	sg				9	9	1.0	7			possessive:kw=5 demonstrative:huyu=1 of:ya=1	sg
+maeneo	41	pl	6		6		9 6	0.68	25			possessive:y=23 of:ya=1 quantifier:y=1	
+kitanda	41	sg	7	7	7	7	7	1.0	18	same	vitanda	possessive:ch=14 of:cha=2 subject:na=1 subject:i=1	sg
+vurugu	41	sg	9				9 10	0.57	6			subject:i=2 possessive:z=1 subject:hu=1 of:za=1 subject:ha=1	
+uvumba	41	sg	14		11 14		1 3 11	0.34	5			of:wa=5	
+ubani	41	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+moyoni	41	sg	18		9	7	7	0.95	31			possessive:mw=30 subject:hu=1	sg
+samaki	40	sg/pl	2				2 9 11	0.85	7			of:wa=2 subject:wa=2 possessive:w=1 quantifier:z=1 subject:ku=1	
+kerubi	40	sg	5		5 9		5	0.9	1		makerubi	subject:li=1	
+kanzu	40	sg/pl	9/10				9 6	0.65	7			possessive:y=4 of:ya=2 possessive:z=1	
+jamaa	40	sg/pl	9/10			9/10	10	0.95	21			possessive:z=9 of:za=3 possessive:y=2 of:ya=2 quantifier:z=2 subject:i=1 quantifier:y=1 subject:na=1	
+kipindi	40	sg/pl	7		7	7	7	1.0	12			of:cha=8 demonstrative:hiki=2 possessive:ch=1 subject:a=1	sg
+wivu	40	sg	14		11 14		11 3 1	0.43	15			possessive:w=7 of:wa=3 subject:ha=1 subject:u=1 subject:hu=1 subject:i=1 subject:a=1	
+watawala	40	pl	2	2	2	2	2	0.99	18	same	mtawala	of:wa=11 subject:wa=3 quantifier:w=2 subject:ha=1 possessive:w=1	pl
+miiba	39	sg/pl	4		4	4	4	0.92	4			of:ya=2 subject:i=1 subject:na=1	pl
+kumi	39	sg	9			5	5	0.98	5			of:ya=3 of:la=2	sg
+chachu	39	sg/pl			7 12 15 17 2		9 6	0.59	5			of:ya=4 subject:ku=1	
+chombo	39	sg	7	7	7	7	7	1.0	8	same	vyombo	of:cha=6 subject:ki=2	sg
+maafisa	39	pl	6	6	6	2	2	1.0	22	agrees as 1 or 2	afisa	quantifier:w=7 subject:wa=6 possessive:w=5 of:wa=4	
+mkutano	39	sg			1 3 18 9		2 9 3	0.71	7			subject:wa=2 quantifier:w=2 subject:a=1 possessive:w=1 of:wa=1	
+tumaini	39	sg	5			5	5	1.0	23			possessive:l=17 of:la=2 subject:hu=1 subject:li=1 subject:ha=1 subject:u=1	sg
+uvumilivu	39	sg	14		11 14		3 11	0.51	6			possessive:w=3 quantifier:w=2 of:wa=1	
+mwanakondoo	38	sg	1	1	1		9 3 11 1	0.48	2		wanakondoo	demonstrative:hii=1 of:wa=1	
+shahidi	38	sg	1		5 9		1 3 9	0.55	18		mashahidi	of:wa=7 subject:a=3 subject:ku=2 possessive:w=2 demonstrative:ni=1 demonstrative:hili=1 demonstrative:huu=1 subject:u=1	
+hesabu	38	sg	9				9 6	0.87	13			of:ya=11 subject:i=1 of:za=1	
+ukungu	38	sg	14		11 14		11 3 9	0.49	8			subject:ku=2 subject:ha=2 subject:u=2 subject:a=1 subject:i=1	
+gari	38	sg	5		5 9	5	5	1.0	7		magari	possessive:l=5 subject:li=1 demonstrative:hili=1	sg
+sinagogi	38	sg	5		5 9	5	5	1.0	3		masinagogi	of:la=2 possessive:l=1	sg
+ufufuo	38	sg	14		11 14		3 11 1	0.54	6			of:wa=3 possessive:w=2 demonstrative:huu=1	
+pango	37	sg	5		5 9	5	5	1.0	9		mapango	of:la=9	sg
+msichana	37	sg	1	1	1	1	1	1.0	4	same	wasichana	demonstrative:huyu=3 subject:a=1	sg
+wafungwa	37	sg	2	2	2	2	2	0.97	12	same	mfungwa	of:wa=3 quantifier:w=3 possessive:w=3 quantifier:vy=1 subject:a=1 subject:wa=1	pl
+ukingo	37	sg	14		11 14		1 3 11	0.36	30			of:wa=23 possessive:w=7	
+msaada	37	sg	3		1 3 18 9		1 11 3	0.35	15			possessive:w=11 of:wa=4	
+mwamba	37	sg	3	3	3		3 11	0.54	15		miamba	of:wa=8 possessive:w=5 demonstrative:huu=2	
+huruma	37	sg/pl	9/10				10 6 9	0.41	12			possessive:z=5 possessive:y=3 subject:ya=1 quantifier:w=1 subject:u=1 of:ya=1	
+mjumbe	37	sg	1	1	1	1	1	0.99	18	same	wajumbe	subject:a=6 of:wa=6 possessive:w=5 subject:hu=1	sg
+taabu	36	sg	9			9	9	0.95	9			possessive:y=4 subject:ha=2 of:ya=1 subject:hu=1 subject:i=1	sg
+kinywani	36	sg	18		7	7	7	0.96	30			possessive:mw=28 of:mwa=2	sg
+mitaa	36	pl	4		4		4 6	0.78	21			of:ya=11 possessive:y=7 quantifier:y=2 subject:i=1	
+majivu	35	sg	9		9		9 6 11 10	0.46	3			subject:zi=1 subject:ya=1 of:ya=1	
+kibali	35	sg			7				0				
+makundi	35	pl	6	6	6	6	6	0.97	15	same	kundi	possessive:y=6 quantifier:y=3 of:ya=2 subject:ma=1 demonstrative:haya=1 subject:ya=1 subject:wa=1	pl
+umande	35	sg	14		11 14		11 3 1 9	0.41	5			of:wa=2 subject:i=1 subject:ku=1 subject:ha=1	
+mme	35	sg	1		1 3 18 9	1	1	0.97	23			possessive:w=16 subject:a=5 subject:hu=2	sg
+tumboni	35	sg	18			7	7	0.9	15			of:mwa=11 possessive:mw=4	sg
+kumbukumbu	35	sg	9				5 9	0.65	19			possessive:y=6 possessive:l=4 of:ya=3 subject:i=3 demonstrative:haya=1 subject:li=1 subject:ha=1	
+uweza	35	sg	1		11 14		1 3 11	0.77	18			possessive:w=12 of:wa=5 quantifier:yey=1	
+wajane	35	pl	2	2	2		2 11 8	0.68	6		mjane	subject:ha=2 possessive:w=2 subject:ku=1 quantifier:w=1	
+naivera	35	sg	9				9 6	0.77	5			of:ya=4 subject:a=1	
+mtini	35	sg	3	1	1		3 11	0.5	8		tini	possessive:w=5 subject:i=1 subject:ha=1 demonstrative:huu=1	
+ukuu	35	sg	14		11 14		3 11	0.46	22			possessive:w=14 of:wa=6 subject:u=2	
+magharibi	35	sg			9				0				
+mwanadamu	35	sg			1 3 18		1 9 7 11	0.67	2			subject:hu=1 subject:a=1	
+taifa	35	sg	5		5 9	5	5	1.0	9		mataifa	possessive:l=5 quantifier:w=1 subject:na=1 of:la=1 demonstrative:hili=1	sg
+aina	34	sg	9				9 6	0.66	9			possessive:y=7 of:ya=2	
+shida	34	sg	9				9 6	0.69	9			possessive:z=3 possessive:y=2 quantifier:z=1 of:ya=1 quantifier:y=1 subject:wa=1	
+ushindi	34	sg	14		11 14		1 11 3	0.33	4			possessive:w=3 of:wa=1	
+unabii	34	sg			11 14		3 1 11	0.33	10			of:wa=6 possessive:w=3 demonstrative:hiki=1	
+makanisa	34	pl	6	6	6		9 6	0.69	13		kanisa	of:ya=8 quantifier:y=5	
+ncha	33	sg/pl	9/10				9 6	0.78	28			of:ya=20 of:za=4 possessive:z=2 possessive:y=1 quantifier:y=1	
+makao	33	sg	6		9		9 6	0.66	17			possessive:y=9 of:ya=7 subject:a=1	
+maajabu	33	pl			6		9 6	0.58	4			possessive:y=3 of:ya=1	
+nzige	33	sg					2 9 6 7 5 1	0.47	5			subject:wa=3 subject:a=1 subject:na=1	
+kinara	33	sg	7	7	7	7	7	1.0	6	same	vinara	possessive:ch=3 of:cha=2 subject:ku=1	sg
+kipimo	33	sg	7	7	7	7	7	1.0	7	same	vipimo	of:cha=3 subject:ki=2 subject:hi=1 possessive:ch=1	sg
+kuta	33	pl	10	10	10	10	10	1.0	15	same	ukuta	possessive:z=8 of:za=5 quantifier:z=2	pl
+uasi	33	sg	14		11 14		3 11	0.47	9			possessive:w=4 quantifier:w=3 of:ya=1 of:wa=1	
+kavu	32	sg	9				9 3 11 7 5	0.32	2			subject:wa=1 subject:i=1	
+mdogo	32	sg	1		1 3 18 9	1	1	0.93	13			possessive:w=10 demonstrative:huyu=1 subject:a=1 of:wa=1	sg
+viungo	32	pl	8	8	8	8	8	1.0	7	same	kiungo	possessive:vy=2 quantifier:vy=2 of:vya=2 subject:ku=1	pl
+magoti	32	pl	6	6	6		6 9	0.66	6		goti	possessive:y=4 of:ya=1 subject:ya=1	
+minyororo	32	pl	4		4		4 6	0.82	5			possessive:y=3 subject:a=1 demonstrative:hii=1	
+uchafu	32	sg	14		11 14		3 11	0.55	14			possessive:w=8 of:wa=3 quantifier:w=2 subject:i=1	
+kikosi	32	sg	7		7	7	7	1.0	13			possessive:ch=12 of:kwa=1	sg
+maakida	32	pl	6		6		2 1	0.84	7			of:wa=5 subject:ku=1 possessive:w=1	
+mizizi	32	sg	4	4	4	4	4	0.9	25	same	mzizi	possessive:y=15 of:ya=4 subject:ku=2 subject:i=2 subject:na=1 subject:hi=1	pl
+uchungu	32	sg	14		11 14		3 11 1	0.44	4			of:wa=2 quantifier:w=1 possessive:w=1	
+mawimbi	32	sg/pl	6		6		6 9	0.69	18			possessive:y=8 of:ya=3 quantifier:y=2 subject:ya=2 subject:ma=1 subject:i=1 subject:ku=1	
+vinywa	32	sg	8	8	8	8	8	1.0	20	same	kinywa	possessive:vy=13 of:vya=5 subject:wa=1 subject:hu=1	pl
+wapumbavu	32	pl	2	2	2		8 2 6	0.78	5		mpumbavu	subject:hu=2 subject:ku=1 subject:wa=1 demonstrative:hili=1	
+wema	31	sg	14		11 14		3 11	0.49	11			possessive:w=7 quantifier:w=2 of:wa=2	
+maelekezo	31	sg			9		6 9	0.62	16			of:ya=9 possessive:y=5 demonstrative:haya=1 of:kwa=1	
+jemedari	31	sg					1 3 11	0.36	10			of:wa=10	
+kahaba	31	sg	5		5 9		1 9 7 5 3	0.46	1		makahaba	subject:a=1	
+kikapu	31	sg	7	7	7	7	7	1.0	10	same	vikapu	of:cha=6 possessive:ch=3 demonstrative:hiki=1	sg
+kifuani	31	sg	7		7	7	7	1.0	10			of:cha=3 subject:ki=2 of:mwa=2 possessive:kw=1 of:kwa=1 possessive:mw=1	sg
+jicho	31	sg	5	5	5	5	5	1.0	19	same	macho	possessive:l=13 of:la=5 subject:li=1	sg
+kinubi	30	sg	7	7	7	7	7	0.94	3	same	vinubi	possessive:ch=1 subject:hi=1 subject:wa=1	sg
+upendeleo	30	sg/pl			11 14		9 3 7	0.62	4			of:kwa=3 possessive:w=1	
+kinywaji	30	sg	7	7	7		3 9 11 7 5	0.25	1		vinywaji	subject:i=1	
+maua	30	sg	6	6	6		9 6	0.52	10		ua	possessive:y=5 subject:u=1 subject:ya=1 subject:ku=1 subject:zi=1 of:ya=1	
+jamii	30	sg	9				9 6 7	0.69	18			quantifier:y=10 of:ya=3 quantifier:z=2 subject:ku=1 quantifier:w=1 subject:hi=1	
+tai	30	sg					1 9 11	0.8	3			subject:a=1 subject:hu=1 of:wa=1	
+mtawala	30	sg	1	1	1	1	1	0.93	13	same	watawala	of:wa=8 subject:a=4 quantifier:vy=1	sg
+vinywaji	30	pl	8	8	8				0		kinywaji		
+ushauri	30	sg	14		11 14		11 3	0.6	13			possessive:w=7 of:wa=3 subject:u=2 subject:ha=1	
+udhalimu	30	sg	14		11 14		11 3	0.74	7			of:wa=2 possessive:w=2 subject:hu=1 subject:u=1 quantifier:w=1	
+machozi	30	sg/pl	6		9		9 6	0.62	5			possessive:y=5	
+viumbe	29	sg/pl	8	8	8 14 5 7 19		8 1	0.83	4			quantifier:vy=3 possessive:w=1	
+bibi	29	sg	9				9 6	0.72	9			possessive:y=8 subject:a=1	
+tanuru	29	sg	5			5	5	1.0	9			of:la=7 of:ya=2	sg
+makaburi	29	pl	6	6	6		9 6	0.62	13		kaburi	of:ya=10 possessive:y=3	
+pekee	29	sg	9			9	9	0.95	4			possessive:y=3 demonstrative:ni=1	sg
+wapanda	29	pl			2		2 8 6 10	0.46	2			subject:wa=1 subject:hu=1	
+miguuni	29	pl	18		4	4	4	0.95	6			possessive:mw=5 of:mwa=1	pl
+gadhabu	29	sg	9				9 6	0.86	18			possessive:y=14 subject:i=2 of:ya=1 subject:ya=1	
+mapambo	29	sg/pl	6		6		9 6	0.65	12			of:ya=7 possessive:y=3 quantifier:y=2	
+matoleo	29	sg	6		9	6	6	0.94	7			possessive:y=2 quantifier:y=2 of:ya=1 demonstrative:haya=1 subject:ya=1	pl
+miji	29	pl	4	4	4		4 6	0.66	13		mji	of:ya=6 quantifier:y=5 possessive:y=2	
+mapepo	29	pl	6	6	6		9 6 10 2	0.43	1		pepo	quantifier:y=1	
+mengine	29	sg/pl			9				0				
+mwanafunzi	29	sg	1	1	1		1 3 11 9	0.3	2		wanafunzi	possessive:w=1 of:wa=1	
+sura	28	sg/pl	9/10				9 6	0.55	10			possessive:y=5 of:ya=4 demonstrative:hili=1	
+safina	28	sg	9				9 5 3 11 7	0.57	2			of:ya=1 subject:i=1	
+mapigo	28	pl	6	6	6	6	6	0.98	6	same	pigo	possessive:y=3 demonstrative:haya=2 of:ya=1	pl
+paja	28	sg	5			5	5	1.0	17			of:la=11 possessive:l=6	sg
+zabibu	28	sg/pl	9/10			9/10	10	0.94	7			possessive:z=2 subject:ya=1 of:za=1 subject:wa=1 subject:u=1 of:ya=1	
+pigo	28	sg	5		5 9	5	5	1.0	5		mapigo	subject:li=3 subject:i=1 possessive:l=1	sg
+pande	28	pl	10	10	10	10	10	1.0	9	same	upande	possessive:z=5 of:za=3 demonstrative:hizo=1	pl
+miisho	28	pl	4	4	4		6 4	0.69	17		mwisho	of:ya=12 quantifier:y=3 possessive:y=1 subject:ya=1	
+ndimi	28	sg	10	10	10	10	10	1.0	21	same	ulimi	possessive:z=15 of:za=2 subject:zi=2 subject:ha=1 subject:hu=1	pl
+vikalio	28	pl	8		8	8	8	1.0	5			of:vya=3 possessive:vy=2	pl
+kimo	28	sg	7		7	7	7	1.0	11			possessive:ch=8 of:cha=3	sg
+kimbilio	28	sg	5		7	5	5	1.0	16			possessive:l=14 subject:li=1 of:la=1	sg
+wafalme	28	pl	2	2	2	2	2	0.9	4	same	mfalme	subject:wa=2 subject:hu=1 possessive:w=1	pl
+nyavu	28	pl	6	4	4		10 9 6	0.7	1		wavu	possessive:z=1	
+majimbo	28	pl	6	6	6		9 6	0.78	10		jimbo	quantifier:y=8 of:ya=2	
+adhabu	27	sg	9			9	9	0.93	14			possessive:y=6 of:ya=3 of:kwa=2 subject:ha=1 possessive:z=1 demonstrative:hii=1	sg
+kifuniko	27	sg	7		7	7	7	1.0	7			of:cha=4 possessive:ch=3	sg
+joto	27	sg	5			5	5	0.99	8			of:la=2 of:ya=1 demonstrative:hii=1 subject:hu=1 possessive:l=1 subject:wa=1 subject:ki=1	sg
+maksai	27	sg			9		2 11 9 3 1	0.38	3			subject:wa=2 possessive:w=1	
+nyingi	27	sg	9	9	9				0				
+mlimani	27	sg			1 3 18 9				0				
+usalama	27	sg	14		11 14		11 3 1	0.33	5			possessive:w=3 of:wa=1 demonstrative:hivi=1	
+mioyoni	27	sg/pl	18		9		7 4	0.53	8		mioyoni	possessive:mw=8	
+wazazi	27	pl	2		2		2 11	0.85	14			possessive:w=12 subject:ku=1 subject:ya=1	
+mda	27	sg			1 3 18 9		1 3 11 9	0.3	2			possessive:w=1 of:wa=1	
+usingizi	26	sg	14		11 14		11 3	0.71	7			possessive:w=2 subject:u=2 subject:a=1 subject:ha=1 subject:hu=1	
+paa	26	sg/pl	1				9 6 11 2	0.66	5			of:wa=2 possessive:y=1 of:la=1 of:ya=1	
+vipande	26	pl	8	8	8	8	8	1.0	4	same	kipande	possessive:vy=3 of:vya=1	pl
+uzito	26	sg	14		11 14		3 11	0.52	8			of:wa=4 subject:u=2 quantifier:w=1 subject:na=1	
+kilima	26	sg	7		7	7	7	1.0	6			of:cha=4 of:ya=2	sg
+taarifa	26	sg	9				9 10	0.86	8			possessive:y=1 of:ya=1 subject:ha=1 demonstrative:hizi=1 subject:ku=1 subject:a=1 possessive:z=1 of:za=1	
+bidhaa	26	sg/pl	9/10				10 9 6	0.61	14			possessive:z=6 possessive:y=4 subject:u=1 of:ya=1 subject:wa=1 of:za=1	
+nyasi	26	sg	9	9	9		10 11 5 7 9	0.3	2			subject:zi=1 quantifier:z=1	
+agizo	26	sg	5		5 9	5	5	1.0	18		maagizo	of:la=12 possessive:l=2 subject:a=2 subject:li=1 demonstrative:hili=1	sg
+kitandani	26	sg	18		7		9 7	0.61	11			possessive:mw=7 possessive:kw=3 subject:ya=1	
+kina	26	sg	7	7	7	7	7	1.0	8	same	vina	of:cha=4 subject:ki=2 subject:ya=1 possessive:w=1	sg
+hatua	26	pl				10	10	1.0	19			possessive:z=12 of:za=2 of:ya=1 quantifier:z=1 subject:zi=1 subject:ha=1 subject:hu=1	pl
+mvuke	26	sg			1 3 18 9		9 2	0.81	14			demonstrative:ni=9 demonstrative:huu=3 quantifier:y=1 demonstrative:hii=1	
+mjini	26	sg			1 3 18 9		7 9 11 1 3	0.39	1			of:mwa=1	
+alama	25	sg	9				9 6	0.73	4			of:ya=3 subject:ha=1	
+miliki	25	sg	9		9	4	4	0.91	12			possessive:y=5 of:ya=3 subject:i=2 possessive:z=2	pl
+milimani	25	sg/pl			4		1 9 10 2 7 5 4 3	0.32	1			subject:a=1	
+uadilifu	25	sg	14		11 14		11 3 1	0.63	11			possessive:w=6 of:wa=3 subject:u=1 subject:hu=1	
+utumwa	25	sg/pl	2	13	13 11 14 2 8		1 2 3 11	0.25	4			of:wa=2 possessive:w=2	
+gongo	25	sg	5			5	5	1.0	17			possessive:l=12 of:la=4 subject:li=1	sg
+kidole	25	sg	7	7	7	7	7	1.0	22	same	vidole	possessive:ch=17 of:cha=2 subject:ki=2 subject:a=1	sg
+magonjwa	25	pl	6	6	6		9 6	0.76	8		ugonjwa	possessive:y=4 quantifier:y=3 quantifier:z=1	
+mapazia	25	pl	6	6	6		9 6	0.66	8		pazia	of:ya=6 quantifier:y=2	
+muhuri	25	sg	3	3	3		9 1 11 3	0.35	4		mihuri	of:wa=2 possessive:w=1 possessive:z=1	
+safu	25	sg/pl	9/10				9 6 10	0.5	2			of:ya=1 possessive:z=1	
+masikani	25	sg	9		9		9 6	0.7	6			of:ya=5 subject:a=1	
+wengi	25	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+magurudumu	25	pl	6	6	6	6	6	0.96	6	same	gurudumu	possessive:y=2 of:ya=1 subject:na=1 subject:ma=1 subject:wa=1	pl
+dhoruba	25	sg	9				9 3 7 11 5	0.3	2			subject:i=2	
+masinagogi	25	pl	6	6	6		9 6	0.64	5		sinagogi	possessive:y=4 quantifier:y=1	
+kiumbe	24	sg	7		7		7	0.94	2			of:cha=1 subject:ya=1	
+hemani	24	sg	18				7 9	0.73	5			possessive:mw=4 possessive:kw=1	
+baridi	24	sg	9				9 5 3 11 7	0.57	2			of:ya=1 subject:i=1	
+thawabu	24	sg	9			9	9	0.92	11			possessive:y=9 demonstrative:hiyo=1 of:ya=1	sg
+mwingine	24	sg			1 3 18				0				
+fremu	24	sg/pl	9/10			9/10	10	1.0	4			of:za=2 subject:zi=1 possessive:z=1	
+kuchonga	24	sg/pl	9/10				9 10 6	0.47	4			of:za=1 of:ya=1 quantifier:z=1 subject:ku=1	
+tawi	24	sg	5			5	5	1.0	7			of:la=5 possessive:l=1 subject:ya=1	sg
+wafu	24	sg/pl			2		8 9 7 5 6 11 1	0.25	1			subject:na=1	
+kifudifudi	24	sg/pl	7	7	7				0				
+misingi	24	pl	4	4	4	4	4	0.9	24	same	msingi	of:ya=15 subject:i=4 possessive:y=2 subject:wa=1 subject:ku=1 quantifier:y=1	pl
+mifano	24	pl	4	4	4		6 4	0.65	7		mfano	of:ya=2 demonstrative:hiyo=1 possessive:y=1 demonstrative:hii=1 possessive:kw=1 demonstrative:haya=1	
+majivuno	24	sg	6		9		9 6	0.68	7			possessive:y=6 quantifier:y=1	
+pwani	23	sg/pl	9/10			9/10	9	0.96	7			subject:i=2 of:ya=2 demonstrative:hawa=1 subject:ku=1 of:za=1	
+mahema	23	pl	6	6	6		9 6	0.68	10		hema	possessive:y=6 of:ya=3 quantifier:y=1	
+kipande	23	sg	7	7	7	7	7	1.0	10	same	vipande	of:cha=8 possessive:ch=1 subject:i=1	sg
+ombi	23	sg	5			5	5	1.0	13			possessive:l=12 demonstrative:hili=1	sg
+mawindo	23	sg	9		9		9 6 11	0.73	2			possessive:y=2	
+hila	23	sg	9				10 9	0.59	4			possessive:z=2 possessive:y=1 of:za=1	
+mahitaji	23	sg	6	6	6		9 6	0.7	10		hitaji	possessive:y=8 quantifier:y=1 of:ya=1	
+kifalme	23	sg			7		9 10 7 5 6	0.65	2			of:ya=1 of:za=1	
+moja	23	sg			9		8 11 9 1 3 7	0.41	1			of:vya=1	
+mshita	23	pl	10	10	10 4 6				0				
+vitako	23	pl	8		8		8	1.0	2			of:vya=2	
+sufu	23	sg	9				9 6	0.65	4			of:ya=2 possessive:y=2	
+aridhi	23	sg	9				9 6	0.71	3			possessive:y=2 of:ya=1	
+sumu	23	sg	9				9 6	0.61	4			of:ya=4	
+gombo	23	sg	5				5	0.98	2			demonstrative:hili=1 of:la=1	
+bustani	23	sg/pl	9/10				9 6	0.6	6			of:ya=4 possessive:y=1 quantifier:y=1	
+mitende	23	pl	4	4	4		4 6 10	0.46	1		mtende	possessive:y=1	
+ghala	23	sg/pl	9/10				10 5	0.84	12			possessive:l=3 possessive:z=3 of:ya=2 of:za=1 quantifier:z=1 possessive:y=1 subject:u=1	
+ulimwenguni	23	sg			11 14				0				
+mwanzi	23	sg			1 3 18		1 3 11 9	0.26	1			of:wa=1	
+ushuru	23	sg/pl	1		11 14		1 7 2 3 9 11 10	0.34	2			quantifier:w=1 demonstrative:huyu=1	
+faraja	23	sg	9				9 6	0.83	11			possessive:y=6 subject:ku=1 of:ya=1 subject:hu=1 demonstrative:hii=1 quantifier:y=1	
+mashua	23	sg			9				0				
+pendo	23	sg	5			5	5	1.0	4			possessive:l=3 of:la=1	sg
+dhamiri	23	sg	9				9 10	0.83	5			possessive:z=3 possessive:y=2	
+pua	22	sg	9				9 10	0.84	18			possessive:z=10 possessive:y=7 of:ya=1	
+ushahidi	22	sg/pl	14		11 14		3 11	0.7	6			of:wa=2 demonstrative:huu=2 subject:u=1 possessive:w=1	
+kosa	22	sg	5		5 9	5	5	1.0	9		makosa	possessive:l=7 of:la=1 demonstrative:hili=1	sg
+mlinzi	22	sg/pl	1	10	10 4 6		1 2 3 9	0.63	4			of:wa=2 subject:a=1 possessive:w=1	
+viatu	22	pl	8	8	8	8	8	1.0	6	same	kiatu	possessive:vy=5 of:vya=1	pl
+vumbi	22	sg	5			5	5	0.99	4			possessive:l=1 of:la=1 of:za=1 of:ya=1	sg
+ushirika	22	sg/pl			11 14		1 2 3 11	0.27	7			of:wa=6 possessive:w=1	
+mzigo	22	sg	3	3	3		3 11 1	0.63	9		mizigo	possessive:w=4 of:wa=3 subject:i=1 of:kwa=1	
+sahani	22	sg	9				10 9	0.67	3			possessive:z=3	
+utumishi	22	sg	14		11 14		3 11	0.58	20			of:wa=9 possessive:w=7 quantifier:w=2 demonstrative:huu=2	
+kitambaa	22	sg			7				0				
+zaka	22	sg	9				9 6	0.83	8			of:ya=4 quantifier:y=1 quantifier:z=1 of:za=1 possessive:z=1	
+mafahari	22	pl	6	6	6				0		fahari		
+miamba	22	pl	4	4	4		4 6	0.52	3		mwamba	of:ya=3	
+mkoa	22	sg/pl	1		1 3 18 9		1 2 3 11	0.27	14			of:wa=10 possessive:w=4	
+asili	22	sg	9				9 6	0.85	3			possessive:y=2 possessive:z=1	
+upumbavu	22	sg	14		11 14		1 11 3	0.33	6			possessive:w=6	
+uwanja	22	sg	14		11 14		1 3 11	0.36	14			of:wa=14	
+tetemeko	22	sg	5		5 9		5 11 9	0.83	3		matetemeko	subject:li=1 subject:wa=1 subject:ku=1	
+wakulima	22	pl	2	2	2		10 2 9 6 8	0.33	1		mkulima	subject:a=1	
+matumaini	22	sg	6		9		9 6	0.52	10			possessive:y=4 of:ya=2 subject:ya=1 subject:u=1 subject:ha=1 subject:a=1	
+chemchemi	21	sg/pl	9/10		7 12 15 17	9/10	9	0.93	13			of:ya=6 of:za=4 quantifier:z=1 subject:ku=1 subject:na=1	
+chemichemi	21	sg/pl	9/10		7 12 15 17 2	9/10	10	0.97	16			of:za=8 of:ya=3 quantifier:z=2 subject:i=1 possessive:y=1 demonstrative:hawa=1	
+kuzaliwa	21	sg/pl				9/10	9	0.94	5			possessive:kw=3 quantifier:w=1 subject:ku=1	
+wazao	21	sg	14		11 14		11 3 1 2	0.39	17			possessive:w=14 subject:wa=2 of:wa=1	
+vipimo	21	pl	8	8	8	8	8	1.0	5	same	kipimo	subject:ku=2 of:vya=2 possessive:vy=1	pl
+nyimbo	21	pl	10	4	4	10	10	1.0	8	different	wimbo	possessive:z=4 of:za=2 subject:na=1 quantifier:z=1	
+mdomoni	21	sg	18		1 3 18 9	7	7	0.96	14			possessive:mw=12 of:mwa=1 subject:ku=1	sg
+panga	21	pl	10	10	10	10	10	0.99	11	same	upanga	possessive:z=7 subject:li=2 possessive:l=2	pl
+mabwana	21	pl	2	6	6	10	10	0.98	7	different	bwana	possessive:z=3 possessive:w=2 of:wa=1 subject:wa=1	
+jeraha	21	sg	5		5 9	5	5	1.0	7		majeraha	possessive:l=4 of:ya=1 possessive:z=1 of:la=1	sg
+mashamba	21	pl	6	6	6		6 9	0.5	7		shamba	possessive:y=5 of:ya=1 subject:ki=1	
+wavu	21	sg	14	11	11		1 3 11	0.34	7		nyavu	possessive:w=6 of:wa=1	
+kilemba	21	sg	7	7	7	7	7	1.0	5	same	vilemba	of:cha=4 possessive:ch=1	sg
+kwato	21	sg/pl	9/10			9/10	10	1.0	7			of:za=4 possessive:z=2 subject:ha=1	
+maiti	21	sg/pl	9/10		9	9/10	10 9	0.85	12			possessive:z=3 of:ya=3 subject:zi=2 of:za=2 subject:i=1 subject:ku=1	
+nyayo	21	pl	10		4 10	10	10	1.0	17			of:za=8 possessive:z=8 subject:na=1	pl
+mitaani	21	pl	18	4	4		7 4	0.8	4		mtaani	possessive:mw=2 of:mwa=2	
+bidii	21	sg	9			9	9	0.99	8			of:ya=3 subject:i=2 subject:ku=1 of:kwa=1 demonstrative:hii=1	sg
+mwokozi	21	sg	3		1 3 18		1 11 3	0.35	12			possessive:w=9 of:wa=3	
+uchi	20	sg	14		11 14		11 3	0.48	18			possessive:w=9 of:wa=5 quantifier:w=2 subject:u=1 subject:wa=1	
+machoni	20	sg/pl			6				0				
+safari	20	sg/pl	9/10			9/10	9	0.97	11			possessive:y=5 possessive:z=2 of:ya=2 of:za=1 demonstrative:hizi=1	
+takatifu	20	sg	9				9 6 5 11	0.64	2			of:ya=2	
+vinubi	20	pl	8	8	8		8	1.0	2		kinubi	possessive:vy=2	
+ukombozi	20	sg	14		11 14		3 11	0.6	9			possessive:w=3 of:wa=3 subject:ku=1 subject:u=1 demonstrative:huu=1	
+theluji	20	sg	9				5 9 7 11 1 6	0.34	2			subject:na=1 of:ya=1	
+madhabahuni	20	sg			9	9	9	0.99	4			possessive:kw=2 of:ya=1 of:mwa=1	sg
+vifungo	20	pl	8		8	8	8	1.0	7			possessive:vy=6 of:vya=1	pl
+utakaso	20	sg	14		11 14		1 3 11	0.34	5			possessive:w=3 of:wa=2	
+kanuni	20	sg/pl	9/10			9/10	10 9	0.72	12			possessive:z=4 of:ya=4 of:za=3 demonstrative:hii=1	
+mtume	20	sg	3	3	3		1 3 11	0.35	6		mitume	of:wa=6	
+msingi	20	sg	3	3	3		1 3 11	0.33	4		misingi	of:wa=4	
+jimbo	20	sg	5		5 9	5	5	1.0	3		majimbo	of:la=3	sg
+mtumbwi	20	sg			1 3 18 9				0				
+mmea	19	sg	3		1 3 18 9		3 11	0.46	3			of:wa=2 subject:u=1	
+gharika	19	sg	9				9 11 3 6 5	0.62	3			of:ya=1 subject:wa=1 subject:i=1	
+madirisha	19	pl	6	6	6		6 9	0.68	4		dirisha	of:ya=2 subject:ku=1 subject:ya=1	
+mwitu	19	sg/pl			4 6 1 3 18		1 2 11 3	0.32	4			of:wa=3 subject:hu=1	
+hakuna	19	sg					1 9 7	0.71	6			subject:ku=3 subject:a=2 subject:wa=1	
+mwishoni	19	sg	18		1 3 18		7 9	0.78	11			of:mwa=11	
+masuria	19	pl	2	6	6		2 1	0.87	5		suria	possessive:w=3 of:wa=2	
+gunia	19	sg	5		5 9	5	5	1.0	11		magunia	possessive:l=9 of:la=1 quantifier:w=1	sg
+masalia	19	sg	9		9		6 9	0.83	17			of:ya=9 possessive:y=3 subject:wa=2 quantifier:w=1 of:wa=1 possessive:w=1	
+shauku	19	sg	9			9	9	0.91	4			possessive:y=2 of:ya=1 subject:i=1	sg
+mwizi	19	sg	1	1	1		1 9	0.83	3		wezi	subject:a=3	
+vikombe	19	pl	8	8	8	8	8	1.0	4	same	kikombe	possessive:vy=2 of:vya=2	pl
+joho	19	sg	5			5	5	1.0	7			possessive:l=5 of:ya=2	sg
+birika	19	sg/pl	5			5	5	1.0	5			of:la=2 subject:ma=1 possessive:l=1 quantifier:vy=1	sg
+kali	19	sg	9			9	9	0.93	5			subject:i=2 of:ya=2 subject:ku=1	sg
+dhihaka	19	sg	9				9 10 11 6 1	0.71	3			subject:ha=1 possessive:y=1 of:za=1	
+mikuki	19	sg	4	4	4		4 6	0.54	2		mkuki	possessive:y=2	
+unyenyekevu	19	sg	14		11 14		3 11 9 1	0.42	3			of:wa=1 quantifier:w=1 possessive:w=1	
+msalaba	19	sg	3		1 3 18 9		1 3 11	0.35	10			possessive:w=5 of:wa=5	
+ubatizo	19	sg	14		11 14		1 3 11	0.36	10			of:wa=10	
+karama	19	sg/pl	9/10				9 6	0.72	5			of:ya=4 of:za=1	
+nia	18	sg	9				9 6	0.67	12			of:ya=5 possessive:y=3 quantifier:y=2 of:za=1 quantifier:w=1	
+mabega	18	sg	6	6	6		9 6	0.68	10		bega	possessive:y=9 of:ya=1	
+ugomvi	18	sg			11 14		7 8 1 11 5	0.31	3			subject:ku=1 subject:na=1 subject:hu=1	
+chungu	18	sg	7		7 12 15 17	7	7	1.0	6			of:cha=3 subject:i=1 subject:ki=1 subject:ku=1	sg
+vilima	18	sg/pl	8	8	8 14 5 7 19		9 6	0.53	2			of:ya=2	
+tafsiri	18	sg	9			9	9	0.97	8			possessive:y=5 demonstrative:hii=2 of:za=1	sg
+vikapu	18	pl	8	8	8				0		kikapu		
+barafu	18	sg	9				7 5 9 3	0.48	3			subject:na=2 subject:i=1	
+wanajeshi	18	sg/pl	2		11 14	2	2	0.9	6			quantifier:w=2 demonstrative:hawa=2 of:wa=1 subject:ku=1	pl
+mbili	18	sg/pl	9/10		1 3 18 9		10 9 7 6 8	0.49	2			subject:ku=1 of:za=1	
+kiu	18	sg	9				9 6	0.68	4			possessive:y=4	
+malipo	18	sg	6		9		6 9	0.88	11			of:ya=5 possessive:y=3 subject:ku=1 demonstrative:haya=1 subject:ya=1	
+mwerezi	18	sg	3	3	3				0		mierezi		
+waume	18	pl	2		2	10	10	0.95	3			possessive:z=2 possessive:w=1	pl
+viapo	18	pl	8	8	8	8	8	1.0	11	same	kiapo	possessive:vy=8 quantifier:vy=1 subject:ha=1 of:vya=1	pl
+uhuru	18	sg	14		11 14		1 3 11 9	0.3	2			of:wa=1 possessive:w=1	
+hamu	18	sg	9				9 6	0.63	8			possessive:y=3 possessive:z=1 subject:wa=1 subject:hu=1 subject:u=1 subject:ku=1	
+makuu	18	pl			6				0				
+ukumbi	18	sg	14		11 14		1 3 11	0.31	3			of:wa=3	
+wengine	18	sg	14		11 14		3 11 9	0.44	4			quantifier:w=1 subject:ma=1 subject:wa=1 of:wa=1	
+mapito	18	sg/pl	6		6		9 6	0.67	13			possessive:y=12 of:ya=1	
+mshale	17	sg	3	3	3		11 3	0.7	4		mishale	of:wa=2 subject:ma=1 subject:u=1	
+mtungi	17	sg	3	3	3		1 11 3	0.35	9		mitungi	possessive:w=7 of:wa=2	
+nadhiri	17	sg/pl	9/10				10 9 6	0.52	6			possessive:z=3 possessive:y=2 quantifier:w=1	
+umbo	17	sg	5		11 14	5	5	1.0	4			possessive:l=2 of:la=2	sg
+rundo	17	sg	5			5	5	1.0	6			demonstrative:hili=4 demonstrative:ni=1 of:la=1	sg
+afisa	17	sg	1		5 9		1 3 11	0.33	4		maafisa	of:wa=2 possessive:w=2	
+wazee	17	pl	2		2	2	2	0.98	11			possessive:w=4 of:wa=4 quantifier:w=2 subject:wa=1	pl
+miujiza	17	sg/pl			4		4 6 9 10 11 1 2 3	0.34	1			possessive:y=1	
+desturi	17	sg/pl	9/10				9 10 6	0.73	6			of:ya=3 of:za=2 possessive:z=1	
+fungu	17	sg	5		5 9	5	5	1.0	6		mafungu	of:la=3 possessive:l=3	sg
+hiari	17	sg/pl	9/10				10 9 6	0.53	3			quantifier:z=1 of:za=1 of:ya=1	
+makazi	17	sg/pl	6		9		9 6	0.69	9			possessive:y=5 of:ya=2 quantifier:y=1 subject:ku=1	
+mgao	17	sg	3		1 3 18 9		11 3 1	0.57	7			of:wa=3 possessive:w=2 demonstrative:huu=1 subject:hu=1	
+mizeituni	17	sg/pl			4				0				
+mizigo	17	sg	4	4	4		4 6	0.52	2		mzigo	possessive:y=1 of:ya=1	
+mithali	17	sg/pl	9/10		9	9/10	10	0.95	6			of:za=3 demonstrative:hii=2 demonstrative:hizi=1	
+haja	17	sg	9				9 6	0.75	7			possessive:y=4 subject:ha=1 subject:ku=1 of:ya=1	
+mpango	17	sg	3		1 3 18 9		3 11	0.83	8			possessive:w=3 demonstrative:huu=2 subject:a=1 of:wa=1 subject:u=1	
+waovu	17	sg			11 14		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+chupa	17	sg	9		7 12 15 17		6 9	0.63	14			of:ya=9 subject:ma=2 subject:i=2 possessive:y=1	
+mengi	17	sg			9		9 11 1 5 7 6	0.33	2			of:ya=1 subject:hu=1	
+tini	17	pl	4	10	10		10 9 6	0.62	2		mtini	possessive:z=1 subject:u=1	
+matope	17	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+kuomba	17	sg/pl				9/10	9	1.0	7			possessive:kw=7	
+ujuzi	16	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+bikira	16	sg					1 9 3	0.76	4			of:wa=2 subject:ku=1 subject:a=1	
+shingoni	16	sg	18			7	7	0.95	10			possessive:mw=9 of:mwa=1	sg
+ujira	16	sg	14		11 14		1 11 3	0.34	13			possessive:w=12 of:wa=1	
+viuno	16	pl	8		8	8	8	1.0	10			possessive:vy=7 of:vya=3	pl
+mshipi	16	sg	3		1 3 18 9		3 11	0.49	8			of:wa=6 subject:u=1 possessive:w=1	
+mzuri	16	sg/pl			1 3 18 9		1 3 11 7 9 10	0.28	2			subject:u=1 demonstrative:huyu=1	
+wasimamizi	16	pl	2	2	2	2	2	0.99	8	same	msimamizi	of:wa=6 quantifier:w=1 subject:wa=1	pl
+mto	16	sg	3	3	3		1 3 11 9	0.26	1		mito	of:wa=1	
+nchini	16	sg				9	9	1.0	8			possessive:kw=6 possessive:mw=2	sg
+wadogo	16	sg			11 14		9 3 11 1	0.44	4			possessive:w=2 possessive:z=1 subject:wa=1	
+majeraha	16	pl	6	6	6		6 9	0.84	6		jeraha	possessive:y=5 demonstrative:haya=1	
+bikra	16	sg	5		5 9		1 3 11 9	0.3	2		mabikra	of:wa=2	
+vifaa	16	sg/pl	8		8	8	8	1.0	7			possessive:vy=6 of:vya=1	pl
+tundu	16	sg	5			5	5	1.0	5			of:la=3 possessive:l=1 subject:i=1	sg
+pindo	16	sg/pl	5			5	5	1.0	12			of:la=9 possessive:z=2 of:za=1	sg
+ukuhani	16	sg			11 14		11 9 3 1 2	0.28	2			subject:wa=1 of:wa=1	
+matumbo	16	sg	6		9		6 9	0.79	5			possessive:y=4 subject:ma=1	
+wakfu	16	sg			11 14		9 7 3 8	0.69	4			possessive:kw=1 subject:ku=1 of:kwa=1 demonstrative:hivi=1	
+mzoga	16	sg	3		1 3 18 9		3 11	0.48	5			of:wa=3 possessive:w=1 subject:u=1	
+usilale	16	sg			11 14		6 9	0.61	7			of:na=7	
+makisai	16	sg			9				0				
+kupuria	16	sg				7	7	0.99	4			of:cha=2 of:na=1 of:ya=1	sg
+majemedari	16	pl	6		6	2	2	0.98	6			of:wa=4 subject:wa=1 possessive:w=1	pl
+mgawo	16	sg	3		1 3 18 9		3 11	0.51	11			of:wa=4 subject:u=4 possessive:w=3	
+chuki	16	sg	9		7 12 15 17		9 6	0.86	4			possessive:y=2 subject:hu=1 subject:i=1	
+kuishi	16	sg	15	15	15				0		ishi		
+mbweha	16	pl	10	10	10 4 6		2 6 10 9 8	0.5	1			of:wa=1	
+busara	16	sg	9				9 1 7	0.65	4			subject:i=1 subject:hu=1 subject:a=1 possessive:y=1	
+ujinga	16	sg	14		11 14		1 11 3 9	0.3	2			possessive:w=2	
+vidole	16	pl	8	8	8	8	8	1.0	10	same	kidole	possessive:vy=8 subject:ki=1 of:vya=1	pl
+zamu	16	sg/pl	9/10			9/10	10 9	0.83	8			possessive:z=5 of:ya=2 subject:i=1	
+kuomboleza	16	sg					9 11 1	0.85	2			possessive:kw=2	
+mchungaji	16	sg	1	1	1		11 7 2 8 5	0.25	2		wachungaji	demonstrative:hawa=2	
+uzinzi	16	sg/pl			11 14		2 1 11 3	0.27	6			possessive:w=6	
+kijiji	16	sg	7	7	7		7	1.0	2		vijiji	of:cha=2	
+msamaha	16	sg	1		1 3 18 9		1 3 11	0.36	10			of:wa=10	
+magavana	16	pl	6	6	6		10 6 8 9	0.43	1		gavana	subject:ma=1	
+wanafiki	16	pl			2				0				
+fundisho	16	sg	5			5	5	1.0	8			of:la=3 possessive:l=3 demonstrative:hii=1 demonstrative:hili=1	sg
+mimea	15	sg	9		9		4 9 6	0.66	4			of:ya=2 quantifier:y=1 subject:i=1	
+majira	15	sg/pl	6		9	6	6	0.98	5			demonstrative:haya=2 possessive:y=2 of:ya=1	pl
+mumewe	15	sg			1 3 18				0				
+kilele	15	sg	7		7	7	7	1.0	12			of:cha=10 possessive:ch=2	sg
+bega	15	sg	5		5 9	5	5	1.0	4		mabega	possessive:l=4	sg
+suria	15	sg	1		5 9	1	1	0.96	17		masuria	possessive:w=7 of:wa=6 subject:a=4	sg
+saba	15	sg/pl	9/10			9/10	9	0.91	4			subject:i=3 subject:zi=1	
+milki	15	sg	4		9		9 4 6	0.62	5			possessive:y=2 of:ya=1 possessive:z=1 quantifier:z=1	
+walikuwa	15	sg/pl			2		9 2 1 10 3 7 5	0.25	2			subject:a=1 quantifier:w=1	
+kesi	15	sg	9				9 6	0.65	6			possessive:y=6	
+waamuzi	15	pl	2	2	2	2	2	0.96	4	same	mwamuzi	of:wa=2 subject:wa=1 quantifier:w=1	pl
+makomamanga	15	pl	6	6	6		8 9 2 6 10	0.43	1		komamanga	subject:ku=1	
+viunzi	15	pl	8	8	8	8	8	1.0	6	same	kiunzi	of:vya=3 quantifier:vy=1 subject:ku=1 possessive:vy=1	pl
+sufuria	15	sg	5		5 9		9 5 11 1 3 7	0.41	1		masufuria	of:ya=1	
+ndevu	15	sg	9			10	10	1.0	11			possessive:z=9 subject:zi=2	pl
+nyongeza	15	sg	9	9	9		9 6	0.82	5			of:ya=4 of:kwa=1	
+mababa	15	pl	2	6	6	10	10	1.0	4	different	baba	possessive:z=4	
+mavumbini	15	sg			9				0				
+wilaya	15	sg/pl	19		11 14		9 6	0.67	10			of:ya=6 possessive:z=1 quantifier:y=1 subject:a=1 possessive:y=1	
+ukahaba	15	pl	13	13	13		2 10 1 11 3	0.78	2		kikahaba	possessive:w=2	
+makapi	15	sg			9				0				
+andiko	15	sg	5		5 9	5	5	0.96	3		maandiko	demonstrative:hili=3	sg
+uponyaji	15	sg/pl	14		11 14		3 11	0.46	4			of:wa=2 possessive:w=1 subject:u=1	
+utii	15	sg	14		11 14		3 9	0.68	8			of:kwa=3 of:wa=3 quantifier:w=1 possessive:w=1	
+uzio	15	sg			11 14		3 11 9 7	0.38	1			subject:u=1	
+udhaifu	15	sg/pl			11 14		2 1 11 3	0.25	3			possessive:w=3	
+masadukayo	15	pl			6				0				
+vyakula	14	sg	8	8	8	8	8	1.0	9	same	chakula	possessive:vy=3 quantifier:vy=3 of:vya=2 subject:na=1	pl
+utakatifu	14	sg	14		11 14		1 3 11 9	0.3	2			of:wa=1 possessive:w=1	
+mapema	14	sg			9				0				
+maangamizi	14	sg	9		9		9 6 5 11	0.69	2			possessive:y=1 of:ya=1	
+malalamiko	14	sg/pl			9		9 6	0.66	8			possessive:y=6 of:ya=2	
+uchawi	14	sg/pl	2	13	13 11 14 2 8		2 1 11 3	0.26	5			possessive:w=5	
+majipu	14	sg/pl	6		6		6 9	0.72	5			of:ya=2 possessive:y=2 subject:ya=1	
+mabakuli	14	pl	6	6	6		9 6 10	0.46	1		bakuli	possessive:y=1	
+mikufu	14	sg/pl			4		4 6 9 5 10 11 2 1	0.32	1			of:ya=1	
+misumari	14	pl			4		4 6	0.68	8			of:ya=4 quantifier:y=3 possessive:y=1	
+vitambaa	14	pl			8		8 2	0.86	1			quantifier:vy=1	
+kiuno	14	pl	7	7	7	7	7	1.0	8	same		possessive:ch=6 of:cha=2	sg
+makaa	14	sg/pl	6		6	6	6	0.91	4			subject:ya=2 of:ya=1 possessive:y=1	pl
+hedhi	14	sg	9				9 6 11	0.73	2			possessive:y=2	
+vibanda	14	pl	8	8	8				0		kibanda		
+uelewa	14	sg	14		11 14		3 11	0.46	3			possessive:w=2 subject:u=1	
+shoka	14	sg	5			5	5	0.99	3			possessive:l=1 subject:ki=1 subject:li=1	sg
+mikoa	14	pl	4		4	4	4	0.98	6			quantifier:y=2 of:ya=2 demonstrative:hiyo=1 demonstrative:hii=1	pl
+majirani	14	pl	6	6	6	10	10	1.0	9	different	jirani	possessive:z=9	
+pinde	14	sg	10	10	10	10	10	1.0	6	same	upinde	possessive:z=3 subject:zi=1 quantifier:w=1 subject:wa=1	pl
+mwonaji	14	sg	1	1	1		1 9	0.87	6		waonaji	of:wa=3 subject:a=2 demonstrative:hapa=1	
+bawa	14	sg	5		5 9	5	5	1.0	5		mabawa	of:la=4 subject:li=1	sg
+malkia	14	sg			9		1 3	0.8	6			of:wa=5 subject:a=1	
+wafanyakazi	14	sg	2	2	2		2 10 6 9 8	0.49	1		mfanyakazi	of:wa=1	
+nahodha	14	sg	1		5 9	1	1	0.93	4		manahodha	subject:a=3 possessive:w=1	sg
+njama	14	sg	9				9 3 11	0.86	3			subject:i=1 of:ya=1 demonstrative:hii=1	
+marafiki	14	sg/pl	2		6	9/10	10	0.99	6			possessive:z=4 subject:hu=1 of:wa=1	
+matatizo	14	sg/pl	6		9		9 6	0.63	4			possessive:y=2 quantifier:y=2	
+ziwa	14	sg	5			5	5	1.0	7			of:la=7	sg
+uasherati	14	sg/pl	14		11 14		3 11 1 2	0.45	4			possessive:w=3 subject:i=1	
+mfungwa	14	sg	1	1	1		1 3 11 9	0.3	2		wafungwa	possessive:w=1 of:wa=1	
+uzi	13	sg/pl			11 14		1 2 3 11	0.24	3			of:wa=3	
+umri	13	sg			11 14		1 11 3 9	0.3	2			possessive:w=2	
+mpya	13	sg			1 3 18 9		9 5 11 1 3 7	0.42	1			of:ya=1	
+uhakika	13	sg	14		11 14		1 3 11	0.33	4			of:wa=4	
+maofisa	13	pl	6		6	2	2	1.0	7			of:wa=3 subject:wa=2 possessive:w=1 quantifier:w=1	pl
+mkia	13	sg	1		1 3 18 9		1 11 3	0.32	3			possessive:w=3	
+wachawi	13	pl	2		2		2 6	0.74	4			subject:wa=3 subject:ku=1	
+vyura	13	pl	2		8		2 6	0.79	3			subject:wa=3	
+mkanda	13	sg	3		1 3 18 9		3 11 1	0.54	5			of:wa=3 possessive:w=1 demonstrative:huu=1	
+kuja	13	sg					9 7	0.88	5			of:kwa=4 possessive:kw=1	
+mmiliki	13	sg/pl	1	10	10 4 6	1	1	0.95	9	agrees as 1 or 2		possessive:w=3 subject:a=3 of:wa=2 subject:ha=1	
+ulikuwa	13	sg/pl	13	13	13 11 14 2 8		3 11 9 10 7 5	0.32	1			subject:u=1	
+viduara	13	pl	8		8	8	8	0.99	3			of:vya=1 possessive:vy=1 of:za=1	pl
+ukumbusho	13	sg	14		11 14		1 3 11 9	0.3	2			possessive:w=1 of:wa=1	
+upatanisho	13	sg/pl	13	13	13 11 14 2 8				0				
+upako	13	sg			11 14		9 11 1 3	0.39	2			possessive:w=1 of:ya=1	
+maandishi	13	sg			9		7 9 3 11 5	0.44	2			of:kwa=1 subject:ya=1	
+mwenzi	13	sg	3		1 3 18		3 11 9 1	0.27	4			of:wa=1 subject:ha=1 subject:a=1 subject:u=1	
+pumziko	13	sg	18				5 7	0.9	3			subject:na=1 possessive:mw=1 possessive:l=1	
+waliosalia	13	sg			11 14		11 1 9 3 5 7	0.29	1			subject:ha=1	
+mundu	13	sg	3		1 3 18		1 11 3	0.33	4			possessive:w=4	
+mabaya	13	sg			9				0				
+mfuko	13	sg	1		1 3 18 9		1 3 11	0.34	6			possessive:w=4 of:wa=2	
+wapiganaji	13	sg/pl			11 14		2 11	0.84	7			possessive:w=3 quantifier:w=3 subject:wa=1	
+mapigano	13	sg	6		9		6 8 7	0.69	4			subject:ya=3 subject:ku=1	
+mfereji	13	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+ukarimu	13	sg	14		11 14		3 11 1	0.51	2			demonstrative:huu=1 of:wa=1	
+ikulu	13	sg	9				9 6	0.61	7			of:ya=4 possessive:y=3	
+chumvi	13	sg	9		7 12 15 17		9 6 5 11	0.64	2			of:ya=2	
+kuugua	13	sg				9	9	1.0	9			possessive:kw=6 subject:ku=1 subject:u=1 of:kwa=1	sg
+upuuzi	13	sg	14		11 14		3 11	0.48	5			of:wa=3 subject:u=1 possessive:w=1	
+mtaa	13	sg/pl			1 3 18 9		1 2 3 11 9 10 6	0.18	1			of:wa=1	
+mawinguni	13	sg/pl			6		6 8 9 10 7 11	0.37	1			subject:ya=1	
+ufunuo	13	sg	14		11 14		3 1 11	0.59	9			of:wa=8 of:kwa=1	
+tabia	13	sg/pl	9/10				9 6	0.8	6			possessive:y=3 possessive:z=1 of:za=1 quantifier:y=1	
+vilindi	12	sg/pl	8	8	8 14 5 7 19	8	8	1.0	6	same		of:vya=3 quantifier:z=1 subject:hu=1 quantifier:vy=1	pl
+mlangoni	12	sg	18		1 3 18 9		7 9	0.69	5			of:mwa=5	
+kiume	12	sg			7		9 1 3 7 5	0.36	2			subject:a=1 quantifier:w=1	
+mika	12	sg			9				0				
+mashimo	12	pl	6	6	6		9 6	0.53	3		shimo	of:ya=3	
+washirika	12	pl	2		2		2 1	0.88	8			possessive:w=8	
+mwenzake	12	sg			1 3 18				0				
+kando	12	sg	9			9	9	0.98	7			of:ya=4 subject:i=2 possessive:y=1	sg
+langoni	12	sg	18				7 9	0.78	8			of:mwa=8	
+mwanangu	12	sg			1 3 18				0				
+mimba	12	sg			9				0				
+ulinzi	12	sg	14		11 14		3 11	0.48	5			possessive:w=3 subject:u=1 of:wa=1	
+makali	12	sg	9		9		9 6	0.58	10			of:ya=10	
+manemane	12	sg			9				0				
+mvi	12	sg	9		1 3 18 9	10	10	0.98	5			possessive:z=3 of:za=1 subject:hu=1	pl
+mema	12	sg	9		9		9 6	0.66	3			of:ya=3	
+kichaka	12	sg			7		7	0.93	1			possessive:ch=1	
+nyuani	12	sg/pl	18		4 10		9 7	0.48	3			possessive:mw=3	
+ibada	12	sg					5 9	0.54	6			demonstrative:hili=3 of:ya=2 possessive:y=1	
+bendera	12	sg	9				9 6	0.67	4			possessive:y=3 of:ya=1	
+mapato	12	sg	9		9		9 6	0.69	3			of:ya=2 possessive:y=1	
+mauaji	12	sg/pl			9		9 6 5 8	0.54	2			subject:na=1 of:ya=1	
+upindo	12	sg/pl			11 14		1 2 3 11	0.25	4			of:wa=3 possessive:w=1	
+komamanga	12	sg	5		5 9				0		makomamanga		
+kiunzi	12	sg	7	7	7		7	0.92	1		viunzi	of:cha=1	
+mstari	12	sg			1 3 18 9		1 3 11 9	0.31	2			of:wa=1 subject:ku=1	
+hua	12	sg/pl	2				2 1 11 3	0.25	4			possessive:w=3 of:wa=1	
+unajisi	12	sg/pl	14		11 14		2 11 1 3	0.27	8			possessive:w=4 of:wa=3 of:ya=1	
+ingilio	12	sg	5			5	5	1.0	12			of:la=12	sg
+paji	12	sg	5			5	5	1.0	5			possessive:l=5	sg
+nyingine	12	sg	9	9	9				0				
+malimbuko	12	sg			9		9 6 5 11	0.64	2			of:ya=2	
+magofu	12	sg/pl			9				0				
+majukumu	12	sg	9		9		9 6	0.66	4			possessive:y=2 of:ya=1 quantifier:y=1	
+wana	12	sg/pl			11 14		1 2 3 11	0.25	4			of:wa=3 possessive:w=1	
+waliokuwa	12	sg/pl	2		11 14		2 8 6 11 3 9	0.45	3			quantifier:w=1 subject:wa=1 subject:ku=1	
+mzizi	12	sg	3	3	3		3 11	0.57	6		mizizi	of:wa=4 subject:u=1 subject:i=1	
+masikioni	12	pl	18		6	9	9	0.99	10			possessive:mw=5 of:mwa=3 demonstrative:huu=1 possessive:kw=1	sg
+fadhila	12	sg	9				9 6	0.71	3			possessive:y=2 of:ya=1	
+wenzake	12	pl			2 8 11 14		10 2 9 6 8	0.31	1			subject:a=1	
+ubatili	12	sg	14		11 14		1 3 11 9	0.3	2			possessive:w=1 of:wa=1	
+kifua	12	sg	7		7	7	7	1.0	8			possessive:ch=5 of:cha=3	sg
+upole	12	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+makofi	12	sg/pl			9				0				
+utumwani	12	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+pambano	12	sg	9				9 11 5 3 7	0.41	3			subject:zi=1 subject:i=1 subject:ku=1	
+mafanikio	12	sg	9		9		9 6	0.67	7			possessive:y=4 of:ya=2 subject:ku=1	
+sala	12	sg	9				9 6	0.84	5			of:ya=2 of:za=1 possessive:y=1 possessive:z=1	
+matusi	12	sg/pl			9		9 6	0.55	2			of:ya=1 possessive:y=1	
+gurudumu	12	sg	5		5 9		11 1 3 9 5 7	0.32	1		magurudumu	subject:ha=1	
+ujio	12	sg	14		11 14		1 3 11	0.35	8			of:wa=5 possessive:w=3	
+wajakazi	11	pl	2	2	2	2	2	0.97	5	same	mjakazi	possessive:w=3 subject:wa=1 subject:ha=1	pl
+kifungoni	11	sg			7				0				
+hali	11	sg	9				9 6	0.65	4			of:ya=2 possessive:y=2	
+ukali	11	sg	14		11 14		3 11	0.49	8			of:wa=6 possessive:w=1 subject:u=1	
+mwali	11	sg	3		1 3 18		1 11 3	0.49	8			of:wa=7 subject:hu=1	
+uweponi	11	pl	18	13	13 11 14 2 8	9	9	0.95	11	different		possessive:mw=6 of:mwa=5	
+mkubwa	11	sg			1 3 18 9				0				
+mtende	11	sg	3	3	3		1 3 11 9	0.26	1		mitende	of:wa=1	
+ngurumo	11	sg/pl	9/10			9/10	10 9	0.61	7			of:za=3 of:ya=2 subject:ku=1 demonstrative:hizi=1	
+mbiu	11	sg	5		1 3 18 9		5 11	0.87	2			subject:i=1 subject:li=1	
+jino	11	sg	5	5	5		5 9	0.9	1		meno	of:la=1	
+ini	11	sg	5				5	1.0	2			possessive:l=2	
+mazuri	11	sg			9		7 1 5 3 11 9	0.19	1			subject:ku=1	
+mwingilio	11	sg	3		1 3 18		1 3 11	0.36	10			of:wa=10	
+wazi	11	sg			11 14				0				
+pembeni	11	sg	18				7 9	0.54	2			of:mwa=2	
+majaribu	11	sg	6	6	6		9 6	0.54	2		jaribu	possessive:y=2	
+warithi	11	sg	2	2	2		2 1	0.87	5		mrithi	possessive:w=4 of:wa=1	
+mshahara	11	sg	3		1 3 18 9		3 11	0.49	8			possessive:w=4 of:wa=3 subject:u=1	
+viriba	11	pl	8		8		8	1.0	2			demonstrative:hivi=1 of:vya=1	
+mbawa	11	pl	10	10	10 4 6	10	10	1.0	8	same		possessive:z=6 of:za=2	pl
+fedheha	11	sg	9				9 6	0.83	4			possessive:y=2 subject:ku=1 of:za=1	
+ala	11	sg	9				9 6	0.73	3			possessive:y=3	
+mezani	11	sg			9	9	9	1.0	5			possessive:kw=4 of:mwa=1	sg
+mafundi	11	pl	6	6	6		2 10 8 6 9	0.42	1		fundi	quantifier:w=1	
+nyumbu	11	sg/pl	9/10	9	9		2 1 11 3	0.23	2			possessive:w=2	
+amevaa	11	sg	5		5 9				0		wamevaa		
+msimamizi	11	sg	1	1	1		1 3 11	0.31	3		wasimamizi	of:wa=2 possessive:w=1	
+muziki	11	sg	8		1 3 18	8	8	0.92	3			of:vya=2 of:wa=1	pl
+wezi	11	pl	2	2	2		2 6 10	0.75	2		mwizi	of:wa=1 subject:wa=1	
+uhamisho	11	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+uhamishoni	11	sg			11 14				0				
+kulia	11	sg				9	9	1.0	7			possessive:kw=6 of:kwa=1	sg
+mifereji	11	pl			4		4 6	0.56	3			possessive:y=2 of:ya=1	
+umasikini	11	sg	14		11 14		11 3	0.71	4			possessive:w=2 subject:hu=1 subject:u=1	
+magugu	11	pl			6		9 6 10	0.44	1			of:ya=1	
+viti	11	pl	8	8	8	8	8	1.0	3	same	kiti	possessive:vy=3	pl
+tendo	11	sg	5		5 9	5	5	0.96	3		matendo	demonstrative:hili=3	sg
+wito	11	sg	14		11 14		1 3 11	0.33	4			of:wa=2 possessive:w=2	
+wazinzi	11	pl			2		2 10 7 6 9 8	0.45	2			demonstrative:hiki=1 of:wa=1	
+tawa	11	sg/pl	5			5	5	1.0	5			of:la=3 possessive:l=2	sg
+kibinadamu	11	sg			7				0				
+walimu	11	pl			2				0				
+uzee	10	sg/pl			11 14		2 1 11 3	0.25	3			possessive:w=3	
+govi	10	sg/pl	5				5 10	0.78	4			of:la=2 possessive:z=1 of:za=1	
+kigeni	10	sg			7				0				
+mihimili	10	pl	4	4	4		4 6 10	0.46	1		muhimili	possessive:y=1	
+kawaida	10	sg	9				9 6 5 11	0.69	2			possessive:y=1 of:ya=1	
+migongo	10	sg	9		9		4 6 9	0.46	4			possessive:y=3 of:ya=1	
+ubavuni	10	sg/pl	13	13	13 11 14 2 8		7 9	0.51	7			possessive:mw=5 of:mwa=2	
+mabegani	10	sg/pl	18		6		9 7 8	0.59	4			possessive:mw=2 subject:i=1 of:vya=1	
+kifungo	10	sg	7		7	7	7	1.0	5			possessive:ch=2 of:cha=2 demonstrative:hiki=1	sg
+kidari	10	sg	7		7		7	0.99	2			subject:ki=1 of:cha=1	
+mbichi	10	sg			1 3 18 9		9 5 11 1 3 7	0.42	1			of:ya=1	
+usoni	10	pl	18	13	13 11 14 2 8	9	9	0.97	4	different		possessive:mw=2 possessive:kw=1 of:mwa=1	
+mjomba	10	sg	1		1 3 18 9		1 3	0.79	9			possessive:w=6 of:wa=2 subject:a=1	
+kulala	10	sg/pl					9 1 6 10 2	0.65	4			of:na=1 subject:ku=1 possessive:kw=1 subject:a=1	
+masikini	10	sg			9		1 9 7 5 3	0.45	1			subject:a=1	
+merikebu	10	sg/pl	9/10		9	9/10	10 9	0.85	3			of:za=2 subject:i=1	
+mwaminifu	10	sg/pl			1 3 18		9 10 11 1 2 3 8 5	0.49	1			possessive:kw=1	
+mwanzoni	10	sg	18		1 3 18		7 9	0.69	5			of:mwa=5	
+kucheza	10	sg/pl					9 3 11 7 10	0.73	2			possessive:kw=1 subject:i=1	
+kidogo	10	sg			7				0				
+kizingiti	10	sg	7	7	7	7	7	1.0	8	same	vizingiti	of:cha=6 possessive:ch=2	sg
+shauri	10	sg	5				5	1.0	2			of:la=1 possessive:l=1	
+usafi	10	sg	14		11 14		3 11 1	0.46	7			of:wa=4 possessive:w=2 quantifier:w=1	
+makalio	10	sg/pl			6				0				
+vinara	10	pl	8	8	8				0		kinara		
+dua	10	sg	9			10	10	1.0	6			possessive:z=4 of:za=2	pl
+kikubwa	10	sg			7		7 1	0.69	2			demonstrative:hapa=1 of:cha=1	
+maaskari	10	pl	6	6	6		2 3 10 1 11	0.71	3		askari	possessive:w=2 quantifier:l=1	
+kusudi	10	sg	5			5	5	1.0	6			of:la=2 possessive:l=2 demonstrative:hili=1 subject:ku=1	sg
+matakwa	10	sg	6		9		9 6	0.64	7			possessive:y=5 of:ya=2	
+madhara	10	sg	6		9		6 9	0.86	3			of:ya=1 subject:ya=1 demonstrative:haya=1	
+mlio	10	sg	1		1 3 18 9		1 3 11	0.36	9			of:wa=8 possessive:w=1	
+mitego	10	pl	4	4	4		4 6	0.75	6		mtego	of:ya=4 subject:zi=1 subject:i=1	
+ukandamizaji	10	sg	14		11 14		11 1 3 9	0.41	3			of:wa=2 subject:ha=1	
+wajinga	10	sg/pl			2		8 1 2 11 9 10 6	0.41	2			subject:hu=2	
+marashi	10	sg/pl	6		9		9 6	0.55	3			of:ya=2 possessive:y=1	
+kisiwa	10	sg/pl	7		7		7	0.99	2			of:cha=2	
+machinjio	10	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+mahakimu	10	pl			6		6 9 10 2	0.41	1			of:na=1	
+mbatizaji	10	sg			1 3 18 9				0				
+utauwa	10	sg			11 14		3 11 9 5 7	0.27	1			quantifier:w=1	
+ubavu	9	sg	14		11 14		1 3 11	0.33	4			of:wa=2 possessive:w=2	
+mfupa	9	sg	3	3	3		1 11 3	0.32	3		mifupa	possessive:w=2 of:wa=1	
+uadui	9	sg			11 14				0				
+vilele	9	sg/pl	8		8	8	8	1.0	8			of:vya=7 of:ya=1	pl
+dirisha	9	sg	5		5 9		5 9	0.9	1		madirisha	of:la=1	
+kiangazi	9	sg			7				0				
+usemi	9	sg	14		11 14		3 11	0.48	5			possessive:w=2 of:wa=2 subject:u=1	
+mrithi	9	sg	1	1	1		1 3 11 9	0.26	1		warithi	of:wa=1	
+mizoga	9	sg	9		9	4	4	0.98	8			possessive:y=4 of:ya=2 subject:i=2	pl
+dari	9	sg	9			5	5	0.98	4			possessive:y=2 of:la=1 possessive:l=1	sg
+malangoni	9	sg/pl	18		6	9/10	9	0.9	3			of:mwa=1 possessive:mw=1 of:ya=1	
+juma	9	pl	5		5 9				0		majuma		
+wachache	9	sg/pl			11 14		9 7 3 5 10 11 1	0.3	1			of:kwa=1	
+matumizi	9	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+chumbani	9	sg			7 12 15 17		9 11 1 3 5	0.52	1			possessive:kw=1	
+ugumu	9	sg	14		11 14		1 11 3	0.47	6			of:wa=4 subject:hu=1 possessive:w=1	
+keki	9	sg/pl	9/10				9 10 6	0.51	2			of:ya=1 of:za=1	
+mavi	9	sg	9		9		9 6	0.64	5			possessive:y=4 of:ya=1	
+mgongo	9	sg			1 3 18 9		1 3 11	0.34	6			possessive:w=4 of:wa=2	
+fundi	9	sg	5		5 9		1 9	0.72	2		mafundi	subject:a=2	
+koti	9	sg	5				5	1.0	2			of:la=1 possessive:l=1	
+usawa	9	sg			11 14				0				
+shahawa	9	sg	9				7 5 3 9 11	0.36	2			subject:i=1 subject:na=1	
+chetezo	9	sg	7	7	7		7	1.0	2		vyetezo	possessive:ch=2	
+kikwazo	9	sg			7		9 7 3 5	0.32	1			of:kwa=1	
+mizani	9	pl			4		4 10 6	0.47	2			of:ya=1 of:za=1	
+ukutani	9	sg			11 14		7 9 11 1 3	0.39	1			of:mwa=1	
+maamuzi	9	sg	9		9		9 6 5 11	0.69	2			of:ya=1 possessive:y=1	
+mtatoa	9	sg/pl			1 3 18 9				0				
+ukimbizi	9	sg			11 14				0				
+ukoma	9	sg	14		11 14		3 11	0.48	5			possessive:w=3 of:wa=1 subject:u=1	
+mmewe	9	sg			1 3 18 9				0				
+mkokoteni	9	sg	3	3	3		11 3 9 7	0.38	1		mikokoteni	subject:u=1	
+mapanga	9	pl	6	6	6		9 6	0.54	2		upanga	possessive:y=2	
+mwenendo	9	sg	1		1 3 18		1 11 3	0.45	5			possessive:w=4 subject:hu=1	
+mnara	9	sg	3		1 3 18 9		3 11 9 1	0.44	3			of:wa=2 subject:i=1	
+hitaji	9	sg	5		5 9		5	1.0	2		mahitaji	possessive:l=1 of:la=1	
+makahaba	9	pl	6	6	6		2 6 8 10	0.44	1		kahaba	subject:wa=1	
+vingi	9	sg	8	8	8 14 5 7 19				0				
+waendesha	9	pl			2		2 10 8 6 9	0.41	1			quantifier:w=1	
+waongo	9	sg/pl			11 14				0				
+ubaya	9	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+mabua	9	sg			9				0				
+kiungo	9	sg	7	7	7		7	0.93	1		viungo	possessive:ch=1	
+wavuvi	9	pl			2		2 6 10	0.52	4			of:wa=2 subject:ma=1 subject:wa=1	
+vitanda	9	pl	8	8	8	8	8	1.0	8	same	kitanda	possessive:vy=5 of:vya=3	pl
+matiti	9	pl	6		6		6 9	0.69	6			possessive:y=4 of:ya=1 subject:ya=1	
+hati	9	sg	9			9	9	0.98	5			of:ya=3 demonstrative:hizi=1 of:za=1	sg
+visiwa	9	pl			8		9 10 8 6	0.62	2			subject:i=1 subject:ha=1	
+uumbaji	9	sg	14		11 14		3 11 1	0.44	4			of:wa=2 possessive:w=1 quantifier:w=1	
+mafarakano	9	sg			9				0				
+mbigiri	9	sg			1 3 18 9		5	0.9	1			subject:li=1	
+punzi	9	sg	9			6	6	0.91	5			of:ya=2 possessive:y=1 subject:ya=1 subject:wa=1	pl
+wamataifa	9	pl			2				0				
+mito	8	pl	4	4	4		4 6	0.89	4		mto	of:ya=2 quantifier:y=1 subject:i=1	
+ulevi	8	sg/pl			11 14		2 1 11 3 9 10 6	0.19	1			possessive:w=1	
+kiberiti	8	sg			7				0				
+mazizi	8	pl	6		6		9 6	0.56	3			of:ya=2 subject:a=1	
+mwaloni	8	sg			1 3 18				0				
+wanyweshaji	8	pl	2	2	2		2 10 6 8 9	0.54	1		mnyweshaji	possessive:w=1	
+mia	8	sg			9				0				
+mwanapunda	8	sg			1 3 18				0				
+matofali	8	pl			6		6 8 10 9	0.47	1			subject:ya=1	
+mafungu	8	pl	6	6	6		6 9	0.87	2		fungu	possessive:y=1 demonstrative:haya=1	
+wadudu	8	sg	14		11 14		11 3 9 5	0.5	3			quantifier:w=2 subject:ha=1	
+manna	8	sg			9				0				
+miba	8	sg/pl			4				0				
+wonyesho	8	pl			2 8 11 14				0				
+mataruma	8	pl			6				0				
+kisitiri	8	sg			7		7	0.92	1			of:cha=1	
+kengele	8	sg/pl	9/10				9 10 6	0.63	4			of:ya=2 of:za=2	
+kiunoni	8	pl	18	7	7	9	9	0.99	4	different		possessive:mw=4	
+majuma	8	pl	6	6	6				0		juma		
+ujenzi	8	sg			11 14				0				
+vyetezo	8	pl	8	8	8		8	1.0	2		chetezo	possessive:vy=1 of:vya=1	
+magamba	8	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+kifaa	8	sg			7		7	0.92	1			of:cha=1	
+mkaa	8	sg/pl	9/10	10	10 4 6		1 2 3 11 9 6 10	0.18	1			of:wa=1	
+kimwili	8	sg			7				0				
+mnadhiri	8	sg	1	1	1		1 9 7 5 3	0.46	2		wanadhiri	subject:a=1 subject:ku=1	
+kileo	8	sg	7		7		7 11 1	0.82	2			possessive:ch=1 subject:ha=1	
+uliopangwa	8	sg			11 14				0				
+taratibu	8	sg/pl	9/10			9/10	10	0.98	5			possessive:z=2 quantifier:z=1 demonstrative:hii=1 of:za=1	
+mana	8	sg	9		9		9 5 7 11 1 6	0.31	2			subject:na=1 possessive:y=1	
+vizuri	8	sg/pl	8	8	8 14 5 7 19	8	8	1.0	3	same		of:vya=2 quantifier:vy=1	pl
+nyati	8	sg/pl	9/10	9	9				0				
+waliobaki	8	sg	14		11 14		11 3 9 1 2	0.32	3			of:wa=2 subject:wa=1	
+miimo	8	pl			4		4 6	0.51	2			of:ya=2	
+wakaidi	8	sg			11 14				0				
+wiki	8	pl			2 8 11 14				0				
+muisraeli	8	sg			1 3 18		1 9 7 5 3	0.45	1			subject:a=1	
+umaarufu	8	sg			11 14		1 3 11	0.52	9			possessive:w=5 subject:a=1 of:wa=1 subject:ki=1 subject:na=1	
+anguko	8	sg	5			5	5	1.0	3			of:la=1 possessive:l=1 subject:li=1	sg
+vinywani	8	sg	18	8	8 14 5 7 19	7	7	0.95	8	different		possessive:mw=7 of:mwa=1	
+manyunyu	8	sg/pl	6		6		6 9	0.75	3			of:ya=2 subject:ya=1	
+waaminifu	8	sg			11 14		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+uwanda	8	sg	14		11 14		1 3 11	0.33	4			of:wa=2 possessive:w=2	
+makimbilio	8	sg			9				0				
+mapango	8	pl	6	6	6		9 6	0.55	3		pango	of:ya=2 possessive:y=1	
+vivuli	8	sg	8	8	8	8	8	1.0	3	same	kivuli	possessive:vy=1 of:vya=1 subject:na=1	pl
+makubwa	8	sg			9				0				
+mgawanyiko	8	sg			1 3 18 9		3 11 9 1	0.47	1			demonstrative:huu=1	
+uishivyo	8	sg			11 14				0				
+makomeo	8	sg/pl	6		9		9 6	0.57	3			possessive:y=2 of:ya=1	
+vito	8	sg/pl	8		8		8	1.0	2			possessive:vy=1 of:vya=1	
+vinanda	8	pl	8	8	8				0		kinanda		
+mistari	8	pl	4		4	6	6	0.93	4			of:ya=3 subject:ma=1	pl
+maamri	8	pl			6				0				
+boma	8	sg/pl	9/10				9 6 10	0.52	2			possessive:z=1 possessive:y=1	
+vitabu	8	pl	8	8	8		8	1.0	2		kitabu	of:vya=2	
+tishio	8	sg	5				5 11	0.88	3			subject:ku=1 possessive:l=1 subject:ha=1	
+matekani	8	sg			9				0				
+ukamilifu	8	sg	14		11 14		3 11 9 1	0.38	2			of:wa=1 quantifier:w=1	
+mbaya	8	sg/pl			1 3 18 9				0				
+kioo	8	sg			7				0				
+rohoni	8	sg	18			7	7	0.92	4			possessive:mw=4	sg
+udi	8	sg/pl			11 14		2 1 11 3 9 10 6	0.19	1			possessive:w=1	
+tufani	8	sg	9				9 6	0.86	3			possessive:y=1 of:ya=1 subject:i=1	
+biashara	8	sg	9				9 6	0.9	4			possessive:y=2 of:wa=1 demonstrative:hii=1	
+kauli	8	sg	9				10 9 7	0.55	2			possessive:z=1 of:za=1	
+msiba	8	sg	1		1 3 18 9		1 3	0.82	7			possessive:w=6 subject:a=1	
+mabishano	8	pl			6				0				
+nyinyoro	8	pl			4 10				0				
+matokeo	8	sg/pl	6		9		9 6	0.55	3			of:ya=2 possessive:y=1	
+jengo	8	sg	5		5 9		5	1.0	2		majengo	of:la=2	
+vitambaavyo	7	sg	8	8	8 14 5 7 19				0				
+mbavu	7	pl	10	10	10 4 6	10	10	1.0	4	same		possessive:z=3 of:za=1	pl
+jani	7	sg	5				5	1.0	2			of:la=1 subject:li=1	
+vitatu	7	sg/pl			8		8 9	0.9	1			of:vya=1	
+ndio	7	sg/pl	9/10				2 8 11 1 6	0.35	4			demonstrative:hawa=2 demonstrative:hii=1 demonstrative:huu=1	
+mabeberu	7	pl			6				0				
+mkwewe	7	sg			1 3 18 9				0				
+waganga	7	pl	2		2		2 8 10 6	0.43	2			subject:ha=1 quantifier:w=1	
+kibandawazi	7	sg	7		7		7	1.0	2			of:cha=1 possessive:ch=1	
+ukanda	7	sg			11 14		9 11 1 3	0.44	2			of:wa=1 of:ya=1	
+shujaa	7	sg					1 3 11	0.32	3			of:wa=2 possessive:w=1	
+magumu	7	sg	6		9		6 7 9 5	0.4	3			quantifier:y=2 demonstrative:haya=1	
+majembe	7	pl			6		9 6	0.54	2			possessive:y=2	
+maradhi	7	sg/pl			9		6 8 9 10 7 11	0.37	1			subject:ya=1	
+maasi	7	sg	6		9		6 9	0.69	5			possessive:y=3 subject:ya=1 of:ya=1	
+mitungi	7	pl	4	4	4		4 6 10	0.44	1		mtungi	of:ya=1	
+vifundo	7	sg/pl			8		8	0.91	1			possessive:vy=1	
+kinyesi	7	sg/pl	7		7	7	7	1.0	3			possessive:ch=2 of:cha=1	sg
+uvimbe	7	sg			11 14				0				
+kilichosukwa	7	sg			7				0				
+mzeituni	7	sg/pl			1 3 18 9				0				
+msifanye	7	sg			1 3 18 9				0				
+riba	7	sg	9				9 6 5 11	0.64	2			of:ya=2	
+hasara	7	sg	9				9 1 11 6	0.78	2			demonstrative:hii=1 possessive:y=1	
+homeri	7	sg	9				9 6	0.54	3			of:ya=2 of:na=1	
+vijiko	7	pl			8		8	0.95	1			of:vya=1	
+wajibu	7	sg	14		11 14		11 3 1	0.63	6			possessive:w=3 of:na=1 demonstrative:huu=1 subject:hu=1	
+mapaja	7	sg/pl	6		9		9 6	0.59	4			possessive:y=3 of:ya=1	
+uhitaji	7	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+kuondoka	7	sg				9	9	0.97	3			possessive:kw=3	sg
+matarumbeta	7	pl			6				0				
+vyuma	7	sg/pl	8	14	14 8		8	1.0	2			possessive:vy=2	
+maboma	7	sg			9				0				
+maagano	7	sg	6	6	6				0		agano		
+unyofu	7	sg	14		11 14		1 3 11	0.31	3			of:wa=3	
+ukaidi	7	sg			11 14		1 3 11	0.33	4			of:wa=4	
+kiota	7	sg	7		7	7	7	1.0	7			possessive:ch=5 of:cha=1 subject:ki=1	sg
+mkali	7	sg			1 3 18 9		7 9 3	0.39	2			subject:hi=1 quantifier:w=1	
+kitisho	7	sg			7				0				
+umaskini	7	sg	14		11 14		1 11 3	0.32	3			possessive:w=3	
+wachanga	7	pl			2		2 6 8 10	0.43	1			subject:wa=1	
+hatima	7	sg	9				9 6	0.88	5			possessive:y=3 demonstrative:hii=1 subject:ku=1	
+mtaani	7	sg	1	3	3				0		mitaani		
+kigingi	7	sg	7	7	7		7	0.92	1		vigingi	of:cha=1	
+nyundo	7	sg/pl	9/10	9	9		7 8 6 3 9	0.58	1			subject:ki=1	
+vitengo	7	pl	8		8		8	1.0	2			of:vya=2	
+maingilio	7	sg	6		9		9 6	0.57	6			of:ya=6	
+kitendawili	7	sg	7		7		7	1.0	2			possessive:ch=2	
+unywele	7	sg	11	11	11		1 9 8 11 3 5	0.35	3		nywele	subject:ha=3	
+maarufu	7	sg			9				0				
+kinanda	7	sg	7	7	7				0		vinanda		
+maficho	7	sg/pl	6		6		9 6	0.56	4			of:ya=3 possessive:y=1	
+shitaka	7	sg	5			5	5	1.0	4			possessive:l=4	sg
+miberoshi	7	pl	4	4	4				0		mberoshi		
+madaraja	7	sg/pl			9		9 6 5 10 11 2 1	0.44	1			of:ya=1	
+makaburini	7	pl			6				0				
+dhamira	7	sg	9				9 6 11	0.73	2			possessive:y=2	
+tamaduni	7	sg	9			10	10	0.98	4			of:za=2 possessive:z=2	pl
+walio	7	sg			11 14				0				
+maseremala	7	pl			6				0				
+maskini	7	sg/pl	1		9		1 9 2 3 10	0.5	2			subject:a=1 of:wa=1	
+upatu	7	pl	13	13	13 11 14 2 8				0				
+utulivu	7	sg			11 14				0				
+mahakama	7	sg/pl	9/10		9		9 6	0.68	3			of:ya=2 of:za=1	
+malikia	7	sg	1		9	1	1	0.92	5			subject:a=2 of:wa=2 possessive:w=1	sg
+nakala	7	sg	9				9 6	0.61	4			of:ya=4	
+utetezi	7	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+shina	7	sg	5			5	5	1.0	5			of:la=3 possessive:l=1 subject:ku=1	sg
+midomoni	7	sg/pl	18		9		7 4	0.51	5			possessive:mw=5	
+kukemea	7	sg				9	9	1.0	5			possessive:kw=4 of:kwa=1	sg
+mbuni	7	sg			1 3 18 9				0				
+viijazavyo	7	sg	8	8	8 14 5 7 19		3 9 7 11 5	0.24	1			subject:i=1	
+jumba	7	sg	5		5 9	5	5	1.0	3		majumba	subject:li=2 of:la=1	sg
+mrefu	7	sg/pl	9/10	10	10 4 6				0				
+mfupi	7	sg			1 3 18 9				0				
+masahihisho	7	sg	9		9		9 7 6 5 11	0.52	2			possessive:y=1 quantifier:y=1	
+maonyo	7	sg			9				0				
+mgomvi	7	sg/pl	9/10	10	10 4 6				0				
+mialoni	7	pl	4		4		4 6	0.58	4			of:ya=3 subject:ku=1	
+waraka	7	sg	11	11	11		11 3	0.55	1		nyaraka	demonstrative:huo=1	
+imla	7	sg	9				6 9	0.86	6			of:ya=4 possessive:y=1 demonstrative:haya=1	
+unafiki	7	sg			11 14				0				
+vifua	7	pl			8		8	0.96	1			possessive:vy=1	
+kutokuamini	7	sg				9	9	0.97	3			possessive:kw=3	sg
+farisayo	7	sg	5		5 9				0		mafarisayo		
+mpatanishi	7	sg			1 3 18 9				0				
+mianga	6	pl			4		8 4 6 2 10	0.41	1			subject:ku=1	
+kitambaacho	6	sg			7				0				
+orodha	6	sg	9			9	9	0.95	4			of:ya=2 demonstrative:hii=2	sg
+utisho	6	sg	14		11 14		3 11	0.5	5			possessive:w=3 subject:u=2	
+miali	6	pl			4		4 6	0.51	2			of:ya=2	
+mkeo	6	sg			1 3 18 9				0				
+vichaka	6	pl	8		8		8	1.0	2			of:vya=2	
+mchuzi	6	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+visima	6	pl	8	8	8		8	0.95	1		kisima	of:vya=1	
+podo	6	sg	5			5	5	1.0	3			possessive:l=2 possessive:y=1	sg
+kitamu	6	pl	7	7	7				0				
+mamaye	6	sg			9				0				
+mwanamme	6	sg			1 3 18				0				
+mzima	6	sg			1 3 18 9				0				
+mwenzako	6	sg	1		1 3 18		1 9	0.88	4			subject:a=3 subject:ku=1	
+manane	6	sg			9				0				
+kushangaza	6	sg	9				6 7 1 11 9 3	0.51	2			demonstrative:haya=1 subject:ya=1	
+kilindi	6	sg			7		3 11 9 1 7 5	0.34	1			subject:ma=1	
+maelfu	6	pl			6				0				
+nyanda	6	sg	10	9	9		7 9 5 10 3	0.42	2			quantifier:z=2	
+kimoja	6	sg/pl	7	7	7				0				
+uma	6	sg			11 14		9 3 7 5 11	0.55	2			possessive:z=1 subject:i=1	
+vigingi	6	pl	8	8	8	8	8	1.0	4	same	kigingi	possessive:vy=2 quantifier:w=1 subject:ha=1	pl
+urimu	6	pl	13	13	13 11 14 2 8		9 6 10	0.46	1			possessive:y=1	
+mdalasini	6	sg			1 3 18 9				0				
+ustadi	6	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+vitanzi	6	pl			8				0				
+kiganja	6	sg	7		7	7	7	1.0	3			possessive:ch=2 of:cha=1	sg
+mchango	6	sg			1 3 18 9		1 3 11 9	0.3	2			possessive:w=1 of:wa=1	
+panya	6	pl	2				2 1 3	0.84	3			of:wa=2 possessive:w=1	
+mwilini	6	sg			1 3 18		7 9 11 1 3	0.41	1			possessive:mw=1	
+mwasho	6	sg			1 3 18		7 1 5 3 11 9	0.19	1			subject:ku=1	
+kilichotengenezwa	6	sg			7		9 7	0.53	4			of:kwa=4	
+utaratibu	6	sg	14		11 14		3 11 1	0.51	2			demonstrative:huu=1 of:wa=1	
+masuke	6	pl			6				0				
+vijijini	6	pl			8				0				
+maadamu	6	pl			6				0				
+wembe	6	sg			11 14		1 3 11 9	0.31	2			subject:ku=1 of:wa=1	
+mitini	6	sg/pl			9		4 6 9	0.49	2			possessive:y=2	
+wakimbizi	6	pl	2		2	2	2	0.97	4			possessive:w=2 quantifier:w=1 subject:wa=1	pl
+uganga	6	pl	13	13	13 11 14 2 8		2 10 6 8 9	0.55	1			possessive:w=1	
+ukubwa	6	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+madeni	6	sg			9				0				
+makinda	6	pl	6		6		9 6	0.6	4			possessive:y=3 subject:hu=1	
+dhamana	6	sg	9				9 6	0.71	3			possessive:y=2 of:ya=1	
+dhabahu	6	sg	5		5 9	5	5	1.0	3		madhabahu	of:la=1 of:ya=1 possessive:l=1	sg
+maishani	6	pl	18		6	9	9	0.91	3			possessive:mw=3	sg
+wasichana	6	pl	2	2	2		2 1 11	0.85	3		msichana	possessive:w=3	
+muonekano	6	sg	1		1 3 18		1 3 11	0.32	3			possessive:w=2 of:wa=1	
+mwamuzi	6	sg	1	1	1		1 3 11 9	0.26	1		waamuzi	of:wa=1	
+washauri	6	pl	2		2		2 1	0.87	4			possessive:w=3 of:wa=1	
+miwili	6	pl			4		4 6	0.61	2			of:ya=1 subject:na=1	
+mabakuri	6	pl			6				0				
+masufuria	6	pl	6	6	6				0		sufuria		
+maliwali	6	pl	6		6		2 1 3	0.85	4			of:wa=4	
+mikuyu	6	pl			4				0				
+kongwa	6	sg	5			5	5	1.0	4			possessive:l=2 possessive:z=1 of:la=1	sg
+mboga	6	pl	10	10	10 4 6				0				
+manahodha	6	pl	6	6	6		8 9 6 2	0.46	1		nahodha	subject:na=1	
+kizuri	6	sg	7		7		7	1.0	2			of:cha=2	
+matowashi	6	pl	6	6	6		10 2 9 6 8	0.32	1		towashi	subject:a=1	
+maamiri	6	pl	6		6		2 6	0.9	3			quantifier:w=1 subject:wa=1 of:wa=1	
+mapambano	6	sg			9				0				
+mwinuko	6	sg			1 3 18		1 3 11 9	0.26	1			of:wa=1	
+viwanja	6	pl			8		8	0.96	1			possessive:vy=1	
+mabikra	6	pl	6	6	6	2	2	0.97	4	agrees as 1 or 2	bikra	possessive:w=2 subject:wa=1 of:wa=1	
+watangulizi	6	pl	2		2		2 1	0.87	4			possessive:w=4	
+gavana	6	sg	5		5 9				0		magavana		
+nyaraka	6	pl	4	4	4		10 9	0.78	2		waraka	demonstrative:hizi=1 subject:a=1	
+utimilifu	6	sg	14		11 14		3 11 1	0.45	5			possessive:w=3 of:wa=1 quantifier:w=1	
+zizi	6	sg	5			5	5	1.0	3			possessive:l=1 of:la=1 demonstrative:hili=1	sg
+watendao	6	sg			11 14				0				
+kicheko	6	sg			7		7	0.92	1			of:cha=1	
+kusihi	6	pl				9	9	1.0	6			possessive:kw=4 of:kwa=2	sg
+vitisho	6	sg	8	8	8 14 5 7 19				0				
+kizuizi	6	sg			7		7	0.92	1			of:cha=1	
+kuadhibiwa	6	sg				9	9	0.97	3			possessive:kw=3	sg
+mianzi	6	sg			9		9 5 11 1 3 7 4	0.37	1			of:ya=1	
+kope	6	pl	10			10	10	1.0	5			possessive:z=3 of:za=1 subject:zi=1	pl
+wadanganyifu	6	sg			11 14				0				
+mafuriko	6	sg			9				0				
+uvuli	6	sg	14		11 14		1 3 11	0.33	4			of:wa=4	
+majumba	6	pl	6	6	6		9 6	0.62	5		nyumba	of:ya=2 possessive:y=2 quantifier:y=1	
+vilivyomo	6	sg	8	8	8 14 5 7 19				0				
+ufisadi	6	sg			11 14				0				
+motoni	6	sg			9				0				
+wanawali	6	pl	2		2		2 6 10 8	0.69	2			subject:wa=1 quantifier:w=1	
+lawama	6	sg	9				9 3 7	0.86	3			subject:i=1 possessive:z=1 possessive:y=1	
+mwingi	6	sg			1 3 18		1 3 11 9	0.26	1			of:wa=1	
+kito	6	sg/pl	7	7	7				0				
+muongo	6	sg			1 3 18				0				
+wasomi	6	pl			2		2 6 8 10	0.43	1			subject:wa=1	
+chui	6	sg			7 12 15 17		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+kikahaba	6	pl	7	7	7				0		ukahaba		
+matawa	6	pl			6		9 6	0.59	4			possessive:y=4	
+wachungaji	6	pl	2	2	2				0		mchungaji		
+mwongo	6	sg			1 3 18				0				
+waliotahiriwa	6	sg			11 14				0				
+kutokutahiriwa	6	sg					9 7 3	0.73	2			possessive:kw=1 of:kwa=1	
+ubinafsi	6	sg			11 14				0				
+msitu	5	sg			1 3 18 9		1 3 11 9	0.31	2			of:wa=1 subject:ku=1	
+msaidizi	5	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+kisigino	5	sg	7	7	7		7	1.0	2		visigino	of:cha=1 possessive:ch=1	
+mkulima	5	sg	1	1	1				0		wakulima		
+mwindaji	5	sg			1 3 18				0				
+chokaa	5	sg			7 12 15 17				0				
+kiatu	5	sg	7	7	7	7	7	1.0	4	same	viatu	possessive:ch=4	sg
+upofu	5	sg			11 14		11 7 1 5 9 3 2	0.23	1			demonstrative:hawa=1	
+kiriba	5	sg	7		7		7	1.0	2			of:cha=2	
+wafilisti	5	sg			11 14				0				
+kisu	5	sg			7				0				
+mpakani	5	sg			1 3 18 9		7 9 11 1 3	0.39	1			of:mwa=1	
+mapacha	5	pl	6		6		2 10 6 1 3	0.73	2			of:wa=2	
+kifusi	5	sg			7				0				
+manyoya	5	sg			9				0				
+mashindano	5	sg			9		3 11 9 7	0.38	1			subject:u=1	
+maganda	5	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+nyonga	5	pl			4 10		10	0.93	2			possessive:z=2	
+miganda	5	sg			9		9 1 11 5 7 3 4	0.36	2			possessive:y=1 subject:ku=1	
+mche	5	sg			1 3 18 9				0				
+mikokoteni	5	pl	4	4	4				0		mkokoteni		
+vibandawazi	5	sg	8	8	8 14 5 7 19		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+maghala	5	pl			6		9 6	0.54	2			possessive:y=2	
+kikali	5	sg			7				0				
+waangalizi	5	pl			2				0				
+mngurumo	5	pl	10	10	10 4 6				0				
+malalamishi	5	pl	6		6		9 6	0.56	3			possessive:y=2 of:ya=1	
+jagi	5	sg	5			5	5	1.0	3			of:la=3	sg
+kikuhani	5	pl	7	7	7				0				
+kitako	5	sg	7		7	7	7	1.0	3			possessive:ch=3	sg
+tovu	5	sg	5		5 9				0		matovu		
+mlozi	5	pl	10	10	10 4 6		2 6 8 10	0.44	1			subject:wa=1	
+ubao	5	sg			11 14				0				
+chandarua	5	pl	7		7 12 15 17 2				0				
+kitambi	5	sg			7				0				
+mwewe	5	sg			1 3 18		1 11 7 9 5 3	0.28	1			subject:hu=1	
+vidonda	5	sg	8	8	8 14 5 7 19	8	8	1.0	4	same		possessive:vy=3 of:vya=1	pl
+machweo	5	sg	6		9		9 6	0.71	3			possessive:y=2 of:ya=1	
+misri	5	sg			9				0				
+maafa	5	sg			9		9 11 1	0.83	2			possessive:kw=1 possessive:y=1	
+uzani	5	sg			11 14		7 5 11 1 3 9	0.31	1			subject:na=1	
+vikosi	5	pl	8		8	8	8	1.0	3			of:vya=2 possessive:vy=1	pl
+walihesabiwa	5	sg			11 14				0				
+walifanya	5	sg			11 14				0				
+makamanda	5	pl			6		2 6 8 10	0.43	1			subject:wa=1	
+mkabala	5	pl	10	10	10 4 6		6 9	0.65	4			of:na=2 of:wa=1 of:ya=1	
+migogoro	5	sg			9		9 5 11 1 3 7 4	0.37	1			of:ya=1	
+miteremko	5	pl			4		4 6 10	0.44	1			of:ya=1	
+mingine	5	pl			4				0				
+mayai	5	pl			6		9 6 10	0.46	1			possessive:y=1	
+kingo	5	pl	8	7	7	10	10	0.98	3	different		possessive:z=2 quantifier:z=1	
+mapambazuko	5	sg			9				0				
+himaya	5	sg	9			9	9	0.91	5			of:ya=3 subject:i=1 possessive:y=1	sg
+ulikomea	5	pl	13	13	13 11 14 2 8		10 6 9 2 8 3 11	0.36	1			subject:u=1	
+wazawa	5	sg	14		11 14		3 11 1	0.44	4			of:wa=2 possessive:w=1 quantifier:w=1	
+mfanyakazi	5	sg	1	1	1				0		wafanyakazi		
+masikitiko	5	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+machafuko	5	sg			9		1 9 7 11 3 6 5	0.3	1			demonstrative:haya=1	
+mahangaiko	5	sg			9				0				
+makucha	5	sg			9		9 6	0.63	4			of:ya=3 possessive:y=1	
+makubaliano	5	sg			9				0				
+wanaishi	5	sg			11 14		3 11 9 5 7	0.27	1			quantifier:w=1	
+watenda	5	sg			11 14				0				
+maswali	5	pl			6		9 6	0.58	3			possessive:y=1 quantifier:y=1 of:ya=1	
+waliorodheshwa	5	pl			2				0				
+wateule	5	pl	2		2		2 1	0.87	4			possessive:w=4	
+mchoro	5	sg			1 3 18 9		1 3 11 9	0.3	2			of:wa=1 possessive:w=1	
+fikra	5	pl	10			10	10	1.0	5			possessive:z=3 demonstrative:hawa=1 of:za=1	pl
+matoazi	5	pl			6				0				
+majini	5	sg			9				0				
+marundo	5	pl			6				0				
+ustahimilivu	5	sg	14		11 14		3 11 9	0.44	2			possessive:w=1 subject:u=1	
+majanga	5	sg			9		11 7 1 8 9 6 3	0.28	2			subject:hu=1 subject:ya=1	
+kalamu	5	sg	9				9 6 5	0.82	3			of:ya=2 subject:i=1	
+uthibitisho	5	sg	14		11 14		1 3 11	0.35	3			possessive:w=2 subject:ku=1	
+miale	5	pl			4		4 6 10	0.44	1			of:ya=1	
+mwovu	5	sg			1 3 18		1 9 7 5 3	0.45	1			subject:a=1	
+ukimya	5	sg			11 14				0				
+wizi	5	pl			2 8 11 14				0				
+chemchem	5	pl	10		7 12 15 17 2		9 6	0.54	3			of:ya=2 possessive:z=1	
+vina	5	pl	8	8	8		8 6	0.85	2		kina	subject:ya=1 of:vya=1	
+nyua	5	pl	10	6	6	10	10	1.0	4	different	ua	of:za=3 possessive:z=1	
+udhalilishaji	5	sg			11 14				0				
+mjinga	5	pl	1	10	10 4 6		2 10 1 9	0.3	2			subject:a=2	
+vijito	5	pl			8		8	0.95	1			of:vya=1	
+karipio	5	sg	5			5	5	1.0	3			possessive:l=2 subject:hu=1	sg
+kisiki	5	sg	7		7	7	7	1.0	3			of:cha=2 possessive:ch=1	sg
+asira	5	sg	9				9 6	0.68	4			possessive:y=4	
+goti	5	sg	5		5 9				0		magoti		
+mshitaki	5	sg	1		1 3 18 9		3 1 11 9	0.29	4			possessive:w=2 quantifier:z=1 of:wa=1	
+wasiwasi	5	sg			11 14				0				
+mashtaka	5	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+kuanguka	5	sg				9	9	0.99	4			possessive:kw=4	sg
+matukano	5	pl			6		9 6	0.55	2			possessive:y=1 quantifier:y=1	
+weledi	5	sg			11 14				0				
+godoro	5	sg	5				5	1.0	2			possessive:l=2	
+ufukweni	5	sg			11 14				0				
+mapokeo	5	sg	6		9		9 6	0.71	3			possessive:y=2 of:ya=1	
+marungu	5	pl			6				0				
+msalabani	5	sg			1 3 18 9				0				
+mkeka	5	sg			1 3 18 9		1 11 3 9	0.3	2			possessive:w=2	
+kipawa	5	sg			7		7	0.92	1			of:cha=1	
+majadiliano	5	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+towashi	5	sg	5		5 9				0		matowashi		
+kiroma	5	sg			7				0				
+utu	5	sg			11 14				0				
+waabudu	5	pl			2				0				
+jaribu	5	sg	5		5 9				0		majaribu		
+wapendwa	5	pl			2		2 10 6 8 9	0.55	1			possessive:w=1	
+namba	5	sg	9				9 6 5 11	0.69	2			of:ya=1 possessive:y=1	
+puani	4	sg	18				7 9 11 1	0.69	2			possessive:mw=2	
+jasho	4	sg	5			5	5	1.0	4			of:la=2 subject:hu=1 possessive:l=1	sg
+mvinje	4	sg			1 3 18 9				0				
+watakuwa	4	sg			11 14				0				
+mwakani	4	sg			1 3 18		1 9 7 11 3 6 5	0.3	1			demonstrative:haya=1	
+mashitaka	4	sg			9				0				
+kamanda	4	sg					1 9 3	0.74	4			of:wa=3 subject:a=1	
+mzaa	4	sg			1 3 18 9				0				
+manunuzi	4	sg			9		9 1 7 11 3	0.44	1			demonstrative:hii=1	
+begani	4	pl	8				8	1.0	2			of:vya=2	
+kisimani	4	sg			7				0				
+mzee	4	sg			1 3 18 9				0				
+utamaduni	4	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+tunguja	4	pl				10	10	0.99	3			of:za=3	pl
+wakeze	4	pl			2				0				
+matari	4	sg	6	6	6				0		tari		
+mahari	4	sg			9				0				
+wakaambiana	4	sg			11 14				0				
+uangalizi	4	sg			11 14		1 11 3 9	0.3	2			possessive:w=2	
+mnyweshaji	4	sg	1	1	1		3 11 1 9	0.29	3		wanyweshaji	of:wa=1 demonstrative:haya=1 possessive:w=1	
+maafsa	4	pl	6		6		2 3	0.86	3			of:wa=1 possessive:w=1 quantifier:w=1	
+mkufu	4	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+watunza	4	pl			2				0				
+visigino	4	pl	8	8	8	8	8	1.0	3	same	kisigino	possessive:vy=2 of:vya=1	pl
+wazuri	4	sg			11 14		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+vinu	4	sg	8	8	8 14 5 7 19				0				
+vijakazi	4	pl			8		2 10 6 8 9	0.55	1			possessive:w=1	
+wanyapara	4	pl	2		2	2	2	0.91	3			of:wa=2 subject:wa=1	pl
+chanzo	4	sg	7		7 12 15 17	7	7	1.0	3			of:cha=3	sg
+mgumu	4	sg			1 3 18 9		7 9 3	0.74	1			subject:ki=1	
+kijani	4	sg			7		3 9 7 11 5	0.24	1			subject:i=1	
+maakuli	4	sg			9				0				
+wamisri	4	sg			11 14				0				
+ladha	4	sg	9				9 6	0.73	3			possessive:y=3	
+wakifuata	4	sg			11 14				0				
+makoleo	4	pl			6		9 6 10	0.46	1			possessive:y=1	
+vijalizo	4	pl			8		8	0.95	1			of:vya=1	
+mishipi	4	pl			4				0				
+kibaba	4	sg	7		7		7	1.0	2			of:cha=2	
+tako	4	sg	5			5	5	1.0	4			possessive:l=3 of:la=1	sg
+vibanio	4	pl			8		8	0.95	1			of:vya=1	
+mzingo	4	sg	3		1 3 18 9		11 1 3 7 9	0.26	2			possessive:w=1 subject:na=1	
+nyuzi	4	pl			4 10		8 2 10 9 6	0.33	1			subject:ha=1	
+ufundi	4	sg			11 14		1 11 9	0.52	3			possessive:w=1 of:wa=1 quantifier:vy=1	
+michoro	4	pl	4		4		4 6	0.56	3			of:ya=2 quantifier:y=1	
+uwe	4	pl	13	13	13 11 14 2 8				0				
+vyungu	4	pl			8		8	0.96	1			possessive:vy=1	
+kuonekana	4	sg					9 7 3	0.73	2			of:kwa=1 possessive:kw=1	
+upele	4	sg			11 14		3 11 9 7	0.38	1			subject:u=1	
+madoa	4	pl			6		9 6 10	0.46	1			possessive:y=1	
+kipara	4	sg	7		7		7	1.0	2			possessive:ch=2	
+upara	4	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+ukatili	4	sg			11 14				0				
+makalishio	4	pl			6		9 6 10	0.46	1			possessive:y=1	
+wanaotumika	4	sg			11 14				0				
+mwanake	4	sg			1 3 18		11 1 9 3 5 7	0.29	1			subject:ha=1	
+kujidhiri	4	sg					9 11	0.85	3			possessive:kw=2 quantifier:w=1	
+sheri	4	sg	9			9	9	0.94	5			of:ya=3 demonstrative:hii=2	sg
+matango	4	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+radha	4	sg	9			9	9	0.94	5			possessive:y=3 subject:i=1 subject:ha=1	sg
+walikufa	4	sg			11 14		9 3 11 1 7 5	0.38	3			quantifier:w=2 subject:a=1	
+wenyeji	4	pl			2 8 11 14		2 6 8 10	0.43	1			subject:wa=1	
+makini	4	sg			9				0				
+nyuki	4	pl			4 10				0				
+umiliki	4	sg			11 14		1 11 3 9	0.3	2			possessive:w=2	
+vibao	4	pl			8		8	0.95	1			of:vya=1	
+kiini	4	sg	7		7		7 1	0.87	2			of:cha=1 subject:a=1	
+majibu	4	sg	6		9		9 6	0.73	3			possessive:y=3	
+uvamizi	4	sg			11 14				0				
+unaishi	4	pl	13	13	13 11 14 2 8		2 10 8 6 9	0.41	1			quantifier:w=1	
+mboni	4	sg	9		1 3 18 9		9 6	0.66	3			of:ya=3	
+kilichoachwa	4	sg			7		1 9 7 5 3	0.45	1			subject:a=1	
+walipewa	4	sg	14		11 14		3 11 9 1	0.39	2			possessive:w=1 subject:i=1	
+michongoma	4	pl			4				0				
+wasiokuwa	4	sg			11 14				0				
+waliyokuwa	4	sg			11 14				0				
+ubikira	4	pl	2	13	13 11 14 2 8		2 10 1 11 3	0.78	2			possessive:w=2	
+usingizini	4	sg			11 14				0				
+mkusanyiko	4	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+swali	4	sg	5				5 9	0.86	2			subject:na=1 demonstrative:hili=1	
+utiifu	4	sg	14		11 14		3 11 1	0.52	2			possessive:w=1 demonstrative:huu=1	
+walionona	4	sg			11 14				0				
+unakuja	4	sg			11 14				0				
+umbali	4	sg			11 14				0				
+masongo	4	pl			6				0				
+viunoni	4	pl	18		8	9	9	0.94	4			possessive:mw=4	sg
+wanamaji	4	pl			2				0				
+msandali	4	pl	10	10	10 4 6				0				
+mane	4	pl			6		10 9 6	0.7	1			subject:zi=1	
+mijeredi	4	pl			4				0				
+kingi	4	sg			7				0				
+ushujaa	4	sg	14		11 14		11 3 1	0.44	6			possessive:w=4 quantifier:y=1 quantifier:w=1	
+uhaini	4	sg			11 14		1 11 3 9	0.3	2			possessive:w=2	
+mbaruti	4	sg			1 3 18 9		9 3 1 11 7	0.34	2			subject:u=1 subject:a=1	
+ukame	4	sg			11 14				0				
+kilicho	4	sg			7		9 11 1 3 5 7	0.19	1			of:na=1	
+mshauri	4	sg			1 3 18 9		1 11 3 9	0.26	1			possessive:w=1	
+marimari	4	sg			9				0				
+wasafiri	4	pl			2				0				
+mitumbwi	4	pl			4				0				
+kigumu	4	sg	7		7		7 3	0.89	3			subject:ki=2 subject:u=1	
+uongozi	4	pl	13	13	13 11 14 2 8		2 10 1 11 3	0.78	2			possessive:w=2	
+utumbo	4	pl	2	13	13 11 14 2 8		2 1	0.87	4			possessive:w=4	
+maziko	4	sg	9		9		9 6 5 11	0.69	2			of:ya=1 possessive:y=1	
+watendakazi	4	sg			11 14				0				
+wenzao	4	pl			2 8 11 14				0				
+michango	4	pl			4		10 2 4 8 6 9 7	0.2	1			of:kwa=1	
+mabikira	4	pl			6		2 10 8 6 9	0.41	1			quantifier:w=1	
+vipodozi	4	pl			8		8	0.96	1			possessive:vy=1	
+wayahudi	4	sg			11 14				0				
+mashakani	4	sg			9				0				
+mashambani	4	pl			6		9 10 2 8 6	0.51	1			possessive:mw=1	
+jangwani	4	pl	2				2 6 8	0.65	2			subject:wa=2	
+upeo	4	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+mazungumzo	4	sg			9		9 11 1 3 5	0.48	2			possessive:y=1 subject:ha=1	
+mzaha	4	sg			1 3 18 9		3 11 9 1 7 5	0.34	1			subject:ma=1	
+wasio	4	sg			11 14		9 11 3 7 1 2	0.56	1			demonstrative:ni=1	
+uchaji	4	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+mdudu	4	sg			1 3 18 9				0				
+mbwea	4	pl	10	10	10 4 6				0				
+mshirika	4	sg			1 3 18 9				0				
+unyanyasaji	4	pl	13	13	13 11 14 2 8		2 10 6 1 3	0.76	2			possessive:w=1 of:wa=1	
+masumbufu	4	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+matone	4	pl			6		9 6	0.51	2			of:ya=2	
+mishipa	4	pl	4		4		4 6	0.88	3			of:ya=2 subject:i=1	
+kisicho	4	sg			7				0				
+chaguo	4	sg	5		7 12 15 17	5	5	1.0	3			possessive:l=3	sg
+matamanio	4	sg			9		9 6 5 11	0.64	2			of:ya=2	
+mkombozi	4	sg			1 3 18 9		1 9 7 5 3	0.45	1			subject:a=1	
+misitu	4	sg			9		9 5 11 1 3 7 4	0.37	1			of:ya=1	
+unisaidie	4	sg			11 14				0				
+kipumbavu	4	sg			7				0				
+utambuzi	4	sg			11 14				0				
+ufafanuzi	4	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+malaya	4	sg			9				0				
+raha	4	sg	9				9 6 11	0.73	2			possessive:y=2	
+mwendo	4	sg			1 3 18		1 11 3 9	0.26	1			possessive:w=1	
+arufu	4	sg	9				9 6 5 11	0.64	2			of:ya=2	
+kushindwa	4	sg					9 11 5	0.74	2			subject:zi=1 possessive:kw=1	
+viota	4	sg	8	8	8 14 5 7 19				0				
+madhebau	4	sg	9		9		9 6	0.89	3			possessive:y=2 demonstrative:hii=1	
+mihadasi	4	pl			4				0				
+mfungo	4	sg			1 3 18 9		3 11 9 1	0.47	1			demonstrative:huu=1	
+mchafu	4	sg			1 3 18 9				0				
+ukomo	4	sg			11 14		7 5 9 11 3 1	0.32	1			quantifier:y=1	
+michezo	4	sg			9				0				
+waathirika	4	pl			2		2 6 8 11 1 3	0.55	3			of:wa=1 possessive:w=1 subject:na=1	
+mfanano	4	sg			1 3 18 9		1 3 11 9	0.3	2			of:wa=2	
+muhimu	4	sg			1 3 18		1 11 3 9	0.26	1			possessive:w=1	
+marubani	4	pl			6		2 10 6 8 9	0.55	1			possessive:w=1	
+wafanya	4	sg			11 14		3 11 9 5 7	0.27	1			quantifier:w=1	
+majengo	4	pl	6	6	6		9 6	0.52	2		jengo	of:ya=2	
+maelezo	4	sg			9		6 9 1 11 7	0.39	2			possessive:y=1 demonstrative:haya=1	
+mwituni	4	sg			1 3 18				0				
+mishahara	4	sg			9		9 11 1 3 5 7 4	0.43	1			possessive:y=1	
+uozo	4	sg			11 14		3 11 9 7	0.38	1			subject:u=1	
+umoja	4	pl	13	13	13 11 14 2 8		2 10 6 1 3	0.73	2			of:wa=2	
+wadeni	4	pl	2		2		2 10 6 1 3	0.76	2			possessive:w=1 of:wa=1	
+mbengu	4	pl	10	10	10 4 6				0				
+wauaji	4	pl	2	2	2				0		muuaji		
+kuumbwa	4	sg					9 7 3	0.42	2			of:kwa=2	
+maandalio	4	sg			9				0				
+kiko	4	sg			7				0				
+mfariji	4	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+waalimu	4	pl	2	2	2				0		mwalimu		
+meneja	4	sg			9		1 3 11 9	0.26	1			of:wa=1	
+utume	4	sg			11 14				0				
+wasiotahiriwa	4	sg			11 14				0				
+kufunuliwa	4	sg					9 7	0.82	3			of:kwa=2 possessive:kw=1	
+mafunuo	4	sg			9				0				
+utaji	4	sg			11 14				0				
+kiungu	4	sg			7				0				
+muwe	4	pl	1		1 3 18 4 6				0				
+mikia	4	pl			4		4 6	0.57	3			possessive:y=3	
+wafanyabiashara	4	pl	2		2		2 1 3	0.84	3			of:wa=2 possessive:w=1	
+wakasemezana	3	sg			11 14				0				
+wasielewane	3	sg			11 14				0				
+waliozaliwa	3	sg			11 14		11 9 3 2 7 5	0.26	2			quantifier:w=1 subject:wa=1	
+wakwe	3	pl			2		10	0.93	2			possessive:z=2	
+mkonono	3	sg	18		1 3 18 9		7 9 11 1	0.69	2			possessive:mw=2	
+mkwaju	3	sg			1 3 18 9				0				
+kumpata	3	sg	9				6 11 3 9 10 7	0.28	2			subject:ma=1 subject:ya=1	
+mko	3	sg			1 3 18 9				0				
+wanambuzi	3	pl			2				0				
+mwanambuzi	3	pl	4		4 6 1 3 18				0				
+unono	3	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+teso	3	sg	5				5	1.0	2			possessive:l=2	
+mabichi	3	sg			9				0				
+mabirika	3	pl			6				0				
+walichokifanya	3	sg			11 14				0				
+utele	3	sg	14		11 14		3 11 9	0.45	2			quantifier:w=1 subject:u=1	
+ukawa	3	sg			11 14		9 3 1 11 7	0.34	2			subject:u=1 subject:a=1	
+wakasema	3	sg			11 14				0				
+mifuko	3	pl			4		4 6	0.54	2			possessive:y=2	
+wanawe	3	pl			2				0				
+kitambo	3	sg			7				0				
+uko	3	sg			11 14				0				
+mikutano	3	sg			9		9 4 6	0.4	3			possessive:y=3	
+mpiga	3	sg			1 3 18 9		7 1 5 3 11 9	0.19	1			subject:ku=1	
+kijakazi	3	sg			7				0				
+kazini	3	pl					9 10 2 8	0.71	2			possessive:kw=2	
+walioishi	3	pl			2				0				
+muujiza	3	sg			1 3 18				0				
+mabwawa	3	pl			6		9 6 10	0.44	1			of:ya=1	
+ishi	3	pl	6		6 10				0		kuishi		
+wanangu	3	pl			2				0				
+masaa	3	sg			9				0				
+wakaimba	3	sg			11 14		9 1 7 11 3	0.44	1			demonstrative:hii=1	
+tari	3	sg	5		5 9				0		matari		
+malumbano	3	sg			9		7 1 5 3 11 9	0.21	2			subject:ku=2	
+makumi	3	pl			6				0				
+umeme	3	sg			11 14				0				
+wakike	3	pl			2				0				
+mwanume	3	sg			1 3 18		1 9 7 5 3	0.45	1			subject:a=1	
+uliowekwa	3	sg			11 14		11 1 3 9	0.29	2			of:wa=1 of:na=1	
+mjohoro	3	pl	10	10	10 4 6				0				
+utakuwa	3	sg			11 14				0				
+matovu	3	pl	6	6	6		6 9	0.58	3		tovu	possessive:y=2 subject:ki=1	
+matanzi	3	pl			6				0				
+maduara	3	pl			6				0				
+meko	3	pl	10	10	10 6		9 6 10	0.46	1			possessive:y=1	
+bamba	3	sg	5				5	1.0	2			of:la=2	
+maandazi	3	pl			6				0				
+marago	3	sg			9				0				
+marhamu	3	sg			9				0				
+uje	3	sg			11 14		9 11 1 3 5	0.52	1			possessive:kw=1	
+mipika	3	sg			9				0				
+ndicho	3	sg					7	1.0	2			demonstrative:hiki=2	
+kifundo	3	sg			7				0				
+ukumbuu	3	sg			11 14				0				
+mpangilio	3	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+wataleta	3	pl			2				0				
+maini	3	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+mapezi	3	sg			9				0				
+kipanga	3	sg			7				0				
+mweupe	3	sg			1 3 18				0				
+kutakaswa	3	sg					9 11 1	0.85	3			possessive:kw=2 of:na=1	
+kuungua	3	sg					9 11 1	0.85	2			possessive:kw=2	
+kiwango	3	sg	7		7		7 1	0.87	2			subject:a=1 of:cha=1	
+umo	3	sg			11 14				0				
+kisonono	3	sg	7		7		7	1.0	2			possessive:ch=2	
+vifo	3	sg	8	8	8 14 5 7 19		8	0.98	2			of:vya=2	
+usimfedheheshe	3	sg			11 14				0				
+upotovu	3	sg			11 14				0				
+maagiza	3	pl			6		9 6 10	0.46	1			possessive:y=1	
+mwenyeji	3	sg			1 3 18				0				
+makusanyiko	3	pl	6	6	6				0		kusanyiko		
+wakazi	3	sg			11 14				0				
+mabango	3	pl			6		9 6 10	0.46	1			possessive:y=1	
+migawanyiko	3	sg			9		9 5 11 1 3 7 4	0.37	1			of:ya=1	
+madhabau	3	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+kikapuni	3	sg			7				0				
+walifuata	3	pl			2		9 10 2 8 6 7	0.22	1			of:kwa=1	
+vifuani	3	sg	18	8	8 14 5 7 19		7 9 11 1	0.69	2			possessive:mw=2	
+mafumbo	3	pl			6				0				
+uliofanywa	3	sg			11 14		9 7 3	0.42	2			of:kwa=2	
+waa	3	sg			11 14				0				
+moabu	3	sg			9				0				
+mkitoa	3	sg			1 3 18 9				0				
+vikuku	3	pl			8				0				
+woga	3	sg			11 14				0				
+walitumia	3	pl			2				0				
+kinu	3	sg			7		7	0.93	1			possessive:ch=1	
+mpini	3	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+kijeshi	3	sg			7				0				
+lililoiva	3	sg	5				5	1.0	2			of:la=2	
+shughuli	3	sg	9				9 5 3 11 7	0.57	2			of:ya=1 subject:i=1	
+kinyago	3	pl	7	7	7				0				
+uvumi	3	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+nyongo	3	sg	9	9	9		9 11 1 3 5 7	0.47	1			possessive:y=1	
+vishada	3	pl			8				0				
+walipokea	3	sg			11 14				0				
+vivuko	3	pl			8		10 2 9 6 8	0.31	1			subject:a=1	
+ukiri	3	sg			11 14		1 11 3 9	0.3	2			possessive:w=2	
+walitoka	3	sg			11 14		3 11 9 5 7	0.27	1			quantifier:w=1	
+uvundo	3	sg			11 14		1 3 11 9	0.3	2			possessive:w=1 of:wa=1	
+mashambulizi	3	pl			6		9 6	0.54	2			possessive:y=2	
+ghuba	3	sg	9				9 6 5 11	0.64	2			of:ya=2	
+mashuhuri	3	sg			9		1 3 11 9	0.26	1			of:wa=1	
+ufunguo	3	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+utamu	3	sg	14		11 14		1 11 3	0.45	4			of:wa=2 possessive:w=1 subject:hu=1	
+mnaziri	3	sg			1 3 18 9		9 7 3	0.49	3			of:kwa=3	
+wawili	3	sg			11 14				0				
+mashaidi	3	pl			6		2 10 6 8 9	0.55	1			possessive:w=1	
+maumbo	3	pl	6		6		9 6	0.53	3			of:ya=3	
+wasiofaa	3	sg			11 14				0				
+vichochoro	3	pl			8		8	0.95	1			of:vya=1	
+sega	3	sg	5				5	1.0	2			of:la=2	
+urafiki	3	sg			11 14		11 1 3 9	0.29	2			of:wa=1 of:na=1	
+vizingiti	3	pl	8	8	8		8	0.95	1		kizingiti	of:vya=1	
+mate	3	sg	9		9		9 6 11	0.73	2			possessive:y=2	
+kimya	3	sg			7		7	0.93	1			possessive:ch=1	
+mizimu	3	pl			4				0				
+wajenzi	3	sg			11 14				0				
+mzao	3	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+uniokoe	3	sg			11 14				0				
+machinjo	3	sg			9		7 1 5 3 11 9	0.19	1			subject:ku=1	
+viganja	3	pl	8		8	8	8	1.0	3			possessive:vy=2 of:vya=1	pl
+mwangaza	3	sg			1 3 18				0				
+mnene	3	sg			1 3 18 9				0				
+unastahili	3	sg			11 14				0				
+ushirikiano	3	sg	14		11 14		3 11 9 1	0.39	2			possessive:w=1 quantifier:w=1	
+kinachopungua	3	pl	7	7	7		9 10 2 8 6 3	0.23	1			of:kwa=1	
+kilikuwa	3	sg			7				0				
+umbu	3	sg	5		11 14	5	5	0.92	4			of:la=2 of:wa=1 subject:a=1	sg
+vichwani	3	sg	8	8	8 14 5 7 19		7 9 11 1	0.69	2			possessive:mw=2	
+masoko	3	pl			6				0				
+merikebuni	3	sg			9				0				
+mipakani	3	sg			9		7 9 4 11	0.65	2			of:mwa=1 possessive:mw=1	
+mabeseni	3	pl			6				0				
+mivinje	3	pl			4		4 10 6 8	0.63	1			subject:i=1	
+wakiwa	3	sg			11 14				0				
+maharufu	3	pl			6				0				
+waliofundishwa	3	sg			11 14				0				
+mfinyanzi	3	sg			1 3 18 9				0				
+makuhuni	3	pl			6				0				
+wataishi	3	sg			11 14		7 5 11 1 3 9	0.31	1			subject:na=1	
+wakasimama	3	sg			11 14				0				
+mauji	3	sg			9				0				
+undugu	3	sg			11 14				0				
+mgogoro	3	sg			1 3 18 9				0				
+mbe	3	pl	10	10	10 4 6		6 9	0.54	2			possessive:y=1 of:na=1	
+wanaweza	3	sg			11 14				0				
+chapeo	3	sg			7 12 15 17				0				
+wapiga	3	pl			2				0				
+wakafanya	3	pl			2				0				
+ofisi	3	pl	10				10 9 6	0.61	3			possessive:z=2 possessive:y=1	
+waonaji	3	pl	2	2	2		10 2 9 6 8	0.33	1		mwonaji	subject:a=1	
+kitovu	3	sg	7		7		7	1.0	2			possessive:ch=2	
+kikomo	3	sg			7				0				
+kifupi	3	sg			7		7 9 3	0.74	1			subject:ki=1	
+wasiofuata	3	pl			2		2 8 6 10	0.41	1			demonstrative:hawa=1	
+vyeo	3	pl			8				0				
+meupe	3	sg			9				0				
+urujuani	3	sg			11 14				0				
+kimalkia	3	sg			7				0				
+manung	3	sg			9				0				
+mashaka	3	sg			9		1 11 7 9 5 3	0.28	1			subject:hu=1	
+ujanani	3	pl	13	13	13 11 14 2 8				0				
+watesi	3	pl			2		2 10 1 11 3	0.78	2			possessive:w=2	
+vinono	3	pl	8		8		8	1.0	2			possessive:vy=2	
+waheshimiwa	3	pl			2				0				
+weusi	3	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+undani	3	pl	13	13	13 11 14 2 8				0				
+mirija	3	pl			4		4 6 10	0.44	1			of:ya=1	
+chembe	3	sg	9		7 12 15 17		9 7 10 11 1	0.23	2			of:za=1 subject:hu=1	
+usikivu	3	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+mkondo	3	pl		10	10 4 6		2 1 3	0.83	3			of:wa=3	
+mikondo	3	pl	4		4		4 6	0.59	4			of:ya=2 possessive:y=1 subject:ku=1	
+wahalifu	3	sg			11 14				0				
+mfuniko	3	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+unitetee	3	sg			11 14				0				
+tafakari	3	sg	9				9 6 5 11	0.69	2			of:ya=1 possessive:y=1	
+nyufa	3	pl			4 10		10 9 6	0.68	1			possessive:z=1	
+wanene	3	pl			2				0				
+ustawi	3	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+wakuaminika	3	sg			11 14				0				
+kibao	3	sg	7	7	7		7	1.0	2		mbao	of:cha=2	
+majonzi	3	sg			9		9 7 3 5	0.32	1			of:kwa=1	
+uhalifu	3	sg	14		11 14		11 1 3 9	0.38	2			subject:ha=1 of:wa=1	
+machungu	3	sg			9				0				
+marudi	3	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+uvivu	3	sg			11 14		3 11 9 7	0.38	1			subject:u=1	
+mjeledi	3	sg			1 3 18 9				0				
+makusudi	3	pl			6		9 6	0.51	2			of:ya=2	
+mlingoti	3	sg			1 3 18 9				0				
+madai	3	sg	9		9		9 6 5 11	0.64	2			of:ya=2	
+mausia	3	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+wazimu	3	pl			2				0				
+wasambazaji	3	sg			11 14				0				
+kishwa	3	sg	7		7	7	7	1.0	3			of:cha=3	sg
+vilemba	3	pl	8	8	8		8	0.98	2		kilemba	possessive:vy=1 subject:ku=1	
+kigoma	3	pl	7	7	7				0				
+maserafi	3	pl			6		2 10 1 9 6	0.54	2			subject:a=1 of:wa=1	
+unene	3	sg			11 14				0				
+watalia	3	pl			2				0				
+mbeha	3	pl	10	10	10 4 6				0				
+mabinti	3	pl	6	6	6		2 10 6 9 8	0.5	1		binti	of:wa=1	
+umeharibiwa	3	sg			11 14				0				
+kiroho	3	sg			7				0				
+makasia	3	pl			6		2 10 6 8 9	0.55	1			possessive:w=1	
+msemo	3	sg			1 3 18 9				0				
+utupu	3	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+utambi	3	sg			11 14				0				
+uvunjaji	3	sg			11 14				0				
+mabii	3	pl			6		2 6 8 10	0.43	1			subject:wa=1	
+mwathirika	3	sg			1 3 18		11 1 9 3 5 7	0.29	1			subject:ha=1	
+washitaki	3	pl	2		2		2 6 10	0.79	2			possessive:w=1 subject:wa=1	
+makalai	3	pl			6		6 8 10 9	0.47	1			subject:ya=1	
+uzuni	3	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+kielelezo	3	sg			7				0				
+mng	3	sg			1 3 18 9				0				
+mbolea	3	pl	10	10	10 4 6				0				
+mkangazi	3	sg			1 3 18 9				0				
+wamevaa	3	pl	2	2	2				0		amevaa		
+mabaharia	3	pl			6		2 10 6 8 9	0.55	1			possessive:w=1	
+mlivyokuwa	3	pl	10	10	10 4 6				0				
+kibamba	3	sg			7				0				
+matao	3	pl			6		9 6 10	0.46	1			possessive:y=1	
+ujanja	3	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+msimu	3	sg			1 3 18 9		1 11 3 9	0.26	1			possessive:w=1	
+wanyang	3	pl			2		10 2 9 6 8	0.31	1			subject:a=1	
+umetenda	3	pl	13	13	13 11 14 2 8				0				
+wasaliti	3	pl			2				0				
+mwivi	3	sg			1 3 18				0				
+mwandishi	3	sg	1	1	1				0		waandishi		
+mkoba	3	sg			1 3 18 9				0				
+mtakatifu	3	sg			1 3 18 9				0				
+mahubiri	3	sg	9		9		9 6	0.69	3			of:ya=2 possessive:y=1	
+uuaji	3	pl	13	13	13 11 14 2 8		2 10 6 8 9	0.55	1			possessive:w=1	
+matetemeko	3	pl	6	6	6				0		tetemeko		
+majaribuni	3	sg			9				0				
+wakusanya	3	pl			2				0				
+mshangao	3	sg			1 3 18 9				0				
+kibanzi	3	sg			7				0				
+mfarisayo	3	sg			1 3 18 9				0				
+mbalimbali	3	pl	10	10	10 4 6				0				
+muuaji	3	sg	1	1	1				0		wauaji		
+matarajio	3	sg	9		9		9 6 5 11	0.69	2			of:ya=1 possessive:y=1	
+uchaguzi	3	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+washiriki	3	pl			2				0				
+mashemasi	3	pl			6				0				
+mfumo	3	sg	1		1 3 18 9		1 3 11	0.31	3			of:wa=3	
+mpinga	3	sg			1 3 18 9				0				
+umefanya	3	pl	13	13	13 11 14 2 8				0				
+mihuri	3	pl	4	4	4		4 6	0.54	2		muhuri	possessive:y=2	
+walitiwa	3	pl			2				0				
+unapendeza	2	sg			11 14				0				
+myama	2	sg			9		1	0.93	1			quantifier:yey=1	
+mbigili	2	sg			1 3 18 9				0				
+wakiume	2	sg			11 14		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+unyayo	2	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+matofari	2	pl			6		2 6 8 10	0.43	1			subject:wa=1	
+kikamilifu	2	sg			7		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+mabo	2	pl			6		6 9 10 8	0.72	1			demonstrative:haya=1	
+msitende	2	sg			1 3 18 9				0				
+mujibu	2	pl	1		1 3 18 4 6				0				
+matatu	2	sg			9				0				
+magotini	2	pl			6				0				
+uliyozaliwa	2	sg			11 14				0				
+kijito	2	sg			7		7	0.92	1			of:cha=1	
+wanao	2	pl			2				0				
+wahori	2	sg			11 14				0				
+magdieli	2	sg			9				0				
+mganda	2	sg	3		1 3 18 9		3 11	0.46	3			possessive:w=2 subject:u=1	
+msafara	2	sg	3		1 3 18 9		3 11	0.46	3			of:wa=2 subject:u=1	
+malhamu	2	sg			9				0				
+ujane	2	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+ushungi	2	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+waliokonda	2	sg			11 14				0				
+kimeonekana	2	sg	7		7		7	0.97	2			subject:ki=2	
+wahitaji	2	sg			11 14				0				
+ulivyosema	2	sg			11 14				0				
+mkazi	2	sg	3		1 3 18 9		11 1 3 9	0.38	2			of:wa=1 subject:ha=1	
+kigugumizi	2	sg			7				0				
+utofauti	2	sg			11 14				0				
+mbiguni	2	pl	10	10	10 4 6				0				
+uliyotiwa	2	sg			11 14				0				
+mharibifu	2	sg			1 3 18 9				0				
+pembezoni	2	sg	18				7 9	0.54	2			of:mwa=2	
+matairi	2	sg			9				0				
+wakicheza	2	pl			2				0				
+alikusanya	2	sg					7	1.0	2			of:cha=2	
+mapumziko	2	sg			9				0				
+unachofanya	2	sg			11 14				0				
+muhimili	2	sg	3	3	3				0		mihimili		
+mwengine	2	sg			1 3 18				0				
+wanamke	2	sg			11 14		1 9 7 5 3	0.45	1			subject:a=1	
+mkwaruzo	2	sg			1 3 18 9				0				
+kilichopotea	2	sg			7				0				
+usiotiwa	2	pl	13	13	13 11 14 2 8				0				
+makopo	2	pl			6				0				
+vitakuwa	2	pl			8				0				
+vishikizo	2	pl			8				0				
+vipawa	2	pl			8				0				
+kitakatifu	2	sg			7				0				
+vibaba	2	sg	8	8	8 14 5 7 19				0				
+kiwiliwili	2	sg			7		7	0.92	1			of:cha=1	
+wakorofi	2	sg			11 14				0				
+wazaliwa	2	sg			11 14		3 11 9 5 7	0.27	1			quantifier:w=1	
+matengenezo	2	sg			9		9 6 5 11	0.64	2			of:ya=2	
+madini	2	sg			9				0				
+uwelewa	2	sg			11 14				0				
+ubunifu	2	pl	13	13	13 11 14 2 8				0				
+wakajenga	2	sg			11 14				0				
+uliotiwa	2	pl	13	13	13 11 14 2 8				0				
+mtandao	2	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+vioo	2	pl			8				0				
+utando	2	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+mabamba	2	pl			6		9 6 10	0.44	1			of:ya=1	
+kikaango	2	sg			7				0				
+wanapomwaga	2	sg			11 14				0				
+mkiani	2	sg			1 3 18 9				0				
+yaliyofanywa	2	pl					9 7 10 2 3 8	0.33	2			of:kwa=2	
+kiremba	2	sg			7				0				
+vidari	2	pl			8				0				
+kipungu	2	sg			7				0				
+mwari	2	sg			1 3 18				0				
+vitanga	2	pl			8		8	0.96	1			possessive:vy=1	
+mijusi	2	sg			9				0				
+kidevuni	2	sg			7				0				
+kilichoonekana	2	sg			7				0				
+mwisraeli	2	sg			1 3 18				0				
+kibarua	2	sg			7				0				
+chale	2	sg			7 12 15 17				0				
+mingoni	2	sg			9		7 9 4 11	0.65	2			of:mwa=1 possessive:mw=1	
+wanya	2	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+mjinyenyekeze	2	pl	10	10	10 4 6				0				
+mierebi	2	pl			4		4 6 10	0.44	1			of:ya=1	
+utachomwa	2	sg			11 14				0				
+mvunjiko	2	sg			1 3 18 9				0				
+utaendelea	2	sg			11 14		3 11 9 7	0.38	1			subject:u=1	
+wahesabu	2	sg			11 14				0				
+makambi	2	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+watalilinda	2	sg			11 14				0				
+mjina	2	sg			1 3 18 9				0				
+wanatakiwa	2	sg			11 14		7 1 5 3 11 9	0.19	1			subject:ku=1	
+kitokanacho	2	sg			7				0				
+waliangalia	2	sg			11 14				0				
+vilikuwa	2	sg	8	8	8 14 5 7 19				0				
+walitoa	2	pl			2		8 9 6 2 10	0.41	1			subject:ku=1	
+kilitengenezwa	2	sg			7				0				
+maneo	2	pl	6		6	6	6	0.91	3			possessive:y=2 subject:ma=1	pl
+utukufuwa	2	sg	14		11 14		3 11	0.47	2			subject:u=2	
+mzawa	2	sg			1 3 18 9				0				
+wakamuona	2	sg			11 14				0				
+mapindo	2	pl			6		9 6 10	0.44	1			of:ya=1	
+vifuniko	2	sg	8	8	8 14 5 7 19				0				
+madhbahu	2	sg			9				0				
+vitakatifu	2	sg	8	8	8 14 5 7 19				0				
+usiokuwa	2	sg			11 14				0				
+vionigozi	2	pl			8		2 10 6 9 8	0.49	1			of:wa=1	
+mielezi	2	pl			4		4 6 10	0.45	1			possessive:y=1	
+walitolewa	2	sg			11 14		3 11 9 1 7 5	0.34	1			subject:ma=1	
+vipini	2	sg	8	8	8 14 5 7 19				0				
+utabaki	2	sg			11 14		7 1 5 3 11 9	0.19	1			subject:ku=1	
+walipofika	2	pl			2				0				
+unyao	2	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+ulisikia	2	sg			11 14				0				
+utepe	2	pl	13	13	13 11 14 2 8				0				
+ugaidi	2	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+mugu	2	pl	1		1 3 18 4 6				0				
+mapesi	2	sg			9				0				
+mkopeshaji	2	sg			1 3 18 9				0				
+unapaswa	2	sg			11 14				0				
+utata	2	pl	13	13	13 11 14 2 8				0				
+mhusika	2	sg			1 3 18 9				0				
+uwekalo	2	sg			11 14				0				
+mahakamani	2	sg			9				0				
+wanamume	2	pl			2		2 6 8 10	0.43	1			subject:wa=1	
+maringo	2	sg			9				0				
+machifu	2	pl			6		2 10 6 8 9	0.55	1			possessive:w=1	
+mingi	2	sg			9				0				
+uchokozi	2	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+mguuni	2	sg			1 3 18 9				0				
+kichakani	2	sg			7				0				
+uliosalia	2	sg			11 14		7 5 11 1 3 9	0.31	1			subject:na=1	
+chuguu	2	sg			7 12 15 17				0				
+visu	2	pl	8		8		8	1.0	2			of:vya=1 possessive:vy=1	
+amiri	2	sg					1 9 3	0.7	3			of:wa=2 subject:a=1	
+waliwaleta	2	pl			2		10 5 8 2 9	0.59	1			subject:li=1	
+kichuguu	2	sg			7				0				
+wakisema	2	sg			11 14				0				
+waisraeli	2	sg			11 14				0				
+walipokuwa	2	pl			2		2 6 8 10	0.43	1			subject:wa=1	
+wamekwisha	2	sg			11 14				0				
+mawili	2	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+waliyopewa	2	sg			11 14				0				
+ulipanda	2	sg			11 14				0				
+utafutaji	2	pl	13	13	13 11 14 2 8				0				
+kilichofunikwa	2	sg			7				0				
+usinikasirikie	2	sg			11 14				0				
+midiani	2	sg			9				0				
+utoke	2	sg			11 14				0				
+mlawi	2	sg			1 3 18 9				0				
+wakala	2	sg			11 14				0				
+uzeeni	2	sg			11 14		7 9 11 1 3	0.41	1			possessive:mw=1	
+walipiga	2	sg			11 14				0				
+mayowe	2	sg			9				0				
+wakaomboleza	2	sg			11 14				0				
+migeni	2	sg			9				0				
+watengeneza	2	pl			2				0				
+mpishi	2	sg			1 3 18 9				0				
+matupu	2	sg			9				0				
+mhunzi	2	sg			1 3 18 9		1 9 7 5 3	0.45	1			subject:a=1	
+mkomamanga	2	sg			1 3 18 9		3 9 7 11 5	0.24	1			subject:i=1	
+mteremko	2	sg			1 3 18 9				0				
+kilichodharaulika	2	sg			7				0				
+chepeo	2	sg			7 12 15 17		9 6 5 11	0.64	2			of:ya=2	
+matowazi	2	pl			6				0				
+mwendawazimu	2	sg			1 3 18				0				
+utoaji	2	pl	13	13	13 11 14 2 8				0				
+wima	2	sg			11 14				0				
+wanyonyao	2	sg			11 14				0				
+kiroboto	2	sg			7				0				
+kificho	2	sg			7		7	0.92	1			of:cha=1	
+wavamizi	2	sg			11 14				0				
+mazishi	2	sg			9				0				
+vinyago	2	pl			8		8	0.96	1			possessive:vy=1	
+miforosadi	2	pl			4				0				
+uvumao	2	sg			11 14				0				
+matako	2	sg			9				0				
+kipupwe	2	sg			7				0				
+wamepiga	2	pl			2				0				
+watumish	2	pl			2		2 10 6 9 8	0.49	1			of:wa=1	
+misumeno	2	sg			9				0				
+wayo	2	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+watatu	2	sg			11 14				0				
+mashauri	2	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+mfanya	2	sg			1 3 18 9		3 9 7 11 5	0.24	1			subject:i=1	
+waliishi	2	sg			11 14				0				
+kidevu	2	sg			7		7	0.92	1			of:cha=1	
+mhudumu	2	sg			1 3 18 9				0				
+mashutumu	2	pl			6		9 6 10	0.44	1			of:ya=1	
+ulimini	2	sg	18		11 14		7 9 11 1	0.69	2			possessive:mw=2	
+ulioamriwa	2	sg			11 14				0				
+kilichokuwa	2	sg			7				0				
+msimeno	2	sg			1 3 18 9				0				
+vibuyu	2	pl			8				0				
+vipandio	2	pl			8				0				
+makasi	2	pl			6				0				
+uwasaidie	2	sg			11 14				0				
+walileta	2	sg			11 14				0				
+kunywea	2	sg	8			8	8	0.97	3			quantifier:vy=2 of:vya=1	pl
+nyani	2	pl			4 10				0				
+waliomtembelea	2	sg			11 14				0				
+umetengeneza	2	pl	13	13	13 11 14 2 8				0				
+vilivyokuwa	2	sg	8	8	8 14 5 7 19				0				
+usemavyo	2	sg			11 14				0				
+pipa	2	sg	5			5	5	0.99	4			of:la=2 subject:ha=2	sg
+mretemu	2	sg			1 3 18 9				0				
+gudulia	2	sg	5				5	0.9	2			of:la=1 subject:ku=1	
+wanakuja	2	pl			2		9 8 2 10 6	0.42	2			subject:ku=1 possessive:kw=1	
+madogo	2	pl			6		9 6	0.51	2			of:ya=2	
+waya	2	sg			11 14				0				
+manbii	2	pl			6				0				
+mabawabu	2	sg			9		1 3 11 9	0.26	1			of:wa=1	
+gala	2	pl	9				9 6 5 10	0.43	2			of:la=1 possessive:y=1	
+vikundi	2	pl			8		8	0.92	2			of:vya=1 subject:wa=1	
+wababa	2	pl	2		2		2 6 8	0.65	2			subject:wa=2	
+walipoanza	2	sg			11 14				0				
+wanapewa	2	sg			11 14				0				
+wameondoka	2	sg			11 14				0				
+waliobakia	2	sg			11 14				0				
+walikua	2	pl			2		6 9 10 2	0.41	1			of:na=1	
+mzunguko	2	sg			1 3 18 9				0				
+utaua	2	sg			11 14				0				
+wafanye	2	sg			11 14				0				
+watatoa	2	sg			11 14				0				
+vyumbani	2	pl			8		9 10 2 8 6	0.51	1			possessive:mw=1	
+uwangalizi	2	pl	13	13	13 11 14 2 8		2 10 6 1 3	0.73	2			of:wa=2	
+waimbaji	2	sg			11 14				0				
+wazo	2	pl			2				0				
+maombezi	2	sg			9				0				
+ubora	2	sg			11 14		1 3 11 9	0.3	2			possessive:w=1 of:wa=1	
+wabebe	2	sg			11 14				0				
+mbigu	2	pl	10	10	10 4 6				0				
+makauhani	2	pl			6				0				
+makuhanai	2	pl	6		6		2 6 10 8	0.69	2			quantifier:w=1 subject:wa=1	
+kiwanja	2	sg			7				0				
+methali	2	sg			9		9 1 7 11 3	0.44	1			demonstrative:hii=1	
+wanajeshsi	2	sg			11 14				0				
+walinda	2	pl			2				0				
+mtamu	2	pl	10	10	10 4 6				0				
+magereza	2	pl			6				0				
+miradi	2	pl			4		4 6	0.59	3			possessive:y=2 quantifier:y=1	
+milma	2	pl			4		6 4 10 2 9	0.43	2			of:ya=1 subject:u=1	
+muovu	2	sg			1 3 18				0				
+waliofanya	2	pl			2				0				
+muungu	2	sg			1 3 18				0				
+waliyofanya	2	pl			2		9 6 10 2	0.43	1			quantifier:y=1	
+wakaandika	2	sg			11 14				0				
+wakatuma	2	sg			11 14				0				
+viweke	2	pl			8				0				
+unafuuu	2	sg			11 14				0				
+chafu	2	sg			7 12 15 17				0				
+waliookoka	2	sg			11 14		7 1 5 3 11 9	0.19	1			subject:ku=1	
+walivyoahidi	2	sg			11 14				0				
+waliofungwa	2	pl			2		9 10 2 8 6 7	0.22	1			of:kwa=1	
+kituo	2	sg			7		7	0.93	1			possessive:ch=1	
+waliohamishwa	2	sg			11 14				0				
+mpelekeni	2	pl	10	10	10 4 6				0				
+mraba	2	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+vyema	2	sg	14	14	14 8		1 9 11 5 8 7	0.34	1			quantifier:vy=1	
+wamesimama	2	sg			11 14				0				
+makala	2	pl			6		9 6 10	0.44	1			of:ya=1	
+makochi	2	pl			6		9 6 10	0.44	1			of:ya=1	
+manjano	2	sg			9				0				
+wahudumu	2	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+urembo	2	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+masulia	2	pl			6				0				
+maswala	2	sg			9				0				
+kigae	2	sg			7				0				
+uzazi	2	sg			11 14				0				
+mlipuko	2	sg			1 3 18 9		1 3 11 9	0.3	2			of:wa=2	
+wahanga	2	sg			11 14				0				
+usidharau	2	sg			11 14				0				
+vinafanana	2	sg	8	8	8 14 5 7 19		9 11 1 3 5 7	0.19	1			of:na=1	
+misafara	2	pl	4		4		6 10	0.85	2			subject:ma=1 of:ya=1	
+uonevu	2	sg			11 14				0				
+mwajiriwa	2	sg			1 3 18				0				
+madonda	2	sg			9				0				
+misuli	2	pl			4				0				
+uliotengenezwa	2	pl	13	13	13 11 14 2 8		9 10 2 8 6 7	0.22	1			of:kwa=1	
+chipukizi	2	sg	5		7 12 15 17	5	5	1.0	3			possessive:l=1 subject:ha=1 of:la=1	sg
+vikubwa	2	pl			8		8	0.95	1			of:vya=1	
+udanganifu	2	sg			11 14				0				
+michache	2	sg			9				0				
+utaacha	2	pl	13	13	13 11 14 2 8				0				
+kitakachotokea	2	sg			7				0				
+wananichukia	2	sg			11 14		3 11 9 5 7	0.27	1			quantifier:w=1	
+mgongoni	2	sg			1 3 18 9				0				
+mashinikizo	2	pl			6				0				
+watauawa	2	sg			11 14				0				
+kibanda	2	sg	7	7	7				0		vibanda		
+uhusiano	2	sg			11 14				0				
+ulivyokuwa	2	sg			11 14				0				
+manusura	2	sg			9				0				
+mabonde	2	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+wanashambulia	2	pl			2				0				
+matopeni	2	sg			9				0				
+mautini	2	sg			9				0				
+mwanamwali	2	sg			1 3 18		7 1 5 3 11 9	0.19	1			subject:ku=1	
+matwezo	2	sg	6		9		6 9	0.6	3			of:ya=2 subject:ya=1	
+vyanzo	2	pl			8		8	0.96	1			possessive:vy=1	
+makelele	2	sg			9				0				
+majabali	2	sg			9				0				
+umefanywa	2	pl	13	13	13 11 14 2 8				0				
+chapa	2	sg			7 12 15 17		9 5 11 1 3 7	0.42	1			of:ya=1	
+uliooza	2	sg			11 14				0				
+makavu	2	sg			9		3 11 9 1 7 5	0.34	1			subject:ma=1	
+wanajuana	2	pl			2		2 10 8 6 9	0.41	1			quantifier:w=1	
+makoo	2	pl			6		9 6 10	0.46	1			possessive:y=1	
+wameangamia	2	sg			11 14				0				
+mtegoni	2	sg			1 3 18 9		7 9 11 1 3	0.41	1			possessive:mw=1	
+uunguzao	2	pl	13	13	13 11 14 2 8				0				
+wapinzani	2	pl			2		2 8 6 10 9	0.46	2			possessive:w=1 subject:ku=1	
+mkumbukapo	2	sg			1 3 18 9				0				
+muungano	2	sg			1 3 18		1 3 11 9	0.26	1			of:wa=1	
+mifupani	2	pl			4		4 10 2 8 6	0.5	1			possessive:mw=1	
+kituko	2	sg			7				0				
+utusaidie	2	sg			11 14				0				
+wenzako	2	pl			2 8 11 14				0				
+mtazame	2	pl	10	10	10 4 6				0				
+mdanganyifu	2	sg			1 3 18 9				0				
+kitabuni	2	sg	18		7		7 9 11 1	0.69	2			possessive:mw=2	
+watakimbia	2	sg			11 14				0				
+mzani	2	pl	10	10	10 4 6				0				
+kunona	2	pl					10 3 9 2 6 11 7	0.27	2			of:kwa=1 subject:u=1	
+mzito	2	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+maandamano	2	pl			6		9 6	0.53	2			possessive:y=1 of:ya=1	
+kitanzi	2	sg			7				0				
+mwambani	2	sg			1 3 18				0				
+mbayuwayu	2	sg			1 3 18 9				0				
+kilindini	2	pl	7	7	7		9 10 2 8	0.61	1			of:mwa=1	
+mizuri	2	sg			9				0				
+mvumilivu	2	pl	10	10	10 4 6				0				
+walichukua	2	sg			11 14				0				
+vilindini	2	pl			8				0				
+mapingo	2	pl			6		9 6	0.51	2			of:ya=2	
+unauma	2	sg			11 14				0				
+unihurumie	2	pl	13	13	13 11 14 2 8				0				
+wasiotii	2	pl			2				0				
+ufanyavyo	2	sg			11 14				0				
+wananikaribia	2	sg			11 14		11 7 1 5 9 3 2	0.23	1			demonstrative:hawa=1	
+vicheko	2	sg	8	8	8 14 5 7 19				0				
+wameweka	2	sg			11 14				0				
+unyoofu	2	sg			11 14				0				
+waimbe	2	sg			11 14				0				
+vitandani	2	pl			8		9 10 2 8 6	0.51	1			possessive:mw=1	
+kutojali	2	sg					7 9 3 5 1	0.36	2			of:kwa=1 subject:ku=1	
+unachokitamani	2	pl	13	13	13 11 14 2 8				0				
+mwongozo	2	sg			1 3 18				0				
+uthabiti	2	pl	13	13	13 11 14 2 8		2 10 6 9 8	0.49	1			of:wa=1	
+upunga	2	sg			11 14				0				
+mchwa	2	sg			1 3 18 9				0				
+kinga	2	pl	7	7	7		10 9	0.84	2			of:za=1 demonstrative:hiki=1	
+matandiko	2	pl			6				0				
+kijinga	2	pl	7	7	7				0				
+manufaa	2	sg			9				0				
+mkarimu	2	sg			1 3 18 9				0				
+maongezi	2	pl			6				0				
+wavivu	2	sg			11 14		9 11 7 3 5 1 2	0.19	2			subject:wa=1 subject:ku=1	
+wakamilifu	2	sg			11 14				0				
+mkweli	2	sg			1 3 18 9				0				
+mlo	2	sg			1 3 18 9				0				
+uwa	2	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+ushawishi	2	sg			11 14				0				
+wanaosema	2	sg			11 14				0				
+waadilifu	2	sg			11 14				0				
+kidonda	2	sg			7				0				
+vichapo	2	pl			8				0				
+chambo	2	sg			7 12 15 17				0				
+mnyang	2	sg			1 3 18 9				0				
+matapishi	2	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+mchi	2	sg			1 3 18 9				0				
+mkimbizi	2	sg			1 3 18 9				0				
+umilele	2	sg			11 14				0				
+muafaka	2	sg			1 3 18				0				
+mchokoo	2	pl	10	10	10 4 6				0				
+mpera	2	sg	3	3	3 9				0		mapera		
+mapera	2	pl	6	6	6				0		mpera		
+mashavu	2	sg			9				0				
+mchai	2	sg			1 3 18 9				0				
+wapenzi	2	pl			2				0				
+mikomamanga	2	pl			4		4	0.91	2			subject:i=2	
+vifungu	2	pl			8		8	0.95	1			of:vya=1	
+nyonya	2	sg	9	9	9				0				
+kitika	2	sg			7				0				
+mualoni	2	sg			1 3 18				0				
+kikavu	2	sg			7		7	0.92	1			of:cha=1	
+vikiwa	2	sg	8	8	8 14 5 7 19				0				
+upaa	2	sg			11 14				0				
+mabegi	2	pl			6				0				
+wanaoishi	2	sg			11 14				0				
+mpendwa	2	sg			1 3 18 9		1 11 3 9	0.26	1			possessive:w=1	
+mauwaji	2	sg			9				0				
+wanashinda	2	sg			11 14		9 11 1 3 5 7	0.19	1			of:na=1	
+mabwa	2	pl			6				0				
+vitokavyo	2	pl			8		8 2	0.86	1			quantifier:vy=1	
+mwenywe	2	pl	4		4 6 1 3 18		10 2 9 6 8	0.31	1			subject:a=1	
+mkuyu	2	pl	10	10	10 4 6				0				
+unazungumza	2	sg			11 14				0				
+umekaribia	2	sg			11 14				0				
+wakovu	2	sg			11 14		1 11 3 9	0.26	1			possessive:w=1	
+warefu	2	sg			11 14				0				
+mvinjo	2	sg			1 3 18 9				0				
+majagi	2	pl			6		9 6 10	0.44	1			of:ya=1	
+mwiongoni	2	sg			1 3 18				0				
+mathebau	2	sg			9		9 11 1 3 5 7	0.49	1			possessive:y=1	
+uwakao	2	sg			11 14				0				
+warukavyo	2	sg			11 14				0				
+viwavi	2	sg	8	8	8 14 5 7 19				0				
+miseprasi	2	sg			9				0				
+waliowadhaifu	2	sg			11 14				0				
+matoashi	2	pl			6				0				
+chemichem	2	pl	7		7 12 15 17 2		9 6 10	0.44	1			of:ya=1	
+mberoshi	2	sg	3	3	3				0		miberoshi		
+uoto	2	sg			11 14				0				
+ujao	2	sg			11 14				0				
+mliobaki	2	sg			1 3 18 9		3 11 9 5 7	0.27	1			quantifier:w=1	
+utotoni	2	pl	13	13	13 11 14 2 8				0				
+lengo	2	sg	5				5	1.0	2			possessive:l=1 of:la=1	
+miliima	2	pl			4				0				
+uaasi	2	pl	13	13	13 11 14 2 8				0				
+misonobari	2	sg			9				0				
+waweze	2	sg			11 14				0				
+vifusi	2	sg	8	8	8 14 5 7 19				0				
+wanasema	2	pl			2		10 2 9 6 8	0.31	1			subject:a=1	
+watatoroka	2	pl			2				0				
+mvumo	2	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+vilio	2	sg	8	8	8 14 5 7 19				0				
+maangaiko	2	sg			9		7 11 9 3 1 5 6	0.23	1			subject:ya=1	
+marefu	2	pl			6		8 6 9 2 7	0.35	1			subject:ki=1	
+kichafu	2	sg			7				0				
+walipoelekea	2	sg			11 14				0				
+mfanao	2	sg			1 3 18 9		1 3 11 9	0.26	1			of:wa=1	
+unaofanana	2	sg			11 14		9 11 1 3 5 7	0.19	1			of:na=1	
+mitemba	2	pl			4				0				
+umepimwa	2	sg			11 14				0				
+kizima	2	sg			7				0				
+mnyororo	2	sg			1 3 18 9				0				
+uandishi	2	sg			11 14		3 11 9 1	0.47	1			demonstrative:huu=1	
+utabiri	2	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+mdeni	2	sg			1 3 18 9				0				
+uliuvunja	2	sg			11 14		9 11 1 3 5 7	0.19	1			of:na=1	
+chuchu	2	pl	7		7 12 15 17 2		10 9 6	0.68	1			possessive:z=1	
+ushangao	2	sg			11 14				0				
+ulaghai	2	sg			11 14				0				
+mkamilifu	2	sg			1 3 18 9				0				
+wataanguka	2	sg			11 14				0				
+utiisho	2	sg			11 14		1 11 3 9	0.3	2			possessive:w=2	
+wafanyavyo	2	sg			11 14				0				
+ufito	2	sg			11 14				0				
+mferji	2	sg			1 3 18 9				0				
+meku	2	sg			9				0				
+wapangaji	2	pl			2				0				
+mitatu	2	pl			4				0				
+uzinduzi	2	sg			11 14		1 3 11 9	0.3	2			of:wa=2	
+mtakaposikia	2	sg			1 3 18 9				0				
+masuala	2	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+wajue	2	sg			11 14				0				
+unakula	2	pl	13	13	13 11 14 2 8		9 10 6 8	0.65	1			subject:i=1	
+uache	2	pl	13	13	13 11 14 2 8				0				
+utimamu	2	sg			11 14		1 9	0.7	2			subject:a=2	
+ubinadamu	2	pl	13	13	13 11 14 2 8		2 10 6 8 9	0.55	1			possessive:w=1	
+kikao	2	sg			7		9 11 3 7 5 1 2	0.24	1			subject:wa=1	
+kinawashuhudia	2	pl	7	7	7				0				
+wanasonga	2	sg			11 14				0				
+wataota	2	pl			2				0				
+wanadhiri	2	pl	2	2	2				0		mnadhiri		
+wahamiaji	2	sg			11 14		11 3 9 1 2	0.32	3			of:wa=2 subject:wa=1	
+melikebu	2	sg			9				0				
+wamejaa	2	sg			11 14				0				
+ushindani	2	sg			11 14		3 11 9 7	0.38	1			subject:u=1	
+unaomhusu	2	sg			11 14				0				
+mgeuzie	2	sg			1 3 18 9				0				
+maili	2	sg			9				0				
+mnafiki	2	sg			1 3 18 9				0				
+watoza	2	sg			11 14				0				
+mlevi	2	sg			1 3 18 9				0				
+wavunaji	2	pl			2				0				
+chooni	2	sg			7 12 15 17				0				
+unafanana	2	sg			11 14				0				
+waliondoka	2	sg			11 14				0				
+mchicha	2	sg			1 3 18 9				0				
+mahesabu	2	sg			9				0				
+mnamsumbua	2	pl	10	10	10 4 6				0				
+mfinyazi	2	sg			1 3 18 9				0				
+kimchafuacho	2	sg			7				0				
+uzimani	2	sg			11 14				0				
+mwombaji	2	sg			1 3 18				0				
+wanaomba	2	sg			11 14				0				
+utungu	2	pl	13	13	13 11 14 2 8				0				
+upotevu	2	sg			11 14		3 11 9 1	0.47	1			demonstrative:huu=1	
+majambazi	2	pl			6				0				
+walishangaa	2	sg			11 14				0				
+waliotumwa	2	pl			2		6 9 10 2	0.41	1			of:na=1	
+mvulana	2	sg			1 3 18 9				0				
+viboko	2	pl			8				0				
+maandalizi	2	sg			9		9 5 11 1 3 7	0.42	1			of:ya=1	
+masihi	2	sg			9				0				
+wapata	2	sg			11 14				0				
+waliokushitaki	2	pl			2		2 10 6 8 9	0.55	1			possessive:w=1	
+mwulizeni	2	sg			1 3 18				0				
+waziwazi	2	sg			11 14				0				
+waongofu	2	pl			2				0				
+watambaao	2	pl			2				0				
+mchawi	2	sg			1 3 18 9				0				
+kisiwani	2	sg			7				0				
+mkiukaji	2	sg			1 3 18 9		1 3 11 9	0.3	2			of:wa=2	
+upya	2	sg			11 14		1 3 11 9	0.26	1			of:wa=1	
+kukamilika	2	sg					9 7 3	0.73	2			possessive:kw=1 of:kwa=1	
+mnatamani	2	pl	10	10	10 4 6				0				
+kidunia	2	sg			7				0				
+walivyoweza	2	sg			11 14				0				
+mwangalizi	2	sg			1 3 18				0				
+ulafi	2	pl	13	13	13 11 14 2 8				0				
+machafu	2	sg			9				0				
+uchoyo	2	sg			11 14				0				
+mkijua	2	sg			1 3 18 9				0				
+umilkaji	2	sg			11 14				0				
+kilichoumbwa	2	sg			7				0				
+mnahitaji	2	sg			1 3 18 9				0				
+mienendo	2	sg			9				0				
+kitauwa	2	sg			7				0				
+wanikolai	2	pl			2				0				
+chozi	2	sg			7 12 15 17				0				
