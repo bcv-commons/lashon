@@ -18,3 +18,6 @@
 - 2026-12-12.2 (after the drafting project's check): the second arm, nosubj (classes learned without the subject's agreement), as
   nouns/swh_ulb.classes.nosubj.tsv, not the default: the file for checks of subject agreement. Rows per route: development on
   swh_ulb/grc and swh_ulb/tanakh (the whole swh_ulb dump), carried on swh_ulb/heb_scg (used there, never measured there).
+- 2026-12-12.3: rule P1's class 1 fills as a file of their own under CC BY-SA 4.0 (owner 2026-12-12: "a separate part in the kit for
+  CC-SA"): nouns/swh_ulb.fills.tsv, 59 cells (24 in arm all, 35 in arm nosubj). Not the default; joined onto the two noun files they
+  give version 5.1 exactly.

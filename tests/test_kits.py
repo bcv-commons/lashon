@@ -85,7 +85,25 @@ def test_noun_tables_are_the_copied_files():
     import csv, hashlib
     for iso in kits.available():
         for n in kits.load(iso).meta.get("nouns") or []:
+            if "copied_from" not in n:
+                continue
             p = kits.load(iso).path / n["file"]
             assert hashlib.sha256(p.read_bytes()).hexdigest()[:12] == n["copied_from"]["sha256"], p
             head = next(csv.reader(open(p, encoding="utf-8"), delimiter="\t"))
             assert all(c in head for c in n["columns"]) and "class_agreement_filled_by" not in head
+
+
+def test_swahili_fills_give_the_noun_tables_version_5_1():
+    import csv
+    v51 = ANAF_ROOT / "pipeline" / "work" / "noun-roles-v5.1" / "two_columns"
+    if not v51.exists():
+        pytest.skip("the noun tables v5.1 are not on this machine")
+    k = kits.load("swh")
+    assert any(o["file"] == "nouns/swh_ulb.fills.tsv" and o["licence"] == "CC-BY-SA-4.0" for o in k.meta["other_licences"])
+    fills = {(r["surface"], r["arm"]): r["class_agreement"] for r in csv.DictReader(open(k.path / "nouns/swh_ulb.fills.tsv", encoding="utf-8"), delimiter="\t")}
+    for arm, f in (("all", "swh_ulb.classes.tsv"), ("nosubj", "swh_ulb.classes.nosubj.tsv")):
+        base = list(csv.DictReader(open(k.path / "nouns" / f, encoding="utf-8"), delimiter="\t"))
+        want = list(csv.DictReader(open(v51 / f"swh_ulb.{arm}.tsv", encoding="utf-8"), delimiter="\t"))
+        for r, w in zip(base, want, strict=True):
+            got = fills.get((r["surface"], arm))
+            assert (got or r["class_agreement"]) == w["class_agreement"] and (got is not None) == (w["class_agreement_filled_by"] == "P1")

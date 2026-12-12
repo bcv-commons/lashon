@@ -8,3 +8,6 @@ nouns	nouns/swh_ulb.classes.tsv	noun classes (form, agreement), arm all	swh_ulb	
 nouns	nouns/swh_ulb.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	swh_ulb	grc	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
 nouns	nouns/swh_ulb.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	swh_ulb	tanakh	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
 nouns	nouns/swh_ulb.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	swh_ulb	heb_scg	carried	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/swh_ulb.fills.tsv	class 1 fills (rule P1)	swh_ulb	grc	development	found	alignment project, noun tables v5.1 (rule P1)	CC-BY-SA-4.0	noun_persons2_v1 (held on lug_bib; Swahili rows 5, from swh_swa / swh_bib, not above guessing)	own file	
+nouns	nouns/swh_ulb.fills.tsv	class 1 fills (rule P1)	swh_ulb	tanakh	development	found	alignment project, noun tables v5.1 (rule P1)	CC-BY-SA-4.0	noun_persons2_v1 (held on lug_bib; Swahili rows 5, from swh_swa / swh_bib, not above guessing)	own file	
+nouns	nouns/swh_ulb.fills.tsv	class 1 fills (rule P1)	swh_ulb	heb_scg	carried	found	alignment project, noun tables v5.1 (rule P1)	CC-BY-SA-4.0		own file	
