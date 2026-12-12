@@ -9,7 +9,7 @@ targets). A Hebrew-numbered target needs no remap. A verse the target leaves unn
 English-numbered text) maps to verse 0 and gets no target text. The crosswalk tables are bcv-commons/bibles' (and, for the
 LXX, bcv-query's), vendored and sha-pinned in config/PROVENANCE.txt; TVTMS (STEPBible Data, CC BY 4.0) is their source.
 
-SCHEME DETECTION is an AUDIT of the label bibles owns (internal-docs/repo-responsibilities.md): the scheme is found by
+SCHEME DETECTION is an AUDIT of the label bibles owns (which repository answers for what is settled between the projects): the scheme is found by
 fingerprinting the ingested target's verse-count-per-chapter structure against the pinned CDN `/_vrs/` schemes
 (`pipeline/vendor/versification/vrs/`) and mapping the best match to a diff table:
   org             → hebrew   (Hebrew numbering = the spine: identity)

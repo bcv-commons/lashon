@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Moved from anaf (lexeme_aligner.text_fingerprint, GPL-3.0-or-later) on 2026-12-11 and relicensed MIT by its author.
 """Text fingerprints for compact-alignments: a hash of a book's TOKENS and verse numbers, which any client can
-compute from the text it fetched (plan: internal-docs/compact-text-fingerprint-plan-2026-10-12.md, section 2).
+compute from the text it fetched (the alignment project's fingerprint plan of 2026-10-12, section 2; internal).
 
 Compact positions index the tokens of a verse, so the fingerprint covers exactly what positions depend on and
 nothing else (whitespace, punctuation, line breaks and digits do not change it):

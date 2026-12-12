@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Moved from anaf (lexeme_aligner.dilution, GPL-3.0-or-later) on 2026-12-11 and relicensed MIT by its author.
 """Dilution: how freely one edition translates, measured against another edition of the same language (bcv-query's measure, taken over
-2026-12-07; their design and registered test: internal-docs/tbta-line/formal/dilution/ in bcv-query).
+2026-12-07; their design and registered test are in the source project's internal notes).
 
     python -m lexeme_aligner.dilution --iso eng                       every whole-NT edition against every other
     python -m lexeme_aligner.dilution --iso eng --against eng_ylt     every edition against one

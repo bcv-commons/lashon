@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Moved from anaf (lexeme_aligner.target_morph, GPL-3.0-or-later) on 2026-12-11 and relicensed MIT by its author.
-"""Unsupervised target morphology (#2 in internal-docs/gap-fill-scaling-strategy.md) — a language-
+"""Unsupervised target morphology (no. 2 of the alignment project's gap-fill scaling strategy, internal) — a language-
 independent, dependency-free, download-free stemmer learned from the target's OWN text.
 
 Why: gloss's `_word_score` matches a prior rendering against a verse token; its `Normalizer` plug-point is

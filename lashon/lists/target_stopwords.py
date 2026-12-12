@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Moved from anaf (lexeme_aligner.target_stopwords, GPL-3.0-or-later) on 2026-12-11 and relicensed MIT by its author.
-"""Target-side function-word filter (#3 in internal-docs/gap-fill-scaling-strategy.md) — language-
+"""Target-side function-word filter (no. 3 of the alignment project's gap-fill scaling strategy, internal) — language-
 independent stopword detection from the target's OWN text. No POS model, no download, no labels.
 
 Why: gap-fill was landing content Hebrew/Greek lexemes on target function-word scraps (French de/le/il/et)

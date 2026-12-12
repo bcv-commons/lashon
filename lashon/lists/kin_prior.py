@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Moved from anaf (lexeme_aligner.kin_prior, GPL-3.0-or-later) on 2026-12-11 and relicensed MIT by its author.
-"""Roadmap X3 (internal-docs/aim1-typology-source-structure-plan.md §4R): a Glottolog genetic-
+"""Roadmap X3 (the alignment project's typology plan (internal), §4R): a Glottolog genetic-
 relatedness fallback for gram-struct's five direction slots (`typology.SLOTS`), reading bcv-query's
 `resources/languages/languages.db` (a sibling repo, read-only; 7,925 languages, a `relatedness` table
 of 171,818 rows keyed `(iso639_3, related_iso639_3, rank, distance, basis)`, genetic-tree distance

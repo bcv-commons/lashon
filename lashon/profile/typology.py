@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Moved from anaf (lexeme_aligner.typology, GPL-3.0-or-later) on 2026-12-11 and relicensed MIT by its author.
-"""A typology table beyond Grambank — Step 2 (B+D) of internal-docs/aim1-typology-source-structure-
-plan.md. `span_extension.py`'s own `direction_for`/`possession_direction_for` answer "before"/"after"/
+"""A typology table beyond Grambank — Step 2 (B+D) of the alignment project's typology plan (internal).
+`span_extension.py`'s own `direction_for`/`possession_direction_for` answer "before"/"after"/
 None from Grambank alone, which covers only ~49% of published languages (799/1,629). This module adds
 three FALLBACK sources, each used for a slot only after its agreement with Grambank on the languages
 both cover is measured and found trustworthy — never assumed.
@@ -37,7 +37,7 @@ SOURCE PRIORITY per slot (first available AND validated source wins):
      lang2vec's own code still imports — pinned `setuptools<81` in `pyproject.toml`'s `typology` extra
      to keep it importable (a real, current packaging conflict, not a hypothetical one).
   4. **Empirical** (`constituent_order.py`, our own high-confidence alignments) — deferred, not built
-     in this pass; see internal-docs/aim1-typology-source-structure-plan.md Step 2's own scope note.
+     in this pass; see that plan's own scope note on Step 2.
 
 VALIDATION (before ANY fallback source is trusted for ANY slot): `validate_agreement()` computes, per
 (source, slot), the fraction of Grambank-covered languages where that source AGREES with Grambank

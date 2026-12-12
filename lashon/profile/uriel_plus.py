@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Moved from anaf (lexeme_aligner.uriel_plus, GPL-3.0-or-later) on 2026-12-11 and relicensed MIT by its author.
-"""Roadmap I1 (internal-docs/aim1-typology-source-structure-plan.md §4R): URIEL+ as a second `imputed`
+"""Roadmap I1 (the alignment project's typology plan (internal), §4R): URIEL+ as a second `imputed`
 gram-struct source, alongside lang2vec (`typology.py`). Same owner decision as lang2vec (CC-BY-SA-4.0,
 kept in its own pinned file with its own license line, may be vendored and published) and the SAME
 validation protocol Step 2 used for lang2vec (`typology.validate_agreement`): ship a slot only at >=90%

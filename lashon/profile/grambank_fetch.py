@@ -27,7 +27,7 @@ CC-BY 4.0 and both are recorded in config/PROVENANCE.txt.
 
 COVERAGE, measured: 2,467 Grambank varieties, 2,345 of which map to an ISO; that reaches 746 of our
 1,513 published languages (49.3%). It is therefore an ENHANCEMENT WHERE AVAILABLE and never a
-requirement — the mission constraint in internal-docs/gap-fill-scaling-strategy.md §0 stands. Absent
+requirement — the mission constraint of the gap-fill scaling strategy (§0, internal) stands. Absent
 coverage the consumer must fall back to NOT extending (blind extension measured harmful: marginal token
 precision decays 22.5% -> 12.8% -> 10.5% as the cap rises, against a 24.4% no-extension base), never to
 a uniform cap.
@@ -62,7 +62,7 @@ FEATURES = {
     "subject_indexing": ["GB089", "GB090"],          # S by suffix/enclitic, S by prefix/proclitic
     "agent_indexing": ["GB091", "GB092"],            # A argument, same question
     # construct/genitive -> is there morphological case, or must an adposition carry it ("son OF x")?
-    # CORRECTION 2 (Step 1, internal-docs/aim1-typology-source-structure-plan.md §2.3/§4, 2026-09-24):
+    # CORRECTION 2 (Step 1 of the alignment project's typology plan (internal), §2.3/§4, 2026-09-24):
     # GB070/072 alone (morphological case) wrongly gated this OFF for eng/fra/por — all GB072=0 (no
     # case) yet all render a genitive with a directional adposition ("of"/"de", GB074=1) — the largest
     # Clear-gold languages never got the genitive-adposition trigger at all. Direction (GB074/075), not
@@ -103,7 +103,7 @@ FEATURES = {
     "subject_verb_order": ["GB133", "GB131"],   # [0]=verb-final (S before V), [1]=verb-initial (S after V)
     "object_verb_order": ["GB133", "GB131"],    # same codes — verb-final: O before V; verb-initial: O after V
 
-    # Roadmap X1 (internal-docs/aim1-typology-source-structure-plan.md §4R, 2026-09-25): the remaining
+    # Roadmap X1 (the alignment project's typology plan (internal), §4R, 2026-09-25): the remaining
     # free-word-existence facts the fertility prior (Step 3) and future span rules need — same "does
     # this relation cost the target an extra token" question as the groups above, just for relations
     # Step 3 doesn't yet gate on. Registered here (existence data, `any_one`-style polarity where

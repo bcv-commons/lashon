@@ -31,8 +31,8 @@ SYNTAX_SOURCES = ("bhsa", "macula")
 
 
 def syntax_source(explicit: str | None = None) -> str:
-    """Which syntax features the pipeline may read: `macula` (the default since the 2026-10-04 switch, see
-    internal-docs/macula-only-migration-plan.md) or `bhsa` (needs a spine that still has the BHSA columns — only the private baseline
+    """Which syntax features the pipeline may read: `macula` (the default since the 2026-10-04 switch to
+    MACULA-only syntax) or `bhsa` (needs a spine that still has the BHSA columns — only the private baseline
     pipeline/lexeme-spine-bhsa-baseline.db — and exists for A/B measurements). `macula` makes HebrewSource IGNORE the
     BHSA-derived spine columns (phrase_id, function, rela, sense, sense_conf, sense_source) and the hbo.db
     sidecar even when the spine still carries them, so a MACULA arm can be measured on the current spine
@@ -100,8 +100,8 @@ class HebToken:
     # leading-run heuristic (see _tag_psalm_superscriptions). Also forces is_content=False: most target
     # editions print the superscription as an unnumbered heading, not verse text, so forcing alignment
     # against it produces wrong pairs — not just for the superscription tokens themselves, but by
-    # consuming target positions that belong to the REAL verse-1 content. See internal-docs/
-    # bcv-query-wishlist.md #8.
+    # consuming target positions that belong to the REAL verse-1 content (asked of the
+    # source project as its wish no. 8).
     is_superscription: bool = False
     # BHSA phrase-level syntax (2026-07-25 spine; Hebrew/OT only — no Greek layer, all None for NT):
     # phrase_id groups the tokens of one multi-word syntactic unit (construct chains like "Spirit of
@@ -150,7 +150,7 @@ class HebToken:
     # `construct_group` groups every token of ONE construct chain (2 or more members — Hebrew grammar's
     # own chain can run longer than 2 words, e.g. "ark of the covenant of Jehovah") under a shared id —
     # a SECOND, independent construct signal alongside `state`/`phrase_id`/`rela` (bcv-query's own
-    # confirmation, see internal-docs/bcv-query-wishlist.md). Lets the packet show which OTHER listed `h`
+    # confirmation, from the wish list sent to it). Lets the packet show which OTHER listed `h`
     # ids are a token's construct partners directly, instead of the model inferring adjacency from verse
     # position — the fix for a SCATTERED (non-adjacent) construct chain, which `state` alone can't signal.
     construct_group: str | None = None
