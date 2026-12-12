@@ -155,7 +155,7 @@ table are in use (one with the fills, one without), the kit names both and says 
 ### rules/
 Target-side rules as readable lines (condition -> form), each with `origin`, `evidence` and `basis`, in the drafting project's
 rule language. The kit names:
-- the rule-language version (`rk-rule/2`); lashon will keep a copy of that specification in `docs/`;
+- the rule-language version (`rk-rule/2`); lashon keeps a copy of that specification (`docs/rule-language.md`);
 - the **vocabulary** the lines use: the drafting project's rule vocabulary and the source project's feature codes, each pinned in
   `record/depends.json` with its version or checksum.
 

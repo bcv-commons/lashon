@@ -16,7 +16,7 @@ usj_source.read_verses/tokenize, so stopwords are computed on the exact same tok
 
 Frequency+dispersion alone is NOT enough: measured on fra, it false-positives on genuine high-value content
 words — "dieu" (God) ranks #31 by frequency with 0.95 dispersion (it's mentioned in nearly every book), yet
-73% of its occurrences render `hbo:0430`/`grc:2316` (Elohim/theos), both prior-pack CONTENT nouns
+73% of its occurrences render `hbo:0430`/`grc:2316` ('God' in both), both prior-pack CONTENT nouns
 (keyness 2.58/0.97). So every candidate is cross-checked (`rescue_content_words`, axis C) against this
 language's OWN taken-pool alignment + prior-pack keyness — the same content criterion `bootstrap_priors`
 already uses for gloss ("keyness is not null" = content). A candidate whose dominant source lexeme is
@@ -101,9 +101,9 @@ def _load_bridge(prior_pack: Path) -> dict[str, frozenset]:
     then clears no single-lexeme floor (ind 'allah' 0.346 on grc:2316 alone but 0.928 pooled). It does fix
     those, but the LXX bridge is a TRANSLATION-CORRESPONDENCE relation (what Greek word rendered this
     Hebrew somewhere in the LXX), NOT concept identity, so the groups are over-broad by construction:
-    grc:2316 θεός pools with hbo:0001 אָב 'father', hbo:1952 הוֹן 'wealth' and hbo:6697 צוּר 'rock';
-    hbo:2416 חַי 'living' pools with grc:2342 θηρίον 'wild beast'; hbo:3605 כֹּל 'all' pools with
-    grc:3588 ὁ, the definite article.
+    grc:2316 'God' pools with hbo:0001 אָב 'father', hbo:1952 הוֹן 'wealth' and hbo:6697 צוּר 'rock';
+    hbo:2416 חַי 'living' pools with grc:2342 'wild beast'; hbo:3605 כֹּל 'all' pools with
+    grc:3588, the definite article.
 
     Measured on 36 externally-covered languages, identical candidate sets (kept words / precision /
     true function words found): veto-only 2190/0.6954/1523 vs veto+pool 2126/0.7008/1490 — pooling COSTS

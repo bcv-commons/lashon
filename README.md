@@ -4,7 +4,7 @@
 
 **Status (December 2026): being set up.** What exists now:
 - the kit format, version 0.5, settled for a first use ([`docs/kit-format.md`](docs/kit-format.md));
-- the rule language that kits write target-side rules in (`rk-rule/2`; its specification follows in `docs/`);
+- the rule language that kits write target-side rules in ([`docs/rule-language.md`](docs/rule-language.md));
 - two example kits used to settle the format (Hindi, Swahili; [`kits-draft/`](kits-draft/));
 - an import layout that files every text by its licence ([`import/`](import/));
 - a survey of existing research and resources we may build on, with licences ([`research/`](research/)).
