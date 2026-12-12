@@ -1,0 +1,3329 @@
+surface	count	number	class_one_column	class_form	form_candidates	class_agreement	agreement_candidates	p_agreement	observations	relation	partner	agreement_seen	number_of_class
+katonda	3779	pl	1		1 5 9	1	1	1.0	1266		bakatonda	possessive:w=498 of:wa=313 subject:a=292 subject:ya=62 of:w=37 subject:o=32 subject:nti=17 subject:e=15	sg
+nsi	1376	sg	9			9	9	1.0	385			of:y=113 of:ya=89 of:ey=57 quantifier:y=45 possessive:y=39 demonstrative:eno=22 quantifier:z=10 quantifier:b=10	sg
+mukama	1191	sg	1	1	1	1	1	1.0	459	same	bakama	possessive:w=272 subject:a=152 subject:nti=9 subject:ya=8 subject:o=6 of:w=6 subject:e=4 subject:bi=2	sg
+ensi	1088	sg	9	9	9	9	9	1.0	285	same		quantifier:y=71 subject:e=55 of:ya=48 possessive:y=37 demonstrative:eno=21 of:ey=21 quantifier:z=20 of:y=12	sg
+olunaku	919	sg	11	11	11	11	11	1.0	159	same	ennaku	of:olw=53 of:lwa=41 demonstrative:olwo=18 demonstrative:leero=16 quantifier:lw=15 demonstrative:luno=8 of:lw=5 subject:o=3	sg
+amaaso	806	pl	6	6	6	6	6	1.0	420	same	liiso	of:ga=238 possessive:g=114 of:g=62 subject:e=2 of:olw=1 subject:ku=1 subject:ba=1 quantifier:g=1	pl
+eggulu	642	sg/pl	8		10		5 8 9	0.45	15			subject:e=5 quantifier:by=3 subject:bi=2 subject:te=1 subject:wa=1 of:lya=1 subject:zi=1 subject:a=1	
+ennaku	625	pl	10	10	10	10	10	1.0	108	same	olunaku	quantifier:z=36 of:ez=25 demonstrative:ezo=15 possessive:z=13 subject:zi=8 of:za=5 possessive:y=4 subject:te=2	pl
+omukono	614	sg	3	3	3	3	3	1.0	254	same	emikono	of:gwa=92 possessive:gw=87 of:gw=41 subject:gu=18 subject:o=7 subject:bwe=4 subject:a=3 subject:ya=2	sg
+abantu	602	sg	2	2	2	2	2	1.0	135	same	omuntu	quantifier:b=57 of:ba=21 subject:ba=16 possessive:b=13 demonstrative:bano=12 subject:a=8 subject:o=5 subject:nti=3	pl
+amateeka	602	sg	6	6	6	6	6	1.0	181	same	etteeka	possessive:g=66 of:ga=57 demonstrative:gano=18 quantifier:g=17 demonstrative:ago=14 demonstrative:kino=4 subject:ga=3 of:g=2	pl
+emirembe	582	sg	4	4	4	4	4	1.0	43	same	omulembe	of:n=17 possessive:gy=16 demonstrative:gino=3 subject:wa=2 demonstrative:lino=2 subject:ya=1 subject:bi=1 demonstrative:kino=1	pl
+omusajja	578	sg	1	1	1	1	1	1.0	184	same	abasajja	of:wa=74 subject:a=53 demonstrative:ono=22 subject:ya=9 subject:wa=8 subject:o=7 subject:e=6 subject:nti=5	sg
+abasajja	563	pl	2	2	2	2	2	1.0	228	same	omusajja	subject:ba=70 of:ba=57 subject:a=32 quantifier:b=30 possessive:b=14 demonstrative:bano=9 demonstrative:abo=8 subject:e=8	pl
+erinnya	555	sg	5	5	5	5	5	1.0	189	same	amannya	of:lya=88 possessive:ly=80 subject:e=9 subject:o=5 subject:ki=2 subject:ya=2 subject:a=2 subject:ku=1	sg
+omuntu	555	sg	1	1	1	1	1	1.0	87	same	abantu	subject:a=45 subject:o=17 demonstrative:ono=8 demonstrative:oyo=8 subject:e=6 subject:ki=1 subject:nti=1 subject:mu=1	sg
+omwoyo	540	sg	3	3	3	1	1	0.99	154	agrees as 1 or 2	emyoyo	of:wa=54 possessive:gw=41 subject:a=20 possessive:w=17 subject:gu=7 subject:o=6 subject:ya=5 of:gwa=4	
+emyaka	527	sg	4	4	4	4	4	1.0	22	same	omwaka	demonstrative:gino=5 possessive:gy=4 quantifier:gy=3 subject:e=2 subject:o=2 subject:te=2 of:gy=2 subject:mu=2	pl
+ebigambo	506	pl	8	8	8	8	8	1.0	221	same	ekigambo	possessive:by=51 of:bya=36 quantifier:by=35 demonstrative:ebyo=34 demonstrative:bino=26 of:by=22 of:eby=13 subject:e=4	pl
+omukazi	502	sg	1	1	1	1	1	1.0	101	same	abakazi	subject:a=40 of:wa=22 possessive:w=12 demonstrative:ono=11 subject:nti=5 subject:ya=5 subject:ba=3 subject:e=3	sg
+omuliro	435	sg	3		1 3 18	3	3	1.0	26			subject:gu=12 subject:o=7 subject:a=2 subject:mu=1 subject:bu=1 subject:ki=1 of:gwa=1 subject:zi=1	sg
+ekigambo	434	sg	7	7	7	7	7	1.0	218	same	ebigambo	of:kya=155 possessive:ky=14 subject:e=11 demonstrative:kino=10 demonstrative:ekyo=8 of:eky=8 subject:ki=7 of:ky=5	sg
+obulamu	432	sg	14	2	2 14		14 13	0.84	106		omulamu	possessive:bw=58 quantifier:z=19 of:bwa=9 subject:o=6 quantifier:bw=5 subject:bu=4 demonstrative:buno=3 subject:bwe=2	
+ezaabu	429	sg	9		5 9	9	9	1.0	17			possessive:y=8 subject:e=3 of:y=1 quantifier:ky=1 quantifier:y=1 subject:bi=1 of:wa=1 subject:ku=1	sg
+ekitiibwa	410	sg	7	7	7	7	7	1.0	140	same		of:kya=73 possessive:ky=21 of:ky=16 subject:ki=12 of:eky=6 subject:e=5 quantifier:ky=4 subject:a=3	sg
+eggye	409	sg/pl	5		10	5	5	1.0	48			of:lya=22 quantifier:ly=18 subject:e=2 subject:o=2 subject:a=1 quantifier:g=1 subject:ba=1 demonstrative:lino=1	sg
+eweema	404	sg	9/10		5 9	9/10	10	1.0	15		eweema	possessive:z=9 of:za=5 subject:e=1	
+kabona	402	sg	1		1 5 9	1	1	1.0	155		bakabona	subject:a=112 subject:e=12 subject:o=8 subject:ba=6 subject:ya=5 of:wa=5 subject:mu=4 subject:nti=3	sg
+obwakabaka	394	sg	14	1	1 14	14	14	0.97	129	different	bakabaka	of:bwa=82 quantifier:bw=22 possessive:bw=10 subject:bu=7 subject:o=3 quantifier:b=2 subject:a=2 subject:bi=1	
+omusaayi	385	sg	3		1 3 18	3	3	1.0	71			of:gw=24 of:gwa=20 possessive:gw=10 subject:gu=5 subject:o=4 quantifier:gw=3 demonstrative:guno=3 subject:a=2	sg
+ekifo	379	sg	7	7	7	7	7	1.0	85	same	ebifo	demonstrative:kino=58 possessive:ky=8 of:kya=5 of:eky=5 of:ky=3 subject:wa=2 subject:o=2 demonstrative:ekyo=2	sg
+amaanyi	370	sg	6	6	6	6	6	1.0	77	same		possessive:g=25 of:ga=22 of:g=14 subject:ga=6 quantifier:g=3 subject:o=3 subject:e=2 subject:ba=2	pl
+ekitala	359	sg	7	7	7	7	7	1.0	45	same	ebitala	subject:ki=15 possessive:ky=10 of:kya=10 subject:ku=4 of:eky=2 subject:e=2 subject:a=1 subject:mu=1	sg
+kitaawe	358	sg	1			1	1	1.0	83			of:wa=29 subject:a=21 of:w=14 subject:ya=9 subject:nti=3 subject:o=3 subject:ba=2 quantifier:by=2	sg
+ekyoto	352	sg	7	7	7	7	7	1.0	56	same	ebyoto	of:kya=23 of:eky=17 possessive:ky=8 subject:ki=3 demonstrative:kino=2 subject:e=1 of:n=1 subject:ba=1	sg
+endagaano	338	sg	9	9	9	9	9	1.0	97	same		possessive:y=37 of:ya=36 demonstrative:eno=9 of:ey=9 subject:e=3 demonstrative:eyo=1 demonstrative:bano=1 of:y=1	sg
+ekibi	336	sg	7	7	7	7	7	1.0	38	same	ebibi	possessive:ky=11 of:ky=10 of:kya=5 demonstrative:kino=4 subject:o=2 subject:a=2 subject:ki=2 of:eky=2	sg
+omuddu	335	sg	1	1	1	1	1	1.0	95	same	abaddu	possessive:w=43 of:wa=16 subject:a=13 subject:ya=8 demonstrative:oyo=5 subject:nti=4 subject:o=4 subject:e=2	sg
+ayogera	329	sg	1				12 14 15 1 3	0.56	5			demonstrative:kino=1 quantifier:by=1 demonstrative:bano=1 quantifier:b=1 subject:a=1	
+bakabona	327	pl	2	2	2	2	2	1.0	75	same	kabona	subject:ba=38 subject:a=10 of:ba=7 possessive:b=6 subject:e=5 subject:o=4 quantifier:b=3 subject:ku=2	pl
+olusozi	321	sg	11	11	11	11	11	1.0	40	same	ensozi	of:lwa=19 demonstrative:luno=9 of:olw=5 quantifier:lw=2 subject:o=2 quantifier:ky=1 subject:bi=1 of:lw=1	sg
+obutuukirivu	319	sg	14	14	14	14	14	0.99	39	same		possessive:bw=17 subject:bu=5 subject:e=4 of:bwa=4 quantifier:bw=4 subject:bwe=2 subject:te=2 subject:o=1	sg
+ekiseera	319	sg	7	7	7	7	7	1.0	49	same	ebiseera	of:eky=16 demonstrative:ekyo=13 demonstrative:kino=6 quantifier:ky=4 subject:ki=3 of:ky=3 subject:wa=2 of:kya=2	sg
+omwaka	317	sg	3	3	3	3	3	1.0	12	same	emyaka	of:gwa=8 demonstrative:kino=1 subject:e=1 subject:gu=1 of:gw=1	sg
+omubiri	315	sg	3	3	3	3	3	1.0	62	same	emibiri	possessive:gw=40 of:gwa=5 quantifier:gw=4 subject:gu=4 quantifier:b=4 subject:a=2 of:gw=2 subject:bwe=1	sg
+okwagala	311	sg		15	15 17	15	15	1.0	28	same		possessive:kw=9 subject:ku=6 subject:bi=5 subject:te=2 subject:bwe=2 subject:o=2 subject:ki=1 subject:ba=1	sg
+eddoboozi	309	sg	5		5 9	5	5	1.0	74			of:lya=39 possessive:ly=28 subject:wa=2 subject:bwe=1 subject:a=1 subject:te=1 subject:o=1 subject:ku=1	sg
+effeeza	308	sg	9		5 9	9	9	1.0	13			possessive:y=7 subject:te=2 subject:a=1 quantifier:y=1 quantifier:by=1 subject:o=1	sg
+ebibi	307	pl	8	8	8	8	8	1.0	111	same	ekibi	possessive:by=53 of:bya=23 quantifier:by=17 subject:bi=5 of:by=5 quantifier:b=4 subject:o=2 of:eby=2	pl
+bakatonda	300	pl	2	2	2	2	2	1.0	82	same	katonda	possessive:b=46 quantifier:b=18 of:b=6 of:ba=5 demonstrative:bano=3 subject:ba=2 demonstrative:ago=1 subject:e=1	pl
+emmere	297	sg	9		5 9	9	9	1.0	41			possessive:y=14 of:ya=9 quantifier:y=5 demonstrative:eno=3 subject:e=3 of:ey=3 subject:o=2 of:y=2	sg
+endiga	293	sg/pl	9/10	9	9	9/10	9 10	0.66	17	different		possessive:z=6 of:y=3 subject:e=2 quantifier:y=2 of:mu=1 subject:te=1 subject:o=1 quantifier:z=1	
+baganda	290	pl	2	2	2	2	2	1.0	155	same	muganda	possessive:b=110 subject:ba=16 of:ba=12 subject:a=7 quantifier:b=4 subject:nti=2 subject:e=2 demonstrative:bano=2	pl
+omutima	287	sg	3	3	3	3	3	1.0	79	same	emitima	possessive:gw=51 of:gwa=6 quantifier:gw=5 subject:te=4 of:gw=4 subject:gu=3 subject:o=3 subject:e=3	sg
+ente	283	sg	10	10	10	10	10	0.98	28	same	nte	possessive:z=12 subject:zi=5 subject:e=3 subject:ya=2 quantifier:z=2 of:ez=2 quantifier:b=1 subject:o=1	pl
+amagezi	283	sg	12	6	6	6	6	1.0	34	same		possessive:g=10 of:ga=10 subject:ga=5 quantifier:g=4 subject:o=2 of:wa=1 subject:e=1 of:g=1	pl
+ekibiina	279	sg	7	7	7	7	7	1.0	114	same	ebibiina	quantifier:ky=53 subject:ba=17 of:ky=12 quantifier:b=11 of:kya=8 subject:a=7 demonstrative:kino=3 subject:o=3	sg
+ekiro	274	sg	7	7	7	7	7	1.0	21	same		quantifier:ky=10 demonstrative:ekyo=4 quantifier:lw=2 demonstrative:ono=1 demonstrative:eno=1 subject:ki=1 subject:bu=1 subject:o=1	sg
+omulyango	274	sg	3	3	3	3	3	1.0	117	same	emiryango	of:gwa=55 of:gw=53 quantifier:b=3 demonstrative:guno=3 subject:o=1 subject:te=1 subject:gu=1	sg
+abalabe	274	pl	2	2	2	2	2	1.0	190	same	omulabe	possessive:b=129 subject:ba=20 quantifier:b=19 of:ba=10 subject:e=4 subject:a=4 subject:ku=2 subject:o=2	pl
+ekika	272	sg	7	7	7	7	7	1.0	170	same	ebika	of:kya=143 of:ky=16 of:eky=4 subject:a=2 subject:ki=2 subject:ba=1 possessive:ky=1 demonstrative:bino=1	sg
+ebiragiro	265	pl	8	8	8	8	8	1.0	101	same	ekiragiro	possessive:by=56 of:bya=20 demonstrative:bino=8 quantifier:by=7 quantifier:g=4 subject:bi=3 of:by=2 of:eby=1	pl
+ensozi	264	pl	10	10	10	10	10	1.0	60	same	olusozi	of:za=28 subject:zi=7 quantifier:z=7 of:ez=5 subject:e=4 possessive:z=4 of:ey=3 subject:ga=2	pl
+omwezi	262	sg	3	3	3	3	3	1.0	19	same	emyezi	demonstrative:guno=6 of:gwa=6 subject:e=2 subject:bwe=1 subject:bu=1 of:mu=1 subject:o=1 subject:a=1	sg
+obusungu	262	sg	14	14	14	14	14	1.0	91	same		possessive:bw=42 of:bwa=20 subject:o=10 subject:bu=7 subject:bi=5 subject:bwe=3 subject:a=2 subject:te=2	sg
+muganda	254	sg	1	1	1	1	1	1.0	87	same	abooluganda	possessive:w=40 of:wa=28 subject:a=12 subject:ya=4 subject:ba=2 subject:o=1	sg
+akamwa	250	sg	12	12	12	12	12	1.0	70	same	bumwa	possessive:k=60 subject:o=4 quantifier:b=1 subject:gu=1 subject:a=1 subject:ba=1 subject:e=1 subject:te=1	sg
+kitange	242	sg	1			1	1	0.99	17			subject:ya=9 subject:a=4 subject:ba=2 subject:e=1 quantifier:y=1	sg
+abaana	240	pl	2	2	2	2	2	1.0	81	same	omwana	possessive:b=39 of:ba=20 of:b=9 subject:ba=8 quantifier:b=2 quantifier:bw=1 subject:mu=1 subject:a=1	pl
+omutwe	236	sg	3	3	3	3	3	1.0	51	same	emitwe	of:gwa=19 possessive:gw=17 of:gw=11 subject:ku=2 of:n=1 quantifier:gw=1	sg
+ennyumba	236	sg/pl	9/10	9	9	9/10	10	0.97	28	different	ennyumba	possessive:z=21 of:ya=3 quantifier:z=2 of:za=1 demonstrative:abo=1	
+abakungu	234	pl	2	2	2	2	2	1.0	101	same		of:ba=32 quantifier:b=23 subject:ba=18 subject:a=11 of:b=7 subject:nti=4 demonstrative:bano=3 possessive:b=3	pl
+leero	233	sg	7			7	7	0.96	4			demonstrative:kino=3 demonstrative:ekyo=1	sg
+ettaka	227	sg	5		5 9	5	5	1.0	13			possessive:ly=3 subject:o=3 quantifier:ly=2 subject:te=1 subject:ba=1 of:mu=1 subject:zi=1 subject:ku=1	sg
+okukkiriza	224	sg		15	15 17	15	15	1.0	21	same		possessive:kw=17 of:mu=3 quantifier:by=1	sg
+bannabbi	220	pl	2	2	2	2	2	1.0	37	same	nnabbi	of:ba=12 quantifier:b=11 possessive:b=5 subject:ba=3 subject:ku=2 subject:o=2 subject:a=1 subject:e=1	pl
+abayigirizwa	219	pl	2	2	2	2	2	1.0	14	same	omuyigirizwa	of:ba=5 possessive:b=5 quantifier:b=3 of:b=1	pl
+abaddu	217	pl	2	2	2	2	2	1.0	59	same	omuddu	of:ba=24 subject:ba=12 possessive:b=12 quantifier:b=5 subject:a=3 subject:nti=1 subject:ya=1 demonstrative:abo=1	pl
+emikono	216	pl	4	4	4	4	4	1.0	66	same	omukono	possessive:gy=40 of:gy=8 subject:o=7 quantifier:gy=4 subject:e=3 quantifier:by=2 subject:gu=1 subject:te=1	pl
+omuweereza	216	sg	1	1	1	1	1	1.0	103	same	abaweereza	of:wa=35 possessive:w=32 subject:a=15 subject:ya=10 subject:nti=5 subject:ba=2 subject:o=2 of:w=2	sg
+nnabbi	211	sg	1		1 5 9	1	1	1.0	36		bannabbi	subject:a=22 subject:nti=4 subject:ya=3 subject:mu=2 subject:ba=2 subject:o=1 subject:te=1 subject:e=1	sg
+muntu	209	sg	1		1 3 18	1	1	0.99	24			subject:a=11 subject:ya=3 subject:te=2 subject:e=2 subject:o=2 of:wa=2 subject:ba=1 subject:ku=1	sg
+yeekaalu	209	sg	9			9	9	1.0	48			of:ya=41 demonstrative:eno=3 subject:o=2 subject:e=2	sg
+ebigere	208	pl	8	8	8	8	8	1.0	63	same	ekigere	possessive:by=40 subject:bi=6 of:bya=6 of:by=5 subject:te=2 subject:e=2 of:eby=1 subject:o=1	pl
+ensolo	206	sg	10	9	9	9	9	0.97	32	same		quantifier:z=11 subject:e=9 possessive:z=4 subject:ya=2 subject:o=2 subject:zi=2 quantifier:y=1 subject:bi=1	sg
+abakazi	206	pl	2	2	2	2	2	1.0	47	same	omukazi	possessive:b=20 subject:ba=11 quantifier:b=7 of:ba=2 of:b=2 subject:e=2 subject:mu=2 subject:a=1	pl
+amazima	206	sg	12	6	6	6	6	1.0	12	same		of:g=4 of:ga=3 quantifier:g=2 subject:bi=1 subject:ga=1 demonstrative:oyo=1	pl
+ekisa	200	sg	7	7	7	7	7	1.0	34	same		of:kya=29 subject:a=1 demonstrative:kino=1 quantifier:ky=1 possessive:ky=1 demonstrative:ekyo=1	sg
+okufa	199	sg					3 11 14 9 5	0.38	5			subject:e=1 subject:nti=1 subject:o=1 subject:ba=1 demonstrative:guno=1	
+omugabo	193	sg	3		1 3 18	3	3	1.0	42			of:gw=15 possessive:gw=10 demonstrative:guno=5 of:gwa=4 subject:gu=4 subject:e=2 subject:ba=1 subject:ya=1	sg
+malayika	192	sg	1		1 5 9	1	1	1.0	115		abamalayika	of:wa=73 subject:a=34 possessive:w=3 subject:nti=2 subject:ya=2 subject:o=1	sg
+amafuta	186	sg	12	6	6	6	6	1.0	10	same		of:g=2 subject:o=2 possessive:g=2 subject:bwe=1 subject:ga=1 demonstrative:eno=1 demonstrative:gano=1	pl
+ekiweebwayo	184	sg	7	7	7	7	7	1.0	38	same	ebiweebwayo	of:olw=12 demonstrative:ekyo=12 of:eky=6 possessive:ky=3 of:kya=2 demonstrative:kino=1 subject:e=1 subject:ki=1	sg
+abaweereza	184	pl	2	2	2	2	2	1.0	69	same	omuweereza	of:ba=20 possessive:b=17 subject:ba=10 quantifier:b=10 subject:a=5 subject:ku=5 demonstrative:bino=1 subject:nti=1	pl
+ebibala	181	sg	8	8	8	8	8	1.0	28	same	ekibala	of:by=8 of:eby=8 possessive:by=4 quantifier:by=2 subject:bi=2 of:bya=2 demonstrative:bano=1 subject:te=1	pl
+nnyina	180	sg	1			1	1	1.0	22			subject:a=10 subject:ya=4 of:wa=4 of:w=2 subject:e=1 subject:o=1	sg
+essanduuko	180	sg	9		5 9	9	9	1.0	129			of:ya=66 of:ey=47 subject:e=7 of:y=3 of:mu=2 subject:a=2 subject:ya=1 subject:ba=1	sg
+mita	178	sg/pl	4	4	4 1 3 18				0				
+ekitundu	177	sg	7	7	7	7	7	1.0	80	same	ebitundu	of:ky=38 of:kya=17 of:eky=8 quantifier:ky=5 subject:ba=5 subject:e=3 demonstrative:ekyo=3 subject:a=1	sg
+ekibuga	176	sg	7	7	7	7	7	1.0	22	same	ebibuga	of:kya=6 demonstrative:ekyo=5 subject:ki=3 subject:o=2 of:eky=2 of:ky=2 subject:te=1 subject:wa=1	sg
+ebyambalo	174	pl	8	8	8	8	8	1.0	22	same	ekyambalo	possessive:by=7 of:bya=7 of:by=4 of:eby=1 demonstrative:bino=1 subject:e=1 subject:bi=1	pl
+entebe	174	sg	9	9	9	9	9	1.0	46	same		of:ya=14 of:ey=11 possessive:y=9 of:y=5 subject:e=3 possessive:z=3 of:ez=1	sg
+abooluganda	172	pl	2	2	2	2	2	1.0	9	same	muganda	quantifier:b=6 of:lwa=1 subject:ba=1 demonstrative:bano=1	pl
+linnya	169	sg	5			5	5	1.0	95			of:lya=59 possessive:ly=35 demonstrative:lino=1	sg
+kabaka	165	sg	1		1 5 9	1	1	1.0	35		bakabaka	subject:a=16 of:w=4 subject:e=4 of:wa=3 subject:ya=3 subject:ba=2 subject:o=2 subject:wa=1	sg
+omulimu	164	sg	3	3	3	3	3	1.0	36	same	emirimu	of:gwa=10 of:gw=8 quantifier:gw=7 possessive:gw=6 of:ku=2 quantifier:y=1 quantifier:ky=1 subject:gu=1	sg
+obuyinza	162	sg	14		1 5 9	14	14	0.99	14		aboobuyinza	of:bwa=5 subject:o=2 possessive:bw=2 quantifier:bw=2 quantifier:by=2 subject:a=1	sg
+ssabbiiti	161	sg/pl				9/10	10 9	0.85	22			possessive:z=15 of:ey=3 possessive:y=1 of:za=1 subject:e=1 subject:bi=1	
+obulimba	160	sg	14	14	14		14 13	0.74	5			demonstrative:lino=1 subject:ba=1 quantifier:ky=1 subject:bu=1 quantifier:bw=1	
+abakulu	158	pl		2	2	2	2	1.0	57	same		of:b=40 quantifier:b=5 demonstrative:bano=4 subject:ba=3 subject:o=2 subject:a=1 of:ba=1 demonstrative:abo=1	pl
+embaga	157	sg	10		5 9	9	9	0.97	33			of:ey=12 possessive:z=9 of:ya=4 of:y=2 of:za=2 quantifier:z=2 demonstrative:ezo=1 demonstrative:eyo=1	sg
+ebikolwa	155	pl	8	8	8	8	8	1.0	36	same		possessive:by=16 of:eby=6 of:bya=4 of:by=4 quantifier:b=2 quantifier:by=2 demonstrative:ebyo=1 subject:a=1	pl
+ebiro	151	sg/pl	8	8	8	8	8	1.0	12	same	ebiro	of:eby=10 demonstrative:bino=1 subject:bi=1	pl
+endogoyi	151	sg/pl	9/10	9	9	9/10	10 9	0.58	15	different		possessive:z=6 of:ya=3 subject:ya=2 subject:o=2 subject:nti=1 subject:e=1	
+ebika	150	pl	8	8	8	8	8	1.0	73	same	ekika	of:bya=29 quantifier:by=21 possessive:by=10 of:by=6 quantifier:b=2 subject:bi=2 of:eby=2 subject:ba=1	pl
+essanyu	150	sg	5		5 9	5	5	1.0	18			possessive:ly=9 quantifier:ly=3 subject:wa=1 subject:e=1 subject:o=1 subject:te=1 of:lya=1 quantifier:by=1	sg
+ennume	149	sg/pl	2	10	10	9/10	9 10	0.86	3	different		subject:e=1 of:ey=1 of:ya=1	
+ekizikiza	147	sg	7	7	7	7	7	0.98	8	same		subject:e=3 subject:wa=2 subject:ki=2 possessive:ky=1	sg
+emirimu	146	sg	4	4	4	4	4	1.0	38	same	omulimu	of:gy=12 quantifier:gy=11 possessive:gy=4 subject:mu=3 quantifier:by=3 demonstrative:gino=3 subject:o=1 subject:e=1	pl
+okukuŋŋaanirangamu	146	sg	15	15	15 17				0				
+ekyokebwa	143	sg	7	7	7		7 11 14 5	0.37	3		ebyokebwa	of:olw=1 of:eky=1 subject:ba=1	
+embuzi	143	sg/pl	9/10		10	9/10	9 10	0.6	5			quantifier:z=2 demonstrative:eno=1 subject:e=1 subject:zi=1	
+ebbanga	140	sg/pl	5		8	5	5	1.0	24			quantifier:ly=22 subject:wa=2	sg
+olutalo	140	sg	11	11	11		11 15	0.82	6		entalo	subject:wa=5 subject:ba=1	
+omuti	139	sg	3	3	3	3	3	1.0	24	same	emiti	of:gwa=18 subject:gu=2 quantifier:gw=1 of:gw=1 subject:o=1 demonstrative:guno=1	sg
+omwana	139	sg	1	1	1	1	1	1.0	24	same	abaana	subject:a=9 demonstrative:ono=4 of:gw=3 possessive:w=3 of:w=2 subject:ya=1 of:gwa=1 subject:mu=1	sg
+oluggya	138	sg	11	11	11	11	11	1.0	24	same	empya	of:lw=14 of:lwa=9 subject:a=1	sg
+ekitabo	135	sg	7	7	7	7	7	1.0	94	same	ebitabo	of:eky=50 of:ky=17 of:kya=13 demonstrative:kino=10 possessive:ky=1 demonstrative:gano=1 subject:e=1 demonstrative:bino=1	sg
+ssaddaaka	134	sg/pl				9/10	9	0.92	19			possessive:z=7 of:ey=4 possessive:y=3 subject:e=1 of:ez=1 quantifier:gw=1 quantifier:z=1 of:ya=1	
+abakulembeze	132	pl	2	2	2	2	2	1.0	86	same	omukulembeze	of:b=30 of:ba=15 subject:ba=14 possessive:b=11 quantifier:b=6 subject:a=4 subject:o=3 subject:nti=3	pl
+engoye	131	pl	10	10	10	10	10	1.0	24	same		possessive:z=16 subject:te=3 of:ez=2 subject:a=1 subject:zi=1 subject:gu=1	pl
+etteeka	131	sg	5		3 5 7 9 11	5	5	1.0	32		amateeka	of:lya=16 demonstrative:lino=6 subject:e=6 possessive:ly=2 demonstrative:bino=1 subject:o=1	sg
+omusango	130	sg	3		1 3 18	3	3	1.0	13			possessive:gw=3 subject:a=2 subject:gu=2 of:gwa=2 of:gw=1 subject:ki=1 subject:ku=1 of:ku=1	sg
+empagi	129	sg/pl	9/10		10	9/10	9	0.95	35			of:ey=21 possessive:z=4 subject:e=3 of:ez=3 demonstrative:eno=1 of:y=1 of:ya=1 subject:te=1	
+emizabbibu	128	sg/pl	4	4	4		4 10 6 15	0.41	5			subject:ku=1 of:ey=1 subject:e=1 subject:ga=1 possessive:gy=1	
+ebyokebwa	127	pl	8	8	8	8	8	0.92	5	same	ekyokebwa	quantifier:by=2 quantifier:gw=1 of:eby=1 subject:a=1	pl
+empeke	125	sg	11		5 9		11 7 5 14 9	0.63	5			subject:a=1 of:olw=1 subject:bi=1 subject:mu=1 subject:e=1	
+ensalo	124	sg	9	9	9	9	9	1.0	60	same		of:ya=27 of:ey=12 of:y=6 subject:e=5 possessive:y=3 subject:o=3 of:za=3 subject:ya=1	sg
+emiti	123	pl	4	4	4	4	4	1.0	24	same	omuti	quantifier:gy=12 of:gy=5 subject:e=2 of:mu=2 subject:a=1 subject:ba=1 subject:wa=1	pl
+enkomerero	122	sg	9	9	9	9	9	1.0	49	same		of:y=37 possessive:y=3 of:ya=2 quantifier:z=2 of:eby=2 of:ey=1 subject:a=1 quantifier:y=1	sg
+enjuba	121	sg	9	9	9		9 5	0.89	18			subject:e=8 subject:bi=3 subject:bwe=2 subject:ya=1 subject:te=1 demonstrative:kino=1 subject:gu=1 subject:zi=1	
+olusiisira	120	sg	11	11	11	11	11	1.0	21	same	ensiisira	of:lw=11 of:lwa=8 of:n=1 of:olw=1	sg
+emmeeme	120	sg	9		5 9	9	9	1.0	95			possessive:y=65 subject:e=12 quantifier:gw=8 possessive:z=3 quantifier:y=2 of:ya=2 subject:bu=2 subject:ku=1	sg
+mikono	119	sg/pl		4	4 1 3 18	4	4	1.0	32	same		of:gy=20 possessive:gy=11 subject:te=1	pl
+obugagga	119	sg	14	14	14	14	14	0.98	16	same		quantifier:bw=3 quantifier:by=3 subject:a=3 possessive:bw=3 demonstrative:buno=1 subject:ba=1 subject:ya=1 of:n=1	sg
+engalo	119	sg	10	10	10	10	10	1.0	33	same	olugalo	possessive:z=25 of:ya=2 subject:a=2 quantifier:gy=2 of:ez=1 subject:wa=1	pl
+amagaali	118	sg	12	6	6	6	6	1.0	15	same		quantifier:g=4 possessive:g=3 subject:a=2 of:ga=2 subject:ba=1 subject:o=1 subject:ya=1 quantifier:z=1	pl
+obulokozi	118	sg	14	14	14	14	14	1.0	34	same		possessive:bw=23 of:bwa=7 subject:bu=2 subject:te=1 demonstrative:buno=1	sg
+emitima	118	sg	4	4	4	4	4	1.0	53	same	omutima	possessive:gy=45 subject:bwe=2 of:gy=2 subject:a=1 subject:bu=1 subject:ba=1 subject:o=1	pl
+ekkubo	117	sg	5	7	7	5	5	1.0	17	different	amakubo	of:lya=11 possessive:ly=3 quantifier:ly=2 subject:ba=1	
+omuwendo	111	sg			1 3 18	3	3	1.0	23			of:gw=12 quantifier:by=4 of:gwa=2 subject:gu=1 subject:o=1 subject:ba=1 quantifier:gw=1 quantifier:z=1	sg
+empologoma	110	sg	5		5 9		9 5 10 11	0.47	8			subject:e=3 subject:o=2 subject:te=1 subject:zi=1 subject:a=1	
+obwenkanya	110	sg	14	14	14	14	14	0.95	5	same		subject:bu=2 possessive:bw=1 subject:bi=1 subject:e=1	sg
+omuggo	108	sg	3	3	3	3	3	1.0	23	same	emiggo	of:gwa=12 possessive:gw=4 subject:gu=3 subject:e=1 demonstrative:guno=1 subject:bu=1 of:gw=1	sg
+omulamu	107	sg	1	1	1		12 11 14 3 15 1 5 9	0.19	1		obulamu	subject:o=1	
+ekikomo	107	sg	7	7	7		7 15 12 5 11	0.66	3			subject:ba=1 quantifier:ky=1 subject:mu=1	
+kitaawo	104	sg	12				1 9 6	0.43	13			subject:ya=4 subject:ga=3 subject:ba=2 quantifier:b=1 quantifier:y=1 subject:a=1 subject:o=1	
+akawungeezi	103	sg	14	12	12	14	14	0.96	6	different		subject:bu=5 subject:wa=1	
+ennyama	102	sg	9	9	9	9	9	1.0	17	same		of:y=8 possessive:y=2 subject:e=2 subject:ku=1 quantifier:y=1 of:ey=1 subject:te=1 subject:o=1	sg
+ezzadde	102	sg	5		5 9	5	5	1.0	27			of:lya=13 subject:a=3 possessive:ly=3 quantifier:ly=3 subject:ba=2 subject:bwe=1 demonstrative:eno=1 quantifier:b=1	sg
+enjala	102	sg		9	9		11 12 14 15 9	0.33	11			subject:wa=4 subject:o=2 subject:e=1 subject:bwe=1 subject:ya=1 demonstrative:kino=1 subject:ba=1	
+olulimi	101	sg	11	11	11	11	11	1.0	9	same	ennimi	subject:e=4 of:lw=2 subject:wa=1 subject:a=1 of:lwa=1	sg
+omulembe	100	sg	3	3	3	3	3	1.0	52	same	emirembe	demonstrative:guno=29 of:gwa=16 subject:o=2 quantifier:b=1 demonstrative:bano=1 subject:te=1 subject:ba=1 subject:wa=1	sg
+ensimbi	98	sg	10	9	9		9 10	0.8	15			possessive:z=3 quantifier:z=3 subject:zi=3 of:ez=2 subject:e=2 of:za=1 subject:mu=1	
+omuwala	98	sg	1	1	1	1	1	1.0	19	same	abawala	of:wa=6 subject:a=5 demonstrative:ono=3 possessive:w=2 subject:o=1 subject:wa=1 subject:e=1	sg
+emigaati	98	pl	4	4	4		4	0.93	1		omugaati	possessive:gy=1	
+ekkanisa	98	sg/pl	9/10		7	9/10	9 10	0.56	21			of:ya=9 quantifier:z=7 of:za=3 of:ey=2	
+ennyanja	97	sg	9	9	9	9	9	1.0	11	same		of:ey=6 of:y=3 quantifier:z=1 subject:ya=1	sg
+kitaffe	96	sg	1				1 3 14	0.85	3			subject:a=1 subject:nti=1 subject:ya=1	
+eggwanga	95	sg	5		3 5 7 9 11	5	5	1.0	16		amawanga	possessive:ly=7 demonstrative:lino=3 of:lya=2 subject:ki=1 of:olw=1 quantifier:ly=1 possessive:kw=1	sg
+ekyambalo	95	sg	7	7	7	7	7	1.0	13	same	ebyambalo	of:kya=5 possessive:ky=4 of:eky=2 quantifier:ky=1 of:ky=1	sg
+amannya	94	pl	6	6	6	6	6	1.0	56	same	erinnya	demonstrative:gano=15 possessive:g=15 of:g=12 of:ga=12 demonstrative:abo=1 quantifier:g=1	pl
+ekiragiro	94	sg	7	7	7	7	7	1.0	44	same	ebiragiro	of:kya=32 demonstrative:kino=4 of:eky=2 subject:e=2 possessive:ky=1 subject:ku=1 subject:ki=1 subject:o=1	sg
+omukka	93	sg	3		1 3 18	3	3	1.0	20			of:gwa=5 subject:o=4 subject:gu=4 subject:ki=2 subject:e=2 subject:wa=1 quantifier:by=1 possessive:gw=1	sg
+ebuvanjuba	93	sg	14	14	14	14	14	1.0	10	same		of:bwa=5 of:wa=1 of:w=1 subject:o=1 of:ku=1 subject:ku=1	sg
+olubuto	93	sg	11	11	11	11	11	1.0	12	same		of:lwa=10 subject:o=1 of:lw=1	sg
+ebintu	92	pl	8	8	8	8	8	1.0	25	same	ekintu	quantifier:by=14 of:eby=5 possessive:by=2 demonstrative:bino=1 quantifier:b=1 of:bya=1 subject:ba=1	pl
+ekisenge	91	sg	7	7	7	7	7	1.0	12	same	ebisenge	of:kya=9 of:eky=2 of:ky=1	sg
+ennimiro	91	sg/pl	9/10	9	9	9/10	9	0.92	20	different		of:ya=8 possessive:z=5 possessive:y=3 subject:wa=1 subject:ya=1 subject:zi=1 subject:e=1	
+enfuufu	89	sg	9	9	9	9	9	0.96	8	same		of:ku=2 subject:e=2 quantifier:y=1 of:ya=1 quantifier:b=1 of:y=1	sg
+abamalayika	89	pl	2	2	2	2	2	1.0	13	same	malayika	of:ba=6 quantifier:b=3 subject:ba=1 subject:bu=1 subject:a=1 possessive:b=1	pl
+ekiruyi	89	sg	7	7	7	7	7	1.0	32	same		possessive:ky=20 of:kya=7 subject:ki=2 subject:bi=1 quantifier:ky=1 of:eky=1	sg
+akabonero	88	sg	12	12	12				0		obubonero		
+ekire	88	sg	7	7	7	7	7	1.0	15	same	ebire	subject:ki=5 subject:e=3 of:kya=2 subject:bwe=2 subject:ya=1 subject:a=1 of:ky=1	sg
+wayini	88	sg	1			1	1	1.0	7			possessive:w=3 of:wa=2 demonstrative:ekyo=1 subject:o=1	sg
+abaduumizi	88	pl	2	2	2	2	2	1.0	39	same	omuduumizi	of:b=20 of:ba=6 quantifier:b=4 subject:ba=3 subject:a=3 subject:nti=2 possessive:b=1	pl
+enkuba	87	sg		9	9		9 5 14 15	0.33	15			subject:e=4 subject:bwe=3 subject:bi=2 of:mu=2 of:olw=1 subject:gu=1 of:ey=1 subject:wa=1	
+luuyi	87	sg				11	11	1.0	53			of:olw=51 subject:bwe=1 subject:e=1	sg
+amawanga	87	pl	6	6	6	6	6	1.0	30	same	eggwanga	quantifier:g=20 subject:ga=2 of:g=2 quantifier:b=2 subject:ba=1 subject:e=1 subject:a=1 of:ga=1	pl
+okutegeera	87	sg		15	15 17	15	15	1.0	5	same		subject:ku=4 possessive:kw=1	sg
+amazzi	84	sg	6	6	6	6	6	0.94	4	same		subject:ga=1 subject:ku=1 demonstrative:gano=1 demonstrative:ago=1	pl
+abafalisaayo	84	pl	2	2	2		2 10 9 13 6	0.58	1		omufalisaayo	quantifier:b=1	
+amagumba	83	pl	6	6	6	6	6	1.0	50	same	ggumba	possessive:g=22 of:ga=11 subject:ga=5 demonstrative:gano=4 of:g=2 subject:e=2 subject:a=2 quantifier:g=2	pl
+makya	83	sg	6	6	6 1 3 18				0				
+empewo	82	sg	10		5 9		9 10	0.61	9			subject:e=3 demonstrative:ezo=2 subject:o=1 of:ey=1 subject:bwe=1 quantifier:z=1	
+emitwe	82	pl	4	4	4	4	4	1.0	21	same	omutwe	of:gy=15 possessive:gy=6	pl
+abaserikale	82	pl	2	2	2	2	2	1.0	12	same	omuserikale	of:ba=6 subject:ba=3 subject:o=2 quantifier:b=1	pl
+ebiseera	81	sg	8	8	8	8	8	1.0	24	same	ekiseera	of:eby=12 of:bya=8 subject:mu=1 possessive:by=1 of:by=1 demonstrative:ebyo=1	pl
+omuddo	81	sg	3		1 3 18	15	15	0.96	7			subject:o=3 of:mu=2 subject:ku=1 subject:gu=1	sg
+amalundiro	81	pl	6	6	6	6	6	1.0	6	same		possessive:g=2 subject:o=1 of:ga=1 quantifier:g=1 subject:a=1	pl
+omusana	81	sg	3		1 3 18	3	3	1.0	8			of:gw=2 subject:o=2 subject:a=1 possessive:gw=1 subject:gu=1 of:gwa=1	sg
+okusaba	81	sg		15	15 17	15	15	1.0	26	same		possessive:kw=23 subject:ku=1 subject:bwe=1 subject:e=1	sg
+ebitundu	80	pl	8	8	8	8	8	1.0	27	same	ekitundu	quantifier:by=9 of:bya=8 demonstrative:bino=4 of:by=2 possessive:by=2 demonstrative:ebyo=1 demonstrative:eno=1	pl
+ettaala	80	sg/pl	9/10		5 9	9/10	9	0.98	8			subject:e=3 possessive:y=2 subject:o=1 of:ya=1 possessive:z=1	
+omukulembeze	80	sg	3	1	1	1	1	1.0	13	same	abakulembeze	of:w=5 of:wa=2 subject:a=2 of:mu=2 subject:ya=1 subject:e=1	sg
+emiryango	79	pl	4	4	4	4	4	1.0	14	same	omulyango	of:gy=7 demonstrative:gino=3 subject:e=2 subject:bi=1 possessive:gy=1	pl
+essuubi	79	sg	5		5 9	5	5	1.0	17			possessive:ly=8 subject:te=3 subject:a=1 subject:ga=1 subject:e=1 quantifier:g=1 of:lya=1 of:mu=1	sg
+amasavu	78	sg	6	6	6	6	6	0.99	19	same		quantifier:g=12 of:ga=2 subject:e=1 of:olw=1 subject:mu=1 of:ku=1 subject:ki=1	pl
+obuwanvu	78	sg	14	14	14		14 1 5 9 12 13	0.48	1			quantifier:bw=1	
+engabo	78	sg/pl	9/10	9	9	9/10	9	1.0	18	different		possessive:y=10 of:ez=2 of:ya=1 subject:mu=1 of:ey=1 quantifier:z=1 possessive:z=1 quantifier:b=1	
+omukyala	78	sg	1		1 3 18	1	1	1.0	30			of:wa=14 subject:a=7 subject:ya=3 possessive:w=2 subject:te=1 subject:e=1 demonstrative:abo=1 subject:nti=1	sg
+okubonaabona	78	sg		15	15 17	15	15	1.0	10	same		possessive:kw=8 subject:a=1 quantifier:ky=1	sg
+ababaka	78	pl	2	2	2	2	2	1.0	12	same	omubaka	of:ba=7 subject:ba=4 of:b=1	pl
+wankaaki	78	sg	3			1	1	1.0	27			of:w=12 of:wa=9 of:ya=2 demonstrative:ekyo=1 of:za=1 subject:ya=1 subject:zi=1	sg
+okwolesebwa	77	sg		15	15 17				0				
+emimwa	77	sg/pl	4	4	4	4	4	1.0	20	same		possessive:gy=12 subject:o=3 of:gy=2 quantifier:by=1 demonstrative:lino=1 subject:gu=1	pl
+olunyiriri	77	sg	11	11	11	11	11	1.0	65	same	ennyiriri	of:lw=63 of:lwa=1 subject:e=1	sg
+enjiri	77	sg	9	9	9	9	9	1.0	30	same		of:ya=16 of:ey=9 possessive:y=5	sg
+omukulu	76	sg	3		1 3 18	1	1	1.0	26			of:w=19 subject:ya=2 of:wa=2 subject:a=1 subject:nti=1 quantifier:by=1	sg
+ekyuma	76	sg	7	7	7		7 11 3 12 15	0.74	1			subject:ki=1	
+abajjajjaabwe	75	pl	2	2	2	2	2	1.0	6	same		subject:ba=4 subject:a=1 subject:nti=1	pl
+okutya	74	sg		15	15 17		15 11 14 9 7	0.56	3			subject:wa=1 subject:bi=1 subject:ku=1	
+ekkomera	74	sg	7	7	7		15 5 14 12 3 7	0.51	1		makomera	of:mu=1	
+omulabe	74	sg	1	1	1	1	1	1.0	28	same	abalabe	possessive:w=12 subject:a=11 subject:o=2 subject:ya=2 subject:nti=1	sg
+omusirusiru	74	sg	1	1	1	1	1	0.99	13	same	abasirusiru	subject:a=8 demonstrative:oyo=1 subject:ku=1 subject:bi=1 subject:o=1 demonstrative:buno=1	sg
+amatu	73	pl	6	6	6	6	6	1.0	26	same		possessive:g=16 of:ga=2 subject:a=2 subject:ga=2 of:g=1 subject:o=1 demonstrative:bano=1 subject:e=1	pl
+ebyamagero	73	pl	8	8	8	8	8	1.0	9	same		quantifier:by=2 possessive:by=2 quantifier:bw=1 demonstrative:bino=1 demonstrative:ebyo=1 subject:e=1 quantifier:b=1	pl
+ebiweebwayo	73	sg	8	8	8	8	8	0.96	17	same	ekiweebwayo	of:olw=7 quantifier:by=4 possessive:by=3 demonstrative:bino=1 of:eby=1 subject:te=1	pl
+entalo	73	sg	10	10	10	10	10	1.0	9	same	olutalo	of:za=2 possessive:z=2 quantifier:z=1 subject:o=1 subject:bi=1 subject:wa=1 of:n=1	pl
+abavubuka	72	pl	2	2	2	2	2	1.0	25	same	omuvubuka	possessive:b=10 subject:ba=6 subject:a=2 subject:ya=2 of:b=2 subject:bwe=1 of:ba=1 subject:ku=1	pl
+obwesigwa	72	sg	14	14	14	14	14	0.98	6	same		possessive:bw=2 of:bwa=2 quantifier:bw=1 subject:bu=1	sg
+entaana	71	sg	9	9	9	9	9	1.0	9	same		of:ya=5 possessive:z=2 possessive:y=2	sg
+obubaane	71	sg	14	14	14	14	14	0.98	4	same		possessive:bw=2 quantifier:bw=1 quantifier:by=1	sg
+empeera	70	sg	9		5 9	9	9	1.0	16			possessive:y=10 of:ey=2 of:ya=1 demonstrative:eno=1 quantifier:b=1 of:y=1	sg
+ekirabo	70	sg	7	7	7	7	7	1.0	15	same	ebirabo	of:kya=5 possessive:ky=3 demonstrative:kino=2 of:eky=2 subject:a=1 of:ky=1 subject:ki=1	sg
+bajjajjaffe	70	pl	2		2	2	2	1.0	11			subject:ba=7 quantifier:b=2 subject:bi=1 quantifier:by=1	pl
+bajjajjammwe	70	pl	2		2	2	2	1.0	6			subject:ba=5 subject:te=1	pl
+okuyitako	70	sg	9	15	15 17		9 5 11 12 14 7	0.44	4			demonstrative:eyo=1 subject:e=1 subject:o=1 demonstrative:kino=1	
+enkya	69	sg	14	9	9		14 13	0.9	6			subject:bu=6	
+ekifaananyi	69	sg	7	7	7	7	7	1.0	28	same	ebifaananyi	of:kya=10 of:ky=7 of:eky=6 possessive:ky=2 demonstrative:kino=2 subject:e=1	sg
+ebire	69	pl	8	8	8	8	8	1.0	10	same	ekire	subject:bi=4 subject:a=2 of:eby=2 subject:te=1 of:by=1	pl
+ensonga	69	sg	9	9	9	9	9	1.0	15	same		possessive:y=4 possessive:z=4 of:y=2 subject:ba=1 subject:bwe=1 subject:o=1 quantifier:y=1 of:ya=1	sg
+edda	69	sg/pl	5		5 9				0				
+obudde	68	sg	14	14	14	14	14	0.98	6	same		subject:o=2 subject:bwe=1 subject:bu=1 subject:bi=1 possessive:bw=1	sg
+amatabi	68	sg/pl	6	6	6	6	6	1.0	6	same		subject:ga=3 of:g=2 subject:mu=1	pl
+ebibuga	67	pl	8	8	8	8	8	1.0	14	same	ekibuga	quantifier:by=6 of:bya=3 subject:e=2 possessive:by=1 of:eby=1 of:by=1	pl
+enzigi	67	pl	8	4	4	10	10	1.0	19	different	oluggi	of:ez=9 of:za=6 subject:zi=2 subject:o=1 possessive:z=1	
+enguudo	67	pl	10	10	10	10	10	1.0	19	same	oluguudo	of:za=12 possessive:z=3 of:ez=2 subject:e=1 subject:zi=1	pl
+obugazi	66	sg	14	14	14		14	0.95	2			of:bwa=2	
+ebweru	66	sg	14	14	14		14 15 7 5 11 1 9 12 3	0.16	1			subject:ba=1	
+obusaale	66	pl	14	13	13	14	14	0.99	8	different	akasaale	possessive:bw=2 subject:o=2 of:bwa=1 subject:ba=1 subject:bu=1 quantifier:bw=1	
+emmeeza	66	sg	9		5 9	9	9	1.0	15			of:ya=5 possessive:y=4 subject:e=1 of:ez=1 of:ey=1 quantifier:z=1 subject:zi=1 demonstrative:eno=1	sg
+omutego	66	sg	3	3	3	3	3	1.0	16	same	emitego	possessive:gw=5 of:gwa=3 of:gw=3 subject:gu=1 subject:te=1 subject:e=1 quantifier:b=1 subject:ki=1	sg
+kawumpuli	66	sg	14		12		1 14	0.9	9			subject:a=4 subject:bwe=2 subject:o=1 subject:bi=1 subject:ya=1	
+obutali	65	sg	14	14	14	14	14	0.98	9	same		subject:bu=3 subject:o=2 subject:bwe=2 subject:e=1 quantifier:bw=1	sg
+empeta	65	sg/pl	9/10		10	9/10	9 10	0.85	8			of:ya=7 of:za=1	
+ekitangaala	65	sg	7	7	7	7	7	1.0	12	same		subject:ki=4 of:eky=2 of:kya=2 subject:ba=1 subject:e=1 subject:wa=1 of:ky=1	sg
+abakyala	64	pl	2	2	2	2	2	1.0	23	same		possessive:b=8 of:ba=5 subject:ba=4 quantifier:b=2 subject:nti=1 subject:ya=1 demonstrative:leero=1 subject:a=1	pl
+ebyokulwanyisa	64	pl	8	8	8	8	8	1.0	9	same		of:bya=3 of:eby=3 subject:bi=1 of:mu=1 quantifier:y=1	pl
+ebbaluwa	64	sg	9	14	14	9	9	1.0	9	different	amabaluwa	of:ey=3 demonstrative:eno=3 possessive:y=1 demonstrative:eyo=1 quantifier:z=1	
+obubaka	63	sg	14	14	14	14	14	1.0	20	same		of:bwa=8 demonstrative:buno=8 possessive:bw=2 quantifier:bw=1 subject:wa=1	sg
+okukaaba	62	sg		15	15 17	15	15	1.0	19	same		possessive:kw=9 subject:ku=3 subject:o=2 subject:a=1 of:n=1 of:mu=1 subject:e=1 of:ku=1	sg
+ebiwaawaatiro	62	pl	8	8	8	8	8	1.0	13	same	ekiwaawaatiro	of:bya=6 of:by=5 quantifier:ky=1 subject:bi=1	pl
+bakerubi	61	pl	2	2	2		2 8 9	0.48	5		kerubi	subject:ba=2 subject:bi=1 subject:ya=1 subject:a=1	
+ennimi	61	sg	10	2	2	10	10	1.0	23	different	olulimi	possessive:z=12 subject:o=3 of:ez=3 subject:zi=2 subject:e=2 subject:wa=1	
+omunyago	61	sg	3		1 3 18	3	3	1.0	11			quantifier:gw=3 of:gw=2 of:gwa=2 quantifier:ky=1 demonstrative:guno=1 subject:a=1 subject:o=1	sg
+emivule	61	pl	8	4	4		8 4 13 10	0.54	2		omuvule	quantifier:by=1 subject:e=1	
+ensigo	60	sg/pl	9/10	9	9	9/10	10 9	0.5	9	different		of:za=2 of:mu=1 quantifier:y=1 possessive:z=1 subject:bu=1 of:ez=1 possessive:y=1 of:ey=1	
+emmunyeenye	60	sg/pl	9/10		10	9/10	10 9	0.85	10			subject:te=3 subject:e=2 of:ya=2 of:ez=1 quantifier:z=1 subject:o=1	
+eŋŋamira	60	pl	10		10	10	10	1.0	9			possessive:z=7 of:za=1 quantifier:z=1	pl
+ekirooto	60	sg	7	7	7	7	7	1.0	6	same	ebirooto	demonstrative:kino=2 possessive:ky=2 of:kya=1 subject:bi=1	sg
+obusika	60	sg	14	14	14	14	14	1.0	12	same		of:bwa=6 possessive:bw=5 subject:o=1	sg
+amatongo	60	sg	6	6	6		12 15 7 6 3 9 14	0.31	2			demonstrative:kino=1 demonstrative:ago=1	
+eŋŋaano	59	sg/pl	5		5 9		12 15 10 3 9 5 8 11 2 7	0.22	1			subject:te=1	
+entiisa	59	sg	10	10	10		9 10	0.63	28		ntiisa	of:ya=10 subject:e=8 of:ey=2 subject:o=2 subject:te=2 of:y=2 subject:zi=1 subject:bwe=1	
+nnamwandu	59	sg	1		1 5 9	1	1	1.0	9		bannamwandu	of:wa=5 subject:bwe=1 subject:a=1 demonstrative:ono=1 demonstrative:oyo=1	sg
+ebyoto	59	pl	8	8	8	8	8	1.0	9	same	ekyoto	quantifier:by=2 possessive:by=2 demonstrative:eyo=1 of:eby=1 of:bya=1 subject:bi=1 of:by=1	pl
+munne	58	sg			1 3 18				0				
+empuku	58	sg	9		5 9	9	9	1.0	8			of:y=3 of:mu=2 of:ya=1 of:ey=1 of:ez=1	sg
+obulungi	58	sg	14	14	14	14	14	1.0	5	same		of:mu=1 possessive:bw=1 quantifier:bw=1 of:bwa=1 of:n=1	sg
+obuwunga	58	sg	14	14	14				0				
+ebigulumivu	58	pl	8	8	8	8	8	1.0	4	same	ekigulumivu	subject:bi=2 of:eby=1 subject:a=1	pl
+bba	57	sg	1	14	14	1	1	1.0	11	agrees as 1 or 2		subject:a=6 of:wa=2 of:w=1 subject:e=1 possessive:w=1	
+omubisi	57	sg	3		1 3 18		3 12	0.86	2			subject:bwe=1 possessive:gw=1	
+engule	57	sg	9	9	9	9	9	1.0	14	same		of:ey=6 of:ya=2 of:ku=1 subject:a=1 subject:mu=1 subject:e=1 subject:ku=1 possessive:y=1	sg
+ebyafaayo	57	sg/pl	8	8	8		7 13 12 5 14 9 3	0.41	1			of:eky=1	
+abatume	57	pl	2	2	2	2	2	1.0	7	same	omutume	quantifier:b=3 of:ba=3 demonstrative:ebyo=1	pl
+omwenge	56	sg	3		1 3 18	3	3	0.95	4			subject:gu=2 subject:o=1 subject:a=1	sg
+envinnyo	56	sg	9	9	9		9 12 15 3 5	0.77	1			of:y=1	
+okusaasira	56	sg/pl	15	15	15 17		15 10 9 14 3 6 7 11 8 12	0.37	1			subject:ku=1	
+ebisenge	56	pl	8	8	8	8	8	1.0	11	same	ekisenge	of:by=6 of:eby=2 of:bya=1 quantifier:by=1 subject:bi=1	pl
+emisana	55	sg	4	4	4		5 4 7 11 3 14 1 15	0.24	1			subject:e=1	
+ebirabo	55	sg	8	8	8	8	8	1.0	10	same	ekirabo	possessive:by=4 quantifier:by=2 subject:bi=1 of:by=1 subject:ba=1 of:eby=1	pl
+ennyonyi	55	sg/pl	5	9	9	9/10	10 9	0.76	12	different		subject:zi=5 quantifier:z=3 subject:e=3 of:n=1	
+ekisiikirize	55	sg	7	7	7	7	7	1.0	13	same	ebisiikirize	of:ky=5 of:eky=4 of:kya=3 possessive:ky=1	sg
+emyezi	54	pl	4	4	4		4	0.93	1		omwezi	possessive:gy=1	
+muliraanwa	54	sg	1	1	1		5 7 9 11 14 15 3	0.3	2		baliraanwa	subject:e=1 subject:ba=1	
+omuzira	54	sg	3		1 3 18	3	3	0.98	6			subject:gu=3 subject:a=1 subject:mu=1 subject:o=1	sg
+okumanya	53	sg		15	15 17		15 14 7 11 9 5	0.58	2			subject:ku=1 subject:ba=1	
+ebifo	53	pl	8	8	8	8	8	1.0	9	same	ekifo	quantifier:by=3 of:eby=2 of:bya=1 quantifier:b=1 subject:bi=1 of:by=1	pl
+amaka	53	sg	6	6	6	6	6	1.0	15	same		of:ga=7 possessive:g=6 of:g=2	pl
+empya	53	pl	10	2	2	10	10	1.0	33	different	oluggya	possessive:z=19 of:za=9 demonstrative:ezo=3 subject:bwe=2	
+amakondeere	53	pl	6	6	6		6 13 8 2 9	0.56	2		ekkondeere	possessive:g=1 of:mu=1	
+abaamawanga	53	pl	2	2	2		2 10	0.9	2			quantifier:b=2	
+ebibinja	52	pl	8	8	8	8	8	1.0	11	same	ekibinja	of:by=4 subject:ba=2 demonstrative:bino=1 of:bya=1 subject:ya=1 subject:ki=1 subject:ku=1	pl
+ebinyonyi	52	sg	8	8	8	8	8	1.0	8	same	ekinyonyi	quantifier:by=3 subject:bi=2 subject:gu=1 subject:e=1 subject:zi=1	pl
+omuvubuka	52	sg	1	1	1	1	1	1.0	13	same	abavubuka	subject:a=10 subject:o=1 subject:wa=1 demonstrative:oyo=1	sg
+entikko	52	sg/pl	9/10	9	9	9/10	9	1.0	25	different		of:y=16 of:ya=3 of:ez=2 of:ey=2 quantifier:bw=1 subject:gu=1	
+omugaati	52	sg	3	3	3	3	3	0.99	3	same	emigaati	of:gwa=1 subject:o=1 demonstrative:guno=1	sg
+ebyalo	52	pl	8	8	8	8	8	1.0	10	same		possessive:by=4 quantifier:by=2 demonstrative:ebyo=1 of:eby=1 of:by=1 subject:e=1	pl
+bbululu	52	sg	14	14	14		5 9 7 11 3 1 14 15	0.24	1			subject:e=1	
+ekikoligo	52	sg	7	7	7	7	7	1.0	19	same		of:kya=7 possessive:ky=5 of:eky=2 of:ky=2 subject:ki=1 subject:bi=1 of:mu=1	sg
+baddayimooni	52	pl	2	2	2				0		dayimooni		
+omukisa	51	sg	3	3	3	3	3	1.0	13	same	emikisa	of:gwa=6 possessive:gw=3 subject:ya=1 subject:gu=1 subject:o=1 demonstrative:guno=1	sg
+emirundi	51	pl	4	4	4		4	1.0	2		omulundi	demonstrative:gino=2	
+essaawa	51	sg	5		5 9		11 9 10 15	0.58	3			of:ez=1 demonstrative:olwo=1 demonstrative:eyo=1	
+ekifuba	50	sg	7	7	7	7	7	1.0	7	same		of:kya=3 possessive:ky=2 subject:ku=1 subject:ki=1	sg
+embaawo	50	pl	10	10	10	10	10	0.99	5	same	lubaawo	of:ez=2 subject:ku=1 quantifier:z=1 subject:wa=1	pl
+omuduumizi	50	sg	3	1	1	1	1	1.0	22	same	abaduumizi	of:w=17 subject:wa=2 subject:a=1 of:wa=1 subject:ya=1	sg
+setaani	50	sg	1			1	1	0.97	4			subject:a=4	sg
+omuyigiriza	50	sg	1	1	1	1	1	1.0	3	same	abayigiriza	possessive:w=1 of:wa=1 of:w=1	sg
+lyato	49	sg	5	5	5				0		amaato		
+ekitanda	49	sg	7	7	7	7	7	1.0	11	same	bitanda	possessive:ky=7 of:kya=1 subject:ki=1 subject:bwe=1 of:eky=1	sg
+embalaasi	49	sg/pl	2		10		2 13 14 15	0.82	3			subject:ba=2 subject:a=1	
+ngeri	48	sg	9			9	9	0.95	4			quantifier:y=2 quantifier:by=1 possessive:z=1	sg
+kitaabwe	48	sg	1			1	1	1.0	12			subject:a=6 subject:nti=2 subject:ya=2 subject:o=1 subject:ba=1	sg
+oluzzi	48	sg	11	11	11	11	11	1.0	9	same		of:olw=4 of:lwa=2 demonstrative:olwo=1 subject:bi=1 subject:zi=1	sg
+ebikomo	48	sg	8	8	8		12 1 3 15 5 14	0.33	2			quantifier:by=1 quantifier:b=1	
+awatukuvu	48	sg	1	2	2 7 12 16	1	1	1.0	21	different	ebitukuvu	possessive:w=11 of:wa=7 subject:wa=2 subject:mu=1	
+amalala	48	sg	12	6	6	6	6	1.0	19	same		of:ga=7 of:g=4 subject:ga=3 possessive:g=2 quantifier:b=1 subject:a=1 subject:bu=1	pl
+obwenzi	48	sg/pl	14	14	14		8 9 11 7 5 15 14 10 6	0.46	1			subject:bi=1	
+ekigere	47	sg	7	7	7	7	7	1.0	10	same	ebigere	possessive:ky=4 of:kya=3 subject:ki=1 subject:o=1 of:ky=1	sg
+amata	47	sg	12	6	6	6	6	1.0	4	same		of:ga=3 possessive:g=1	pl
+abalala	47	sg/pl		2	2		1 2 14 11 13 3 7	0.43	5			subject:a=2 quantifier:b=1 subject:nti=1 subject:bi=1	
+bajjajjaabe	47	pl	2		2	2	2	1.0	6			subject:ba=4 subject:e=1 subject:a=1	pl
+obukiikaddyo	47	sg	14	14	14				0				
+omulambo	47	sg	3		1 3 18	3	3	1.0	18			of:gwa=8 of:gw=5 subject:gu=3 subject:e=2	sg
+ebifaananyi	47	pl	8	8	8	8	8	1.0	6	same	ekifaananyi	quantifier:by=2 of:by=1 subject:bi=1 subject:e=1 of:eby=1	pl
+ejjinja	47	sg	5		3 5 7 9 11		14 15 12 11 5 9	0.64	3		amayinja	subject:o=1 subject:ba=1 demonstrative:lino=1	
+ekkumi	46	sg	7		7	12	12	0.96	7			of:ku=3 of:eky=2 subject:e=1 quantifier:by=1	sg
+omulenzi	46	sg	1		1 3 18	1	1	0.99	11			subject:o=4 subject:a=3 possessive:w=2 subject:ku=1 demonstrative:ono=1	sg
+ensawo	46	sg/pl	9/10	10	10	9/10	10 9	0.85	14	different		possessive:z=10 of:ey=1 possessive:y=1 of:ya=1 of:ez=1	
+ebisibo	46	sg	8	8	8	8	8	1.0	13	same	ekisibo	possessive:by=4 of:by=2 subject:bi=2 subject:ya=1 subject:ba=1 quantifier:by=1 subject:ku=1 subject:e=1	pl
+ebyakaloosa	46	sg/pl	8	8	8		1 8 15 14 13 12 9 5	0.39	2			subject:a=1 quantifier:by=1	
+bakitaabwe	46	sg/pl	2		2		2 15	0.86	6			subject:ba=3 subject:te=1 of:ez=1 subject:ku=1	
+amayinja	46	sg	6	6	6	6	6	1.0	3	same	ejjinja	demonstrative:gano=3	pl
+olwazi	46	sg	11	11	11	11	11	1.0	4	same	enjazi	of:lwa=3 demonstrative:luno=1	sg
+ennanga	45	sg/pl	5	9	9		10 9	0.71	2			possessive:z=2	
+obutaka	45	sg	14	14	14	14	14	0.95	4	same		of:bwa=1 possessive:bw=1 subject:e=1 quantifier:by=1	sg
+amaloboozi	45	sg	12	6	6	6	6	1.0	12	same		possessive:g=5 of:g=4 subject:ga=2 subject:te=1	pl
+amakubo	45	pl	6	6	6	6	6	1.0	12	same	ekkubo	possessive:g=7 of:g=2 of:ga=1 quantifier:g=1 subject:ba=1	pl
+omuzingo	45	sg	3		1 3 18	3	3	1.0	6			of:gw=2 demonstrative:guno=2 of:gwa=1 quantifier:gw=1	sg
+okutu	44	sg				15	15	0.99	9			subject:e=3 possessive:kw=2 subject:ku=2 subject:o=1 subject:mu=1	sg
+effumu	44	sg	5		3 5 7 9 11		5	0.99	2		amafumu	of:lya=2	
+ebirowoozo	44	sg/pl	8	8	8	8	8	1.0	15	same		possessive:by=10 of:bya=2 subject:e=1 subject:te=1 of:by=1	pl
+akawoowo	43	sg	8	12	12		12 15 8 11 9 1 5	0.32	4			quantifier:z=1 quantifier:by=1 possessive:by=1 subject:te=1	
+muka	43	sg	1	1	1	1	1	1.0	7	same	baka	subject:a=5 of:wa=1 subject:ya=1	sg
+ebitala	43	sg	8	8	8		2 8 13 9 6	0.34	2		ekitala	demonstrative:abo=1 subject:bi=1	
+bbiri	43	sg/pl	14	14	14		2 9 14 15 13 7 6 5 11 8	0.36	1			subject:ba=1	
+obubonero	42	pl	13	13	13		13	0.91	2		akabonero	quantifier:bw=1 of:bwa=1	
+obulumi	42	sg/pl	14	14	14		14 13	0.74	5			possessive:bw=2 subject:a=1 subject:te=1 of:mu=1	
+oluggi	42	sg	11	11	11	11	11	1.0	8	same	enzigi	of:lw=3 of:olw=3 of:lwa=1 subject:te=1	sg
+ekibinja	42	sg	7	7	7	7	7	1.0	9	same	ebibinja	of:eky=2 of:ky=2 subject:ba=1 demonstrative:ekyo=1 of:kya=1 subject:a=1 quantifier:ky=1	sg
+obunnya	42	sg	14	14	14				0		binnya		
+ebibukutu	42	sg/pl	8	8	8		8 9 11 14 7 5 15 10 6	0.45	1			subject:bi=1	
+omuzizo	41	sg	1	3	3		15 12 7 5	0.6	4		emizizo	of:mu=2 demonstrative:bino=1 of:eky=1	
+bbugwe	41	sg	14	14	14	1	1	1.0	5	agrees as 1 or 2		of:w=3 subject:a=1 of:wa=1	
+enzige	41	sg	10	9	9		9 10	0.76	6			subject:zi=3 subject:te=1 subject:o=1 subject:e=1	
+abakadde	41	pl	2	2	2	2	2	1.0	17	same		possessive:b=13 subject:o=1 quantifier:b=1 of:b=1 subject:a=1	pl
+ennyana	41	sg	5	9	9		9 5	0.88	3			demonstrative:eno=1 of:ez=1 subject:e=1	
+ebyonoono	41	sg/pl	8	8	8	8	8	1.0	6	same	ebyonoono	possessive:by=3 of:bya=2 subject:a=1	pl
+akalulu	41	sg	12	12	12		7 1 5 15	0.67	9		obululu	subject:a=4 subject:e=1 subject:bwe=1 subject:ki=1 subject:mu=1 subject:ku=1	
+ekkondeere	41	sg	7	7	7		5 7 12	0.85	1		amakondeere	of:lya=1	
+ebigo	41	pl	8	8	8	8	8	1.0	10	same	ekigo	of:bya=3 subject:bi=2 quantifier:by=2 subject:ki=1 subject:a=1 possessive:by=1	pl
+okuyigiriza	41	sg		15	15 17	15	15	1.0	4	same		possessive:kw=3 subject:ku=1	sg
+olugero	41	sg	11	11	11	11	11	1.0	13	same	engero	demonstrative:luno=10 subject:nti=1 demonstrative:olwo=1 of:lw=1	sg
+ebyomumirembe	41	pl	8	8	8				0				
+obuwaŋŋanguse	41	sg	14	14	14		14 12 1 13	0.76	1			of:bwa=1	
+obutaliimu	41	sg	7	14	14		12 7	0.69	18			demonstrative:kino=13 quantifier:by=4 subject:o=1	
+okwegomba	41	sg/pl			15 17 13		12 15 10 3 5 9 8 11 2 7	0.22	1			subject:te=1	
+ensulo	40	sg/pl	9/10	9	9	9/10	9 10	0.54	6	different	ensulo	quantifier:z=1 subject:e=1 possessive:z=1 of:y=1 subject:zi=1 of:ez=1	
+amaggwa	40	sg/pl	6	6	6		6 15 9 11 10 7	0.68	1			subject:ga=1	
+kaakano	40	sg			12		14 15 7 5 11 1 9 12 3	0.18	1			subject:ba=1	
+mwannyina	40	sg	1	1	1	1	1	1.0	12	same	bannyina	of:wa=6 subject:a=4 subject:nti=1 subject:o=1	sg
+entobo	40	pl	9	10	10	9	9	0.99	3	different		of:y=3	
+bannamwandu	40	pl	2	2	2	2	2	0.98	3	same	nnamwandu	subject:te=1 subject:ba=1 possessive:b=1	pl
+obulwadde	40	sg	14	14	14 11		14 12 1	0.69	15		endwadde	subject:a=5 subject:o=2 of:bwa=2 subject:bwe=2 subject:bi=1 subject:e=1 subject:ki=1 subject:mu=1	
+obuggya	40	sg	14	14	14	14	14	1.0	10	same		of:bwa=2 subject:bu=2 possessive:bw=2 of:olw=1 subject:o=1 of:n=1 of:mu=1	sg
+emyoyo	40	pl	4	4	4	4	4	1.0	7	same	omwoyo	possessive:gy=6 subject:gu=1	pl
+ettendo	40	sg	5		5 9	5	5	1.0	7			possessive:ly=4 of:lya=2 of:eby=1	sg
+ayinzabyonna	40	sg/pl	1			1	1	1.0	8			subject:a=7 subject:nti=1	sg
+amaliba	39	sg	6	6	6	6	6	1.0	13	same	eddiba	of:ga=6 of:g=4 quantifier:ky=2 subject:o=1	pl
+omuzabbibu	39	sg	3		1 3 18	3	3	1.0	4			subject:gu=2 subject:nti=1 demonstrative:guno=1	sg
+enkeera	39	sg	9	9	9		15 7 12 3 14	0.58	2			demonstrative:kino=1 subject:ku=1	
+kakobe	39	sg			12		14 12 15	0.86	2			of:n=2	
+entimbe	39	sg/pl	9/10	10	10	9/10	10	0.96	5	different		of:ez=2 quantifier:z=1 of:za=1 possessive:z=1	
+ekigo	39	sg	7	7	7	7	7	1.0	12	same	ebigo	possessive:ky=6 of:kya=3 subject:ki=2 of:ky=1	sg
+ekikompe	39	sg	7	7	7	7	7	1.0	16	same		of:kya=5 demonstrative:kino=5 of:eky=3 possessive:ky=1 subject:ki=1 of:ky=1	sg
+abalamu	38	pl	2	2	2	2	2	0.98	3	same	omulamu	quantifier:b=3	pl
+bajjajjaabo	38	pl	2		2	2	2	0.99	3			subject:ba=3	pl
+ekintu	38	sg	7	7	7	7	7	1.0	10	same	ebintu	demonstrative:kino=3 quantifier:ky=3 demonstrative:ekyo=2 subject:nti=1 subject:ki=1	sg
+amakulu	38	sg	6	6	6		12 6 15 3 5 1 11 14 9	0.26	1			of:g=1	
+embeerera	38	sg/pl	1		5 9		1 2	0.68	8			subject:a=3 quantifier:b=2 demonstrative:ono=1 subject:o=1 subject:ba=1	
+ebisolo	38	sg	8	8	8	8	8	1.0	4	same	ekisolo	possessive:by=2 quantifier:by=1 demonstrative:bino=1	pl
+ekivve	38	pl	8		7	8	8	1.0	7			quantifier:by=5 of:eby=1 demonstrative:ebyo=1	pl
+obungi	38	sg	14	14	14		14 12 15	0.83	2			of:n=2	
+embwa	38	sg/pl	9/10		10	9/10	9 10	0.53	7			subject:e=2 subject:zi=2 subject:a=1 subject:ba=1 quantifier:b=1	
+obweyamo	38	sg/pl	14	14	14	14	14	0.99	12	same		possessive:bw=11 quantifier:bw=1	sg
+abalangira	38	pl	2	2	2	2	2	1.0	21	same		of:ba=7 subject:ba=4 quantifier:b=4 possessive:b=2 quantifier:g=1 subject:o=1 subject:a=1 subject:wa=1	pl
+amawanika	38	pl	6	6	6	6	6	1.0	13	same	eggwanika	of:ga=7 possessive:g=4 of:g=1 subject:e=1	pl
+okuzikirira	37	sg	15	15	15 17		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+kintu	37	sg	7			7	7	1.0	6			subject:ki=4 subject:bwe=2	sg
+abafuzi	37	pl	2	2	2	2	2	1.0	10	same	omufuzi	of:b=4 subject:ba=2 subject:e=1 subject:o=1 of:ba=1 possessive:b=1	pl
+ebibereberye	37	sg/pl	8	8	8	8	8	1.0	12	same		quantifier:by=7 of:eby=3 subject:o=1 of:by=1	pl
+amagulu	37	pl	6	6	6	6	6	1.0	5	same		possessive:g=3 subject:o=1 of:g=1	pl
+nte	37	sg	9	9	9		9 12 14 15 3 5	0.66	1		ente	of:ey=1	
+ekisolo	37	sg	7	7	7				0		ebisolo		
+enviiri	37	sg/pl	9/10	9	9	9/10	10 9	0.83	5	different		possessive:z=3 subject:ya=1 of:ku=1	
+olususu	37	sg	11	11	11	11	11	1.0	7	same		of:lw=4 of:olw=1 subject:e=1 subject:bi=1	sg
+ebigenge	37	sg		8	8		8 15	0.84	6			of:mu=2 subject:bi=2 subject:ki=1 of:bya=1	
+omulangira	37	sg	3		1 3 18	1	1	0.99	13			subject:a=3 of:wa=2 subject:bwe=2 subject:e=2 of:mu=1 of:w=1 demonstrative:ekyo=1 possessive:w=1	sg
+engatto	36	sg/pl	9/10	10	10	9/10	9 10	0.6	6	different		possessive:z=3 subject:e=1 subject:te=1 possessive:y=1	
+ekyokunywa	36	sg	7	7	7		7 11 3 12 15	0.74	1		ebyokunywa	subject:ki=1	
+eggaali	36	sg			1 3 5 7 9		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+engero	36	pl	10	10	10	10	10	1.0	7	same	olugero	of:za=5 of:ez=1 demonstrative:ezo=1	pl
+obuvubuka	36	pl	14		14		14 13	0.87	8			possessive:bw=7 subject:bu=1	
+obusirusiru	36	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+omuyaga	36	sg	3		1 3 18	3	3	1.0	5			of:gwa=2 subject:e=2 subject:gu=1	sg
+abazzukulu	35	sg/pl	2	2	2	2	2	1.0	18	same		of:ba=8 possessive:b=5 subject:ba=2 of:b=2 demonstrative:bano=1	pl
+obukulu	35	sg	14	14	14	14	14	0.99	4	same		possessive:bw=1 of:bwa=1 subject:bwe=1 subject:o=1	sg
+abato	35	sg/pl	2	2	2		2 14 9 15 13 7 6 5 11 8	0.35	1			subject:ba=1	
+omusulo	35	sg	3		1 3 18		3 15	0.88	5			subject:gu=2 subject:wa=1 subject:bwe=1 subject:te=1	
+abawala	35	pl	2	2	2	2	2	1.0	10	same	omuwala	subject:ba=3 possessive:b=3 of:ba=2 subject:a=1 subject:wa=1	pl
+emirambo	35	sg/pl	4	4	4	4	4	1.0	16	same		of:gy=7 possessive:gy=3 quantifier:b=2 subject:e=1 subject:a=1 subject:ba=1 subject:ku=1	pl
+omugole	35	sg			1 3 18				0				
+ekkuŋŋaaniro	35	sg	5	7	7		5 12	0.85	2		makuŋŋaaniro	quantifier:b=1 of:lya=1	
+okuzuukira	35	sg	15	15	15 17				0				
+obuziba	34	sg/pl	14	14	14		14 13	0.83	6			subject:ba=1 subject:nti=1 subject:o=1 quantifier:by=1 subject:e=1 of:bwa=1	
+omubereberye	34	sg	1	1	1	1	1	1.0	11	same	ababereberye	of:wa=6 of:w=2 demonstrative:ono=1 possessive:w=1 subject:e=1	sg
+amaziga	34	sg/pl	6	6	6	6	6	1.0	6	same		possessive:g=5 subject:e=1	pl
+ebbumba	34	sg	8	8	8 14		11 1 14 3 7 9	0.41	1			subject:nti=1	
+ebipande	34	pl	8	8	8	8	8	1.0	5	same		of:eby=4 of:by=1	pl
+oluyoogaano	34	sg	11	11	11	11	11	1.0	11	same		of:lw=7 of:olw=2 subject:ku=1 subject:ki=1	sg
+ensingo	34	sg	10	9	9		10 9	0.77	9			possessive:z=5 of:za=2 of:ya=2	
+obujeemu	34	sg	14	14	14	14	14	1.0	6	same		possessive:bw=3 quantifier:bw=2 subject:bwe=1	sg
+bulungi	33	sg	14	14	14		15 3 9 14 7 11 12	0.53	1			subject:ku=1	
+omukwano	33	sg	3	3	3	3	3	1.0	11	same	mikwano	of:gwa=5 possessive:gw=4 subject:a=2	sg
+efodi	33	sg	5		5 9				0				
+obugulumivu	33	sg/pl	14	14	14				0				
+olukoba	33	sg	11	11	11	11	11	1.0	5	same		of:lwa=3 subject:o=1 demonstrative:luno=1	sg
+enjegere	33	pl	10	10	10		10 2 9	0.82	3		olujegere	possessive:z=2 of:mu=1	
+emiguwa	33	pl	4	4	4	4	4	1.0	6	same	omuguwa	of:gy=2 subject:bwe=1 subject:o=1 subject:e=1 quantifier:gy=1	pl
+ebipimo	33	sg	8	8	8	8	8	1.0	16	same		of:by=15 of:eby=1	pl
+obuweereza	33	sg	14	14	14	14	14	1.0	8	same		of:mu=2 demonstrative:buno=2 possessive:bw=2 quantifier:gy=1 of:bwa=1	sg
+okwegayirira	33	sg/pl		15	15 17	15	15	1.0	6	same	okwegayirira	possessive:kw=6	sg
+abajulirwa	33	pl	2	2	2	2	2	1.0	5	same	omujulirwa	possessive:b=5	pl
+ekiddukiro	33	sg	7	7	7	7	7	1.0	13	same		possessive:ky=11 of:eky=2	sg
+essaza	33	sg	5		5 9	5	5	1.0	6			of:lya=4 subject:e=1 quantifier:ly=1	sg
+olukalu	32	sg	11	11	11		11 15 12 14 9 5 1 7	0.23	1			subject:wa=1	
+ebyennyanja	32	pl	8	8	8	8	8	1.0	4	same	ekyennyanja	subject:bi=2 quantifier:by=2	pl
+olugoye	32	sg	11	11	11		11 5 12	0.79	1			of:lw=1	
+emisituliro	32	pl	4	4	4		15 8 2 4 10	0.29	2			of:mu=2	
+eggigi	32	sg			1 3 5 7 9				0				
+ebyuma	32	sg	8	8	8		15 5 12 14 3 8 9	0.4	1			of:eby=1	
+ekiwato	32	pl	7		7	7	7	1.0	4			of:kya=2 possessive:ky=1 of:ky=1	sg
+obuwanguzi	32	sg	14	14	14				0				
+ettabaaza	32	sg/pl	9/10		5 9	9/10	9	0.9	9			of:ya=2 subject:e=2 of:y=2 subject:te=1 subject:a=1 of:ez=1	
+omusolo	32	sg/pl			1 3 18		9 5 10 13 7 11 8 6 3 14 1	0.23	1			subject:e=1	
+mikwano	32	pl	4	4	4	4	4	1.0	11	same	omukwano	possessive:gy=6 subject:o=2 subject:ba=1 quantifier:gy=1 quantifier:b=1	pl
+ekisasi	32	sg	8	10	10		2 8 13 12 6 9	0.33	1		kisasi	of:ku=1	
+obufuzi	32	sg	14	14	14 1	14	14	0.95	12	same	abafuzi	of:bwa=7 subject:bu=2 quantifier:bw=2 subject:o=1	sg
+eŋŋanda	32	pl	10		10	10	10	0.99	5			possessive:z=4 subject:ba=1	pl
+amakungula	31	sg	12	6	6	6	6	0.95	7	same		of:ga=2 of:g=1 subject:mu=1 quantifier:by=1 quantifier:ky=1 subject:e=1	pl
+enku	31	pl	10	10	10		2 6 13 8	0.59	1			demonstrative:bano=1	
+mulamu	31	sg			1 3 18				0				
+baali	31	sg	2	2	2 14		2 12	0.75	3			quantifier:b=2 of:ba=1	
+embuyaga	31	sg	10		5 9		9 10	0.81	7			of:ez=3 of:ey=2 subject:zi=2	
+oluyimba	31	sg	11	11	11	11	11	1.0	12	same	ennyimba	demonstrative:luno=4 of:olw=3 of:lwa=2 subject:bu=1 demonstrative:olwo=1 subject:o=1	sg
+empisa	31	sg/pl	9/10		5 9	9/10	10	0.99	12			possessive:z=6 of:ez=3 of:za=2 possessive:y=1	
+emyufu	31	sg	4	4	4 5 7 19				0				
+nkambi	31	sg	9			9	9	1.0	11			of:y=6 of:ey=4 of:ya=1	sg
+ensonyi	31	sg	10	9	9		10 9 6 11	0.55	5			subject:ga=2 of:ez=1 subject:e=1 possessive:z=1	
+omulokozi	31	sg	1		1 3 18	1	1	1.0	16			possessive:w=14 subject:a=1 of:w=1	sg
+ebiramu	30	sg/pl	8	8	8	8	8	0.96	4	same		quantifier:by=3 demonstrative:bino=1	pl
+omusota	30	sg	3	3	3		3 11 1	0.62	5		emisota	subject:gu=2 subject:nti=1 subject:e=1 subject:a=1	
+endwadde	30	pl	10	10	10		9 10	0.53	6		ndwadde	possessive:z=3 of:ey=1 quantifier:y=1 demonstrative:eno=1	
+oluguudo	30	sg	11	11	11		11	0.95	2		enguudo	subject:wa=1 of:lwa=1	
+amagana	30	sg	12	6	6	6	6	1.0	11	same		possessive:g=6 quantifier:z=2 of:g=1 quantifier:g=1 subject:ga=1	pl
+omutiini	30	sg	3	1	1		3 15 12 11 5	0.66	2		ettiini	subject:gu=1 subject:te=1	
+lubalama	30	sg				11	11	1.0	19			of:lw=17 of:lwa=1 subject:e=1	sg
+emisango	30	sg/pl	4	4	4		4 10 14 1 13 12	0.68	1			quantifier:gy=1	
+ekinnya	30	sg	7	7	7	7	7	1.0	3	same		of:ky=2 of:kya=1	sg
+amagoba	30	sg	12	6	6		6 12 11	0.77	3			possessive:g=2 demonstrative:kino=1	
+egguuliro	30	sg	5		3 5 7 9 11	5	5	1.0	7		amawuuliro	of:lya=6 subject:te=1	sg
+abalwanyi	30	sg	2	2	2	2	2	1.0	7	same		subject:ba=2 subject:mu=1 of:ba=1 subject:a=1 possessive:b=1 quantifier:b=1	pl
+ekyombo	30	sg	7	7	7		3 12 5 1 9 7 11 14	0.25	1		ebyombo	quantifier:b=1	
+olubiri	30	sg	11	11	11	11	11	1.0	9	same	mbiri	of:lwa=7 subject:mu=1 subject:ga=1	sg
+olubereberye	29	sg	11	11	11				0				
+amalaalo	29	sg/pl	6	6	6	6	6	1.0	4	same		of:ga=2 possessive:g=2	pl
+emibiri	29	sg	4	4	4	4	4	1.0	11	same	omubiri	possessive:gy=10 quantifier:gy=1	pl
+obukambwe	29	sg	14	14	14 1	14	14	0.96	4	same	abakambwe	subject:bu=2 subject:wa=1 of:bwa=1	sg
+amannyo	29	pl	6	6	6	6	6	1.0	10	same	erinnyo	of:g=4 possessive:g=3 subject:ga=2 subject:e=1	pl
+mukoddomi	29	sg	1		1 3 18	1	1	1.0	16			of:wa=9 subject:a=4 subject:ya=1 of:w=1 subject:o=1	sg
+olubeerera	29	sg	11	11	11				0				
+okubwatuka	29	sg/pl			15 17		11 14 5 12 1	0.76	3			subject:a=1 subject:wa=1 of:olw=1	
+akasiya	29	pl	12	12	12				0				
+ekisuubizo	29	sg	7	7	7	7	7	1.0	5	same	ebisuubizo	of:kya=4 possessive:ky=1	sg
+abamawanga	29	pl	2	2	2		2 10 9 13 6	0.58	1			quantifier:b=1	
+ekiramu	28	sg	7	7	7		7 15 11 9 5 14	0.62	2			subject:e=1 quantifier:ky=1	
+okulwana	28	sg	15	15	15 17		1 5 14 12 3 15 7 9	0.34	1			subject:a=1	
+ebitaasa	28	pl	8	8	8				0				
+musango	28	sg			1 3 18	3	3	1.0	5			of:gwa=3 demonstrative:ono=1 demonstrative:guno=1	sg
+omusenyu	28	sg	3		1 3 18	3	3	1.0	5			of:gw=4 subject:e=1	sg
+emabega	28	sg/pl	1		5 9		1	0.98	2			of:wa=2	
+enguzi	28	sg	9	9	9		5 9 7	0.48	3			subject:e=3	
+ebugwanjuba	28	sg	14	14	14				0				
+entongooli	28	sg/pl	9/10	10	10				0				
+omubaka	28	sg	1	1	1	1	1	1.0	15	same	ababaka	subject:a=5 possessive:w=5 subject:wa=1 subject:o=1 subject:ya=1 of:wa=1 of:w=1	sg
+emizizo	28	pl	8	4	4		8 4 15	0.74	6		omuzizo	quantifier:by=2 of:eby=1 demonstrative:gino=1 quantifier:b=1 of:mu=1	
+abasirusiru	28	pl	2	2	2		2 6 13 9	0.45	5		omusirusiru	subject:ba=2 subject:o=2 demonstrative:kino=1	
+ekibala	27	sg	7	7	7	7	7	1.0	14	same	ebibala	of:ky=5 demonstrative:ekyo=3 of:eky=2 of:kya=2 possessive:ky=1 subject:ki=1	sg
+ekisibo	27	sg	7	7	7	7	7	1.0	5	same	ebisibo	of:eky=2 subject:bi=1 demonstrative:kino=1 of:kya=1	sg
+ento	27	sg/pl	9/10	9	9		9 5 10 13 7 11 8 6 3 14 1	0.23	1			subject:e=1	
+omuzigo	27	sg	3		1 3 18	3	3	1.0	4			of:gw=2 subject:bi=1 possessive:gw=1	sg
+ebyoya	27	sg		8	8	8	8	0.99	4	same		of:by=3 of:eby=1	pl
+amadaala	27	pl	6	6	6		6	1.0	2			of:ga=1 of:g=1	
+bannamawanga	27	sg	12	2	2 14		2 5 7 14 15 12	0.66	3			subject:ba=2 quantifier:b=1	
+ebyawandiikibwa	27	sg	8	8	8	8	8	0.95	3	same	ekyawandiikibwa	of:mu=1 demonstrative:bino=1 quantifier:by=1	pl
+ennyindo	26	sg	9	9	9	9	9	1.0	8	same		of:y=4 possessive:z=3 possessive:y=1	sg
+abaali	26	sg/pl	2	2	2	2	2	1.0	10	same		quantifier:b=6 subject:ba=2 of:mu=1 quantifier:ly=1	pl
+akasaale	26	sg	1	12	12		1 15 11 14 5	0.63	3		obusaale	subject:a=2 subject:wa=1	
+ekisambi	26	sg	7	7	7	7	7	1.0	3	same		possessive:ky=2 of:eky=1	sg
+ekikolimo	26	sg	7	7	7	7	7	1.0	5	same	ebikolimo	demonstrative:kino=1 subject:a=1 of:kya=1 subject:ki=1 demonstrative:ekyo=1	sg
+ennyimba	26	sg	10	2	2	10	10	0.95	3	different	oluyimba	quantifier:g=1 possessive:z=1 of:za=1	
+omujulirwa	26	sg	1	1	1	1	1	1.0	4	same	abajulirwa	possessive:w=2 demonstrative:eno=1 of:w=1	sg
+enda	26	sg/pl	9/10	10	10	9/10	9 10	0.61	6	different		possessive:z=4 of:ya=1 possessive:y=1	
+bulago	26	sg/pl	14	14	14		14 13 12 6 9	0.65	2			of:n=1 subject:bu=1	
+omulundi	26	sg	3	3	3	3	3	1.0	5	same	emirundi	demonstrative:guno=5	sg
+okumyansa	26	sg/pl	15	15	15 17		15 10 14 3	0.78	2			subject:ku=2	
+ekyenyi	26	sg	7	7	7	7	7	1.0	10	same	byenyi	of:ky=6 of:eky=3 of:kya=1	sg
+empeewo	26	sg/pl	5		5 9		9 11 10 12 14 13 5 3 6 1	0.22	3			subject:o=2 subject:e=1	
+amutuuma	25	sg			1 3 18				0				
+mizimbulukuse	25	pl	4	4	4		12 4 6 5 8	0.43	3		kazimbulukuse	subject:mu=3	
+enkindu	25	pl	10	10	10				0		olukindu		
+omuto	25	sg			1 3 18		1 15 5 12 11	0.41	2			subject:o=1 demonstrative:ono=1	
+ebibya	25	pl	8	8	8		8 6 13 9	0.71	1			of:eby=1	
+okwebaza	25	sg	15	15	15 17		12 5 9 7 11 14	0.34	1			subject:mu=1	
+enkwe	25	sg/pl	9/10	9	9	9/10	10	0.98	9	different		possessive:z=4 subject:zi=2 subject:e=1 demonstrative:bano=1 quantifier:z=1	
+emitawaana	25	sg	4	4	4		4 5 14 11 1 7 3 12	0.31	2			subject:e=1 quantifier:gy=1	
+obukaba	25	sg/pl	14	14	14				0				
+omuyigirizwa	25	sg	1	1	1	1	1	1.0	4	same	abayigirizwa	demonstrative:oyo=3 of:wa=1	sg
+omunnaggwanga	24	sg	1	1	1		1 5 14 15 12 3	0.67	2		bannaggwanga	subject:a=2	
+omuyiggo	24	sg	3		1 3 18	3	3	1.0	3			possessive:gw=1 of:gwa=1 of:gw=1	sg
+wiiki	24	sg/pl					10 9 5	0.57	4			demonstrative:eno=1 demonstrative:eyo=1 subject:zi=1 of:mu=1	
+omufuzi	24	sg	3	1	1	1	1	1.0	8	same	abafuzi	of:w=6 subject:a=1 subject:e=1	sg
+olukuŋŋaana	24	sg	11	11	11	11	11	0.99	7	same		subject:e=4 quantifier:lw=2 subject:ba=1	sg
+nannyini	24	sg/pl	1			1	1	0.98	5			subject:a=4 subject:ya=1	sg
+abakozi	24	sg/pl	2	2	2		2 3 12 9 5 10 1 13 7 6	0.3	1			quantifier:b=1	
+obuswavu	24	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+emagombe	24	sg	5		5 9				0				
+muganzi	24	sg	1		1 3 18	1	1	1.0	23			possessive:w=19 subject:mu=1 subject:ya=1 demonstrative:ono=1 subject:a=1	sg
+ensuwa	23	sg/pl	9/10	9	9		10 9 11 2 5	0.55	4			subject:te=1 subject:nti=1 of:ez=1 subject:e=1	
+ebirooto	23	pl	8	8	8	8	8	0.93	3	same	ekirooto	subject:bi=1 subject:o=1 of:eby=1	pl
+okumala	23	pl			15 17		5 2 13	0.83	2			quantifier:ly=2	
+empungu	23	sg/pl	5		5 9		11 10 9 5 13 7 14	0.28	4			subject:e=2 subject:o=1 subject:wa=1	
+ebimuli	23	pl	8	8	8	8	8	1.0	5	same	ekimuli	subject:bi=2 of:eby=1 subject:gu=1 of:bya=1	pl
+evvumbe	23	sg	5		5 9				0				
+entamu	23	sg/pl	9/10	9	9		10 9 12 14 13 1 3	0.28	3			of:ey=1 subject:a=1 subject:o=1	
+okwonoona	23	sg		15	15 17	15	15	1.0	6	same		possessive:kw=5 subject:te=1	sg
+abazadde	23	pl	2	2	2	2	2	1.0	4	same		possessive:b=3 subject:te=1	pl
+ekyama	23	sg	7	7	7	7	7	1.0	9	same	ebyama	of:kya=4 of:ky=2 of:eky=1 demonstrative:kino=1 demonstrative:ekyo=1	sg
+ekyeya	23	sg	7	7	7		9 11 5 15 10	0.59	2			subject:zi=1 subject:ga=1	
+amafumu	23	pl	6	6	6	6	6	1.0	3	same	effumu	possessive:g=2 subject:ga=1	pl
+obuyinike	23	sg	14	14	14	14	14	0.91	4	same		possessive:bw=1 subject:bwe=1 subject:bi=1 subject:o=1	sg
+olukiiko	23	sg	11	11	11		11 12	0.89	1			of:lwa=1	
+omutume	23	sg	1	1	1	1	1	1.0	8	same	abatume	of:wa=7 demonstrative:buno=1	sg
+mutabani	22	sg	1		1 3 18	1	1	1.0	13			of:wa=8 possessive:w=2 of:w=2 subject:a=1	sg
+obutta	22	sg	14	14	14		14 7 13 12 5 11	0.25	2			of:eky=1 possessive:bw=1	
+evvu	22	sg	5		5 9		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+eddiba	22	sg	5		3 5 7 9 11		5	0.99	2		amaliba	of:lya=1 possessive:ly=1	
+ebirala	22	sg/pl	8	8	8	8	8	0.91	4	same		quantifier:by=2 of:eby=1 quantifier:y=1	pl
+ebyenda	22	sg	8	8	8		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+ebyokunywa	22	pl	8	8	8				0		ekyokunywa		
+akaseera	22	sg	12	12	12		5 12 9 7 11 15 14	0.24	1			subject:mu=1	
+obwenyi	22	pl			14 13		13 10 14 12 8	0.76	2			of:bwa=1 subject:te=1	
+kuŋŋaaniro	22	sg	5			5	5	1.0	11			of:lya=10 possessive:ly=1	sg
+ebibiina	22	pl	8	8	8	8	8	0.98	3	same	ekibiina	of:bya=2 subject:o=1	pl
+emitego	22	pl	4	4	4	4	4	1.0	6	same	omutego	of:gy=3 subject:o=1 subject:a=1 subject:ba=1	pl
+bingi	22	sg	8	8	8		15 5 14 12 7 3	0.51	1			of:mu=1	
+okugumiikiriza	22	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+makuŋŋaaniro	22	pl	6	6	6	6	6	1.0	5	same	ekkuŋŋaaniro	possessive:g=4 quantifier:g=1	pl
+mukulu	21	sg	1		1 3 18	1	1	1.0	9			of:wa=4 possessive:w=3 of:w=2	sg
+akaloosa	21	sg	12	12	12				0				
+mabbali	21	sg	12	6	6 1 3 18	6	6	1.0	16	same		of:g=11 of:ga=3 possessive:g=2	pl
+obujulirwa	21	sg	14	14	14	14	14	0.98	4	same		of:bwa=3 possessive:bw=1	sg
+akasanyusa	21	sg	12	12	12				0				
+amawulire	21	sg	12	6	6		15 11 1 6 5 7 9 12	0.29	2			subject:ga=1 subject:a=1	
+ensiisira	21	pl	10	10	10		10 9 13 2	0.66	2		olusiisira	subject:o=1 possessive:z=1	
+omugga	21	sg	3	3	3				0		emigga		
+bangi	21	sg	2	2	2 14		11 1 14 3 7 9	0.41	1			subject:nti=1	
+abaami	21	pl	2	2	2	2	2	1.0	4	same		of:b=2 subject:a=1 possessive:b=1	pl
+eggwanika	21	sg	5		3 5 7 9 11	5	5	1.0	8		amawanika	of:lya=7 of:olw=1	sg
+enteekateeka	21	sg/pl	9/10	9	9	9/10	9	0.96	11	different		of:ey=2 possessive:y=2 possessive:z=2 of:ya=1 of:y=1 of:za=1 of:ez=1 demonstrative:eno=1	
+omusingi	21	sg	3	3	3	3	3	0.95	3	same	emisingi	of:gw=2 of:eby=1	sg
+abakuumi	21	sg/pl	2	2	2	2	2	1.0	5	same		of:ba=2 subject:ba=1 of:b=1 quantifier:b=1	pl
+ebivuga	21	sg/pl	8	8	8	8	8	0.94	7	same		quantifier:y=4 of:bya=2 of:eby=1	pl
+ekyokulya	20	sg	7	7	7				0				
+ababereberye	20	sg	2	2	2	2	2	1.0	5	same	omubereberye	quantifier:b=3 of:b=1 subject:o=1	pl
+okutegana	20	sg		15	15 17	15	15	1.0	3	same		possessive:kw=3	sg
+muto	20	sg	1		1 3 18	1	1	1.0	12			possessive:w=7 of:wa=2 demonstrative:ono=1 subject:nti=1 subject:mu=1	sg
+omunagiro	20	sg	3		1 3 18		3	0.99	2			possessive:gw=2	
+omumwa	20	sg			1 3 18	3	3	1.0	9			of:gw=9	sg
+okukungubaga	20	sg	15	15	15 17		15 9 5 7 3 14 11	0.3	2			subject:ku=1 subject:e=1	
+ekibumba	20	sg	7	7	7				0				
+obwoya	20	sg	14			14	14	0.93	4			subject:bu=2 quantifier:bw=1 of:bwa=1	sg
+bulongoofu	20	sg/pl	14	14	14		14 13	0.86	6			possessive:bw=2 quantifier:bw=2 quantifier:y=1 of:olw=1	
+ebendera	20	sg/pl			8 2	9/10	9	0.98	9			possessive:y=4 possessive:z=4 subject:o=1	
+ekikutte	20	sg	7	7	7				0				
+abaasigalawo	20	sg	12	2	2		12 2 15	0.73	11			of:ku=4 subject:ba=2 of:mu=2 quantifier:b=2 of:n=1	
+amayengo	20	pl	6	6	6	6	6	1.0	10	same		subject:ga=3 subject:bi=2 of:g=2 subject:o=2 quantifier:g=1	pl
+ennungi	20	sg	9	9	9				0				
+enkumi	20	pl	10	10	10				0				
+ssatu	19	sg	7		7 15				0		asatu		
+amataba	19	sg		6	6		15 14 9 3 12 7	0.4	2			subject:bwe=1 subject:ku=1	
+okuliraana	19	sg	15	15	15 17				0				
+okwogera	19	sg/pl	8		15 17 13		15 8 12	0.77	4			subject:o=1 possessive:kw=1 demonstrative:ebyo=1 quantifier:by=1	
+bintu	19	sg/pl	8	8	8	8	8	1.0	9	same		quantifier:by=4 possessive:by=1 subject:o=1 demonstrative:ebyo=1 of:bya=1 quantifier:y=1	pl
+omwenzi	19	sg	1	1	1				0		abenzi		
+ekibbo	19	sg	7	7	7				0				
+obuddu	19	sg/pl			14				0				
+zinnamuziga	19	pl	8	8	8		2 9 10	0.8	3		nnamuziga	subject:ba=2 subject:zi=1	
+amaggye	19	sg/pl	6	6	6	6	6	1.0	9	same		possessive:g=7 quantifier:g=1 subject:ba=1	pl
+kerubi	19	sg	1		1 5 9				0		bakerubi		
+amalobo	19	pl	6	6	6		9 8 2 6 13 10	0.3	1		eddobo	of:n=1	
+ebikondo	19	pl	8	8	8		8 9	0.86	2			quantifier:by=2	
+emikiikiro	19	pl	4	4	4		4	0.95	2			of:mu=1 of:gy=1	
+amayiba	19	pl	6	6	6				0		ejjiba		
+embizzi	19	sg/pl			10		9 5 10 13 7 11 8 6 3 14 1	0.23	1			subject:e=1	
+bulijjo	19	sg	14	14	14				0				
+baliraanwa	19	pl	2	2	2	2	2	1.0	8	same	muliraanwa	possessive:b=6 quantifier:y=1 quantifier:b=1	pl
+kasolya	19	sg	12	12	12				0		busolya		
+amakomamawanga	19	pl	6	6	6		13 6	0.57	2		omukomamawanga	possessive:g=1 subject:bu=1	
+musisi	19	sg			1 3 18		11 15 12 14 9 5 1 7	0.3	1			subject:wa=1	
+ebyamaguzi	19	sg/pl	8	8	8		8 9 1 3	0.77	2			subject:ya=1 of:bya=1	
+abaamasaza	19	pl	2	2	2		13 2 10 8 9 6	0.25	1			subject:a=1	
+ebizinga	19	pl	8	8	8	8	8	1.0	7	same		subject:bi=4 of:eby=1 subject:a=1 of:bya=1	pl
+ebituufu	19	sg	8	8	8				0				
+ekikoomi	19	sg	7	7	7		7	0.93	2			of:eky=2	
+omubeezi	18	sg	1		1 3 18	1	1	1.0	4			possessive:w=4	sg
+ekirayiro	18	sg	7	7	7	7	7	1.0	4	same		demonstrative:kino=1 possessive:ky=1 of:eky=1 of:kya=1	sg
+okukola	18	sg	15	15	15 17		5 15 9 3 14 12 8 7	0.44	2			of:eby=1 subject:e=1	
+emikisa	18	sg	4	4	4	4	4	1.0	4	same	omukisa	demonstrative:gino=1 quantifier:gy=1 of:gy=1 possessive:gy=1	pl
+okuweereza	18	sg		15	15 17	15	15	0.94	4	same		subject:ku=2 of:mu=1 quantifier:z=1	sg
+ekizimbulukusa	18	sg	7	7	7	7	7	1.0	6	same		of:eky=3 quantifier:ky=1 subject:a=1 of:ky=1	sg
+ekyole	18	sg	7	7	7		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+ekiwundu	18	sg	7	7	7	7	7	1.0	5	same	ebiwundu	possessive:ky=2 of:ky=1 subject:ki=1 of:eky=1	sg
+omubbi	18	sg	1	1	1		1 5 14 15 12 3	0.67	2		ababbi	subject:a=2	
+ekijjukizo	18	sg	7	7	7		7 12 6 15 11 3	0.61	2			demonstrative:gano=1 subject:ki=1	
+bwali	18	sg/pl	14	14	14				0				
+ekoma	18	sg/pl	4		10		9 3 1 14 8 10	0.66	4			subject:o=1 subject:bwe=1 subject:ya=1 subject:e=1	
+maama	18	sg	6	6	6 1 3 18		1 9 3 14 5 12	0.38	1			subject:ya=1	
+malaaya	18	sg	1		1 5 9		14 15 7 11 5 9 1 12 3	0.18	1		bamalaaya	subject:ba=1	
+ekivume	18	sg	7	7	7	7	7	1.0	5	same		of:ky=4 subject:o=1	sg
+busibe	18	sg	14	14	14		14 11	0.8	3			possessive:bw=2 of:olw=1	
+ebingi	18	sg	8	8	8				0				
+amayembe	18	pl	6	6	6				0		ejjembe		
+emisingi	18	pl	4	4	4	4	4	1.0	17	same	omusingi	of:gy=11 subject:bi=2 subject:zi=2 quantifier:gy=1 subject:o=1	pl
+nnamuziga	18	pl	5		5 7 9		1 9	0.8	4		zinnamuziga	of:w=2 of:ez=1 subject:zi=1	
+okusiiba	18	sg	15	15	15 17		12 14 3 9 1 7 5	0.34	2			subject:bwe=1 subject:o=1	
+ebiwundu	18	pl	8	8	8	8	8	1.0	4	same	ekiwundu	quantifier:by=2 possessive:by=1 subject:bi=1	pl
+abaggazi	18	pl	2	2	2				0		omuggazi		
+okuyimba	18	sg/pl		15	15 17		15	0.96	2			subject:ku=1 possessive:kw=1	
+okufuga	18	sg	15	15	15 17		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+okwenenya	18	sg	15	15	15 17				0				
+obunnabbi	18	sg	14	14	14				0				
+ekyali	17	pl			10		10 13 2 9 8 12	0.38	2			of:ku=1 possessive:y=1	
+eddirisa	17	sg	5	5	5				0		amadirisa		
+enju	17	pl	10	10	10	10	10	1.0	13	same		possessive:z=12 demonstrative:eyo=1	pl
+bakama	17	pl	2	2	2	2	2	1.0	4	same	mukama	possessive:b=4	pl
+kibegabega	17	sg	7	7	7		7 11 12 5	0.77	1		okubibegabega	possessive:ky=1	
+eddembe	17	sg	5		5 9				0				
+amaviivi	17	pl	6	6	6	6	6	1.0	7	same	vviivi	possessive:g=3 subject:ga=2 of:ga=1 quantifier:g=1	pl
+abasibe	17	pl	2	2	2		2 13 6 9 8	0.59	1		omusibe	subject:ba=1	
+munno	17	sg			1 3 18		7 15 11 1 14 12	0.55	1			quantifier:ky=1	
+emiggo	17	pl	4	4	4		4 10	0.88	2		omuggo	quantifier:gy=1 of:n=1	
+okwawula	17	sg	15	15	15 17				0				
+olutimbe	17	sg	11	11	11		15 5	0.53	5			of:mu=3 of:olw=1 of:lw=1	
+amanda	17	pl	6	6	6	6	6	1.0	5	same		of:g=2 subject:o=2 subject:ga=1	pl
+obuzito	17	sg	14	14	14		14 5 13 9	0.73	3			subject:e=1 of:bwa=1 subject:bi=1	
+obujulizi	17	sg	14	14	14		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+ekikolo	17	sg	7	7	7	7	7	1.0	3	same		of:ky=2 of:kya=1	sg
+ayambadde	17	sg	16	16	16 1				0		bambadde		
+eddundiro	17	sg	5		5 9		5	0.99	2			of:lya=1 possessive:ly=1	
+ennyumbu	17	sg/pl	5	9	9	9/10	9 10	0.52	4	different		of:ya=2 subject:a=1 subject:zi=1	
+omugo	17	sg	3		1 3 18	3	3	1.0	3			of:gw=2 subject:gu=1	sg
+ebitabo	17	pl	8	8	8	8	8	1.0	4	same	ekitabo	of:eby=2 of:bya=1 of:mu=1	pl
+emirandira	17	sg	8	4	4		10 13 8 2 4 5	0.43	3		omulandira	subject:te=1 subject:a=1 subject:e=1	
+dayimooni	17	sg	1		1 5 9				0		baddayimooni		
+ekyawandiikibwa	17	sg	7	7	7		7 15 12 5 3 14 11	0.6	1		ebyawandiikibwa	demonstrative:ekyo=1	
+mbiriizi	16	sg/pl					10 9	0.71	2			possessive:z=2	
+kitonde	16	sg	7			7	7	1.0	3			quantifier:y=1 subject:ki=1 of:kya=1	sg
+essubi	16	sg	5		5 9				0				
+ebyekisa	16	sg	8	8	8				0				
+entuumu	16	sg/pl	9/10	9	9	9/10	9	0.97	6	different		demonstrative:eno=3 of:ya=2 of:y=1	
+abalogo	16	pl	2	2	2	2	2	1.0	5	same		subject:ba=3 quantifier:b=1 subject:nti=1	pl
+okusinda	16	sg		15	15 17	15	15	1.0	5	same		possessive:kw=4 subject:o=1	sg
+efa	16	sg	5		5 9		7 14 12 15 11	0.77	2			of:eky=1 subject:bi=1	
+seddume	16	sg	9			9	9	1.0	5			subject:e=3 of:y=2	sg
+bannaggwanga	16	sg	2	2	2				0		omunnaggwanga		
+bamulekwa	16	sg/pl	2	2	2 14		9 12 11 14 3 10 6 1 15 13 5 2	0.13	1			subject:o=1	
+ekkanzu	16	sg	9		7		9	0.94	2			possessive:y=2	
+ekiwuubibwa	16	sg	7	7	7				0				
+enkondo	16	sg/pl	9/10	10	10	9/10	9 10	0.74	5	different		quantifier:z=3 of:ya=1 subject:e=1	
+enkambwe	16	sg/pl	9/10	9	9		9 1 8 3 10 5 13 14	0.43	2			subject:e=1 subject:ya=1	
+entegeka	16	sg/pl	9/10	10	10	9/10	9 10	0.7	8	different		of:ey=1 demonstrative:eyo=1 possessive:z=1 subject:a=1 of:ez=1 demonstrative:eno=1 possessive:y=1 of:za=1	
+enjazi	16	pl	10	10	10				0		olwazi		
+bakabaka	16	pl	2	2	2	2	2	0.98	4	same	kabaka	subject:a=1 of:b=1 quantifier:b=1 subject:wa=1	pl
+ebibe	16	pl	8	8	8		8	0.97	2			subject:bi=2	
+ekigazi	16	sg	7	7	7	7	7	0.97	3	same	ebigazi	of:eky=3	sg
+ekinene	16	sg	7	7	7		7	0.93	2			of:eky=2	
+amagero	16	pl	6	6	6		8 13 9 10	0.75	1			of:eby=1	
+abagezigezi	16	pl	2	2	2	2	2	1.0	6	same		quantifier:b=4 of:mu=1 subject:ba=1	pl
+ogusota	16	sg	15	15	15 17				0				
+abasaddukaayo	16	pl	2	2	2				0				
+emigga	15	pl	4	4	4	4	4	1.0	4	same	omugga	of:gy=2 subject:bwe=1 quantifier:gy=1	pl
+eryato	15	sg	5		5 9		15 12 5 7 14	0.34	2			of:mu=1 subject:mu=1	
+buto	15	pl	14		14 2 8		14 13	0.78	6			possessive:bw=6	
+bwereere	15	sg	14	14	14		14 12 1 13	0.76	1			of:bwa=1	
+obukadde	15	sg	14	14	14				0				
+entuumo	15	sg/pl	9/10	10	10		9 5 10 14 12 13 1 6 15	0.22	2			demonstrative:eno=1 subject:o=1	
+ebinywa	15	sg/pl	8	8	8		8 12	0.76	4			possessive:by=1 subject:ki=1 of:by=1 subject:mu=1	
+envumbo	15	sg	9	9	9				0				
+omukungu	15	sg	1		1 3 18	1	1	1.0	7			of:wa=3 subject:a=2 subject:ya=2	sg
+ekikopo	15	sg	7	7	7	7	7	1.0	4	same	ebikopo	of:kya=1 possessive:ky=1 subject:ki=1 subject:a=1	sg
+omugavu	15	sg			1 3 18		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+bajjajjange	15	pl			2		2 10 9 13 6	0.58	1			quantifier:b=1	
+okuteesa	15	sg	15	15	15 17		1 5 15 7 12	0.51	1			demonstrative:ono=1	
+ebikozesebwa	15	pl	8	8	8	8	8	1.0	7	same		quantifier:by=5 of:olw=1 quantifier:y=1	pl
+enjiibwa	15	sg	9	9	9				0				
+banne	15	sg/pl			2		1 13 2 9 5 14 15 10 12 3 8 7	0.22	1			subject:a=1	
+minzaani	15	pl			4		10 4 2	0.78	1			of:ez=1	
+okujaguza	15	sg	15	15	15 17		7 15 3 11	0.7	2			subject:ku=1 subject:ki=1	
+ekitamiiza	15	sg	7	7	7				0				
+okumansira	15	sg	15	15	15 17				0				
+ettiini	15	pl	4	2	2				0		omutiini		
+ewaabwe	15	sg/pl	5		5 9				0				
+obuvumu	15	sg	14	14	14				0				
+mulabe	15	sg/pl	1		1 3 18		1	0.98	2			possessive:w=1 of:wa=1	
+endabika	15	sg	9	9	9	9	9	1.0	4	same		of:y=3 of:ey=1	sg
+obutwa	15	sg	14	14	14				0				
+awayingirirwa	15	sg			2 12 16	15	15	0.96	8			of:mu=4 of:ku=4	sg
+abatuuze	15	pl	2	2	2		2 13	0.89	6			subject:a=3 quantifier:b=1 subject:o=1 subject:ba=1	
+badduka	15	pl			2		2 9 6 8	0.58	2			of:n=1 subject:ba=1	
+ekigulumivu	15	sg	7	7	7		7 15 11 1 14 12	0.54	1		ebigulumivu	quantifier:ky=1	
+ebyombo	15	pl	8	8	8		8	0.94	2		ekyombo	subject:bi=1 quantifier:by=1	
+bakitammwe	15	pl	2		2		2 9 10 8 13 6	0.45	3			subject:e=1 subject:ba=1 subject:te=1	
+ebisero	15	pl	8	8	8				0				
+obwereere	14	sg	14	14	14	14	14	0.96	3	same		of:bwa=2 subject:o=1	sg
+ezadde	14	sg	5		5 9		5	0.99	2			of:lya=2	
+baze	14	sg	1	2	2 14	1	1	1.0	4	different		subject:a=1 of:wa=1 subject:ya=1 possessive:w=1	
+ewuwe	14	sg	5		5 9				0				
+ggye	14	sg	5			5	5	0.99	3			of:lya=1 demonstrative:lino=1 quantifier:ly=1	sg
+omusenero	14	sg/pl	1		1 3 18	1	1	0.9	5			subject:a=2 of:wa=1 demonstrative:ebyo=1 subject:o=1	sg
+ebikere	14	pl	8	8	8		8 10 9 6 15	0.48	2			subject:bi=1 subject:ku=1	
+ekyomukifuba	14	sg	7	7	7		15 14 3 9 11 12 7	0.53	1			subject:ku=1	
+okulaga	14	sg/pl			15 17				0				
+obutimba	14	pl	13	13	13		13 8 7 9 10 6 2	0.29	1		akatimba	of:eky=1	
+obuvunaanyizibwa	14	sg	14	14	14				0				
+obusa	14	sg/pl	14	14	14		14 13 12 1	0.44	1			of:bwa=1	
+bafuta	14	sg	2	2	2 14				0				
+agamba	14	sg	12	12	12		7 15 9 3 14 12 5	0.38	1			demonstrative:kino=1	
+ebitaliimu	14	sg	8	8	8				0				
+ebiwandiiko	14	pl	8	8	8		8 9 13 2 12 6	0.25	2			subject:bwe=1 demonstrative:bino=1	
+omujulizi	14	sg			1 3 18		15 14	0.89	3			subject:ku=2 subject:a=1	
+ebikolimo	14	sg	8	8	8	8	8	1.0	8	same	ekikolimo	quantifier:by=3 demonstrative:ebyo=2 demonstrative:bino=1 subject:e=1 subject:bi=1	pl
+ekibya	14	sg	7	7	7		7 12	0.79	3			of:ky=2 subject:te=1	
+essogolero	14	sg	7	7	7		5 9 7 12 11	0.41	2		masogolero	subject:mu=1 subject:e=1	
+okuzikirizibwa	14	sg	15	15	15 17				0				
+ewala	14	sg	5		5 7 9		15 5 9 3 14 12 8 11	0.29	2		ezeewala	subject:e=1 of:eby=1	
+balubaale	14	pl	2		2	2	2	1.0	4			possessive:b=4	pl
+omulabi	14	sg	1	1	1	1	1	1.0	6	same	abalabi	subject:a=3 of:wa=3	sg
+oku	14	sg/pl	1				6 2 5 1 12 13 3	0.27	3			quantifier:g=1 subject:a=1 quantifier:b=1	
+eddubu	14	sg	1		5 9		1 14 15 12 5 3	0.69	2			subject:a=2	
+olukwe	14	sg	11	11	11		11 14 1 3 12	0.39	2			subject:o=1 subject:nti=1	
+abalimi	14	pl	2	2	2		10 8 9 2 13 6 12	0.33	1			subject:te=1	
+ebisusunku	14	sg	8	8	8				0				
+obuwombeefu	14	sg	14	14	14				0				
+okusekererwa	14	sg	15	15	15 17		15 14 3 9 7 11 12	0.51	1			subject:ku=1	
+embuga	14	sg/pl	9/10		5 9	9/10	9 10	0.55	3			of:ya=2 possessive:z=1	
+okwenyumiriza	14	sg		15	15 17	15	15	1.0	5	same		possessive:kw=4 subject:ku=1	sg
+bannanfuusi	14	pl			2				0				
+omusaalaba	14	sg	3		1 3 18	3	3	1.0	5			of:gwa=5	sg
+olulyo	13	sg	11	11	11	11	11	1.0	12	same		of:lwa=7 demonstrative:luno=3 subject:a=1 subject:o=1	sg
+ekitole	13	sg	7	7	7		7	0.98	2			of:eky=1 of:ky=1	
+omunda	13	sg/pl			1 3 18				0				
+omugwira	13	sg			1 3 18		1 5 14 15 12 3	0.68	2			subject:a=2	
+ebizibu	13	sg	8	8	8		12 8 15 1	0.36	3			quantifier:by=2 demonstrative:bino=1	
+omugugu	13	sg	3		1 3 18	3	3	1.0	3			possessive:gw=2 of:gw=1	sg
+ekisaanikira	13	sg	7	7	7				0				
+ekimuli	13	sg	7	7	7	7	7	1.0	6	same	ebimuli	of:ky=3 subject:e=1 of:mu=1 of:eky=1	sg
+ebbensani	13	sg	14	14	14				0		amabensani		
+enkuufiira	13	sg/pl	9/10	9	9	9/10	9	0.94	3	different		of:ey=2 of:y=1	
+obwakabona	13	sg	14	14	14		14	0.96	2			possessive:bw=1 of:bwa=1	
+effulungu	13	sg	5		5 9				0				
+okutabaala	13	sg	15	15	15 17				0				
+emisota	13	pl	4	4	4				0		omusota		
+obusagwa	13	sg/pl	14	14	14				0				
+embazzi	13	sg	5		5 9		3 5 9 11	0.43	4			subject:e=2 subject:gu=1 subject:te=1	
+omukozi	13	sg			1 3 18		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+obululu	13	sg	13	13	13		2 10 8 9 6 13	0.24	1		akalulu	subject:a=1	
+nnyazaala	13	sg	1				1 3 14	0.85	3			subject:nti=1 subject:a=1 subject:ya=1	
+eccupa	13	sg	9		5 9	9	9	1.0	7			of:ey=5 of:y=2	sg
+abafumu	13	pl	2	2	2		2 10 9 13 6	0.58	1			quantifier:b=1	
+omuggulanda	13	sg			1 3 18		1 3 9 14 12 11	0.38	2			subject:ya=1 subject:o=1	
+abalaawe	13	pl	2	2	2	2	2	1.0	8	same	omulaawe	of:ba=4 subject:ba=2 subject:a=1 subject:ya=1	pl
+enkoba	13	sg/pl	9/10	9	9				0				
+ekiwandiiko	13	sg	7	7	7		3 11 15 9 5 14	0.63	1			subject:gu=1	
+liiso	13	sg	5	5	5	5	5	1.0	4	same	amaaso	of:lya=4	sg
+obuzaaliranwa	13	sg	14	14	14				0				
+ebimera	12	sg/pl	8	8	8		8 15 5 14 9 7	0.46	2			of:mu=1 subject:bi=1	
+okulya	12	sg	15	15	15 17				0				
+ekibonerezo	12	sg	7	7	7		7 11 12 5	0.77	1			possessive:ky=1	
+ebiri	12	sg/pl	8	8	8		15 8	0.86	3			of:mu=2 quantifier:by=1	
+mutuukirivu	12	sg			1 3 18				0				
+ekisajja	12	sg	7	7	7		12 5 9 7 11 15 14	0.34	1			subject:mu=1	
+amatoffaali	12	sg/pl	6	6	6		11 10 15 9 12 14 2 5 1 7	0.21	1			subject:wa=1	
+ekisaka	12	sg	7	7	7				0				
+bawulira	12	pl			2				0				
+ebyokulya	12	sg	8	8	8				0				
+enkuyanja	12	sg	9	9	9		9 14 15 5 7 11	0.45	4			subject:ba=2 of:y=1 subject:bi=1	
+obunafu	12	sg/pl	14	14	14		14 13	0.77	2			possessive:bw=2	
+ebirungi	12	sg		8	8		8 15	0.81	3			of:eby=2 of:by=1	
+ekitukuvu	12	sg	7	7	7				0				
+egigenda	12	pl			10				0				
+eŋŋango	12	sg/pl			10				0				
+mukugiro	12	sg	3	3	3		3	0.98	2		mikugiro	of:gw=2	
+lubaawo	12	sg	11	11	11				0		embaawo		
+isirayiri	12	sg/pl					12 9 5 7 6	0.46	2			subject:mu=2	
+bannaabwe	12	sg/pl	2	2	2 14				0				
+baawandiikibwa	12	sg	2	2	2 14				0				
+kuweereza	12	sg				15	15	0.99	4			quantifier:by=2 of:mu=1 possessive:kw=1	sg
+ekijiiko	12	sg	7	7	7				0				
+omwanguka	12	sg			1 3 18				0				
+ettabi	12	sg	5		5 9		5 7 12	0.83	1			of:lya=1	
+amakumi	12	sg/pl	6	6	6				0				
+omusu	12	sg			1 3 18		11 5 1 9 15 7 14	0.22	3			subject:wa=1 subject:a=1 subject:e=1	
+ennyombo	12	sg/pl	5	9	9		10 9	0.66	2			possessive:z=1 subject:zi=1	
+ntandikwa	12	sg	9			9	9	1.0	4			of:y=2 of:ey=1 of:ya=1	sg
+omwagalwa	12	sg	1		1 3 18	1	1	1.0	7			possessive:w=7	sg
+akabi	12	sg/pl	12	12	12		12 10 15 3 11 9 5 14 2 8	0.3	2			subject:o=1 subject:te=1	
+olusenyi	12	sg	11	11	11	11	11	1.0	4	same		quantifier:lw=2 subject:e=1 of:lwa=1	sg
+eyayitibwanga	12	sg			12 16				0				
+efulayimu	12	sg	5		5 9				0				
+okutta	12	sg	15	15	15 17		11 14 7 9 5 15 8 12	0.17	1			subject:bi=1	
+endere	12	sg	9	9	9				0				
+okubikkulirwa	12	sg	15	15	15 17		1 15 12 14 8	0.34	2			quantifier:by=2	
+enkoko	12	sg	9	9	9				0				
+bagavana	12	pl			2				0				
+amasanga	12	sg	6	6	6				0				
+ebyabaawo	12	sg/pl	8	8	8		12 15 2 14 8 5 10 9 7	0.42	1			of:ku=1	
+omuserikale	12	sg	1	1	1		12 11 14 3 15 1 5 9	0.19	1		abaserikale	subject:o=1	
+byawandiikibwa	12	sg/pl			8		14 9 8 6 2 12 15 13 10	0.27	1			of:n=1	
+okugwa	12	sg	15	15	15 17		15 5	0.84	2			of:mu=2	
+obukuusa	12	sg	14	14	14		14 13	0.84	3			quantifier:bw=3	
+ekigera	12	sg	7	7	7	7	7	1.0	3	same		of:ky=2 of:eky=1	sg
+abawandiisi	12	pl	2	2	2		2 13	0.9	1		omuwandiisi	of:b=1	
+omubatiza	12	sg			1 3 18				0				
+eriiso	12	sg	5	5	5				0				
+ekitongole	12	sg	7	7	7				0				
+musaalaba	12	sg			1 3 18				0				
+okukomolebwa	12	sg	15	15	15 17				0				
+ebigirimu	11	sg	9	8	8		9 5 11	0.72	4			subject:e=2 quantifier:by=1 subject:zi=1	
+ebitonde	11	sg	8	8	8		8 12 15 1 14 5	0.36	2			quantifier:by=1 of:bya=1	
+ebbugumu	11	sg	8	8	8 14		11 7 9 5 14 15 8 12	0.17	1			subject:bi=1	
+obutiti	11	sg	14	14	14				0				
+bibegabega	11	sg/pl	8	8	8				0				
+ejjiba	11	sg	5		3 5 7 9 11	5	5	1.0	3		amayiba	possessive:ly=3	sg
+abagenyi	11	sg/pl	2	2	2				0				
+kimu	11	sg	14				14 12 9 8	0.54	4			subject:bu=1 subject:bi=1 subject:e=1 of:ku=1	
+abalenzi	11	pl	2	2	2		2 13 6 9 8	0.59	1			subject:ba=1	
+enva	11	sg/pl	9/10	9	9				0				
+bannyina	11	pl	2	2	2	2	2	0.99	3	same	mwannyina	subject:ba=2 quantifier:b=1	pl
+amabala	11	sg/pl	6	6	6				0				
+ennyo	11	sg	9	9	9				0				
+envi	11	sg	10	9	9		9 10	0.85	3			possessive:z=2 subject:e=1	
+abalisigalawo	11	sg	5	2	2		5 15 2 12	0.41	9			of:ku=2 subject:e=2 subject:ba=2 of:mu=1 subject:wa=1 quantifier:b=1	
+abanyazi	11	pl	2	2	2		9 10 6 13 2 8	0.32	2		munyazi	subject:o=2	
+musanvu	11	sg			1 3 18				0				
+makkati	11	sg	12	6	6 1 3 18	6	6	0.99	4	same		of:g=3 subject:bwe=1	pl
+ekikolwa	11	sg	7	7	7	7	7	1.0	4	same		demonstrative:ekyo=4	sg
+omupakasi	11	sg			1 3 18				0				
+ebisasiro	11	sg	8	8	8		15 5 14 12 7 3	0.51	1			of:mu=1	
+okujja	11	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+abalamuzi	11	pl	2	2	2				0				
+ekikondo	11	sg	7	7	7		7 12 9 15	0.77	1			of:ky=1	
+ebifi	11	pl	8	8	8		8 9 13 6 10	0.57	1			quantifier:by=1	
+olunwe	11	sg	11	11	11				0				
+enkalakkalira	11	sg	9	9	9				0				
+obwenkulumu	11	sg	14	14	14				0				
+ezobu	11	sg	5		5 9				0				
+ekituufu	11	sg	7	7	7				0				
+zaali	11	sg/pl					9 10 12 2 14 13	0.37	2			subject:bwe=1 of:za=1	
+nnyiriri	11	sg/pl				9/10	10	1.0	5			demonstrative:ezo=2 of:za=2 quantifier:z=1	
+obuddukiro	11	sg	14	14	14		14 15 7 5 11 1 9 12 3	0.16	1			subject:ba=1	
+ebyobusika	11	sg		8	8		3 15 9 11	0.52	2			subject:ku=1 subject:gu=1	
+enjuki	11	sg/pl	9/10	9	9		3 13 15 12 9 5 10 6 14	0.6	1			demonstrative:guno=1	
+ebyole	11	pl	8	8	8		8 9	0.86	2			quantifier:by=2	
+emitiini	11	sg/pl	4	4	4		4	0.99	2			possessive:gy=2	
+ennangaazi	11	sg/pl	9/10	9	9				0				
+empaka	11	sg/pl	5		5 9		10 9 12 15 14 1 13 6	0.3	1			quantifier:z=1	
+okunenyezebwa	11	sg	15	15	15 17				0				
+okuziba	11	sg	15	15	15 17				0				
+byabyo	11	pl			8				0				
+abakkiriza	11	sg/pl	2	2	2				0				
+emitwalo	11	sg/pl	4	4	4				0				
+okuttibwa	11	sg	15	15	15 17		11 12 15 14 9 5 1 7	0.31	1			subject:wa=1	
+ebigero	11	pl	8	8	8		8	0.98	2		ekigero	of:eby=1 of:by=1	
+amadirisa	11	pl	6	6	6				0		eddirisa		
+ennongoose	11	sg	9	9	9				0				
+ekiwaawaatiro	11	sg	7	7	7	7	7	1.0	3	same	ebiwaawaatiro	subject:ki=1 of:kya=1 of:eky=1	sg
+mangi	11	sg	6	6	6 1 3 18				0				
+ekitimba	11	sg	7	7	7		7 11 12 5	0.77	1			possessive:ky=1	
+amabanga	11	pl	6	6	6				0				
+amabeere	11	pl	6	10	10 6		6	1.0	2		mabeere	of:ga=1 possessive:g=1	
+ddungu	11	sg/pl					9 10 5 11	0.5	2			subject:zi=1 subject:e=1	
+okulumwa	11	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+okusuubira	11	sg	15	15	15 17		12 15 3 5 11 9 7	0.31	1			subject:te=1	
+okuwuuma	11	sg	15	15	15 17		15 14 3 9 7 11 12	0.51	1			subject:ku=1	
+ebina	11	pl	8	8	8		8 6 13 9	0.71	1			of:eby=1	
+omulamuzi	11	sg			1 3 18		1 15 12 5 3	0.73	1			demonstrative:oyo=1	
+okuyigganyizibwa	11	sg/pl			15 17		15 11 13 12 9 5 3	0.69	1			possessive:kw=1	
+bifa	10	pl	8		8	8	8	1.0	11			demonstrative:bino=8 of:ku=2 demonstrative:ebyo=1	pl
+omulala	10	sg			1 3 18				0				
+okuzaalibwa	10	sg/pl	15	15	15 17		1 13 2 9 5 14 10 12 3 15 8 7	0.22	1			subject:a=1	
+omungi	10	sg/pl			1 3 18		15 10 9 14 3 6 7 11 8 12	0.38	1			subject:ku=1	
+omuvule	10	sg	1	3	3				0		emivule		
+bamalaaya	10	pl	2	2	2		2 13 6 9 8	0.59	1		malaaya	subject:ba=1	
+misiri	10	sg	4	4	4 1 3 18		12 11 14 3 1 15 5 4	0.19	1			subject:o=1	
+okukungula	10	sg	15	15	15 17				0				
+ebikumi	10	sg	8	8	8				0				
+olugendo	10	sg/pl	11	11	11		11 5 12 9 13	0.74	1			of:lw=1	
+omusibe	10	sg	1	1	1		1 3 14 12	0.74	1		abasibe	of:wa=1	
+embereberye	10	sg	10		5 9	9	9	0.96	5			quantifier:z=2 of:ey=2 of:ez=1	sg
+okuwummula	10	sg	15	15	15 17				0				
+ennyonta	10	sg	9	9	9		9 11 14 12 5	0.62	1			possessive:y=1	
+erinnyo	10	sg	5	5	5				0		amannyo		
+olumyufu	10	sg	11	11	11				0				
+omuge	10	sg			1 3 18				0				
+ebijiiko	10	pl	8	8	8				0				
+ekkooti	10	sg			7		9 11 14 12 5	0.62	1			possessive:y=1	
+ekitambaala	10	sg	7	7	7				0				
+omukira	10	sg			1 3 18				0				
+okusonyiyibwa	10	sg	15	15	15 17				0				
+mulongoofu	10	sg			1 3 18				0				
+ekiwuugulu	10	sg	9	7	7		5 9 7 11 3	0.38	2			subject:e=2	
+kisasi	10	sg	7	9	9	7	7	1.0	5	different	ekisasi	of:ky=2 of:kya=2 of:eky=1	
+ebitukuvu	10	pl	8	8	8	8	8	0.96	3	same	awatukuvu	of:eby=1 subject:e=1 subject:bi=1	pl
+okutuuka	10	sg	15	15	15 17		12 14 5 7 15 2	0.38	2			of:ku=1 subject:ba=1	
+magye	10	sg	12	6	6 1 3 18	6	6	1.0	4	same		possessive:g=3 quantifier:g=1	pl
+bajja	10	sg/pl			2		1 13 2 9 5 14 15 10 12 3 8 7	0.22	1			subject:a=1	
+ekyokulwanyisa	10	sg	7	7	7		7	0.93	2			of:eky=2	
+obukyayi	10	sg	14	14	14		14 12 9 11 3 13	0.49	1			subject:bu=1	
+bungi	10	sg	14	14	14				0				
+omwesigwa	10	sg/pl			1 3 18				0				
+abali	10	sg/pl	2	2	2		12 2 15 5 14	0.37	3			of:mu=1 of:ku=1 quantifier:b=1	
+ensala	10	sg/pl	9/10	9	9		9 11	0.9	2			possessive:y=2	
+engeri	10	sg	10	9	9		9 10	0.85	5			of:za=1 demonstrative:eyo=1 of:ya=1 quantifier:z=1 demonstrative:eno=1	
+ebisinga	10	sg	8	8	8		8 15 14 11	0.71	3			subject:bi=2 quantifier:by=1	
+ababazzi	10	pl	2	2	2				0		omubazzi		
+bayimba	10	sg	2	2	2 14		5 1 12 6 11 15 3 7	0.36	1			quantifier:g=1	
+olubu	10	sg	11	11	11	11	11	1.0	4	same		of:lwa=3 of:lw=1	sg
+ebitikkiro	10	sg/pl	8	8	8		8 15 5 12 9 6 13 14	0.4	1			of:eby=1	
+amalanga	10	sg	5		5 9				0		malanga		
+enjogera	10	sg	9	9	9		9 11 14 12 5	0.62	1			possessive:y=1	
+abaawaŋŋangusibwa	10	sg	2	2	2				0				
+omuwanika	10	sg	1	1	1		1 14 12 9	0.7	1		abawanika	of:w=1	
+ekizimbe	10	sg	7	7	7				0				
+obulombolombo	10	sg/pl	14	14	14		14 13	0.89	3			possessive:bw=3	
+ababbi	10	pl	2	2	2				0		omubbi		
+obujiji	10	pl			14				0				
+obugwagwa	10	sg	14	14	14		14 1 5 9 12 13	0.48	1			quantifier:bw=1	
+omululu	10	sg			1 3 18		14 1 5 9 12 13	0.49	1			quantifier:bw=1	
+ekisiki	10	sg	7	7	7		7 1 15 5 12	0.36	2			of:ky=1 demonstrative:ono=1	
+akatimba	10	sg	12	12	12	12	12	1.0	3	same	obutimba	possessive:k=3	sg
+okuzikiriza	10	sg	15	15	15 17				0				
+obusenge	10	sg/pl			14				0				
+eka	10	sg	5		5 9				0				
+okusalirako	10	sg	15	15	15 17				0				
+eddinaali	10	sg/pl			10				0				
+omufalisaayo	10	sg	1	1	1				0		abafalisaayo		
+baka	9	pl	2	2	2		13 9 10 2 6 8	0.24	2		muka	subject:a=1 subject:o=1	
+obukiikakkono	9	sg	14	14	14				0				
+ensega	9	sg	9	9	9				0				
+jjajja	9	sg	1				1	0.98	2			of:w=1 of:wa=1	
+ekijjulo	9	sg	7	7	7				0				
+bali	9	sg	2	2	2 14		3 12 5 1 7 9 11 15	0.24	1			quantifier:b=1	
+okwolekera	9	pl			15 17 13		6 13 7 8 10 9 2	0.31	1			quantifier:ky=1	
+bwakya	9	sg	14	14	14				0				
+okunyoomebwa	9	sg	15	15	15 17		12 15 3 5 11 9 7	0.31	1			subject:te=1	
+egwa	9	sg	5		5 9		5 15 14 9 7 3	0.35	2			subject:e=1 of:mu=1	
+ebirimba	9	pl	8	8	8		9 8 3 10 13 6	0.39	1		ekirimba	subject:gu=1	
+abangi	9	sg	2	2	2				0				
+amaato	9	pl	6	6	6				0		lyato		
+bajjajja	9	pl			2		2 13	0.86	1			possessive:b=1	
+ensowera	9	sg	9	9	9		1 5 14 15 12 3 7 11	0.34	1			subject:a=1	
+byenyi	9	pl	8	8	8				0		ekyenyi		
+ekkalu	9	sg			7				0				
+envunyu	9	sg	9	9	9		9 10	0.86	5			subject:bwe=1 subject:zi=1 subject:ba=1 possessive:z=1 subject:te=1	
+omusanvu	9	sg			1 3 18		14 15 7 5 11 1 9 12 3	0.18	1			subject:ba=1	
+maanu	9	sg	6	6	6 1 3 18				0				
+omulebevu	9	sg			1 3 18				0				
+omulungi	9	sg			1 3 18				0				
+ebbakuli	9	sg	8	8	8 14				0				
+omuzeeyituuni	9	sg			1 3 18		14 15 7 5 11 1 9 12 3	0.18	1			subject:ba=1	
+okwawulibwa	9	pl			15 17 13				0				
+obusobozi	9	sg	14	14	14		14 12 3 9 1 13 11	0.5	2			subject:bu=1 subject:a=1	
+ekyeyagalire	9	sg/pl	7	7	7				0				
+ataano	9	sg/pl			2 6				0				
+ebyali	9	pl	8	8	8		8 15	0.8	8			quantifier:by=5 of:mu=3	
+ekyoterezo	9	sg	7	7	7				0		ebyoterezo		
+amalungi	9	pl	6	6	6				0				
+lukugiro	9	sg				11	11	1.0	9			of:lw=9	sg
+obusajja	9	sg	14	14	14		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+ekisaanuuse	9	sg	7	7	7				0		ebisaanuuse		
+ekirevu	9	sg	7	7	7		7 11 12 5	0.77	1			possessive:ky=1	
+akyali	9	sg/pl	1				1 13 2 5 14 9 15 10 12 3	0.51	2			subject:a=2	
+obwannannyini	9	sg	14	14	14				0				
+balo	9	sg	2	2	2 14				0				
+epima	9	sg	5		5 9				0				
+okusunguwala	9	sg/pl			15 17				0				
+amatwale	9	sg/pl	6	6	6		6 5 12 13 9	0.77	1			of:ga=1	
+ekisu	9	sg	7	7	7		7 12 5	0.65	2			of:ky=1 subject:mu=1	
+ebisuubizo	9	pl	8	8	8	8	8	1.0	3	same	ekisuubizo	quantifier:by=1 subject:bi=1 of:bya=1	pl
+ettutumu	9	sg	5		5 9		5 7 12	0.83	1			of:lya=1	
+enzizi	9	pl	10	10	10	10	10	0.98	3	same		quantifier:z=2 of:ez=1	pl
+ekikangabwa	9	sg	7	7	7				0				
+eggana	9	sg			1 3 5 7 9				0				
+ebisooka	9	sg/pl	8	8	8		12 8 15 14 5	0.43	2			of:ku=1 quantifier:by=1	
+eminagiro	9	sg/pl	4	4	4				0				
+ebizimba	9	pl	8	8	8		13 2 10 9 8 6	0.25	1			subject:a=1	
+emigabo	9	sg/pl	4	4	4		4 12	0.87	1			of:gy=1	
+omwera	9	sg			1 3 18				0				
+lubaale	9	pl	1			1	1	1.0	7			possessive:w=5 subject:e=1 subject:a=1	sg
+abakambwe	9	sg	2	2	2 6				0		obukambwe		
+nnya	9	sg	1				1 9 3	0.62	2			subject:ya=2	
+emiberosi	9	pl	4	4	4				0		omuberosi		
+amasaza	9	sg/pl	6	6	6				0				
+obulogo	9	pl			14				0				
+obunyiikivu	9	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+abalonde	9	pl	2	2	2	2	2	1.0	4	same	omulonde	possessive:b=2 subject:a=1 subject:ba=1	pl
+ekyokulabirako	9	sg	7	7	7		7 12 5 14 3 9	0.63	1			of:eky=1	
+abatalina	9	sg/pl	2	2	2		13 14 2 12 6	0.45	3			subject:ba=1 subject:a=1 subject:bu=1	
+okuwuluguma	9	sg	15	15	15 17		11 15 6 9 7 5 12 3	0.2	1			subject:ga=1	
+buzibu	9	sg	14	14	14				0				
+abalimba	9	sg/pl	2	2	2				0				
+mangu	9	sg/pl	6	6	6 1 3 18		9 12 11 14 3 10 6 1 15 13 5 2	0.13	1			subject:o=1	
+ekyenyinyalwa	9	sg	7	7	7				0				
+obutakoma	9	sg	14	14	14				0				
+mulimba	9	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+kiwummulo	9	sg	7			7	7	1.0	3			possessive:ky=3	sg
+ati	9	pl	1			1	1	0.97	8			subject:a=7 subject:nti=1	sg
+buggya	9	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+batya	9	sg	2	2	2 14				0				
+okubatizibwa	9	sg	15	15	15 17				0				
+abakomole	9	sg	2	2	2				0				
+obulabe	8	sg	14	14	14				0				
+akalungi	8	sg	12	12	12				0				
+baalina	8	sg	2	2	2 14		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+eyali	8	sg/pl	5		5 9				0				
+emunyeenye	8	pl			10		10 8 9 13 2	0.48	2			of:eby=1 of:za=1	
+mugole	8	sg	1		1 3 18		1	0.92	2			subject:a=1 possessive:w=1	
+okubonyaabonyezebwa	8	sg/pl	15	15	15 17		15 11 13 12 9 5 3	0.69	1			possessive:kw=1	
+okusaasirwa	8	sg	15	15	15 17				0				
+batono	8	sg	2	2	2 14				0				
+okunakuwala	8	sg	15	15	15 17		1 5 14 12 3 15 7 9	0.34	1			subject:a=1	
+binnya	8	pl	8	8	8		8 2 9 10 13 6 15	0.24	1		obunnya	of:mu=1	
+ekiremba	8	sg	7	7	7				0				
+aganja	8	sg	12	12	12				0				
+emigugu	8	pl	4	4	4		4	0.95	1			of:gy=1	
+okuganja	8	sg	15	15	15 17		14 7 5 15 11 1 9 12 3	0.18	1			subject:ba=1	
+mulwanyi	8	sg			1 3 18				0				
+buwungeera	8	sg/pl	14	14	14				0				
+akagombe	8	sg	12	12	12				0				
+ekirala	8	sg	7	7	7		7 15	0.88	2			quantifier:ky=2	
+ebirime	8	sg	8	8	8		8 11 12 5 7	0.57	2			possessive:by=1 subject:bi=1	
+ebbiri	8	sg/pl			8				0				
+emitunsi	8	pl	4	4	4		8 4 10 2 13 6	0.36	1		omutunsi	subject:ya=1	
+ebikwaso	8	pl	8	8	8		8	0.96	2			of:eby=2	
+ewuuma	8	sg/pl			10				0				
+ekitindiro	8	sg	7	7	7		7 12 9 15	0.77	1			of:ky=1	
+olugalo	8	sg	11	11	11				0		engalo		
+mukaaga	8	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+olubatu	8	sg	11	11	11		11 5 12	0.79	1			of:lw=1	
+munaabeeranga	8	pl	8		1 3 18 4 6	8	8	0.97	6			quantifier:by=3 quantifier:y=2 quantifier:ky=1	pl
+mukola	8	sg			1 3 18		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+bifuba	8	sg/pl			8		8 12 13 9 15 3 5 10	0.68	1			of:bya=1	
+ekinyonyi	8	sg	7	7	7				0		ebinyonyi		
+akamogo	8	sg	12	12	12		9 12 7 5 14 15	0.22	2			subject:mu=1 subject:bwe=1	
+amabwa	8	sg	6	6	6		11 6 12 5 3 1 15 9 7	0.3	1			possessive:g=1	
+munaakubanga	8	sg	9		1 3 18		5 9 11	0.57	5			subject:e=4 subject:o=1	
+munnammwe	8	sg			1 3 18	12	12	0.96	6			subject:mu=5 subject:o=1	sg
+batabani	8	pl			2		2 13	0.86	1			possessive:b=1	
+okutukuza	8	sg	15	15	15 17				0				
+obugumiikiriza	8	sg	14	14	14		14 15 7 5 11 1 9 12 3	0.16	1			subject:ba=1	
+emitayimbwa	8	sg/pl	4	4	4		4 5 10 13 7 11 8 6 3 14 1	0.22	1			subject:e=1	
+ennyingi	8	sg	9	9	9				0				
+abazaana	8	pl	2	2	2				0		omuzaana		
+emyeramannyo	8	sg/pl	4	4	4 5 7 19				0				
+ebisiikirize	8	pl	8	8	8	8	8	0.91	5	same	ekisiikirize	subject:bu=2 of:eby=1 subject:bi=1 of:by=1	pl
+olubengo	8	sg	11	11	11				0				
+omuguwa	8	sg	3	3	3	3	3	0.93	4	same	emiguwa	subject:ya=1 subject:te=1 of:gwa=1 subject:o=1	sg
+basanyuka	8	sg	2	2	2 14		12 14 9 7 3 15 1 5	0.21	1			subject:bwe=1	
+okulwanyisa	8	sg	15	15	15 17				0				
+ekigaali	8	sg	7	7	7				0				
+ebiriko	8	sg/pl	8	8	8				0				
+ekirenge	8	sg	7	7	7	7	7	1.0	5	same		of:ky=3 possessive:ky=1 of:eky=1	sg
+eŋŋambo	8	sg/pl	5		5 9		10 9 12 2 13	0.52	1			of:ez=1	
+okulowooza	8	sg	15	15	15 17		15 5 12 14 3 8 9 1	0.28	1			of:eby=1	
+okumasamasa	8	sg	15	15	15 17				0				
+okunenya	8	sg		15	15 17	15	15	1.0	3	same		possessive:kw=2 subject:ku=1	sg
+enzikiza	8	sg	9	9	9		9 11 14 12 5	0.62	1			possessive:y=1	
+awaayimirirwanga	8	sg			2 12 16				0				
+olumuli	8	sg	11	11	11		11 14 5 12 7	0.63	1			of:olw=1	
+okusibibwa	8	sg/pl		15	15 17		15	0.98	2			possessive:kw=2	
+amatono	8	sg/pl	6	6	6		6	0.98	2			subject:ga=2	
+okutendereza	8	sg	15	15	15 17				0				
+balangira	8	sg/pl	2		2		2 13 5 9 1 10	0.68	3			subject:e=1 subject:a=1 of:ba=1	
+abaakuumanga	8	pl	2	2	2				0				
+okufuba	8	sg		15	15 17		15	0.98	2			possessive:kw=2	
+baagala	8	sg	2	2	2 14				0				
+akalabba	8	sg	12	12	12				0				
+ebiwoobe	8	sg	8	8	8		14 12 9 11 3 13	0.5	1			subject:bu=1	
+ebyama	8	pl	8	8	8	8	8	1.0	7	same	ekyama	of:by=2 of:bya=2 of:eby=2 quantifier:by=1	pl
+katono	8	sg			12				0				
+eva	8	sg	5		5 9		5 15 14 9 7 3	0.35	2			subject:e=1 of:mu=1	
+bitanda	8	sg	8	8	8		8 13	0.86	1		ekitanda	possessive:by=1	
+oluga	8	sg	11	11	11		3 11 14 5 9 12 7	0.28	2			of:olw=1 subject:gu=1	
+emisege	8	pl	4	4	4				0		omusege		
+ettima	8	sg	5		5 9		5 1 14 7 12	0.56	2			quantifier:ly=1 quantifier:bw=1	
+engimu	8	sg	9	9	9		5 1 9 7 11 3 14 15	0.25	2			subject:e=1 subject:a=1	
+okuyigirizibwa	8	sg	15	15	15 17		15 14 3 9 7 11 12	0.51	1			subject:ku=1	
+okubonerezebwa	8	sg	15	15	15 17		12 15 3 5 11 9 7	0.31	1			subject:te=1	
+omubuulizi	8	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+engo	8	sg/pl	9/10	9	9		8 9 11 14 7 5 15 10 6	0.46	1			subject:bi=1	
+ebifulukwa	8	sg/pl	8	8	8		8 9	0.88	2			subject:bi=2	
+ebbali	8	sg/pl	8	8	8 14		9 5 10 13 7 11 8 6 3 14 1	0.23	1			subject:e=1	
+okuluma	8	sg	15	15	15 17				0				
+abenzi	8	pl	2	2	2				0		omwenzi		
+mina	8	sg/pl			4				0				
+abaagalwa	8	pl	2	2	2				0				
+obutangaavu	7	sg	14	14	14		11 15 12 5 1 9	0.58	2			subject:wa=2	
+ebyewalula	7	sg/pl	8	8	8		12 15 2 14 8 5 10 9 7	0.42	1			of:ku=1	
+eddalu	7	sg	5		5 9				0				
+kyakubiri	7	sg	7			7	7	0.98	5			of:eky=4 of:ku=1	sg
+ebituli	7	pl	8	8	8		8 9 6 13 10	0.5	2			subject:o=1 of:eby=1	
+ekibikka	7	sg	7	7	7	12	12	0.97	3	different		of:ku=3	
+nda	7	sg/pl	9/10			9/10	9	0.92	4			possessive:y=2 possessive:z=1 of:ez=1	
+balumba	7	sg	2	2	2 14				0				
+boolekera	7	pl			2				0				
+omutuukirivu	7	sg			1 3 18				0				
+anaabanga	7	sg			6 12 16		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+bagambagana	7	sg	2	2	2 14				0				
+omukuumi	7	sg			1 3 18				0				
+makulu	7	sg	6	6	6 1 3 18		6 7 15	0.73	2			demonstrative:gano=2	
+emmambya	7	sg			5 9		11	0.9	2			subject:e=1 of:lw=1	
+enkazi	7	sg	9	9	9				0				
+essalambwa	7	sg	5		5 9				0				
+mabeere	7	pl	6		5 9		6 12 15 14 11 7 5 1	0.35	2		amabeere	of:ga=1 subject:ba=1	
+amayute	7	sg	6	6	6		12 6 15 3 5 1 11 14 9	0.26	1			of:g=1	
+olumbe	7	sg	11	11	11		11 15 12	0.85	1			demonstrative:luno=1	
+ebiggulanda	7	sg	8	8	8		8 15 1	0.52	6			quantifier:by=6	
+bwakyo	7	sg	14	14	14				0				
+bwayo	7	sg	14	14	14				0				
+essowaani	7	sg/pl	5		5 9				0				
+emitanda	7	pl	4	4	4				0				
+ebisena	7	pl	8	8	8				0				
+amagigi	7	pl	6	6	6				0				
+omusipi	7	sg			1 3 18				0				
+ennyiriri	7	pl	10	10	10		10 9 13 2	0.7	1		olunyiriri	possessive:z=1	
+berulo	7	sg	14	14	14 2				0				
+amajjolobera	7	sg	6	6	6				0				
+okununula	7	sg	15	15	15 17				0				
+amabega	7	sg	6	6	6		11 6 12 5 3 1 15 9 7	0.3	1			possessive:g=1	
+ebisaanuuse	7	pl	8	8	8				0		ekisaanuuse		
+erisanyusa	7	sg	5	5	5				0				
+ebbwa	7	sg	8	8	8 14		12 5 9 7 11 15	0.33	1			subject:mu=1	
+bakoze	7	sg/pl			2				0				
+obwamalaaya	7	sg/pl	14	14	14				0				
+bannammwe	7	sg	2	2	2 14				0				
+byali	7	sg	8	8	8				0				
+okweyawula	7	sg	15	15	15 17				0				
+ebyoterezo	7	pl	8	8	8		8 6 13 9	0.71	1		ekyoterezo	of:eby=1	
+abagoberezi	7	sg	2	2	2	2	2	0.96	3	same		quantifier:b=1 of:ba=1 possessive:b=1	pl
+egyalagirwa	7	sg	5		5 9				0				
+ebyewuunyo	7	pl	8	8	8				0				
+olunene	7	sg	11	11	11		11 14 5 12 7	0.63	1			of:olw=1	
+kibangirizi	7	sg	12				7	0.99	2			of:ky=2	
+abajulizi	7	pl	2	2	2				0				
+amagi	7	pl	6	6	6		6 13	0.87	1			possessive:g=1	
+ebitali	7	sg/pl	8	8	8		12 1 8 9 3 2 15 5 13 14	0.23	2			quantifier:b=1 quantifier:by=1	
+mulala	7	sg			1 3 18				0				
+muli	7	sg/pl			1 3 18		2 14 9 15 13 7 6 5 11 8	0.36	1			subject:ba=1	
+okulumba	7	sg	15	15	15 17				0				
+abayisirayiri	7	sg	2	2	2		3 12 5 1 7 9 11 14	0.24	1			quantifier:b=1	
+okusinga	7	sg	15	15	15 17				0				
+ekiriko	7	sg	7	7	7				0				
+okuyita	7	sg	15	15	15 17	15	15	1.0	5	same		of:mu=5	sg
+kabi	7	sg			12				0				
+ennyondo	7	sg/pl	9/10	9	9		11 10 15 12 9 14 2 6 5 1 7	0.21	1			subject:wa=1	
+ekikokko	7	sg	7	7	7				0				
+emikira	7	pl	4	4	4				0				
+akalenzi	7	sg	12	12	12		11 12 14 3 1 15 5 9	0.17	1			subject:o=1	
+masamba	7	pl			6				0				
+omuggazi	7	sg	1	1	1				0		abaggazi		
+ebyassava	7	sg	8	8	8				0				
+olubalaza	7	sg	11	11	11		11 12	0.89	1			of:lwa=1	
+okuzimba	7	sg	15	15	15 17		15 7 1 14 12 11	0.39	2			quantifier:by=1 quantifier:ky=1	
+emitoogo	7	pl	4	4	4				0				
+busozi	7	sg/pl	14		14 2 8		14 13	0.54	2			of:bwa=2	
+esatu	7	sg/pl			10				0				
+eddobo	7	sg	3		3 5 7 9 11		5 7 11	0.83	1		amalobo	possessive:ly=1	
+abaliwona	7	sg	2	2	2		11 15 12 14 9 5 1 7	0.3	1			subject:wa=1	
+abafu	7	sg/pl	2	2	2		1 13 9 2 5 14 15 10 12 3 8 7	0.22	1			subject:a=1	
+abaweesi	7	sg	2	2	2				0				
+baaweebwa	7	sg/pl	2	2	2 14				0				
+obutaba	7	sg	14	14	14				0				
+balina	7	sg/pl	2	2	2 14				0				
+omusika	7	sg	1	1	1				0		abasika		
+amanene	7	sg/pl	6	6	6		9 12 11 14 3 10 1 15 6 13 5 2	0.13	1			subject:o=1	
+omunnyo	7	sg			1 3 18		12 5 9 7 11 15 14	0.33	1			subject:mu=1	
+abawi	7	pl	2	2	2				0				
+eggombolola	7	sg	9		1 3 5 7 9	9	9	0.94	3			of:ya=2 subject:a=1	sg
+ebitasaana	7	sg/pl	8	8	8				0				
+okusanyukirangako	7	sg	15	15	15 17				0				
+entandikwa	7	sg	9	9	9		9	0.98	2			of:y=2	
+bitosi	7	sg	8	8	8				0				
+ennyenje	7	sg	9	9	9		9 11 12 5 10 7 3	0.41	2			subject:o=1 subject:zi=1	
+ebikoola	7	sg	8	8	8		15 5 12 11 9 14 7 1 3	0.21	3			subject:te=1 subject:bi=1 subject:a=1	
+ebigendererwa	7	sg/pl	8	8	8	8	8	1.0	4	same		of:by=2 of:bya=2	pl
+abasinza	7	sg/pl	2	2	2				0				
+ebbendera	7	sg	8	8	8 14		9 11 14 12 5	0.64	1			possessive:y=1	
+okulokolebwa	7	sg		15	15 17		15	0.98	2			possessive:kw=2	
+ekitalo	7	sg	7	7	7				0				
+okusanyuka	7	sg	15	15	15 17				0				
+amasengere	7	pl	6	6	6		6	0.92	1			of:ga=1	
+olukindu	7	sg	11	11	11				0		enkindu		
+ebyazika	7	pl	8	8	8		8 9 13 6 10	0.57	1			quantifier:by=1	
+obukwata	7	sg	14	14	14	12	12	1.0	6	different		of:ku=6	
+okulabiramu	7	sg	15	15	15 17				0				
+makomera	7	sg	6	6	6				0		ekkomera		
+obukakanyavu	7	sg	14	14	14				0				
+katale	7	sg	12	12	12				0		butale		
+bibiri	7	sg	8	8	8				0				
+akabuga	7	sg	12	12	12				0		ebibuga		
+ekisero	7	sg	7	7	7		7 15 12 5 3 14 11	0.6	1			demonstrative:ekyo=1	
+ekyennyanja	7	sg	7	7	7				0		ebyennyanja		
+beeruzebuli	7	sg	14	14	14 2				0				
+obutakkiriza	7	sg	14	14	14				0				
+abayudaaya	7	sg	2	2	2				0				
+omusumba	7	sg	1	1	1		1 14 12 9	0.7	1		abasumba	of:w=1	
+bakomole	7	sg	2	2	2 14				0				
+okusuubiza	7	sg	15	15	15 17				0				
+enjigiriza	7	sg	9	9	9		9 12 15 10 3	0.74	1			of:ya=1	
+ebibonoobono	7	pl	8	8	8		8 13 2 9 10	0.64	1			demonstrative:bino=1	
+ekiwabyo	7	sg	7	7	7				0				
+ekyaka	6	sg	7	7	7				0				
+ekisinga	6	sg	7	7	7				0				
+gityo	6	pl	4			9	9	1.0	8			quantifier:gy=4 subject:bwe=4	sg
+etonnya	6	sg	5		5 9		5 1 9 7 11 3 14 15	0.24	2			subject:a=1 subject:e=1	
+namuŋŋoona	6	sg	9	9	9				0		bannamuŋŋoona		
+musoke	6	sg	1		1 3 18		1	0.92	2			possessive:w=1 subject:a=1	
+mulungi	6	sg			1 3 18				0				
+mukomole	6	sg			1 3 18				0				
+okugenda	6	sg	15	15	15 17		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+enkalu	6	sg	9	9	9				0				
+ekinywa	6	sg	7	7	7		7	0.98	2			possessive:ky=1 of:eky=1	
+ensava	6	sg	9	9	9				0				
+ekyengera	6	sg	9	7	7		9 7 5 14 11	0.71	2			quantifier:y=1 subject:e=1	
+ntiisa	6	sg	9	9	9				0		entiisa		
+okusobya	6	sg/pl		15	15 17	15	15	1.0	4	same		possessive:kw=3 subject:te=1	sg
+bannampala	6	pl	2		2	2	2	0.93	3			subject:ba=2 subject:a=1	pl
+amaterekero	6	pl	6	6	6		13 2 10 8 9 6	0.25	1			subject:a=1	
+ekyamagero	6	sg	7	7	7				0				
+kantu	6	sg			12				0				
+bensani	6	sg	14	14	14 2		15 3 9 14 7 11 12	0.53	1			subject:ku=1	
+okwemulugunya	6	sg		15	15 17	15	15	1.0	4	same		possessive:kw=4	sg
+okwetaaga	6	sg	15	15	15 17		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+batambula	6	sg/pl			2				0				
+ennamu	6	sg	9	9	9				0				
+bisaka	6	sg/pl			8				0				
+mulekwa	6	sg			1 3 18				0				
+omukaaga	6	sg			1 3 18				0				
+ebikopo	6	pl	8	8	8				0		ekikopo		
+omutunsi	6	sg	3	3	3				0		emitunsi		
+ewuzi	6	sg	5		5 9		9 12 10 15 3 5 1 11	0.43	1			of:za=1	
+bubiri	6	sg/pl			14 2 8				0				
+mikugiro	6	pl	4	4	4				0		mukugiro		
+ebigenderako	6	pl	8	8	8		8 9	0.86	2			quantifier:by=2	
+ebisobyo	6	sg	8	8	8	8	8	1.0	6	same		possessive:by=4 of:bya=1 subject:bi=1	pl
+bagenda	6	sg/pl	2	2	2 14		9 12 11 14 3 10 6 1 15 13 5 2	0.13	1			subject:o=1	
+ekiwuubibwawuubibwa	6	sg	7	7	7				0				
+ebirina	6	sg	8	8	8		15 1 12 14 8	0.33	2			quantifier:by=2	
+ejjute	6	sg			1 3 5 7 9		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+okusiiwa	6	sg	1	15	15 17		1 12	0.88	4			subject:a=3 subject:o=1	
+omwerezi	6	sg			1 3 18				0				
+ebirevu	6	sg	8	8	8		8 12	0.75	4			possessive:by=2 subject:o=1 subject:bi=1	
+akanyonyi	6	sg	12	12	12		11 12 14 3 1 15 5 9	0.17	1			subject:o=1	
+ekitali	6	sg	7	7	7		7 12 9 15	0.79	1			of:kya=1	
+obusuze	6	sg	14	14	14				0				
+obulongoofu	6	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+emmaanu	6	sg	5		5 9				0				
+olukulu	6	sg	11	11	11		11 14 5 12 7	0.63	1			of:olw=1	
+munaabiteekerateekerangako	6	sg			1 3 18				0				
+akatundu	6	sg	12	12	12				0				
+ekirungi	6	sg	7	7	7		14 12 15 9 3 11 5	0.53	1			of:n=1	
+amabanja	6	sg	6	6	6				0				
+okuwoolera	6	sg	15	15	15 17				0				
+obuliri	6	sg	14	14	14	14	14	0.99	5	same		possessive:bw=4 subject:e=1	sg
+omusujja	6	sg			1 3 18				0				
+okugengewala	6	sg	15	15	15 17				0				
+bukuusa	6	sg	14	14	14				0				
+balimba	6	sg	2	2	2 14				0				
+omuwunda	6	sg			1 3 18				0				
+bakuŋŋaanye	6	sg	2	2	2 14		3 12 5 1 7 9 11 15	0.24	1			quantifier:b=1	
+baweebwa	6	sg	2	2	2 14				0				
+ekisumuluzo	6	sg	7	7	7	7	7	1.0	4	same		of:eky=2 of:ky=1 of:kya=1	sg
+emikuufu	6	pl	4	4	4				0				
+omuzaana	6	sg	1	1	1	1	1	0.99	3	same	abazaana	of:wa=2 subject:ya=1	sg
+okukya	6	sg	15	15	15 17				0				
+emifuubeeto	6	sg	4	4	4				0				
+amanyi	6	sg	6	6	6				0				
+ezabbibu	6	sg/pl			10		9 12 11 14 3 10 6 1 15 13 5 2	0.13	1			subject:o=1	
+emitwetwe	6	pl	4	4	4		1 13 4 6 10 2 8	0.27	1			of:wa=1	
+ebibiri	6	pl	8	8	8				0				
+ekikulu	6	sg	7	7	7				0				
+bakaaba	6	sg	2	2	2 14		14 12 15 9 7 3 11	0.48	1			of:n=1	
+ebisiba	6	pl	8	8	8	8	8	0.99	3	same		of:eby=3	pl
+amateme	6	sg	6	6	6				0				
+mugezi	6	sg			1 3 18				0				
+kitebe	6	sg	7	7	7				0		ebitebe		
+abalunnyanja	6	pl	2	2	2				0				
+mingi	6	pl			4				0				
+omulimba	6	sg			1 3 18				0				
+ebibatu	6	pl	8	8	8	8	8	1.0	4	same		possessive:by=3 of:by=1	pl
+okuddaabiriza	6	sg	15	15	15 17				0				
+eŋŋombe	6	sg	5		5 9				0				
+abawanika	6	pl	2	2	2		2	1.0	2		omuwanika	of:b=2	
+okutuula	6	sg/pl	15	15	15 17				0				
+mugagga	6	sg			1 3 18		1 3 9 14 12 11	0.38	2			subject:ya=1 subject:o=1	
+embiri	6	pl	10		10	10	10	0.99	3			quantifier:z=1 of:za=1 of:ez=1	pl
+okusiima	6	sg	15	15	15 17				0				
+omulaawe	6	sg	1	1	1	1	1	1.0	4	same	abalaawe	of:wa=3 subject:a=1	sg
+abasumba	6	pl	2	2	2				0		omusumba		
+endabirwamu	6	sg	9	9	9				0				
+butamanya	6	sg	14	14	14				0				
+obutamanya	6	sg	14	14	14				0				
+okwaziirana	6	sg		15	15 17	15	15	1.0	3	same		possessive:kw=3	sg
+okweraliikirira	6	pl			15 17 13		9 13 15 8 6 2	0.21	2			possessive:kw=1 of:n=1	
+entuuko	6	sg/pl	9/10	10	10		10 9	0.7	2			possessive:z=2	
+okuwonya	6	pl			15 17				0				
+omunyoomi	6	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+bulabe	6	sg	14	14	14				0				
+okukangavvulwa	6	sg	15	15	15 17				0				
+okuddamu	6	sg	15	15	15 17		15 14 3 9 7 11 12	0.51	1			subject:ku=1	
+okwagalana	6	sg	15	15	15 17				0				
+omuyombi	6	pl	1		1 3 18				0				
+okubeera	6	sg	15	15	15 17		15 5 14 12 7 3	0.5	1			of:mu=1	
+ekigendererwa	6	sg	7	7	7		7	0.98	2			of:ky=2	
+omuzeyituuni	6	sg			1 3 18		14 12 9 7 3 15 1	0.21	1			subject:bwe=1	
+abavubi	6	pl	2	2	2		2	1.0	2			of:b=2	
+ebifunvu	6	sg	8	8	8				0				
+batidde	6	sg	2	2	2 14		1 5 15 12 14 3 7 9	0.34	1			subject:a=1	
+bwayogera	6	sg	14	14	14				0				
+ebbanja	6	sg/pl	8	8	8 14		12 15 2 8 14 5 10 9 7	0.42	1			of:ku=1	
+oluuyi	6	sg		11	11	11	11	1.0	4	same		of:olw=4	sg
+embi	6	pl			10				0				
+mutukuvu	6	sg			1 3 18				0				
+abawooza	6	pl	2	2	2				0		omuwooza		
+musumba	6	sg			1 3 18				0				
+obugole	6	sg/pl			14				0				
+butale	6	pl	13	13	13				0		katale		
+okugezesebwa	6	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+empona	6	pl			10				0				
+ebyaka	5	pl	8	8	8		10 2 9 6 13 11	0.35	1			subject:wa=1	
+amalagala	5	sg	6	6	6		12 6 15 3 5 1 11 14 9	0.26	1			of:g=1	
+ebyokwambala	5	sg	8	8	8		14 12 15 9 7 3 11	0.51	1			of:n=1	
+ndowooza	5	sg	9				9	0.98	2			of:y=2	
+ejjuba	5	sg			1 3 5 7 9				0				
+mukisa	5	sg			1 3 18		3 9 15 12 5	0.69	1			demonstrative:guno=1	
+yeeyongera	5	sg	9				5 9 7 11 3	0.37	2			subject:e=2	
+ekikuta	5	sg	7	7	7				0		ebikuta		
+ekiwooma	5	pl			7				0				
+okukungubagira	5	sg	15	15	15 17				0				
+mulamba	5	pl	1		1 3 18 4 6				0				
+abambowa	5	pl	2	2	2				0				
+omukuufu	5	sg			1 3 18				0				
+entanda	5	sg	9	9	9				0				
+kasookedde	5	pl	12	12	12				0				
+obugoogwa	5	pl			14				0				
+ekikwafu	5	sg	7	7	7				0				
+omuzaaliranwa	5	sg			1 3 18		15 5 14 12 7 3	0.51	1			of:mu=1	
+omugenyi	5	sg			1 3 18		15 14 3 9 7 11 12	0.52	1			subject:ku=1	
+ebisajja	5	sg	8	8	8		15 8 12 14 5	0.57	2			quantifier:by=1 of:eby=1	
+bukulu	5	sg	14	14	14				0				
+bazina	5	pl			2				0				
+okuyomba	5	sg	15	15	15 17				0				
+bendera	5	sg	14	14	14 2		9 11 14 12 5	0.64	1			possessive:y=1	
+okufiirwa	5	sg	15	15	15 17				0				
+bennyini	5	sg	14	14	14 2				0				
+mukole	5	sg			1 3 18				0				
+olukugiro	5	sg	11	11	11				0				
+buliti	5	pl			14 2 8				0				
+okubibegabega	5	pl	15		15 17		9 10 13 8 6 2	0.23	1		kibegabega	subject:e=1	
+ekituli	5	sg	7	7	7				0				
+busongezo	5	sg	14	14	14				0				
+ekyokye	5	sg	7	7	7				0				
+okuwaayo	5	sg	15	15	15 17				0				
+olulala	5	sg	11	11	11				0				
+omugongo	5	sg	3		1 3 18		3	0.99	2			possessive:gw=2	
+okweyagalira	5	sg	15	15	15 17		15 5 14 12 7 3	0.5	1			of:mu=1	
+emmese	5	pl			10				0				
+erungudde	5	sg	5		5 9				0				
+oluggyo	5	sg	11	11	11		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+omulongoofu	5	sg			1 3 18				0				
+ekimyufu	5	sg	7	7	7				0				
+anaamalanga	5	sg			6 12 16		5 1 7	0.65	2			subject:a=1 quantifier:ly=1	
+entuufu	5	sg	9	9	9				0				
+okusala	5	sg	15	15	15 17				0				
+okukuŋŋaana	5	sg	15	15	15 17				0				
+ensiike	5	sg	9	9	9		9 15 12 5 3 14 11 1	0.28	1			demonstrative:gino=1	
+omuyisirayiri	5	sg			1 3 18				0				
+enjawulo	5	sg	9	9	9				0				
+okusingawo	5	sg	15	15	15 17				0				
+okwetikka	5	sg	15	15	15 17				0				
+obutundu	5	sg	14	14	14				0				
+emikomamawanga	5	pl	4	4	4		4 10 6 13 2 8 12	0.26	2			subject:o=2	
+mulongooti	5	sg			1 3 18				0				
+okulagula	5	sg	15	15	15 17				0				
+olubalama	5	sg	11	11	11		11 5	0.79	4			of:lw=2 demonstrative:eyo=1 subject:ba=1	
+bukiikakkono	5	sg	14	14	14				0				
+myango	5	pl	4	4	4		4	0.95	1		omulyango	of:gy=1	
+ebinuulo	5	pl	8	8	8		8 13	0.84	1		ekinuulo	of:by=1	
+emizimu	5	sg	4	4	4				0				
+ataliiko	5	sg			12 16		12 5 11 9 7 14	0.52	2			subject:o=1 subject:mu=1	
+okumuwasa	5	sg	15	15	15 17				0				
+okunyigirizibwa	5	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+okungi	5	sg	15	15	15 17				0				
+abawere	5	sg	2	2	2				0				
+basigaddewo	5	sg	2	2	2 14		12 15 14 5 2 7	0.32	3			subject:ba=1 of:ku=1 subject:a=1	
+etuuka	5	sg	9		5 9		5 9 7	0.45	3			subject:e=3	
+bakitaffe	5	pl	2		2	2	2	0.94	3			subject:ba=2 subject:te=1	pl
+emiranga	5	sg	4	4	4				0				
+abatambuze	5	pl	2	2	2		2 9 10 8 13 6	0.42	3			subject:te=1 subject:e=1 subject:ba=1	
+okunywa	5	sg	15	15	15 17				0				
+okudda	5	sg	15	15	15 17		15 14 9 7 11 5	0.48	2			subject:ku=1 subject:bi=1	
+effujjo	5	sg	5		5 9				0				
+bakuba	5	sg	2	2	2 14				0				
+enkumbi	5	pl	10	10	10		10 9 13 2	0.7	1			possessive:z=1	
+okusisinkana	5	sg	15	15	15 17				0				
+kasozi	5	sg			12				0				
+okumutta	5	sg	15	15	15 17				0				
+ekibangirizi	5	sg	7	7	7				0				
+omufumu	5	sg			1 3 18				0				
+ebikulu	5	sg	8	8	8		12 8 3	0.7	2			demonstrative:bino=2	
+obusuulu	5	sg	14	14	14				0				
+bawanguddwa	5	pl			2				0				
+okukolima	5	sg	15	15	15 17				0				
+birungi	5	sg	8	8	8		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+omulonde	5	sg	1	1	1	1	1	1.0	5	same	abalonde	possessive:w=3 of:wa=1 subject:a=1	sg
+okusalawo	5	sg	15	15	15 17		1 15 12 14 5 11 3	0.24	1			quantifier:by=1	
+okwetooloola	5	sg	15	15	15 17				0				
+ebitebe	5	pl	8	8	8				0		kitebe		
+emisumaali	5	pl	4	4	4				0				
+emisukamooli	5	pl	4	4	4				0				
+olulangira	5	sg	11	11	11		11	0.92	1			quantifier:lw=1	
+amabaluwa	5	pl	6	6	6				0		ebbaluwa		
+omugoba	5	sg			1 3 18				0				
+okulamusa	5	sg	15	15	15 17				0				
+omwennyango	5	sg	1		1 3 18		1 12 14 3 5 15	0.65	3			subject:a=2 subject:o=1	
+abalabi	5	pl	2	2	2		2 13 6 9 8	0.59	1		omulabi	subject:ba=1	
+amangi	5	sg	6	6	6				0				
+ekidiba	5	sg	7	7	7		7	0.93	2		ebidiba	of:eky=2	
+okuwangula	5	sg	15	15	15 17				0				
+baafuna	5	pl			2				0				
+ekinyoomebwa	5	sg	7	7	7				0				
+kulumwa	5	sg				15	15	1.0	5			possessive:kw=3 subject:ki=1 subject:mu=1	sg
+masiro	5	pl	6		6	6	6	1.0	4			of:ga=3 of:g=1	pl
+okubuulirira	5	sg		15	15 17		15	0.98	2			possessive:kw=2	
+okulangirira	5	sg	15	15	15 17				0				
+byobugagga	5	sg	8	8	8		14 11 1 12 5	0.66	1			possessive:bw=1	
+okulaba	5	sg	15	15	15 17		11 15 6 9 7 5 12 3	0.2	1			subject:ga=1	
+muzzukulu	5	sg	1		1 3 18	1	1	1.0	5			of:wa=5	sg
+okutegeeza	5	sg	15	15	15 17				0				
+bagaana	5	sg	2	2	2 14				0				
+eyafuganga	5	sg			12 16		5 9 7 11 14	0.47	3			subject:e=2 subject:ba=1	
+ebifunfugu	5	sg	8	8	8				0				
+eyalina	5	sg			12 16				0				
+ebyaggyibwa	5	sg	8	8	8	15	15	0.99	4	different		of:mu=4	
+okunyooma	5	sg	15	15	15 17		15 14 3 9 7 11 12	0.51	1			subject:ku=1	
+ekisekererwa	5	sg	7	7	7				0				
+embuto	5	sg	10		5 9		9 10	0.82	3			possessive:z=2 subject:zi=1	
+atalina	5	sg			12 16				0				
+balaba	5	sg	2	2	2 14				0				
+omutango	5	sg			1 3 18				0				
+embogo	5	pl			10		9 10 6 13 2 8	0.24	1			subject:o=1	
+okuleekaana	5	sg	15	15	15 17				0				
+abatemu	5	pl	2	2	2		2 13 8 6 9	0.55	1			demonstrative:abo=1	
+omubi	5	sg			1 3 18				0				
+mbiri	5	pl	10	10	10 6		10	0.95	2		olubiri	of:za=1 possessive:z=1	
+olukomera	5	sg	11	11	11				0				
+obutukuvu	5	sg	14	14	14		14	0.91	2			subject:bu=1 possessive:bw=1	
+muwulire	5	sg			1 3 18				0				
+abawaŋŋanguse	5	sg	2	2	2		2 12 15 14 5 11	0.68	2			of:ba=1 subject:ba=1	
+abassi	5	pl	2	2	2				0				
+obutaggwaawo	5	sg	14	14	14				0				
+olufu	5	sg	11	11	11		11 14 5 12 7	0.63	1			of:olw=1	
+okuyiga	5	sg	15	15	15 17				0				
+okulungi	5	sg	15	15	15 17				0				
+omutemu	5	sg			1 3 18				0				
+okubuulirirwa	5	sg	15	15	15 17				0				
+omukudaazi	5	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+bwavu	5	sg	14	14	14				0				
+oluyombo	5	sg	11	11	11				0				
+okukuba	5	sg	15	15	15 17				0				
+enkazaluggya	5	pl	10	10	10				0				
+baakyo	5	sg	2	2	2 14				0				
+ezeewala	5	sg	8	8	8				0		ewala		
+ebigenda	5	sg	8	8	8				0				
+amalamu	5	pl	6	6	6				0				
+omusege	5	sg	3	3	3	3	3	0.9	3	same	emisege	subject:gu=2 subject:e=1	sg
+basobole	5	sg	2	2	2 14				0				
+okuwonyezebwa	5	sg	15	15	15 17		15 14 3 9 7 11 12	0.51	1			subject:ku=1	
+balowooza	5	pl			2				0				
+bwerere	5	sg	14	14	14				0				
+mukoze	5	pl	1		1 3 18 4 6				0				
+bateesa	5	sg	2	2	2 14		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+okukolimirwa	5	sg	15	15	15 17				0				
+bunnabbi	5	sg	14	14	14				0				
+butiti	5	sg	14	14	14				0				
+ebyenyi	5	pl	8	8	8				0				
+ekkive	5	pl	8		10		8 9	0.89	5			quantifier:by=2 subject:bwe=2 of:eby=1	
+okukyamu	5	sg	15	15	15 17				0				
+bbaabwe	5	pl			2 8				0				
+abaliba	5	sg	2	2	2		2 1 5 12 3 7 14 15	0.23	3			quantifier:b=1 subject:ba=1 subject:a=1	
+baayo	5	pl			2				0				
+abasuubuzi	5	pl	2	2	2				0				
+ejjembe	5	sg	3		3 5 7 9 11				0		amayembe		
+mulya	5	sg			1 3 18				0				
+akasasiro	5	sg	12	12	12				0				
+okubuulira	5	sg	15	15	15 17				0				
+okubatiza	5	sg	15	15	15 17				0				
+butukuvu	5	sg	14	14	14				0				
+okununulibwa	5	sg	15	15	15 17				0				
+essuuka	5	sg	5		5 9				0				
+okuyitibwa	5	sg		15	15 17		15	0.98	2			possessive:kw=2	
+okwekuluntaza	5	sg	15	15	15 17				0				
+ekyasuubizibwa	5	sg	7	7	7		7 12 5 14 3 9	0.63	1			of:eky=1	
+omutabaganya	5	sg			1 3 18				0				
+ekyewalula	4	sg	7	7	7		12 15 14 5 9	0.55	1			of:ku=1	
+ggumba	4	sg	7		7 15		5 11	0.85	1		amagumba	possessive:ly=1	
+asatu	4	pl	10	10	10 6				0		ssatu		
+atambula	4	pl			2 6				0				
+endowooza	4	sg	9	9	9	9	9	1.0	3	same		of:y=1 possessive:y=1 of:ya=1	sg
+obunnyogovu	4	sg	14	14	14				0				
+eteriggwaawo	4	sg	5		5 9				0				
+emirala	4	sg	4	4	4				0				
+baaluganda	4	pl			2				0				
+abaalina	4	pl	2	2	2				0				
+ekingi	4	sg	7	7	7				0				
+abafirisuuti	4	sg	2	2	2				0				
+mugenyi	4	sg			1 3 18				0				
+omutambuze	4	sg			1 3 18		11 15 12 14 9 5 1 7	0.3	1			subject:wa=1	
+okuziikangamu	4	sg	15	15	15 17				0				
+buwungedde	4	sg	14	14	14				0				
+abalongo	4	pl	2	2	2				0				
+bamutegeeza	4	pl			2		8 6 13 9	0.71	1			of:eby=1	
+akaaba	4	sg	12	12	12				0				
+obuvanjuba	4	sg	14	14	14				0				
+okuzaala	4	sg	15	15	15 17				0				
+amadudayimu	4	pl	6	6	6		6	1.0	2			of:g=2	
+obuti	4	pl			14				0				
+abanyage	4	sg	2	2	2		11 12 2 5 3 1 14 15 9	0.3	1			possessive:b=1	
+kati	4	sg			12				0				
+amuwase	4	sg			1 3 18				0				
+omusingo	4	sg			1 3 18				0				
+bamuvuunamira	4	sg	2	2	2 14				0				
+okuliisa	4	sg	15	15	15 17				0				
+bagamba	4	pl			2				0				
+ezaali	4	sg	5		5 9		9 12 15 14 1 5 11	0.43	1			quantifier:z=1	
+mulyoke	4	sg			1 3 18				0				
+ewa	4	pl			10				0				
+mwalo	4	sg					3	0.99	2			of:gw=1 of:gwa=1	
+ebitoogo	4	sg	8	8	8		11 14 7 9 5 15 8 12	0.16	1			subject:bi=1	
+ebitosi	4	sg	8	8	8				0				
+emikutu	4	sg	4	4	4		4 12 15 3 5 1 11 14	0.37	1			of:gy=1	
+ebidiba	4	pl	8	8	8		8 9	0.9	2		ekidiba	subject:ya=1 of:by=1	
+embatu	4	pl			10				0				
+ekimyu	4	pl			7				0				
+omukolo	4	sg			1 3 18		3 9 15 12 5	0.69	1			demonstrative:guno=1	
+ebuziba	4	pl			8 2				0				
+enkwale	4	sg	9	9	9				0				
+baayogera	4	pl			2		8 13 7 6 10 9 2	0.22	1			subject:ki=1	
+ekikonde	4	sg	7	7	7				0				
+ebisirinza	4	pl	8	8	8				0				
+obubiri	4	pl			14				0				
+eriyo	4	pl			10				0				
+lusebenju	4	sg	11			11	11	1.0	4			of:lwa=4	sg
+ennya	4	pl	2	10	10	10	10	0.99	3	same		of:ez=3	pl
+bibeera	4	pl			8		8 9 13 6 10	0.57	1			quantifier:by=1	
+okukozesa	4	sg	15	15	15 17				0				
+akaguwa	4	sg	12	12	12				0				
+ebirenge	4	pl	8	8	8	8	8	1.0	3	same		of:by=3	pl
+obude	4	pl	13	13	13		13 6 8 9 2 14	0.38	1		akade	subject:bu=1	
+amakooti	4	pl	6	6	6				0				
+ebikozesebwako	4	pl	8	8	8	8	8	0.96	3	same		quantifier:by=3	pl
+etuula	4	sg	5		5 9				0				
+bibe	4	sg	8	8	8				0				
+bakakanyavu	4	sg	2	2	2 14				0				
+amazina	4	pl	6	6	6				0				
+ebiruke	4	sg	8	8	8				0				
+munaana	4	pl	1		1 3 18 4 6				0				
+etaliiko	4	sg	5		5 9				0				
+anaaleetanga	4	sg			6 12 16				0				
+bukaamukuukulu	4	pl			14 2 8				0				
+omugaso	4	sg			1 3 18		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+okutukuzibwa	4	sg	15	15	15 17				0				
+amaze	4	sg	6	6	6				0				
+obutulututtu	4	sg	14	14	14		1 5 15 12 3 14 7 9	0.34	1			subject:a=1	
+ekiwero	4	sg	7	7	7				0				
+ekitonde	4	sg	7	7	7				0				
+ebibonerezo	4	pl	8	8	8		8 13	0.86	1			possessive:by=1	
+okujjukira	4	sg	15	15	15 17				0				
+ekituukiridde	4	sg	7	7	7				0				
+okwenunula	4	sg	15	15	15 17				0				
+okumenya	4	sg	15	15	15 17		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+egiri	4	sg	5		5 9		15 12 14	0.57	3			subject:a=1 of:ku=1 of:mu=1	
+ebikwata	4	sg	8	8	8		12 15 14 5 9 7	0.54	1			of:ku=1	
+bakulemberwa	4	sg	2	2	2 14				0				
+ebbuba	4	sg	8	8	8 14				0				
+mufumbo	4	sg			1 3 18				0				
+ekiva	4	sg	7	7	7		15 5 14 12 3 7	0.51	1			of:mu=1	
+ebikuta	4	pl	8	8	8		8 13	0.84	1		ekikuta	of:by=1	
+omunnazaalayiti	4	sg			1 3 18		1 12 14 3 11 15 5	0.31	2			subject:a=1 subject:o=1	
+okwewaayo	4	sg	15	15	15 17				0				
+bayitibwa	4	sg	2	2	2 14				0				
+awasizza	4	sg			2 12 16				0				
+ekirimba	4	sg	7	7	7				0		ebirimba		
+butagenderera	4	sg	14	14	14				0				
+ebyengedde	4	sg	8	8	8				0				
+nzizi	4	sg					9 12 5	0.81	2			of:ez=1 demonstrative:abo=1	
+okutuukiriza	4	sg	15	15	15 17		15 5 14 12 7 3	0.5	1			of:mu=1	
+abamidiyaani	4	pl	5	2	2		5 13 10 9 6 7	0.38	2			quantifier:ly=1 subject:e=1	
+essasi	4	sg	5		5 9		3 11 15 9 7 14	0.63	1			subject:gu=1	
+njegoyego	4	sg					9 10	0.86	3			of:za=2 of:y=1	
+ndwadde	4	sg	9	9	9		9 5 1 14 15 12	0.4	1		endwadde	demonstrative:eno=1	
+ekyewuunyo	4	sg	7	7	7				0				
+ebibajje	4	sg	8	8	8				0				
+enjaza	4	sg	9	9	9				0				
+ebyewuunyisa	4	sg	8	8	8				0				
+omusawo	4	sg			1 3 18				0				
+abakola	4	sg	2	2	2				0				
+bwamalaaya	4	pl			14 2				0				
+ebisimbe	4	sg	8	8	8		12 8 15 3 5 1 11 14 9	0.3	1			of:bya=1	
+okuzingizibwa	4	sg	15	15	15 17				0				
+okujjula	4	sg	15	15	15 17				0				
+obwambe	4	pl			14 13		13 8 14 2 9	0.48	2			of:mu=1 possessive:bw=1	
+abakulembeddemu	4	pl	2	2	2				0				
+okuwulira	4	sg	15	15	15 17				0				
+abazikiriza	4	sg	2	2	2				0				
+agasozi	4	pl			12 2 6				0				
+ekikwata	4	sg	7	7	7				0				
+eyita	4	sg	5		5 9		5 9 7 11 3 14 1 15	0.23	1			subject:e=1	
+ebifa	4	sg	8	8	8				0				
+okwesasuza	4	sg	15	15	15 17				0				
+ekyayitibwanga	4	pl			7 4 8				0				
+ekirimu	4	pl			7				0				
+okufumiitiriza	4	pl			15 17				0				
+akaddiye	4	sg	12	12	12				0				
+evaayo	4	sg	9		5 9		5 9 7 11 3	0.36	2			subject:e=2	
+akabuzi	4	sg	12	12	12				0				
+enkolokolo	4	pl	10	10	10		10 9 2	0.77	1			of:ez=1	
+bannyinaabwe	4	pl			2				0				
+baawulira	4	sg	2	2	2 14				0				
+binywa	4	pl			8		8 13	0.84	1			of:by=1	
+mugumba	4	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+bajjudde	4	sg	2	2	2 14				0				
+ebibumbe	4	pl	8	8	8		8	0.96	2			of:eby=2	
+bakuŋŋaana	4	sg	2	2	2 14				0				
+muweesi	4	sg			1 3 18				0				
+ebiwabyo	4	pl	8	8	8				0				
+okulwanagana	4	sg	15	15	15 17		11 12 15 14 9 5 1 7	0.31	1			subject:wa=1	
+abakuŋŋaanye	4	sg	1	2	2		1 3 12 5 7 14 9 15	0.29	2			quantifier:b=1 subject:a=1	
+ebitategeerekeka	4	pl	8	8	8		2 8 10 13 12 6	0.3	1			of:ku=1	
+gibeere	4	sg	1				1 5 14 15 12 3	0.68	2			subject:a=2	
+ebita	4	pl	8	8	8				0				
+bizibu	4	pl			8		8 9 13 6 10	0.57	1			quantifier:by=1	
+okwesiima	4	sg	15	15	15 17				0				
+abatali	4	sg	2	2	2				0				
+abapakasi	4	sg	2	2	2				0				
+batandika	4	sg	2	2	2 14				0				
+ebikutte	4	sg	8	8	8				0				
+obukongovvule	4	pl	14		14		13 8 14	0.5	4			possessive:bw=2 subject:te=1 subject:bi=1	
+abatatya	4	sg	2	2	2		3 12 5 1 7 9 11 14	0.24	1			quantifier:b=1	
+endala	4	sg	9	9	9				0				
+emizeeyituuni	4	sg	4	4	4				0				
+embu	4	pl			10				0				
+enkulukumbi	4	pl	10	10	10				0				
+amabensani	4	pl	6	6	6				0		ebbensani		
+egyamu	4	sg	5		5 9				0				
+banaabeeranga	4	pl			2		15 8 2 9 10	0.27	2			of:mu=2	
+ebikompe	4	pl	8	8	8		8 9 13 6 10	0.57	1			quantifier:by=1	
+ebyakozesebwanga	4	sg	8	8	8		15 14 5 12	0.73	2			of:mu=1 quantifier:by=1	
+oluusi	4	pl	11	11	11 13				0				
+bannamuŋŋoona	4	pl	10	10	10				0		namuŋŋoona		
+akasumbi	4	sg	12	12	12		12 15 3 11 5 14	0.4	2			subject:te=1 subject:o=1	
+olusalosalo	4	sg	11	11	11				0				
+biwato	4	pl			8		8 13	0.86	1			possessive:by=1	
+ekuloni	4	pl			10				0				
+oluwalo	4	sg	11	11	11		11 12	0.89	1			of:lwa=1	
+ebisalako	4	pl	8	8	8				0				
+basibe	4	sg	2	2	2 14				0				
+obufumu	4	pl			14				0				
+olugambo	4	sg	11	11	11				0				
+eyazaala	4	sg			12 16		1 9 3 14 5 12	0.38	1			subject:ya=1	
+ekuŋŋaaniro	4	sg			15 17 7		11 5 12 9	0.41	3			of:ey=1 of:lya=1 quantifier:lw=1	
+baasanyuka	4	sg	2	2	2 14				0				
+buwandiike	4	sg	14	14	14		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+obwesimbu	4	sg	14	14	14		14 12 9 11 3 13	0.49	1			subject:bu=1	
+omutono	4	sg			1 3 18				0				
+mutya	4	sg			1 3 18				0				
+ekwata	4	sg			15 17 7		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+bajaguza	4	sg	2	2	2 14				0				
+bbangabanga	4	sg	14	14	14				0				
+birongoofu	4	sg	8	8	8		1 3 14 9 12	0.68	2			quantifier:by=1 subject:ya=1	
+okusinza	4	sg	15	15	15 17		14 7 5 15 11 1 9 12 3	0.18	1			subject:ba=1	
+atuula	4	sg			1 3 11 14 15				0				
+obusibe	4	sg	14	14	14				0				
+ebijjukizo	4	pl	8	8	8				0				
+byazo	4	sg	8	8	8				0				
+bwesige	4	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+enseko	4	sg	9	9	9				0				
+ekikonge	4	sg	7	7	7	7	7	1.0	4	same		of:ky=3 subject:e=1	sg
+obubalagaze	4	sg	14	14	14		14 12 11 3	0.5	2			subject:o=1 subject:bu=1	
+bansekerera	4	sg	2	2	2 14				0				
+amagombe	4	sg	6	6	6				0				
+obukyamu	4	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+okusalirwa	4	sg	15	15	15 17				0				
+amatwakaavu	4	pl	6	6	6				0				
+omulandira	4	sg	3	3	3		3	0.98	2		emirandira	possessive:gw=1 subject:gu=1	
+ebiwuugulu	4	sg	8	8	8		14 12 15 9 7 3 11	0.51	1			of:n=1	
+obunene	4	sg	14	14	14		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+amatondo	4	pl	6	6	6		6	1.0	2			of:g=2	
+emimiro	4	sg	4	4	4				0				
+abannoonya	4	sg	2	2	2				0				
+abaagala	4	sg	2	2	2				0				
+bukka	4	sg	14	14	14				0				
+ebiva	4	sg	8	8	8		15 5	0.85	2			of:mu=2	
+bisulo	4	pl			8		8 2 13 9	0.58	1			demonstrative:ebyo=1	
+obutemu	4	pl			14				0				
+munnange	4	sg			1 3 18				0				
+ebigaali	4	pl	8	8	8				0				
+abatamiivu	4	sg	2	2	2				0				
+emigongo	4	pl	4	4	4				0				
+okukulaakulana	4	sg	15	15	15 17				0				
+akataayi	4	sg	12	12	12				0				
+agabira	4	sg	12	12	12				0				
+ekyamu	4	sg	7	7	7		5 7 1 12	0.73	1			quantifier:ly=1	
+okubeerwa	4	sg		15	15 17	15	15	1.0	4	same		possessive:kw=3 subject:wa=1	sg
+amayumba	4	pl	6	6	6	6	6	1.0	3	same		possessive:g=2 subject:ga=1	pl
+ebigazi	4	pl	8	8	8				0		ekigazi		
+abatuukirivu	4	sg	2	2	2				0				
+beegomba	4	sg	14	14	14 2				0				
+olulimba	4	sg	11	11	11				0				
+omunyiikivu	4	pl	1		1 3 18				0				
+amangu	4	pl	6	6	6				0				
+bannyaabwe	4	pl			2				0				
+okuseka	4	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+malanga	4	pl	10	10	10				0		amalanga		
+omuweesi	4	sg			1 3 18				0				
+eminaala	4	sg	4	4	4		1 5 14 15 12 3 7 4	0.34	1			subject:a=1	
+emmeeri	4	pl	10		10		10 9 13	0.77	2			quantifier:z=1 subject:e=1	
+ekkalaamu	4	sg			7		9 12 14 15 3	0.68	1			of:ey=1	
+enfugo	4	pl	10	10	10		10 6 9 8 13 15 2	0.21	1			subject:ku=1	
+okuvuma	4	sg	15	15	15 17				0				
+abaavu	4	pl	2	2	2				0				
+obutatya	4	sg	14	14	14		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+omubazzi	4	sg	1	1	1		12 11 14 3 15 1 5 9	0.19	1		ababazzi	subject:o=1	
+obutakola	4	sg	14	14	14				0				
+okubegayiririra	4	sg	15	15	15 17				0				
+bigasa	4	sg	8	8	8				0				
+okubatta	4	sg	15	15	15 17				0				
+ebikyamu	4	sg	8	8	8				0				
+essabo	4	sg	5		5 9		5 7 12	0.83	1			of:lya=1	
+ebyalagirwa	4	sg	8	8	8				0				
+amasasi	4	sg	6	6	6				0				
+enkasi	4	pl	10	10	10		2 9 13 6 10	0.61	1			quantifier:b=1	
+abagoba	4	pl	2	2	2				0				
+oluti	4	sg	11	11	11				0				
+omuziziko	4	sg			1 3 18				0				
+kasenge	4	sg			12				0				
+kaakyo	4	sg			12				0				
+eriba	4	sg	5		5 9		15 11 9 5 14 12	0.35	1			demonstrative:eyo=1	
+abajeemu	4	sg	2	2	2				0				
+ekiryo	4	sg	7	7	7				0				
+okwawukana	4	sg	15	15	15 17				0				
+essaati	4	sg	5		5 9				0				
+akatanda	4	sg	12	12	12				0				
+mululu	4	sg			1 3 18				0				
+okuvvoola	4	pl	10	10	10				0		kuvvoola		
+abannyonnyozi	4	pl	2	2	2				0				
+omukaatuufu	4	sg			1 3 18				0				
+ekikulukuto	4	sg	7	7	7	7	7	1.0	4	same		of:ky=4	sg
+enjaba	4	sg	9	9	9		9 12 10 5 15 3 1	0.59	1			of:ez=1	
+buntu	4	sg	14	14	14				0				
+mulema	4	sg			1 3 18				0				
+abayigiriza	4	pl	2	2	2				0		omuyigiriza		
+musanyuke	4	sg			1 3 18				0				
+atulagira	4	pl			13				0				
+ekissa	3	sg	7	7	7				0				
+atuuma	3	sg			1 3 11 14 15				0				
+ekisinziiro	3	sg	7	7	7		7 12 9 15	0.79	1			of:kya=1	
+mulimi	3	sg			1 3 18				0				
+omulere	3	sg			1 3 18				0				
+okunkuba	3	sg	15	15	15 17				0				
+ekitambula	3	sg	7	7	7		14 12 9 3 15 1 5	0.23	1			subject:bwe=1	
+ekiri	3	sg	7	7	7				0				
+baba	3	sg	2	2	2 14				0				
+obukiika	3	sg	14	14	14				0				
+baliba	3	sg	2	2	2 14				0				
+eteri	3	sg	5		5 9				0				
+entulege	3	sg	9	9	9		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+anaakomolebwanga	3	sg			6 12 16				0				
+bakoddomi	3	pl			2				0				
+ekyenkana	3	sg	7	7	7				0				
+enduusi	3	pl	10	10	10		10 2 13	0.65	1			demonstrative:ezo=1	
+omumyulimu	3	sg			1 3 18				0				
+akambe	3	sg	12	12	12				0				
+kanani	3	sg			12				0				
+bagendera	3	sg	2	2	2 14		14 9 15 12 5 3 2 11 1	0.23	1			demonstrative:bano=1	
+esawu	3	pl			10				0				
+awadde	3	sg			2 12 16				0				
+okusooka	3	pl			15 17				0				
+kinywa	3	sg	12				7	0.99	2			of:ky=2	
+baggya	3	sg	2	2	2 14				0				
+obwannamwandu	3	sg	14	14	14				0				
+ebibbo	3	pl	8	8	8				0				
+bisaalu	3	sg	8	8	8				0				
+ebinene	3	sg	8	8	8				0				
+atamanyi	3	sg			12 16		1 15 12 5 3	0.73	1			demonstrative:oyo=1	
+bayita	3	sg	2	2	2 14				0				
+byakulwanyisa	3	sg	8	8	8				0				
+okwekulumbaza	3	sg	15	15	15 17				0				
+obuwaze	3	sg	14	14	14				0				
+mulaba	3	sg			1 3 18				0				
+okukutta	3	sg	15	15	15 17				0				
+omukyere	3	sg			1 3 18				0				
+bukedde	3	sg	14	14	14				0				
+mukolo	3	pl	1		1 3 18 4 6		13 3 9 10 6 2 8	0.37	1			demonstrative:guno=1	
+bweru	3	sg	14	14	14				0				
+bakwata	3	sg	2	2	2 14				0				
+akabakuli	3	sg	12	12	12				0				
+baddeyo	3	pl			2		2 10 6 13 8	0.52	1			demonstrative:bano=1	
+bugenderevu	3	sg	14	14	14				0				
+anattibwanga	3	sg			6 12 16				0				
+egenda	3	sg	9		5 9		5 9 7 11 3	0.36	2			subject:e=2	
+banajjanga	3	sg	2	2	2 14		3 5 12 9 7 2	0.33	3			quantifier:b=2 subject:e=1	
+ennumba	3	sg	9	9	9				0				
+okutona	3	pl			15 17				0				
+makansi	3	pl			6				0				
+omutanda	3	sg			1 3 18				0				
+omudaala	3	pl	3		1 3 18		3	0.95	2			of:gw=1 of:gwa=1	
+obubaawo	3	sg	14	14	14				0				
+okukoma	3	sg	15	15	15 17				0				
+ebikolo	3	pl	8	8	8				0				
+birabika	3	sg	8	8	8				0				
+omulange	3	sg			1 3 18				0				
+enjuuyi	3	pl	10	10	10				0				
+omuleera	3	sg			1 3 18		12 15 14 5 9 7	0.54	1			of:ku=1	
+akade	3	sg	12	12	12				0		obude		
+empale	3	pl			10		8 2 9 10 13 6 15	0.25	1			of:mu=1	
+ezitali	3	pl			10				0				
+baleekaana	3	sg	2	2	2 14				0				
+olubaawo	3	pl	11	11	11 13		9 10 8 6 2 13	0.26	1			subject:e=1	
+ebikolebwa	3	sg	8	8	8		14 15 12 1 9	0.54	2			of:n=1 quantifier:by=1	
+abakwasa	3	sg	2	2	2				0				
+babussa	3	pl			2				0				
+okupima	3	sg	15	15	15 17				0				
+ekituurwamu	3	pl	7		7		13	0.91	2			of:eky=2	
+oluwewere	3	sg	11	11	11				0				
+majjolobera	3	pl			6				0				
+ekisobyo	3	sg	7	7	7				0				
+maaya	3	sg	6	6	6 1 3 18				0				
+ekkookootezi	3	sg			7				0				
+ekikozesebwa	3	sg	7	7	7	7	7	0.98	4	same		subject:ki=2 quantifier:y=1 of:mu=1	sg
+awazimbye	3	sg			2 12 16				0				
+anaasanganga	3	sg			6 12 16				0				
+enkovu	3	pl	10	10	10		10 2 9	0.7	1			of:za=1	
+erisiiwa	3	sg	5	5	5				0				
+mabega	3	sg	6	6	6 1 3 18				0				
+anaafuulibwanga	3	sg			6 12 16				0				
+epakuli	3	sg	9		5 9	9	9	1.0	3			of:y=3	sg
+anaalagiranga	3	sg			6 12 16		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+ebimuvaamu	3	sg	8	8	8				0				
+anaabeeranga	3	sg			6 12 16				0				
+okutunuulira	3	pl			15 17				0				
+munnansi	3	sg			1 3 18				0				
+ebikyayibwa	3	pl	8	8	8				0				
+abazaaliranwa	3	sg	2	2	2		2 5 12 3 7 14 1 15 11	0.21	2			quantifier:b=1 subject:ba=1	
+omusamize	3	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+oluddirira	3	sg	11	11	11				0				
+okutangiririrwa	3	pl			15 17				0				
+byeyongera	3	sg	8	8	8		12 15 14 5 9 7	0.54	1			of:ku=1	
+ebivudde	3	sg	8	8	8	15	15	0.96	3	different		of:mu=3	
+okufuna	3	sg	15	15	15 17		1 5 14 12 3 15 7 9	0.34	1			subject:a=1	
+bukambwe	3	sg	14	14	14				0				
+munene	3	sg			1 3 18		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+embagirawo	3	sg	5		5 9				0				
+mudduka	3	pl	1		1 3 18 4 6				0				
+obunnanfuusi	3	sg	14	14	14				0				
+okukozesebwa	3	pl			15 17		8 9 13 6 10	0.57	1			quantifier:by=1	
+baababala	3	sg	2	2	2 14				0				
+mufu	3	sg			1 3 18				0				
+okujjukiza	3	sg	15	15	15 17				0				
+obuwonge	3	sg	14	14	14				0				
+ebyaweebwayo	3	sg		8	8		15 3	0.56	4			quantifier:gw=2 quantifier:by=1 subject:bi=1	
+bakerubbi	3	pl			2				0				
+omuwere	3	sg			1 3 18				0				
+biraalo	3	sg	8	8	8		12 15 3 5 11 9 7	0.3	1			subject:te=1	
+eweza	3	sg	5		5 9				0				
+ekikyamu	3	sg	7	7	7		7 15 11 1 14 12	0.54	1			quantifier:ky=1	
+agalongoosa	3	sg	12	12	12				0				
+bbakuli	3	pl			2 8				0				
+okubala	3	sg	15	15	15 17				0				
+ezijja	3	sg	5		5 9				0				
+obuwanga	3	sg	14	14	14				0				
+bajeemu	3	sg	2	2	2 14				0				
+abaatabaala	3	sg	2	2	2				0				
+ebinywevu	3	pl	8	8	8				0				
+byamu	3	sg	8	8	8		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+kavosu	3	pl	12	12	12				0				
+okwewala	3	sg	15	15	15 17				0				
+obutegeevu	3	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+mujjukire	3	sg			1 3 18				0				
+ebifaanana	3	sg	8	8	8				0				
+embulabuzi	3	pl			10				0				
+enkaayana	3	sg	9	9	9		14 12 7 3 9 15 1 5	0.23	1			subject:bwe=1	
+omufu	3	sg			1 3 18				0				
+obulumbaganyi	3	sg	14	14	14		9 12 15 14 1 5 11	0.44	1			quantifier:z=1	
+buyambi	3	sg	14	14	14				0				
+okumugoba	3	sg	15	15	15 17				0				
+okwatiikirira	3	pl			15 17 13		8 2 9 10 13 6 15	0.25	1			of:mu=1	
+okutabukatabuka	3	sg	15	15	15 17				0				
+ensiriŋŋanyi	3	sg	9	9	9		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+omususa	3	sg			1 3 18				0				
+abaliddawo	3	sg	2	2	2				0				
+emmunye	3	sg	5		5 9		9	0.97	2			of:ey=1 of:y=1	
+esinga	3	sg	5		5 9				0				
+kuwangaala	3	pl	8				8 13 2 10	0.55	2			demonstrative:bino=1 subject:a=1	
+obukakafu	3	sg	14	14	14				0				
+bannyoko	3	pl			2				0				
+okutuukira	3	sg	15	15	15 17				0				
+banaatera	3	sg	2	2	2 14				0				
+bakulemberamu	3	pl			2				0				
+abafuuyi	3	pl	2	2	2				0				
+matulutulu	3	sg	6	6	6 1 3 18				0				
+ebiwonge	3	sg	8	8	8				0				
+battibwa	3	sg	2	2	2 14		14 12 15 9 7 3 11	0.48	1			of:n=1	
+beekwese	3	sg	14	14	14 2				0				
+abaakirimu	3	sg	2	2	2				0				
+oluwanvu	3	sg	11	11	11				0				
+eyakirimu	3	sg			12 16				0				
+ekitebe	3	sg	7	7	7				0				
+ensiko	3	pl	10	10	10				0				
+bazaalibwa	3	sg	2	2	2 14				0				
+ebyokwekwekamu	3	sg	8	8	8				0				
+bafuna	3	sg	2	2	2 14				0				
+byakyo	3	sg	8	8	8		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+okwekwekamu	3	sg	15	15	15 17				0				
+okukuuma	3	sg	15	15	15 17				0				
+okugabana	3	sg	15	15	15 17				0				
+baggwaawo	3	sg	2	2	2 14				0				
+ekiti	3	sg	7	7	7				0				
+biyiika	3	sg	8	8	8				0				
+awasomokerwa	3	pl	2	2	2		8 2 10 13 12 6	0.27	1			of:ku=1	
+enjawukana	3	pl	10	10	10				0				
+eribyetoolodde	3	sg	5	5	5				0				
+mwenda	3	sg					9 10	0.79	2			of:ez=2	
+bategeeza	3	pl			2				0				
+muwonge	3	sg	1	1	1		1 3 14 12	0.74	1		abawonge	of:wa=1	
+egyali	3	pl			10		2 8 10 13 12 6	0.29	1			of:ku=1	
+ewuwo	3	sg	5		5 9				0				
+obugwenyufu	3	sg	14	14	14				0				
+muba	3	sg			1 3 18				0				
+balala	3	pl			2				0				
+omwami	3	sg			1 3 18		1 14 12 9	0.72	1			of:w=1	
+okubeeramu	3	sg	15	15	15 17				0				
+ekisanduuko	3	sg	7	7	7				0				
+okuwuliriza	3	sg	15	15	15 17				0				
+akasozi	3	sg	12	12	12				0				
+omufumbi	3	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+ekifi	3	pl			10				0				
+kojja	3	sg	1			1	1	1.0	5			of:wa=2 subject:a=2 possessive:w=1	sg
+omukomamawanga	3	sg	3	3	3				0		amakomamawanga		
+empanvu	3	sg	5		5 9				0				
+ekizibaawo	3	sg	7	7	7				0				
+ekyejo	3	sg	7	7	7				0				
+envuumuulo	3	sg	9	9	9				0				
+amalusu	3	sg	6	6	6				0				
+okutambulira	3	sg	15	15	15 17		1 5 14 12 3 15 7 9	0.34	1			subject:a=1	
+batwala	3	pl			2				0				
+emitugunda	3	pl	4	4	4				0				
+abasuuli	3	pl	2	2	2				0				
+mutawaana	3	sg			1 3 18				0				
+ekiteeso	3	sg	7	7	7				0				
+bakaawonawo	3	pl	2	2	2		13 2 10 8 9 6	0.25	1		kaawonawo	subject:a=1	
+bakankana	3	sg	2	2	2 14		14 15 7 5 11 1 9 12 3	0.16	1			subject:ba=1	
+omunene	3	sg			1 3 18				0				
+bimera	3	sg	8	8	8		12 11 8 5 3 1 15	0.48	1			possessive:by=1	
+emisumeeno	3	sg	4	4	4				0				
+empanka	3	pl			10				0				
+eminyolo	3	pl	4	4	4				0				
+bagireeta	3	sg	2	2	2 14				0				
+atuukirizza	3	sg			1 3 11 14 15				0				
+abafuula	3	sg	2	2	2				0				
+edomu	3	sg	5		5 9				0				
+ettutumo	3	sg	5		5 9		5	0.99	2			of:lya=2	
+ebibuuzo	3	pl	8	8	8				0				
+obutassaako	3	sg	14	14	14				0				
+abaggya	3	pl	2	2	2		15 8 2 9 10	0.29	2			of:mu=2	
+ensumbi	3	sg	9	9	9		9	0.94	2			of:ey=2	
+ebyobuzira	3	sg	8	8	8		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+buyise	3	pl			14 2 8				0				
+omwoloola	3	sg			1 3 18				0				
+omugogo	3	sg			1 3 18		3	0.98	2			of:gw=2	
+abataliimu	3	pl	2	2	2				0				
+obugambo	3	pl			14				0				
+busolya	3	pl	13	13	13				0		kasolya		
+ekiriva	3	sg	7	7	7		15 14 5 12 3 11	0.48	2			subject:o=1 of:mu=1	
+obutebenkevu	3	sg	14	14	14				0				
+amabi	3	pl	6	6	6				0				
+esowaani	3	pl			10				0				
+beewaayo	3	pl			2				0				
+busaale	3	sg	14	14	14				0				
+ekikumi	3	sg	7	7	7				0				
+bwabyo	3	sg	14	14	14		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+okuweerezanga	3	sg	15	15	15 17		3 15 5 12	0.62	2			of:mu=1 quantifier:gw=1	
+baasooka	3	sg	2	2	2 14				0				
+abafundi	3	sg	2	2	2				0				
+okugulumizibwa	3	sg	15	15	15 17				0				
+entwakaavu	3	sg	9	9	9				0				
+omutegeevu	3	sg			1 3 18		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+obuwoowo	3	pl			14				0				
+eyamuddiriranga	3	sg			12 16				0				
+okuyiwa	3	sg	15	15	15 17				0				
+okuvaayo	3	sg	15	15	15 17				0				
+mungi	3	sg			1 3 18		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+ebisago	3	sg	8	8	8				0				
+okukwata	3	sg	15	15	15 17				0				
+okumutendereza	3	sg	15	15	15 17				0				
+beesigwa	3	sg	14	14	14 2				0				
+abaatumibwa	3	pl	2	2	2				0				
+abaabulijjo	3	sg	2	2	2				0				
+bookya	3	sg	14	14	14 2				0				
+bamalirira	3	sg	2	2	2 14				0				
+empooza	3	sg	5		5 9				0				
+erina	3	sg	5		5 9				0				
+abatono	3	sg	2	2	2				0				
+baaziikibwa	3	pl			2				0				
+babe	3	sg	2	2	2 14				0				
+okubagamba	3	sg	15	15	15 17				0				
+okuswala	3	sg	15	15	15 17		15 14 5 12 3 11	0.44	2			of:mu=1 subject:o=1	
+okuweebwa	3	sg	15	15	15 17		14 7 5 15 11 1 9 12 3	0.18	1			subject:ba=1	
+abaava	3	sg	2	2	2		15 5 12 2 3	0.39	4			of:mu=2 quantifier:b=2	
+ensibuko	3	sg	9	9	9		9 15 12 3	0.62	2			subject:ku=1 of:y=1	
+bassa	3	sg	2	2	2 14				0				
+enjeru	3	sg	9	9	9				0				
+aganyirira	3	sg	12	12	12				0				
+okumuwa	3	sg	15	15	15 17				0				
+kaniki	3	sg			12				0				
+ensobi	3	sg	9	9	9		9 11 12 10 5 3 1	0.53	1			possessive:z=1	
+okunnyonnyola	3	sg	15	15	15 17				0				
+obwegendereza	3	sg	14	14	14				0				
+ekivundu	3	sg	7	7	7				0				
+okuwona	3	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+mitono	3	sg	4	4	4 1 3 18				0				
+okuluŋŋamizibwa	3	sg	15	15	15 17				0				
+bugolokofu	3	sg	14	14	14				0				
+kamunye	3	sg			12		15 11 6 9 7 5 12 3	0.28	1			subject:ga=1	
+migga	3	pl			4				0				
+batukuvu	3	sg	2	2	2 14				0				
+abalina	3	sg	2	2	2				0				
+emmuli	3	sg	5		5 9				0				
+ababi	3	sg	2	2	2				0				
+okukankana	3	sg	15	15	15 17				0				
+okugoberera	3	sg	15	15	15 17				0				
+erisinga	3	sg	5	5	5		9 5 7 11 3 14 1 15	0.23	1			subject:e=1	
+mitego	3	pl			4		4	0.95	1			of:gy=1	
+malala	3	sg	6	6	6 1 3 18				0				
+okutiisatiisa	3	sg	15	15	15 17				0				
+okujoogebwa	3	sg	15	15	15 17				0				
+mulokozi	3	sg			1 3 18		1	0.98	2			possessive:w=1 of:w=1	
+ekyengeredde	3	sg	7	7	7				0				
+okumbeera	3	sg	15	15	15 17				0				
+beefuula	3	sg	14	14	14 2				0				
+okweyagala	3	sg	15	15	15 17		3 11 9 5 15 7 14	0.63	1			subject:gu=1	
+bannoonya	3	sg	2	2	2 14				0				
+obussi	3	sg	14	14	14		14 12 15 9 7 3 11	0.48	1			of:n=1	
+enswera	3	sg	9	9	9				0				
+okutiisibwatiisibwa	3	sg	15	15	15 17				0				
+ejjudde	3	sg			1 3 5 7 9				0				
+bawulize	3	sg	2	2	2 14				0				
+omukyamu	3	sg			1 3 18				0				
+okuyamba	3	sg	15	15	15 17				0				
+emikwano	3	pl	4	4	4				0				
+eggulo	3	sg			1 3 5 7 9				0				
+bituufu	3	sg	8	8	8				0				
+ebisulo	3	pl	8	8	8		8	0.99	2			of:by=2	
+balyoke	3	sg	2	2	2 14				0				
+basirusiru	3	pl			2				0				
+maato	3	pl			6				0				
+bituukirivu	3	sg	8	8	8				0				
+okuduulirwa	3	sg	15	15	15 17				0				
+alikomawo	3	sg			5				0				
+ebiriva	3	sg	8	8	8				0				
+ekitaliggwaawo	3	sg	7	7	7				0				
+okubasalira	3	sg	15	15	15 17				0				
+okukolanga	3	sg	15	15	15 17				0				
+bajjula	3	sg	2	2	2 14				0				
+ekyobugagga	3	sg	7	7	7		7 12 15 9 3 14	0.32	1			demonstrative:kino=1	
+okusiimibwa	3	sg	15	15	15 17				0				
+abanyoomi	3	sg	2	2	2				0				
+eryanyi	3	sg	5		5 9				0				
+obubambavu	3	pl			14				0				
+egirimba	3	sg	5		5 9				0				
+okukunguliramu	3	sg	15	15	15 17				0				
+ekyogi	3	sg	7	7	7		7 12 5 14 3 9	0.63	1			of:eky=1	
+obugayaavu	3	sg	14	14	14		14 12 13	0.77	2			subject:bu=2	
+omwonoonyi	3	sg			1 3 18				0				
+obwetoowaze	3	sg	14	14	14		15 5 12 3 8 9 1	0.42	1			of:eby=1	
+basanyukira	3	sg	2	2	2 14				0				
+omubambaavu	3	pl	1		1 3 18				0				
+omufuusa	3	sg			1 3 18				0				
+alisasula	3	sg			5				0				
+abatamanyi	3	pl	2	2	2		2 13 6 9 8	0.59	1			subject:ba=1	
+amasanyu	3	pl	6	6	6				0				
+akaggo	3	sg	12	12	12				0				
+embooko	3	sg	5		5 9				0				
+eriggwa	3	sg	5	5	5				0				
+agaliko	3	sg	12	12	12				0				
+okunoonya	3	sg	15	15	15 17				0				
+ekikolebwa	3	sg	7	7	7				0				
+bakola	3	sg	2	2	2 14				0				
+okulayira	3	sg	15	15	15 17				0				
+bitasaana	3	sg	8	8	8				0				
+akali	3	pl	12	12	12		2 8 10 13 6 9	0.3	1			of:ku=1	
+eddanga	3	sg	5		5 9				0				
+omucungwa	3	sg			1 3 18				0				
+eribeera	3	sg	5	5	5		9 5 7 11 3 14 1 15	0.23	1			subject:e=1	
+muwanvu	3	sg			1 3 18		12 11 14 3 1 15 5	0.28	2			subject:o=2	
+bufuzi	3	pl	14		14 2 8	13	13	0.94	3			of:bwa=3	pl
+birizikirizibwa	3	sg	8	8	8				0				
+ekipande	3	sg	7	7	7				0				
+ebitoomi	3	sg	8	8	8				0				
+empisi	3	pl			10				0				
+abalifikkawo	3	sg	2	2	2				0				
+masogolero	3	pl	6	6	6		6	0.92	1		essogolero	of:ga=1	
+emala	3	sg	5		5 9				0				
+okuswazibwa	3	sg	15	15	15 17				0				
+okwengera	3	sg	15	15	15 17				0				
+ogupima	3	sg	15	15	15 17		3 11 9 5 15 7 14	0.63	1			subject:gu=1	
+omulongooti	3	sg			1 3 18				0				
+omuyovu	3	sg			1 3 18				0				
+alijja	3	sg			5				0				
+bwengula	3	sg	14	14	14		3 11 15 9 5 7	0.63	1			subject:gu=1	
+vviivi	3	sg	14	14	14				0		amaviivi		
+okunyaga	3	pl			15 17				0				
+okutenderezebwa	3	sg	15	15	15 17				0				
+mutyo	3	sg			1 3 18				0				
+enkonge	3	sg	9	9	9		9 12 14 15 3 5	0.66	1			of:ey=1	
+boonoona	3	sg	14	14	14 2				0				
+okwegulumiza	3	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+okufugibwa	3	sg	15	15	15 17				0				
+okuwambibwa	3	sg	15	15	15 17				0				
+ekitaliiko	3	sg	7	7	7				0				
+esooka	3	sg	5		5 9				0				
+babulooni	3	sg	2	2	2 14				0				
+eddagala	3	sg	5		5 9				0				
+ebiriraanyeewo	3	pl	8	8	8				0				
+okweyongera	3	sg	15	15	15 17				0				
+beewuunya	3	sg	14	14	14 2				0				
+enziro	3	sg	9	9	9				0				
+ebyesittaza	3	sg	8	8	8		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+omudalizo	3	sg			1 3 18				0				
+emirungi	3	sg	4	4	4				0				
+ebitomera	3	pl	8	8	8				0				
+obukumpanya	3	sg	14	14	14				0				
+bambadde	3	pl	2	2	2				0		ayambadde		
+kaawonawo	3	sg	1		1 5 9		12 5 7 9 11 15 14	0.35	1		bakaawonawo	subject:mu=1	
+bwagwo	3	sg	14	14	14		14 12 15 9 7 3 11	0.48	1			of:n=1	
+ekomeri	3	sg			7 12				0				
+biriba	3	sg	8	8	8				0				
+ekidongo	3	sg	7	7	7				0				
+erimenyebwamenyebwa	3	pl			5 4 8				0				
+okwasooka	3	sg	15	15	15 17				0				
+okutuukirira	3	sg	15	15	15 17				0				
+emyera	3	pl	4	4	4				0				
+bamenya	3	pl			2				0				
+okuweesa	3	sg	15	15	15 17				0				
+bbirigi	3	sg	14	14	14				0				
+bityo	3	sg	8	8	8				0				
+okutwalibwa	3	sg	15	15	15 17				0				
+busaana	3	pl			14 2 8				0				
+abantwala	3	sg	2	2	2				0				
+basaba	3	sg	2	2	2 14				0				
+katanda	3	sg			12				0				
+ewammwe	3	sg	5		5 9				0				
+kuvvoola	3	sg	5		5 9				0		okuvvoola		
+akaweke	3	sg	12	12	12				0				
+abalwadde	3	sg	2	2	2				0				
+kaladaali	3	sg			12				0				
+empiso	3	sg	5		5 9				0				
+bawaanyisa	3	pl			2				0				
+mugifudde	3	sg			1 3 18				0				
+omunaala	3	sg			1 3 18				0				
+mugenda	3	sg			1 3 18				0				
+bamwambaza	3	sg	2	2	2 14				0				
+ekyangwe	3	sg	7	7	7				0				
+eriggwaawo	3	sg	5	5	5				0				
+butanda	3	pl			14 2 8				0				
+bayigiriza	3	pl	2		2		2 10	0.9	2			quantifier:b=2	
+obutundutundu	3	pl			14				0				
+aboobuyinza	3	pl	2	2	2				0		obuyinza		
+mukadde	3	sg			1 3 18				0				
+maliza	3	sg	6	6	6 1 3 18				0				
+okusuula	3	sg	15	15	15 17				0				
+amukwatako	3	pl			6				0				
+binyumu	3	pl			8				0				
+okuwakana	3	sg	15	15	15 17				0				
+omukeeka	3	sg			1 3 18				0				
+ekigamba	3	sg	7	7	7				0				
+ntumbwe	3	sg					9 10 12	0.55	2			of:za=2	
+omuwazi	3	sg			1 3 18				0				
+omukkiriza	3	sg			1 3 18				0				
+abaruumi	3	sg	2	2	2				0				
+okuwoza	3	sg	15	15	15 17				0				
+muyinza	3	sg			1 3 18				0				
+munafu	3	sg			1 3 18				0				
+ebyasuubizibwa	3	pl	8	8	8				0				
+mukambwe	3	sg			1 3 18				0				
+okugonda	3	sg	15	15	15 17		15 5 14 12 7 3	0.5	1			of:mu=1	
+obutakomolebwa	3	sg	14	14	14				0				
+mulina	3	sg			1 3 18				0				
+okwatula	3	sg	15	15	15 17		15 11 12 5	0.77	1			possessive:kw=1	
+abasika	3	pl	2	2	2		2 13	0.9	1		omusika	of:b=1	
+abagumiikiriza	3	sg	2	2	2				0				
+bugwenyufu	3	sg	14	14	14				0				
+okukaayana	3	pl			15 17				0				
+mufubenga	3	sg			1 3 18				0				
+babbammwe	3	pl			2				0				
+mulirokolebwa	3	sg			1 3 18				0				
+enfumo	3	pl	10	10	10				0				
+bumwa	3	pl	13	13	13				0		akamwa		
+ebibonyoobonyo	3	pl	8	8	8		8 2	0.85	2			demonstrative:ebyo=2	
+ennamba	3	sg	9	9	9				0				
+ekibuuka	2	sg			7		14 12 15 9 7 3 11	0.51	1			of:n=1	
+ereete	2	sg	5		5 9				0				
+ekimera	2	sg			7		7 15 11 1 14 12	0.55	1			quantifier:ky=1	
+bideriamu	2	sg	8	8	8				0				
+amatovu	2	sg	6	6	6				0				
+amanya	2	sg	6	6	6				0				
+balunda	2	sg	2	2	2 14				0				
+bawasa	2	pl			2				0				
+abatutumufu	2	sg	2	2	2		15 5 14 12 7 3	0.51	1			of:mu=1	
+bwalyo	2	sg	14	14	14				0				
+ebibuuka	2	sg	8	8	8				0				
+akakoola	2	sg			12				0				
+okusiga	2	sg			15 17		12 15 3 5 11 9 7	0.3	1			subject:te=1	
+ekyalimu	2	sg			7				0				
+abaliva	2	sg	2	2	2				0				
+egiriddawo	2	pl			10				0				
+okulima	2	sg			15 17				0				
+ettosi	2	sg	5		5 9				0				
+kaamukuukulu	2	sg			12		11 14 7 9 5 15 8 12	0.16	1			subject:bi=1	
+eyaka	2	sg	5		5 9				0				
+eyiyo	2	sg	5		5 9				0				
+abaagulibwa	2	sg	2	2	2		14 12	0.86	2			of:n=2	
+ogujja	2	sg			15 17				0				
+okunkaabirira	2	sg			15 17		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+bagenyi	2	sg	2	2	2 14		11 12 2 5 3 1 15 9 7	0.31	1			possessive:b=1	
+abakwatirwa	2	sg	2	2	2				0				
+bujja	2	sg	14	14	14				0				
+basitula	2	sg	2	2	2 14				0				
+ataggwaawo	2	sg			12 16				0				
+balenzi	2	pl			2		2 13	0.86	1			possessive:b=1	
+balitwala	2	sg	2	2	2 14				0				
+akaddiwa	2	pl	12	12	12				0				
+omukalu	2	sg			1 3 18				0				
+amuweerezenga	2	sg			1 3 18				0				
+ababo	2	pl			2				0				
+okubeeranga	2	sg			15 17				0				
+baddira	2	sg	2	2	2 14				0				
+musingo	2	sg			1 3 18		3 12 1	0.78	1			of:gw=1	
+akajegere	2	sg			12				0				
+akaakakobe	2	sg			12				0				
+mubalagavu	2	sg			1 3 18				0				
+atumya	2	sg			1 3 11 14 15		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+bazimbe	2	sg	2	2	2 14				0				
+eyasooka	2	sg			12 16				0				
+obuzibu	2	sg	14		14		14 11 12 1	0.69	2			possessive:bw=1 subject:o=1	
+baasula	2	sg	2	2	2 14		9 12 15 14 1 5 11	0.44	1			quantifier:z=1	
+mutwala	2	sg			1 3 18				0				
+buzaale	2	sg	14	14	14				0				
+obwonoonyi	2	sg			14				0				
+mufuzi	2	sg			1 3 18				0				
+emeka	2	pl			10				0				
+okukungubagiramu	2	sg			15 17				0				
+okutagambika	2	sg			15 17				0				
+ekibaya	2	sg			7		7 12 5 14 3 9	0.64	1			of:eky=1	
+mugwira	2	sg			1 3 18				0				
+bababonyaabonya	2	sg	2	2	2 14				0				
+basaasaanira	2	sg	2	2	2 14		15 9 7 5 14 12	0.31	2			quantifier:y=1 of:mu=1	
+omujjuvu	2	sg			1 3 18				0				
+awangaala	2	pl			2				0				
+omufumbirwa	2	pl	1		1 3 18				0				
+omunyale	2	sg			1 3 18		15 5 14 12 7 3	0.51	1			of:mu=1	
+babeera	2	sg	2	2	2 14				0				
+abakugoberera	2	pl			2		2 10 9 13 6	0.58	1			quantifier:b=1	
+omuliraano	2	sg			1 3 18				0				
+mugyokyanga	2	sg			1 3 18		12 15 14 5 9 7	0.54	1			of:ku=1	
+alidde	2	sg			5				0				
+mutadde	2	sg			1 3 18				0				
+obugotte	2	sg			14				0				
+omuzimbulukuse	2	sg			1 3 18				0				
+baliggwaamu	2	sg	2	2	2 14		14 15 7 5 11 1 9 12 3	0.16	1			subject:ba=1	
+ekitaasa	2	sg			7				0				
+mumwemulugunyiza	2	pl	1		1 3 18 4 6				0				
+ogukutte	2	sg			15 17				0				
+akasigo	2	sg			12				0				
+bakulembere	2	pl			2				0				
+bavunaanyizibwa	2	pl			2				0				
+omumwo	2	pl	1		1 3 18				0				
+olukato	2	sg			11				0				
+anaamunuubulanga	2	sg			6 12 16				0				
+anaakwatibwanga	2	sg			6 12 16				0				
+anaasasulanga	2	sg			6 12 16		12 15 14 5 9 7	0.54	1			of:ku=1	
+misango	2	sg	4	4	4 1 3 18				0				
+emenya	2	sg	5		5 9				0				
+ekyategekebwa	2	sg			7		15 5	0.85	2			of:mu=2	
+ebisoose	2	pl			8				0				
+baatunuulira	2	sg	2	2	2 14				0				
+ekiwangaazi	2	pl			7				0				
+okunyookeza	2	pl			15 17				0				
+bisonze	2	pl			8				0				
+omutuula	2	pl	1		1 3 18				0				
+mutanda	2	sg			1 3 18				0				
+omulabba	2	sg			1 3 18				0				
+muwulukwa	2	pl	1		1 3 18 4 6				0				
+obugwanjuba	2	sg			14				0				
+obuwoolebwa	2	sg			14				0				
+ennange	2	sg	9	9	9				0				
+oluzizi	2	sg			11				0				
+akapande	2	sg			12				0				
+emisipi	2	pl			4				0				
+obusukuuti	2	sg			14				0				
+kasongezo	2	sg			12				0				
+binkumu	2	sg	8	8	8		8 12 15 5	0.52	2			of:by=1 of:eby=1	
+akasukuuti	2	sg			12				0				
+bugazi	2	sg	14	14	14				0				
+etuulako	2	sg	5		5 9				0				
+ebyemikono	2	sg	8	8	8		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+byakolebwa	2	sg	8	8	8				0				
+boonoonye	2	sg	14	14	14 2		14 9 15 12 5 3 2 11 1	0.23	1			demonstrative:bano=1	
+ebyokwewoomya	2	sg	8	8	8				0				
+banaalaba	2	sg	2	2	2 14				0				
+ebyokukungula	2	sg	8	8	8				0				
+olubikka	2	sg			11				0				
+muweeyo	2	sg			1 3 18				0				
+ekibikkako	2	sg			7		7 12 5 14 3 9	0.64	1			of:eky=1	
+ebituurwamu	2	pl			8				0				
+ebigibeerako	2	pl	8		8		8 9	0.86	2			quantifier:by=2	
+amakunye	2	pl			6				0				
+beeyagalidde	2	sg	14	14	14 2				0				
+baawaayo	2	sg	2	2	2 14				0				
+babikkako	2	sg	2	2	2 14				0				
+omuweese	2	sg			1 3 18				0				
+bisatu	2	sg	8	8	8				0				
+ensaka	2	pl			10		10 9 13	0.55	2			of:ey=1 subject:e=1	
+musa	2	sg			1 3 18		3 12 1	0.78	1			of:gw=1	
+okutongole	2	sg			15 17		1 9 3 14 5 12	0.38	1			subject:ya=1	
+ebikirimu	2	sg	8	8	8				0				
+awayiyibwa	2	sg			2 12 16				0				
+biggyibwako	2	pl			8				0				
+ekikazi	2	sg			7				0				
+entoototo	2	sg	9	9	9				0				
+awattirwa	2	sg			2 12 16				0				
+bibuze	2	sg	8	8	8				0				
+bujjuvu	2	sg	14	14	14				0				
+ekivaamu	2	sg			7				0				
+takyabalirwa	2	sg	1				1 5 14 15 12 3	0.68	2			subject:a=2	
+ekikyayibwa	2	sg			7		7 15 11 1 14 12	0.55	1			quantifier:ky=1	
+obufi	2	sg			14				0				
+agaali	2	sg			12				0				
+kazimbulukuse	2	sg	12	12	12				0		mizimbulukuse		
+akatali	2	sg			12				0				
+byaseemu	2	sg	8	8	8		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+byagwo	2	sg	8	8	8				0				
+akamyu	2	sg			12				0				
+amagagamba	2	sg	6	6	6				0				
+makwanzi	2	sg	6	6	6 1 3 18				0				
+eddiirawamu	2	sg	5		5 9				0				
+olubugabuga	2	sg			11				0				
+enkambo	2	sg	9	9	9				0				
+enkobyokkobyo	2	sg	9	9	9				0				
+ekinyira	2	sg			7				0				
+binaabanga	2	sg	8	8	8				0				
+ennyingo	2	pl			10				0				
+enseenene	2	sg	9	9	9				0				
+amayanzi	2	sg	6	6	6				0				
+bibatu	2	pl			8				0				
+ezigenda	2	sg	5		5 9				0				
+binaafuukanga	2	sg	8	8	8		11 14 7 9 5 15 8 12	0.16	1			subject:bi=1	
+akatulututtu	2	sg			12				0				
+anaalangiriranga	2	sg			6 12 16				0				
+anaateekwanga	2	sg			6 12 16				0				
+butasaasaana	2	sg	14	14	14		14 12 9 11 3 13	0.49	1			subject:bu=1	
+awayidde	2	sg			2 12 16		11 15 12 14 9 5 1 7	0.3	1			subject:wa=1	
+bunaabanga	2	sg	14	14	14		1 5 15 12 3 14 7 9	0.34	1			subject:a=1	
+kalevu	2	sg			12				0				
+anaayambalanga	2	sg			6 12 16				0				
+ekitungiddwa	2	sg			7		15 7	0.9	4			of:mu=2 quantifier:ky=2	
+okugirya	2	sg			15 17				0				
+amatandiiko	2	sg	6	6	6				0				
+amayonjo	2	pl			6				0				
+ogunaavanga	2	sg			15 17		15 5 14 12 7 3	0.51	1			of:mu=1	
+eraga	2	sg	5		5 9				0				
+bannannyini	2	sg	2	2	2 14				0				
+mupakasi	2	sg			1 3 18				0				
+amusobyako	2	sg			1 3 18				0				
+beebaka	2	sg	14	14	14 2				0				
+buwemu	2	sg	14	14	14				0				
+ekyonoono	2	sg			7				0				
+omulogo	2	sg			1 3 18				0				
+omuli	2	pl	1		1 3 18				0				
+agakulukuta	2	sg			12				0				
+kamogo	2	sg			12				0				
+enkuŋŋaana	2	pl			10				0				
+okufuuwa	2	sg			15 17				0				
+busiisira	2	pl			14 2 8				0				
+obuvune	2	sg			14				0				
+emingi	2	sg	4	4	4		12 11 14 3 1 15 5 4	0.19	1			subject:o=1	
+ebikungulwa	2	pl			8				0				
+mukkuta	2	sg			1 3 18				0				
+okuginunula	2	sg			15 17				0				
+anaayinzanga	2	sg			6 12 16				0				
+ebikambwe	2	sg	8	8	8		15 1 12 14 5 11 3	0.24	1			quantifier:by=1	
+ebikoligo	2	sg	8	8	8		8 12	0.57	2			possessive:by=1 of:by=1	
+bimenyeddwa	2	sg	8	8	8				0				
+abadduka	2	sg	2	2	2				0				
+eyawongebwa	2	sg			12 16				0				
+emiwendo	2	sg	4	4	4				0				
+okulabirira	2	sg			15 17				0				
+balabirira	2	sg	2	2	2 14				0				
+ebigibikkako	2	sg	8	8	8				0				
+abaabalibwa	2	sg	2	2	2				0				
+baavunaanyizibwanga	2	sg	2	2	2 14				0				
+olukalala	2	sg	11		11	11	11	0.94	3			of:lw=2 subject:bwe=1	sg
+mubale	2	sg			1 3 18				0				
+banaabikkangako	2	sg	2	2	2 14				0				
+ekitambala	2	sg			7				0				
+musituliro	2	sg			1 3 18				0				
+ebinaakozesebwanga	2	pl	8		8		8 15	0.89	4			quantifier:by=2 of:ku=1 of:mu=1	
+misituliro	2	sg	4	4	4 1 3 18				0				
+baneetikkanga	2	sg	2	2	2 14				0				
+egikwata	2	sg	5		5 9		12 15 14 7 9	0.57	1			of:ku=1	
+ekikaatuuse	2	sg			7		7 15	0.89	2			quantifier:ky=2	
+bawaayo	2	sg	2	2	2 14				0				
+omubeera	2	sg			1 3 18				0				
+baagonderanga	2	sg	2	2	2 14				0				
+bukeeke	2	pl			14 2 8				0				
+ekoleddwa	2	sg			7 12		14 12 15 9 7 3 11	0.51	1			of:n=1	
+babiri	2	sg	2	2	2 14				0				
+obugubi	2	pl			14				0				
+boogera	2	pl			2				0				
+obutaali	2	sg			14				0				
+ebyokye	2	sg	8	8	8				0				
+abanaabeeranga	2	sg	2	2	2				0				
+amatanvuuwa	2	sg	6	6	6				0				
+ebibikka	2	sg	8	8	8				0				
+matwale	2	sg	6	6	6 1 3 18		5 1 12 6 14 11 15 3	0.33	1			quantifier:g=1	
+abanoonyi	2	pl			2				0				
+abawambe	2	sg	2	2	2				0				
+alimpa	2	sg			5				0				
+kakubo	2	sg			12				0				
+ekyokuna	2	sg			7		7 12 5 14 3 9	0.64	1			of:eky=1	
+alisituka	2	sg			5				0				
+aliwangulwa	2	sg			5				0				
+birijja	2	pl			8				0				
+mbalama	2	sg					9 10 12	0.72	2			of:za=1 quantifier:z=1	
+obutafaayo	2	sg			14				0				
+okukakasa	2	sg			15 17				0				
+enyiriri	2	pl			10		10 9 13 2	0.7	1			possessive:z=1	
+munaaleeterangako	2	pl	1		1 3 18 4 6				0				
+obupima	2	pl			14				0				
+ebyava	2	sg	8	8	8		15 14 5 12	0.73	2			of:mu=1 quantifier:by=1	
+bawoolere	2	sg	2	2	2 14				0				
+bava	2	sg	2	2	2 14		15 5 14 12 7 3	0.51	1			of:mu=1	
+abatabaazi	2	sg	2	2	2				0				
+omuwoolezi	2	sg			1 3 18				0				
+bafudde	2	pl			2				0				
+balefa	2	sg	2	2	2 14				0				
+mulikomawo	2	sg			1 3 18				0				
+balimala	2	pl			2				0				
+ekikula	2	sg			7				0				
+abakolebwa	2	sg	2	2	2		14 12 15 9 7 3 11	0.51	1			of:n=1	
+omugonderanga	2	sg			1 3 18				0				
+ebigezo	2	pl			8				0				
+olufufugge	2	sg			11				0				
+munaalinnyanga	2	sg			1 3 18		12 5 9 7	0.56	2			subject:mu=2	
+mulimala	2	pl	1		1 3 18 4 6				0				
+aganene	2	sg			12				0				
+efaanana	2	sg	5		5 9				0				
+ekinuulo	2	sg	7	7	7				0		ebinuulo		
+emiteeko	2	sg	4	4	4		4 12 15 3 5 1 11 14	0.37	1			of:gy=1	
+obwebange	2	sg			14				0				
+amukonjera	2	pl			6				0				
+buliri	2	sg	14	14	14		14 12 1 13	0.76	1			of:bwa=1	
+oluganda	2	sg			11				0				
+okweteewuluza	2	sg			15 17				0				
+bafunye	2	sg	2	2	2 14		15 5 14 12 7 3	0.51	1			of:mu=1	
+obuga	2	sg			14				0				
+obutuufu	2	sg			14		7 11 3 12 15	0.74	1			subject:ki=1	
+olutiba	2	sg			11				0				
+okuwangaala	2	sg			15 17				0				
+mubadde	2	sg			1 3 18				0				
+bbongo	2	sg	14	14	14				0				
+ejjovu	2	sg			1 3 5 7 9				0				
+byago	2	pl			8				0				
+ezzabbibu	2	pl	10		10		10	0.95	2			possessive:z=2	
+aganaasinganga	2	sg			12		15 5 14 12 7 3	0.51	1			of:mu=1	
+obuganzi	2	sg			14				0				
+muguwa	2	sg			1 3 18				0				
+bibeere	2	pl			8				0				
+abakessi	2	pl			2				0				
+bazikiriza	2	sg	2	2	2 14				0				
+alifiirwa	2	sg			5				0				
+bazikirizibwe	2	sg	2	2	2 14				0				
+ekyava	2	pl			10				0				
+abaayokya	2	sg	2	2	2				0				
+abattibwa	2	sg	2	2	2				0				
+baasanga	2	sg	2	2	2 14		15 5 14 12 7 3	0.51	1			of:mu=1	
+bateekateeka	2	sg	2	2	2 14				0				
+ebikadde	2	pl			8				0				
+bambala	2	pl			2				0				
+ebigoye	2	sg	8	8	8				0				
+okukula	2	pl			15 17		8 2 9 10 13 6 15	0.25	1			of:mu=1	
+okwerayirira	2	sg			15 17				0				
+olutta	2	sg			11				0				
+okutuusiza	2	pl			15 17				0				
+bifunvu	2	sg	8	8	8				0				
+emmanga	2	pl			10				0				
+olutunuulidde	2	pl	11	11	11 13				0				
+etyo	2	pl			10		9 10 13 8 6 2	0.23	1			subject:e=1	
+babiwa	2	pl			2				0				
+okubawaayo	2	pl			15 17				0				
+okutwala	2	sg			15 17				0				
+bamugoberera	2	pl			2				0				
+enkolagana	2	sg	9	9	9				0				
+batendereza	2	pl			2				0				
+baserengeta	2	sg	2	2	2 14				0				
+byombo	2	pl			8				0				
+muvaamu	2	sg			1 3 18				0				
+basemberera	2	sg	2	2	2 14				0				
+ekitawuliro	2	pl			7				0				
+ebitawuliro	2	pl			8				0				
+bakomawo	2	pl			2		10 2 9 6 8 13	0.33	1			subject:wa=1	
+amukkako	2	sg			1 3 18		12 11 14 3 1 15 5	0.28	2			subject:o=2	
+atabaako	2	sg			12 16				0				
+emiggya	2	pl			4				0				
+amukoowoola	2	sg			1 3 18				0				
+ena	2	pl			10				0				
+aliddayo	2	sg			5				0				
+balwanyise	2	sg	2	2	2 14				0				
+bakolera	2	sg	2	2	2 14				0				
+batta	2	pl			2				0				
+eyajja	2	sg			12 16		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+anaayagala	2	sg			6 12 16				0				
+ettamiiro	2	sg	5		5 9				0				
+bitya	2	sg	8	8	8		14 9 7 5 15 12 11	0.4	2			of:n=1 subject:e=1	
+bafa	2	sg	2	2	2 14		15 3 9 14 7 11 12	0.53	1			subject:ku=1	
+abagwira	2	sg	2	2	2				0				
+abakuba	2	pl			2				0				
+emiwunda	2	sg	4	4	4				0				
+enkonko	2	sg	9	9	9		9 12 10 5 15 3 1	0.59	1			of:ez=1	
+olukonko	2	sg			11				0				
+akantu	2	sg			12				0				
+okusamira	2	sg			15 17				0				
+bakuŋŋaanyiza	2	pl			2		2 13 5 10 9 6 8	0.22	1			quantifier:ly=1	
+essajja	2	sg	5		5 9		12 5 7 9 11 15 14	0.35	1			subject:mu=1	
+abadde	2	sg	2	2	2				0				
+omujeemu	2	sg			1 3 18				0				
+mitukuvu	2	pl			4		4 6 2 8 13 10	0.39	1			subject:bwe=1	
+omulalu	2	sg			1 3 18				0				
+abanaku	2	sg	2	2	2				0				
+amawuuliro	2	pl	6	6	6				0		egguuliro		
+awaali	2	pl			2				0				
+ekikye	2	sg			7				0				
+atambulira	2	sg			12 16				0				
+abawuliriza	2	pl			2		2 13 10 9 11 6 8	0.49	1			subject:nti=1	
+abasatu	2	pl			2		2 13 6 9 8	0.6	1			subject:ba=1	
+biggya	2	sg	8	8	8		8 12	0.73	2			of:bya=2	
+bbali	2	sg	14	14	14		1 14 12 9	0.76	1			of:w=1	
+bagikulembera	2	sg	2	2	2 14				0				
+bwagwa	2	sg	14	14	14				0				
+boogerera	2	sg	14	14	14 2				0				
+erimu	2	sg	5		5 9				0				
+omutwalo	2	sg			1 3 18				0				
+agafudde	2	pl	6		12 2 6	6	6	0.91	4			of:mu=2 quantifier:g=2	pl
+munyiivu	2	sg			1 3 18				0				
+okusasula	2	sg			15 17				0				
+ayagalibwa	2	sg	1				1 15 5	0.52	2			demonstrative:ono=1 quantifier:by=1	
+atumira	2	pl			13				0				
+ensuuluulu	2	pl			10		9 8 6 2 14	0.39	2			of:n=2	
+olukalango	2	sg			11		11 14 5 12 7	0.65	1			of:olw=1	
+etabaaza	2	sg	5		5 9		5 9 7 11 3 14 1 15	0.23	1			subject:e=1	
+mugezigezi	2	sg			1 3 18				0				
+bookezza	2	sg	14	14	14 2				0				
+okuvuga	2	sg			15 17				0				
+bibeerenga	2	sg	8	8	8				0				
+ekizibu	2	sg			7				0				
+okumwolekera	2	sg			15 17				0				
+akagga	2	sg			12				0				
+bwakeerera	2	sg	14	14	14				0				
+ebyokwebikka	2	sg	8	8	8				0				
+empindi	2	sg	5		5 9				0				
+ebijanjaalo	2	pl			8				0				
+bakubibwa	2	pl			2				0				
+okubasisinkana	2	pl			15 17				0				
+baddayo	2	pl			2				0				
+okusaanawo	2	sg			15 17				0				
+ebiwonvu	2	pl			8				0				
+olunyago	2	sg	11		11		11	0.99	2			of:lw=2	
+baakuŋŋaanira	2	sg	2	2	2 14				0				
+musiri	2	sg			1 3 18		14 12 9 7 3 15 1	0.21	1			subject:bwe=1	
+alimuttisa	2	sg			5				0				
+ebiwuula	2	pl			8				0				
+ekkulu	2	sg			7				0				
+bwakabona	2	sg	14	14	14				0				
+baalyanga	2	sg	2	2	2 14				0				
+ezaavanga	2	sg	5		5 9				0				
+okwogerera	2	sg			15 17				0				
+ebitono	2	sg	8	8	8		15 5 12 14 3 8 9	0.4	1			of:eby=1	
+entaabwa	2	pl			10				0				
+bikwatagana	2	sg	8	8	8				0				
+ebizimbe	2	pl			8				0				
+mumanyirivu	2	sg			1 3 18				0				
+ebitimba	2	sg	8	8	8				0				
+emigo	2	pl			4				0				
+ebakuli	2	sg	14	14	14 1 3 5 7				0				
+ebireebeeta	2	pl			8				0				
+ebyakolebwa	2	sg	8	8	8		14 12 15 9 7 3 11	0.51	1			of:n=1	
+enjola	2	pl			10				0				
+enkulumbi	2	pl			10				0				
+ebitimbe	2	pl			8				0				
+bitikkiro	2	pl			8				0				
+ebitone	2	pl			8				0				
+banaatabaalanga	2	sg	2	2	2 14				0				
+okutaggwaawo	2	sg			15 17				0				
+enkima	2	pl			10				0				
+eyajjanga	2	sg			12 16				0				
+nasswi	2	sg	9				1 5 11 9 3	0.42	3			subject:e=2 possessive:w=1	
+balya	2	sg	2	2	2 14				0				
+enswagiro	2	pl			10		10 9 13 2	0.7	1			possessive:z=1	
+aliziikibwa	2	sg			5				0				
+bazizaayo	2	sg	2	2	2 14				0				
+amusikira	2	pl			6				0				
+okusunguwaza	2	sg			15 17				0				
+obuku	2	pl			14				0				
+buku	2	pl			14 2 8				0				
+bakole	2	pl			2				0				
+okunzita	2	sg			15 17				0				
+emige	2	pl			4				0				
+alindirira	2	sg			5		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+ettondo	2	pl			10				0				
+ekigero	2	sg	7	7	7		5 9 7 11 3 14 1 15	0.24	1		ebigero	subject:e=1	
+atuuse	2	pl			13				0				
+enkomera	2	sg	9	9	9				0				
+kamasi	2	pl	12	12	12				0				
+okugobereranga	2	sg			15 17				0				
+mujje	2	sg			1 3 18				0				
+ebisingirayo	2	sg	8	8	8				0				
+ekifisseewo	2	sg			7		12 5 9 7 11 15 14	0.33	1			subject:mu=1	
+ataabalaga	2	sg			12 16		14 1 5 9 12 13	0.49	1			quantifier:bw=1	
+etaano	2	sg	5		5 9				0				
+baakuzikirira	2	sg	2	2	2 14				0				
+musibe	2	sg			1 3 18				0				
+awanga	2	sg			2 12 16		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+omuwambe	2	sg			1 3 18		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+ebyaweebwa	2	pl			8				0				
+kasanvu	2	sg			12				0				
+benyamini	2	pl			2				0				
+eyavunaanyizibwanga	2	sg			12 16				0				
+abana	2	sg	2	2	2				0				
+omuwanvu	2	sg			1 3 18				0				
+banyweredde	2	sg	2	2	2 14				0				
+bamanyirivu	2	sg	2	2	2 14				0				
+bitiibwa	2	sg	8	8	8				0				
+abasingirayo	2	sg	2	2	2		5 9 7 11 3 14 1 15	0.24	1			subject:e=1	
+amuweereza	2	pl			6		13 2 10 8 9 6	0.24	1			subject:a=1	
+obutazimbulukusibbwa	2	pl			14				0				
+bakulirwa	2	sg	2	2	2 14				0				
+okuyimbira	2	sg			15 17		14 15 7 5 11 1 9 12 3	0.18	1			subject:ba=1	
+abagazi	2	pl			2				0				
+bakuumi	2	sg	2	2	2 14				0				
+ebyabeeranga	2	sg	8	8	8		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+abataka	2	pl			2		2	0.99	2			demonstrative:abo=1 of:b=1	
+amasenero	2	pl			6		6 9	0.87	1			subject:ga=1	
+emisukomooli	2	pl			4				0				
+ebitongole	2	pl			8				0				
+omulabirizi	2	sg			1 3 18				0				
+bikwata	2	pl			8				0				
+okwerinda	2	sg			15 17				0				
+amujeemera	2	pl			6				0				
+okutaayiza	2	sg			15 17				0				
+munaala	2	sg			1 3 18				0				
+baweesi	2	pl			2		2	0.9	1			of:ba=1	
+eddene	2	sg	5		5 9				0				
+eggimu	2	sg			1 3 5 7 9				0				
+abatendeke	2	sg	2	2	2				0				
+abannaggwanga	2	pl			2				0				
+olugazi	2	sg			11				0				
+abafudde	2	sg	2	2	2				0				
+baalagira	2	sg	2	2	2 14				0				
+battira	2	sg	2	2	2 14				0				
+bazingizza	2	sg	2	2	2 14				0				
+bamutta	2	pl			2				0				
+ekyasigalawo	2	sg			7		7 15 11 1 14 12	0.55	1			quantifier:ky=1	
+abaalondebwa	2	sg	2	2	2				0				
+okutuukirizanga	2	sg			15 17				0				
+eyaliwo	2	sg			12 16				0				
+okuwandiika	2	sg			15 17				0				
+abaddayo	2	sg	2	2	2				0				
+atuumibwa	2	sg			1 3 11 14 15				0				
+misolo	2	sg	4	4	4 1 3 18				0				
+okunoonyereza	2	sg			15 17		12 15 14 5 9 7	0.54	1			of:ku=1	
+emisolo	2	sg	4	4	4				0				
+kaggayi	2	sg			12		14 15 7 5 11 1 9 12 3	0.18	1			subject:ba=1	
+bababuuza	2	sg	2	2	2 14				0				
+bateeka	2	sg	2	2	2 14				0				
+munnyo	2	sg			1 3 18		3 12	0.9	1			of:gwa=1	
+obutayosa	2	sg			14				0				
+ekyalagirwa	2	sg			7		7 11 3 12 15	0.74	1			subject:ki=1	
+agabaliraanye	2	pl			12 2 6				0				
+agabeetoolodde	2	pl			12 2 6				0				
+obunyazi	2	sg			14				0				
+agatwetoolodde	2	sg			12				0				
+ekibira	2	sg			7				0				
+ekyaddirira	2	sg			7				0				
+ebisaaniiko	2	sg	8	8	8				0				
+okunyagibwa	2	sg			15 17				0				
+bakuumenga	2	sg	2	2	2 14				0				
+bibanja	2	sg	8	8	8		12 8 15 3 5 1 11 14 9	0.3	1			of:bya=1	
+abaamulayirira	2	pl			2				0				
+ebiwoomerera	2	pl			8				0				
+emikadasi	2	sg	4	4	4				0				
+beezimbira	2	pl			2				0				
+basiiba	2	sg	2	2	2 14				0				
+eryayatiikirira	2	sg	11		5 9		11 2 15	0.76	2			demonstrative:leero=2	
+abaabayambangako	2	pl			2				0				
+abayimbi	2	sg	2	2	2		12 5 9 7 11 15 14	0.33	1			subject:mu=1	
+okulabiriranga	2	pl			15 17				0				
+bagitukuza	2	sg	2	2	2 14				0				
+baayonoona	2	pl			2				0				
+ebitanda	2	pl			8				0				
+banywa	2	sg	2	2	2 14				0				
+basinga	2	pl			2				0				
+bawonye	2	sg	2	2	2 14		12 15 14 5 9 7	0.56	1			of:ku=1	
+okumanyibwa	2	sg			15 17				0				
+baayagala	2	sg	2	2	2 14				0				
+okutegeereza	2	sg			15 17				0				
+atudde	2	sg			1 3 11 14 15				0				
+ebikowe	2	pl			8				0				
+akasiriikiriro	2	sg			12				0				
+ekiwojjolo	2	sg			7				0				
+bukuumi	2	sg	14	14	14		1 5 15 12 3 14 7 9	0.34	1			subject:a=1	
+ensasi	2	sg	9	9	9		9 12 5	0.48	2			of:ez=1 subject:mu=1	
+ebitabalika	2	sg	8	8	8				0				
+eggi	2	sg	5		5 9				0				
+banoonya	2	pl			2		9 10 13 8 6 2	0.23	1			subject:e=1	
+businga	2	sg	14	14	14				0				
+okusekerera	2	sg			15 17				0				
+abatagasa	2	sg	2	2	2		14 15 7 5 11 1 9 12 3	0.18	1			subject:ba=1	
+ekikoola	2	sg			7				0				
+ekisimbe	2	sg			7				0				
+abakubi	2	sg	2	2	2				0				
+omuwolereza	2	sg			1 3 18		1 11 14 3 12	0.73	1			possessive:w=1	
+omuzzukulu	2	sg			1 3 18				0				
+obuto	2	pl			14		13 6 8 9 2	0.67	1			subject:bu=1	
+mutye	2	pl	1		1 3 18 4 6				0				
+alizikirira	2	sg			5				0				
+agajjudde	2	pl			12 2 6		9 10 13 8 6 2	0.23	1			subject:e=1	
+mugongo	2	sg			1 3 18				0				
+mangwago	2	sg	6	6	6 1 3 18		14 12 9 7 3 15 1	0.21	1			subject:bwe=1	
+ebitiisa	2	pl			8				0				
+katundu	2	pl	12	12	12		8 13 2 9	0.66	1			demonstrative:bino=1	
+batuukirivu	2	sg	2	2	2 14				0				
+balifa	2	sg	2	2	2 14				0				
+akasiisira	2	sg	12	12	12				0		ensiisira		
+ebyakwekebwa	2	sg	8	8	8				0				
+ebitiibwa	2	pl			8				0				
+abakoozimbye	2	sg	2	2	2		3 12 5 1 7 9 11 14	0.24	1			quantifier:b=1	
+abayita	2	sg	2	2	2				0				
+obukuumi	2	sg	14		14		14	0.96	2			possessive:bw=1 of:bwa=1	
+akamere	2	sg			12		12	0.96	1			possessive:k=1	
+biva	2	sg	8	8	8		15 5 14 12 7 3	0.51	1			of:mu=1	
+beebase	2	pl			2				0				
+ekitaliimu	2	sg			7				0				
+binaakuyamba	2	pl			8				0				
+eraddu	2	sg	5		5 9				0				
+bikoma	2	sg	8	8	8				0				
+bikozesebwe	2	sg	8	8	8		15 5 12 14 3 8 9	0.4	1			of:eby=1	
+eyateeka	2	sg			12 16				0				
+kalooli	2	sg			12				0				
+ebisambi	2	pl			8				0				
+bitoogo	2	sg	8	8	8				0				
+bwajjula	2	sg	14	14	14				0				
+okumukumu	2	sg			15 17				0				
+abanjogerako	2	sg	2	2	2				0				
+ebisaanidde	2	sg	8	8	8				0				
+omulanga	2	sg	3		1 3 18		3	0.99	2			possessive:gw=2	
+okunyolwa	2	sg			15 17		15 5 14 12 7 3	0.51	1			of:mu=1	
+abagoberera	2	pl			2				0				
+okuvunda	2	sg			15 17				0				
+okukoowoola	2	sg			15 17		15	0.98	2			possessive:kw=2	
+ekyamwetooloolanga	2	sg			7				0				
+omusaba	2	pl	1		1 3 18		8 9 13 6 10	0.57	1			quantifier:by=1	
+muggulwewo	2	pl	1		1 3 18 4 6				0				
+ettuufu	2	sg	5		5 9				0				
+ekijjudde	2	sg			7				0				
+okutegeka	2	sg			15 17				0				
+buseera	2	sg	14	14	14				0				
+ekisibwa	2	sg			7				0				
+abampakanya	2	pl			2				0				
+okutaagulwataagulwa	2	pl			15 17				0				
+okuwaayiriza	2	pl			15 17				0				
+baswazibwe	2	sg	2	2	2 14				0				
+banyoomebwe	2	sg	2	2	2 14				0				
+baliggwaawo	2	pl			2				0				
+oluta	2	pl	11	11	11 13				0				
+bagobebwe	2	sg	2	2	2 14				0				
+mulwadde	2	sg			1 3 18				0				
+bwesimbu	2	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+essaala	2	sg	5		5 9				0				
+amaliridde	2	sg	6	6	6				0				
+okusalibwa	2	sg			15 17				0				
+banno	2	pl			2				0				
+kasiya	2	pl	12	12	12				0				
+emidalizo	2	pl			4				0				
+kanaakutenderezanga	2	sg			12				0				
+okulimba	2	sg			15 17				0				
+bireeta	2	sg	8	8	8				0				
+banneekobera	2	sg	2	2	2 14				0				
+bavuma	2	pl			2				0				
+enjatika	2	pl			10				0				
+ekigumu	2	sg			7				0				
+bujoozi	2	sg	14	14	14		7 15 11 1 12 3	0.56	1			quantifier:ky=1	
+bafuuka	2	sg	2	2	2 14				0				
+bijjula	2	sg	8	8	8				0				
+bikalu	2	sg	8	8	8				0				
+okuvumwa	2	sg			15 17				0				
+mususa	2	sg			1 3 18				0				
+ebale	2	sg	14	14	14 1 3 5 7				0				
+beetaaga	2	sg	14	14	14 2				0				
+okujooga	2	sg			15 17				0				
+okulemwa	2	sg			15 17				0				
+byonooneddwa	2	pl			8				0				
+muduula	2	sg			1 3 18				0				
+ebirungo	2	sg	8	8	8				0				
+okutiibwa	2	sg			15 17				0				
+bazikirire	2	sg	2	2	2 14				0				
+baabyo	2	pl			2				0				
+okukyusa	2	sg			15 17				0				
+basekererwa	2	sg	2	2	2 14				0				
+omuyizzi	2	sg			1 3 18				0				
+mugulumize	2	sg			1 3 18				0				
+okunyiiga	2	sg			15 17				0				
+bakyali	2	pl			2				0				
+basikira	2	sg	2	2	2 14				0				
+bikulu	2	pl			8				0				
+ababakyawa	2	sg	2	2	2				0				
+ekifaanana	2	sg			7				0				
+bayiwa	2	sg	2	2	2 14		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+abatuusa	2	sg	2	2	2				0				
+abawulize	2	sg	2	2	2				0				
+balikukuŋŋaanirako	2	sg	2	2	2 14				0				
+anajjukirwanga	2	sg			6 12 16				0				
+okuduula	2	sg			15 17				0				
+abakutya	2	sg	2	2	2				0				
+mutuufu	2	sg			1 3 18				0				
+bisanyusa	2	sg	8	8	8				0				
+obugezigezi	2	sg			14				0				
+olukuusa	2	sg			11				0				
+okufuganga	2	sg			15 17				0				
+batega	2	sg	2	2	2 14				0				
+ezaaka	2	sg	5		5 9				0				
+mugondere	2	sg			1 3 18				0				
+babonereze	2	pl			2				0				
+bumanyirivu	2	sg	14	14	14		15 5 14 12 7 3	0.51	1			of:mu=1	
+bukyamu	2	sg	14	14	14				0				
+okujjira	2	sg			15 17				0				
+biwonya	2	sg	8	8	8				0				
+esanyusa	2	sg	5		5 9				0				
+biwuka	2	sg	8	8	8				0				
+mukungu	2	sg			1 3 18				0				
+okusumagira	2	pl			15 17				0				
+okufunya	2	sg			15 17				0				
+obwetaavu	2	sg			14				0				
+obutakkaanya	2	pl			14				0				
+alifuna	2	sg			5				0				
+buleetera	2	sg	14	14	14				0				
+mutango	2	sg			1 3 18		3 15 9 1	0.65	1			quantifier:gw=1	
+masaŋŋanzira	2	pl			6				0				
+abatategeera	2	pl			2				0				
+mufune	2	sg			1 3 18				0				
+okutono	2	sg			15 17				0				
+bimusanyusa	2	sg	8	8	8				0				
+byereere	2	sg	8	8	8				0				
+ekyegombebwa	2	sg			7		7 11 3 12 15	0.74	1			subject:ki=1	
+omukalabakalaba	2	pl	1		1 3 18				0				
+abakolera	2	sg	2	2	2				0				
+agalina	2	pl			12 2 6				0				
+okukubibwa	2	sg			15 17				0				
+erongoosa	2	sg	5		5 9				0				
+alimusasula	2	sg			5				0				
+migongo	2	sg	4	4	4 1 3 18		4 12 15 3 5 1 11 14	0.37	1			of:gy=1	
+buwewo	2	sg	14	14	14				0				
+okulemesa	2	sg			15 17				0				
+bulibuubuukira	2	sg	14	14	14				0				
+eggumba	2	sg			1 3 5 7 9				0				
+okwesiga	2	sg			15 17				0				
+oluvu	2	sg			11				0				
+okwenoonyeza	2	sg			15 17				0				
+ebisesemye	2	sg	8	8	8				0				
+birime	2	sg	8	8	8				0				
+katego	2	sg			12				0				
+alireetera	2	pl			4 8				0				
+ekyambika	2	sg			7				0				
+obutategeera	2	sg			14				0				
+okwambala	2	pl			15 17 13				0				
+amanyibbwa	2	pl			6				0				
+obukalabakalaba	2	sg			14				0				
+bwonoonyi	2	sg	14	14	14				0				
+atumiddwa	2	sg			1 3 11 14 15				0				
+okusanyusa	2	sg			15 17				0				
+ekibalindiridde	2	sg			7				0				
+okutonnya	2	sg			15 17		14 12 9 11 3 13	0.5	1			subject:bu=1	
+byennyini	2	sg	8	8	8				0				
+kalamo	2	sg			12				0				
+eziva	2	sg	5		5 9				0				
+omumbejja	2	pl	1		1 3 18		9 1 13 6 10 2 8	0.29	1			of:wa=1	
+bwakwo	2	pl			14 2				0				
+ezitaliimu	2	sg	5		5 9				0				
+ekibeesiguza	2	sg			7		7 15 11 1 14 12	0.55	1			quantifier:ky=1	
+amaganduula	2	pl			6				0				
+mirungi	2	pl			4				0				
+esika	2	sg	5		5 9				0				
+embaalebaale	2	sg	5		5 9				0				
+basseraafi	2	pl			2		13 2 10 8 9 6	0.24	1			subject:a=1	
+obugevvu	2	pl			14				0				
+ebisaka	2	pl			8				0				
+okweyisa	2	sg			15 17				0				
+bakaabira	2	sg	2	2	2 14				0				
+okubetentebwa	2	sg	1		15 17		1 5 14 15 12 3	0.68	2			subject:a=2	
+essaalu	2	sg	5		5 9		11 14 7 9 15 5 8 12	0.17	1			subject:bi=1	
+olujjuliro	2	sg			11				0				
+bunaakya	2	sg	14	14	14				0				
+bawambiddwa	2	sg	2	2	2 14				0				
+akatabanguko	2	sg			12				0				
+abaamukuba	2	sg	2	2	2				0				
+ekigimu	2	pl			7				0				
+ezikiriza	2	sg	5		5 9				0				
+bulangiti	2	sg	14	14	14				0				
+empinnamuti	2	sg	5		5 9				0				
+mufuula	2	sg			1 3 18				0				
+okwenkanankana	2	sg			15 17		11 14 1 3 7 9	0.37	1			subject:nti=1	
+omukago	2	sg			1 3 18		12 15 3 5 11 9 7	0.3	1			subject:te=1	
+obuyambi	2	sg			14				0				
+mizingo	2	sg	4	4	4 1 3 18				0				
+ebyabikkibwako	2	sg	8	8	8				0				
+kakuŋŋunta	2	sg			12				0				
+abazira	2	sg	2	2	2		14 15 7 5 11 1 9 12 3	0.18	1			subject:ba=1	
+bubbi	2	pl			14 2 8				0				
+ebigivaamu	2	pl			8		8 9 13 6 10	0.57	1			quantifier:by=1	
+okuwalanirako	2	sg			15 17				0				
+birikibeeramu	2	sg	8	8	8				0				
+emyennyango	2	sg	4	4	4 5 7 19				0				
+alibalwanirira	2	sg			5		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+eribaayo	2	sg			5				0				
+okuteeka	2	pl			15 17				0				
+kiyongobera	2	sg					3	0.95	2			subject:gu=2	
+omumwanyi	2	sg			1 3 18		12 5 9 7 11 15 14	0.33	1			subject:mu=1	
+ababagamba	2	sg	2	2	2				0				
+ebyekyama	2	pl			8				0				
+obutaliggwaawo	2	pl			14				0				
+okubaawo	2	sg			15 17				0				
+birikutuukako	2	sg	8	8	8		12 3 15 5 7 8 14 11	0.43	1			demonstrative:bino=1	
+malungu	2	pl			6				0				
+mufuko	2	sg			1 3 18				0				
+obusozi	2	sg			14		14 1 5 9 12 13	0.49	1			quantifier:bw=1	
+ebitemagana	2	pl			8				0				
+kalungi	2	sg			12				0				
+mumpulirize	2	sg			1 3 18				0				
+omweramannyo	2	sg			1 3 18				0				
+okusabiramu	2	sg			15 17				0				
+mayumba	2	pl			6				0				
+bubi	2	sg	14	14	14				0				
+bisiikirize	2	pl			8		8 6 13 9	0.71	1			of:eby=1	
+okunyigiriza	2	sg			15 17				0				
+okusinziira	2	pl			15 17				0				
+etali	2	pl			10				0				
+musanyuka	2	sg			1 3 18				0				
+muwulirize	2	sg			1 3 18				0				
+etunudde	2	pl			10				0				
+eyanvaako	2	sg			12 16		12 11 14 3 1 15 5 9	0.19	1			subject:o=1	
+alimbalimba	2	sg			5				0				
+ennyonoonyi	2	sg	9	9	9				0				
+balibonerezebwa	2	sg	2	2	2 14				0				
+okulumizibwa	2	sg			15 17				0				
+bibiina	2	sg	8	8	8				0				
+ekaawa	2	sg			7 12		14 9 15 12 5 3 2 11 1	0.34	1			demonstrative:bano=1	
+ababajje	2	pl			2				0				
+ebirizikirizibwa	2	pl			8				0				
+bansalira	2	pl			2				0				
+kita	2	sg					15 14	0.89	2			subject:ku=2	
+muve	2	pl	1		1 3 18 4 6				0				
+ennyuma	2	pl			10				0				
+okubazikiriza	2	pl			15 17				0				
+binyagibwe	2	sg	8	8	8				0				
+essongovu	2	sg	5		5 9				0				
+biri	2	sg	8	8	8				0				
+buddukiro	2	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+alirya	2	sg			5				0				
+banyagiddwa	2	sg	2	2	2 14		5 9 7 11 3 1 14 15	0.24	1			subject:e=1	
+abaweerezza	2	pl			2				0				
+bakalabaalaba	2	pl			2				0				
+butuuse	2	pl			14 2 8				0				
+yeremiya	2	pl	8				8	0.93	2			demonstrative:bino=1 quantifier:by=1	
+okubaggya	2	sg			15 17				0				
+baluki	2	sg	2	2	2 14				0				
+abasigadde	2	pl			2				0				
+abafisseewo	2	sg	2	2	2		12 5 15 14 3	0.78	2			quantifier:b=1 of:ku=1	
+bajeemera	2	sg	2	2	2 14				0				
+bifuuka	2	sg	8	8	8				0				
+abajaasi	2	pl			2				0				
+bakungubaga	2	sg	2	2	2 14				0				
+ekyekango	2	sg			7				0				
+okuleeta	2	sg			15 17				0				
+abakaludaaya	2	sg	2	2	2				0				
+mudduke	2	sg			1 3 18				0				
+omulimi	2	sg			1 3 18				0				
+omunaana	2	sg			1 3 18				0				
+bamusekerera	2	pl			2				0				
+entukuvu	2	sg	9	9	9		9 12 15 14 1 5 11	0.42	1			quantifier:z=1	
+okuvumibwa	2	sg			15 17				0				
+eyafaanana	2	sg			12 16				0				
+ezenkanankana	2	sg	5		5 9				0				
+obulo	2	sg			14				0				
+kabajjidde	2	sg			12		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+kalyeyongera	2	sg			12		1 5 14 15 12 3 7 9	0.34	1			subject:a=1	
+eyeekaalu	2	sg	9		5 9		9	0.96	2			of:ya=2	
+ebyokuwandiisa	2	sg	8	8	8				0				
+ebibyo	2	pl			8				0				
+ebyange	2	pl			8				0				
+abaliyo	2	sg	2	2	2				0				
+omunafu	2	sg			1 3 18				0				
+ebyokwebikkirira	2	pl			8				0				
+bwokka	2	sg	14	14	14				0				
+amasabo	2	sg	6	6	6				0				
+abaganzi	2	sg	2	2	2				0				
+mukiiti	2	sg			1 3 18				0				
+okukolwamu	2	sg			15 17				0				
+banyigirizibwa	2	sg	2	2	2 14				0				
+banyigiriza	2	sg	2	2	2 14				0				
+abavuga	2	pl			2		2 10 9 13 6	0.58	1			quantifier:b=1	
+agabavaamu	2	sg			12				0				
+ebiwalulibwa	2	sg	8	8	8				0				
+ebisiki	2	pl			8				0				
+obwannanyini	2	sg			14				0				
+okwanjulurizangamu	2	sg			15 17				0				
+obusuubuzi	2	sg			14				0				
+ebineekaneeka	2	pl			8				0				
+abakutta	2	pl			2				0				
+okuteekebwateekebwa	2	sg			15 17				0				
+aligezaako	2	pl			4 8				0				
+abaaleeta	2	sg	2	2	2				0				
+baatiisatiisanga	2	sg	2	2	2 14				0				
+baaleeta	2	sg	2	2	2 14				0				
+etaliimu	2	sg	5		5 9				0				
+muyimusa	2	sg			1 3 18				0				
+baalabira	2	sg	2	2	2 14				0				
+mulireeta	2	sg			1 3 18				0				
+bakolagana	2	pl			2				0				
+abavunaanyizibwa	2	sg	2	2	2				0				
+embalaza	2	pl			10				0				
+byabikkibwako	2	sg	8	8	8				0				
+bipimo	2	pl			8				0				
+basinza	2	sg	2	2	2 14				0				
+okutegekebwa	2	sg			15 17				0				
+awafulumirwa	2	pl			2				0				
+endiirwa	2	pl			10				0				
+omulaguzi	2	sg			1 3 18				0				
+abagamba	2	pl			2				0				
+obugere	2	pl			14				0				
+masaza	2	pl			6				0				
+munaawulira	2	sg			1 3 18				0				
+obuntu	2	sg			14				0				
+ekibatu	2	sg			7		7 12 9 15	0.78	1			of:ky=1	
+entunula	2	pl			10		9 10 13 8 6 2	0.23	1			subject:e=1	
+alissaako	2	sg			5				0				
+okukyusibwa	2	sg			15 17				0				
+agalamidde	2	sg			12				0				
+embiriizi	2	sg	5		5 9				0				
+erinnyirira	2	sg			5				0				
+okukyusakyusa	2	pl			15 17				0				
+alizikirizibwa	2	sg			5				0				
+ebirayiro	2	sg	8	8	8				0				
+byetaago	2	pl			8		8 13	0.86	1			possessive:by=1	
+balittibwa	2	sg	2	2	2 14				0				
+olulungi	2	sg			11				0				
+bamaliridde	2	pl			2		9 10 6 13 2 8	0.24	1			subject:o=1	
+ennime	2	pl			10				0				
+omuberosi	2	sg	3	3	3				0		emiberosi		
+akamu	2	pl	12	12	12				0				
+okuwunya	2	sg			15 17				0				
+esembayo	2	sg	5		5 9				0				
+balyolesebwa	2	pl			2				0				
+masabo	2	pl			6		6 13	0.87	1			possessive:g=1	
+abawonge	2	pl	2	2	2				0		muwonge		
+ebitatuuse	2	sg	8	8	8				0				
+mugimwe	2	sg			1 3 18				0				
+ekibukutu	2	sg			7				0				
+ekibe	2	pl			10		13 9 10 6 7 2 8	0.4	1			demonstrative:ekyo=1	
+bukya	2	sg	14	14	14				0				
+bijjira	2	sg	8	8	8				0				
+abatuukiddwako	2	sg	2	2	2				0				
+abakuusa	2	sg	2	2	2				0				
+mizira	2	sg	4	4	4 1 3 18		14 12 15 4 7 3 11	0.51	1			of:n=1	
+okupangisa	2	sg			15 17				0				
+eteekeddwa	2	sg	5		5 9				0				
+alibyokya	2	sg			5				0				
+mugaso	2	pl	1		1 3 18 4 6				0				
+biyinza	2	sg	8	8	8				0				
+okuggwaawo	2	sg			15 17				0				
+omukyusizanga	2	sg			1 3 18				0				
+obutalagge	2	sg			14				0				
+mamona	2	sg	6	6	6 1 3 18				0				
+munnanfuusi	2	sg			1 3 18				0				
+birina	2	pl			8				0				
+ebisu	2	pl			8				0				
+amagulumivu	2	pl			6				0				
+bawuniikirira	2	pl			2				0				
+musawo	2	sg			1 3 18				0				
+abakungula	2	pl			2				0				
+ezaabula	2	sg	5		5 9				0				
+mukunkumulanga	2	sg			1 3 18				0				
+omusomesa	2	sg			1 3 18				0				
+kaama	2	sg			12				0				
+embalasaasa	2	pl			10				0				
+basaliza	2	sg	2	2	2 14				0				
+bamusemberera	2	pl			2				0				
+muliwulira	2	sg			1 3 18				0				
+abakunguzi	2	pl			2				0				
+omuwandiisi	2	sg	1	1	1				0		abawandiisi		
+amazaalibwa	2	pl			6				0				
+muzimu	2	sg			1 3 18				0				
+bulombolombo	2	sg	14	14	14		14 11 1 12 5	0.66	1			possessive:bw=1	
+banzisaamu	2	pl			2				0				
+ebisumuluzo	2	pl	8		8		8	0.98	2			of:by=1 of:eby=1	
+okukemebwa	2	pl			15 17				0				
+bufaananyizibwa	2	sg	14	14	14				0				
+ettalanta	2	pl			10				0				
+bamugamba	2	sg	2	2	2 14				0				
+amakoola	2	pl			6				0				
+okwefaako	2	sg			15 17				0				
+obumenyi	2	sg			14				0				
+okukuŋŋaanya	2	sg			15 17				0				
+bujulirwa	2	sg	14	14	14				0				
+bakristo	2	pl			2				0				
+akakisa	2	sg			12				0				
+omumenyi	2	sg			1 3 18				0				
+ababumbi	2	sg	2	2	2				0				
+oluyitibwa	2	sg			11				0				
+abaakomererwa	2	pl			2				0				
+bakkiriza	2	pl			2				0				
+bikusonyiyiddwa	2	pl			8				0				
+okusikirizibwa	2	sg			15 17		15 5 12 14 3 8 9	0.4	1			of:eby=1	
+okusekeeterera	2	sg			15 17				0				
+ejja	2	sg	5		5 9				0				
+bubuga	2	pl			14 2 8				0				
+ogutali	2	sg			15 17		3 9 15 12 5	0.69	1			demonstrative:guno=1	
+oguteebagalwangako	2	sg			15 17				0				
+eneebanga	2	sg	9	9	9				0				
+ekibuuzo	2	sg			7				0				
+okugyetooloola	2	sg			15 17				0				
+abazikirize	2	pl			2				0				
+omufumbo	2	sg			1 3 18				0				
+eyeetisse	2	sg	5		5 9				0				
+ekiyitibwa	2	sg			7				0				
+obuvvoozi	2	sg			14				0				
+bamukuba	2	pl			2				0				
+obwegugungo	2	sg			14				0				
+omugumba	2	sg			1 3 18				0				
+beegatta	2	sg	14	14	14 2				0				
+okuwowoggana	2	sg			15 17				0				
+musuule	2	pl	1		1 3 18 4 6				0				
+omuwozi	2	pl	1		1 3 18				0				
+mufuna	2	sg			1 3 18				0				
+omuzimu	2	sg			1 3 18				0				
+abaaliwo	2	sg	2	2	2				0				
+ekyeggulo	2	sg			7				0				
+ennoso	2	pl			10				0				
+atunula	2	pl			13				0				
+omuwooza	2	sg	1	1	1		1 15 5 7 12	0.38	1		abawooza	demonstrative:ono=1	
+munyazi	2	sg	1	1	1				0		abanyazi		
+kasasamalo	2	sg			12				0				
+baakola	2	sg	2	2	2 14				0				
+masiya	2	sg	6	6	6 1 3 18				0				
+amasuwa	2	pl			6				0				
+abagabuzi	2	sg	2	2	2				0				
+ebinkakasa	2	sg	8	8	8				0				
+okusoma	2	pl			15 17				0				
+abaasaasaanira	2	sg	2	2	2		15 5	0.85	2			of:mu=2	
+okumukuba	2	pl			15 17				0				
+eyazaalibwa	2	sg			12 16				0				
+mumwebuulize	2	sg			1 3 18				0				
+baategeeza	2	sg	2	2	2 14				0				
+okufaamu	2	sg			15 17				0				
+mugutambuliremu	2	sg			1 3 18				0				
+ekyekiro	2	sg			7				0				
+ettawulo	2	sg	5		5 9				0				
+muserikale	2	pl	1		1 3 18 4 6				0				
+ebitabule	2	sg	8	8	8				0				
+abatya	2	pl			2				0				
+muwummulire	2	pl	1		1 3 18 4 6				0				
+babuulira	2	sg	2	2	2 14				0				
+bajulira	2	pl			2		2	0.9	1			of:ba=1	
+amasamasa	2	sg	6	6	6		14 12 15 9 7 3 11	0.51	1			of:n=1	
+okubalokola	2	sg			15 17				0				
+balunabba	2	sg	2	2	2 14				0				
+bibonoobono	2	pl			8				0				
+bassebo	2	pl			2				0				
+akasasamalo	2	sg			12				0				
+omwazanyirwanga	2	sg			1 3 18				0				
+basirike	2	sg	2	2	2 14				0				
+abalabirizi	2	pl			2				0				
+okwefuga	2	sg			15 17				0				
+baamuwawaabira	2	pl			2				0				
+baleka	2	sg	2	2	2 14				0				
+mutemu	2	sg			1 3 18				0				
+ekizinga	2	sg			7		7 15 12 5 3 14 11	0.61	1			demonstrative:ekyo=1	
+olujegere	2	sg	11	11	11		11 15 12	0.85	1		enjegere	demonstrative:luno=1	
+bamanyi	2	sg	2	2	2 14				0				
+baliweebwa	2	sg	2	2	2 14				0				
+eyakomolebwa	2	sg			12 16				0				
+ataakomolebwa	2	sg			12 16				0				
+abaakomolebwa	2	sg	2	2	2				0				
+baasalirwa	2	sg	2	2	2 14				0				
+okugondera	2	sg			15 17				0				
+okukka	2	sg			15 17				0				
+okubumbamu	2	sg			15 17				0				
+eryesittalwako	2	sg	5		5 9				0				
+okunywegera	2	sg			15 17				0				
+abakaba	2	pl			2				0				
+ebisiyaga	2	pl			8				0				
+byakulya	2	pl			8				0				
+abanafu	2	sg	2	2	2		9 15 12 5 3 14 11 1 2	0.29	1			demonstrative:abo=1	
+obutume	2	sg			14				0				
+okunzijukiranga	2	sg			15 17				0				
+okwawulanga	2	pl			15 17 13				0				
+mube	2	pl	1		1 3 18 4 6				0				
+emibi	2	pl			4				0				
+ogutavunda	2	sg			15 17				0				
+ogutafa	2	sg			15 17				0				
+obulumya	2	sg			14				0				
+mulokolebwe	2	sg			1 3 18				0				
+obwesige	2	sg			14		14 11 1 12 5	0.66	1			possessive:bw=1	
+okutabaganya	2	sg			15 17				0				
+bugumiikiriza	2	sg	14	14	14				0				
+beriyali	2	sg	14	14	14 2				0				
+okuwalana	2	sg			15 17				0				
+endasi	2	sg	9	9	9				0				
+okuwalirizibwa	2	sg			15 17				0				
+okubazimba	2	sg			15 17				0				
+bwetoowaze	2	sg	14	14	14				0				
+okulabika	2	sg			15 17				0				
+buvumu	2	sg	14	14	14		14	0.97	2			demonstrative:buno=1 possessive:bw=1	
+okumutegeera	2	sg			15 17				0				
+ogugenda	2	sg			15 17				0				
+ezisaanira	2	sg	5		5 9				0				
+bakkakkamu	2	sg	2	2	2 14				0				
+okugera	2	sg			15 17				0				
+mubatya	2	sg			1 3 18				0				
+abadiikoni	2	pl			2				0				
+okussa	2	sg			15 17				0				
+okwebazanga	2	sg			15 17				0				
+obuli	2	sg			14				0				
+okutulokola	2	sg			15 17				0				
+musabenga	2	pl	1		1 3 18 4 6				0				
+misono	2	sg	4	4	4 1 3 18		4 12 15 3 5 1 11 14	0.37	1			of:gy=1	
+okwefuula	2	sg			15 17				0				
+amansira	2	sg	6	6	6				0				
+ogujjudde	2	sg			15 17				0				
+kakunkuna	2	pl	12	12	12				0				
+eddiini	2	sg	5		5 9				0				
+basobola	2	sg	2	2	2 14				0				
+masanyu	2	pl			6		6 13	0.87	1			possessive:g=1	
+amadda	2	sg	6	6	6				0				
+mubassaamu	2	sg			1 3 18				0				
+ebyobukuusa	2	sg	8	8	8				0				
+banyooma	2	sg	2	2	2 14				0				
+etayogera	2	sg	5		5 9				0				
+bagumu	2	sg	2	2	2 14				0				
+okujulira	2	sg			15 17				0				
+ekizigule	2	sg			7				0				
+abanikolayiti	2	pl			2				0				
+ebuuka	2	sg	14	14	14				0				
+beetoolodde	2	sg	14	14	14 2				0				
+okwebazibwa	2	sg			15 17				0				
+agavvoola	2	sg			12				0				

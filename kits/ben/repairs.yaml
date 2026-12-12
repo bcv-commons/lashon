@@ -1,0 +1,9 @@
+repairs:
+  - id: verb_complex
+    kind: move                 # the finite verb's link takes the helper verbs after it; they leave other source words' links
+    setting: {arm: M, list: lists/helper_verbs.json, max_tail: 3}
+    library: lashon.repairs.verb_complex (rule verb-complex/1)
+    measured_on: [{text: ben_irv, route: grc}]
+    verdict: verb_complex_v1, verb_complex_pooled_v1
+    # applied at every Bengali place (text and route); changes outside ben_irv/grc are marked `carried` (alignment meta channel `vcx`).
+    # The verdicts' material on ben_irv (CONFIRM; SEALED-1 + SEALED-2) holds New Testament chapters only, so ben_irv/tanakh is carried.

@@ -1,0 +1,40 @@
+kit: lug
+glottocode: gand1255
+name: Ganda
+format: 0.6
+version: 2026-12-12.1
+licence: CC-BY-4.0
+other_licences:
+  - {file: nouns/lug_bib.fills.tsv, licence: CC-BY-SA-4.0,
+     source: "rule P1 rests on the source project's noun types (noun-type-v4), derived from the UBS semantic domains (CC BY-SA 4.0)"}
+skippable: []
+sections: [nouns, repairs, record]
+texts:                          # published_as: the alignment project's edition for a place, where its name differs from the text id
+  - {id: lug_bib, work: bible, parts: 66 books, routes: [grc, tanakh, heb_scg], published_as: {heb_scg: lug-hm_bib},
+     cut: "lug_bib@8cd18fcc5793 (labelled cut)"}
+  - {id: LUGLUG, work: bible, parts: 27 books, routes: [grc]}
+no_cut:
+  - {text: LUGLUG, why: "published aligned by whole words; no cut yet"}
+nouns:
+  - {file: nouns/lug_bib.classes.tsv, text: lug_bib, default: true, basis: found, evidence: development,
+     columns: [class_form, class_agreement],
+     origin: "the two-column table of noun-roles-v5, arm all (= version 5.1 without the cells rule P1 filled)",
+     learned_by: {program: "the alignment project's Bantu noun cut (control arm, FAMILY_SPLIT_CLASS_FIX=glide,pair,lone,cap,vowel,fill,weak) and its two-column step",
+                  place: "lug_bib, the whole Bible", date: 2026-12-08},
+     copied_from: {file: "lug_bib.all.tsv (alignment project, noun tables v5)", sha256: 5550b62b2fe9, date: 2026-12-12}}
+  - {file: nouns/lug_bib.classes.nosubj.tsv, text: lug_bib, default: false, basis: found, evidence: development,
+     columns: [class_form, class_agreement],
+     use: "for checks of subject agreement: classes learned without subject prefixes, so such checks are not circular",
+     origin: "the two-column table of noun-roles-v5, arm nosubj",
+     learned_by: {program: "as the file above, arm nosubj", place: "lug_bib, the whole Bible", date: 2026-12-08},
+     copied_from: {file: "lug_bib.nosubj.tsv (alignment project, noun tables v5)", sha256: 2b720ff8de96, date: 2026-12-12}}
+  - {file: nouns/lug_bib.fills.tsv, text: lug_bib, default: false, licence: CC-BY-SA-4.0, basis: found, evidence: confirmed,
+     columns: [surface, arm, class_agreement, filled_by],
+     use: "the class 1 cells rule P1 fills where class_agreement is empty; joined by surface and arm onto the two files above, they give
+           the standard noun tables version 5.1",
+     rule: "P1: a singular noun whose form allows class 1 or 3, with 3 or more NT links to Hebrew nouns for a person or a thing and a
+            person share of .5 or more, is class 1 (never 3); noun_persons2_v1 held on lug_bib",
+     derived_from: {file: "lug_bib.all.tsv and lug_bib.nosubj.tsv (alignment project, noun tables v5.1)", sha256: [db03721710a3, 40fba9f8b9a5], date: 2026-12-12}}
+  # Two nouns where rule P1 says class 1 and the table has another class are left as the table has them (not filled).
+depends: record/depends.json
+local_files: []

@@ -21,3 +21,5 @@
 - 2026-12-12.3: rule P1's class 1 fills as a file of their own under CC BY-SA 4.0 (owner 2026-12-12: "a separate part in the kit for
   CC-SA"): nouns/swh_ulb.fills.tsv, 59 cells (24 in arm all, 35 in arm nosubj). Not the default; joined onto the two noun files they
   give version 5.1 exactly.
+- 2026-12-12.4: the fills' rows on the right route. Rule P1 read swh_ulb's links to the Hebrew New Testament (heb_scg), so the fills
+  are development on swh_ulb/heb_scg and carried on swh_ulb/grc and swh_ulb/tanakh (they were the other way round in .3).

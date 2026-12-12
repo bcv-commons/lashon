@@ -1,0 +1,13 @@
+section	file	item	text	route	evidence	basis	origin	licence	verdict	removable	carried_by
+repairs	repairs.yaml	kind_mismatch	lug_bib	heb_scg	confirmed	found	alignment project builder	CC-BY-4.0	bantu_kind_check_v1 (D5 drop; D1-D3 mark)	switch off	
+repairs	repairs.yaml	kind_mismatch	lug_bib	grc	carried	found	alignment project builder	CC-BY-4.0		switch off	
+repairs	repairs.yaml	kind_mismatch	lug_bib	tanakh	carried	found	alignment project builder	CC-BY-4.0		switch off	
+nouns	nouns/lug_bib.classes.tsv	noun classes (form, agreement), arm all	lug_bib	grc	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/lug_bib.classes.tsv	noun classes (form, agreement), arm all	lug_bib	tanakh	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/lug_bib.classes.tsv	noun classes (form, agreement), arm all	lug_bib	heb_scg	carried	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/lug_bib.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	lug_bib	grc	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/lug_bib.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	lug_bib	tanakh	development	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/lug_bib.classes.nosubj.tsv	noun classes (form, agreement), arm nosubj	lug_bib	heb_scg	carried	found	alignment project, noun tables v5	CC-BY-4.0		with the file	
+nouns	nouns/lug_bib.fills.tsv	class 1 fills (rule P1)	lug_bib	grc	carried	found	alignment project, noun tables v5.1 (rule P1)	CC-BY-SA-4.0		own file	
+nouns	nouns/lug_bib.fills.tsv	class 1 fills (rule P1)	lug_bib	tanakh	carried	found	alignment project, noun tables v5.1 (rule P1)	CC-BY-SA-4.0		own file	
+nouns	nouns/lug_bib.fills.tsv	class 1 fills (rule P1)	lug_bib	heb_scg	confirmed	found	alignment project, noun tables v5.1 (rule P1)	CC-BY-SA-4.0	noun_persons2_v1 (held on lug_bib: 14 nouns)	own file	

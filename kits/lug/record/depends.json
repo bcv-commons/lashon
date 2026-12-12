@@ -1,0 +1,59 @@
+{
+ "depends": [
+  {
+   "table": "labelled cut of lug_bib",
+   "dataset": "alignment project, generated cuts",
+   "revision": "delivery lug_bib@8cd18fcc5793",
+   "key": "written token -> parts",
+   "used_for": [
+    "repairs/kind_mismatch (target word kinds)"
+   ],
+   "public": false,
+   "licence": "CC-BY-4.0"
+  },
+  {
+   "table": "Hebrew Bible word kinds per part",
+   "dataset": "alignment project, hbo_kinds.tsv.gz (MACULA Hebrew class and verb form, via the source project's part-context 0.4 590fb4aadff2)",
+   "revision": "sha256 d4df10d2807f",
+   "key": "part id",
+   "used_for": [
+    "repairs/kind_mismatch (source kinds, route tanakh)"
+   ],
+   "public": false,
+   "licence": "CC-BY-4.0 (MACULA)"
+  },
+  {
+   "table": "parts spine (Greek ending codes)",
+   "dataset": "alignment project, lexeme-spine-macula-parts-v1.1.db",
+   "revision": "sha256 9b487aaaf2d5",
+   "key": "word id",
+   "used_for": [
+    "repairs/kind_mismatch (source kinds, route grc)"
+   ],
+   "public": false,
+   "licence": "CC-BY-4.0 (MACULA)"
+  },
+  {
+   "table": "Hebrew New Testament words (class, form)",
+   "dataset": "bcv-commons/hebrew-nt-source, edition heb_scg",
+   "revision": "as pinned by the alignment project's edition lug-hm_bib",
+   "key": "scg: unit id",
+   "used_for": [
+    "repairs/kind_mismatch (source kinds, route heb_scg)"
+   ],
+   "public": true,
+   "licence": "CC-BY-4.0"
+  },
+  {
+   "table": "noun types (person / thing)",
+   "dataset": "the source project's noun-type-v4 (from the UBS semantic domains)",
+   "revision": "as rule P1 read it (noun_persons2_v1)",
+   "key": "lexeme id",
+   "used_for": [
+    "nouns/lug_bib.fills.tsv (rule P1)"
+   ],
+   "public": false,
+   "licence": "CC-BY-SA-4.0"
+  }
+ ]
+}

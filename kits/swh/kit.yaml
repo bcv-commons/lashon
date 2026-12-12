@@ -2,7 +2,7 @@ kit: swh
 glottocode: swah1253
 name: Swahili
 format: 0.6
-version: 2026-12-12.3
+version: 2026-12-12.4
 licence: CC-BY-4.0
 other_licences:
   - {file: nouns/swh_ulb.fills.tsv, licence: CC-BY-SA-4.0,

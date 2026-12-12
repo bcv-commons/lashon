@@ -1,0 +1,26 @@
+{
+ "depends": [
+  {
+   "table": "parts spine (word parts with lexeme ids and verb codes)",
+   "dataset": "alignment project, lexeme-spine-macula-parts-v1.1.db",
+   "revision": "sha256 9b487aaaf2d5",
+   "key": "word id",
+   "used_for": [
+    "repairs/verb_complex (Greek finite verbs)"
+   ],
+   "public": false,
+   "licence": "CC-BY-4.0 (MACULA)"
+  },
+  {
+   "table": "Hebrew finite verb forms",
+   "dataset": "alignment project, hbo_finite_verbs.txt.gz (MACULA Hebrew verb forms, via the source project)",
+   "revision": "sha256 9da42e0c4bdc",
+   "key": "part id",
+   "used_for": [
+    "repairs/verb_complex (Hebrew finite verbs)"
+   ],
+   "public": false,
+   "licence": "CC-BY-4.0 (MACULA)"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+repairs:
+  - id: kind_mismatch
+    kind: remove               # a link whose source and target word kinds do not fit, made by fewer than three runs; three-run ones a mark
+    setting: {value: drop+mark, drop: "runs < 3", mark: "runs = 3"}
+    needs: a labelled cut      # applies only where the text is linked by parts of a labelled cut
+    library: lashon.repairs.kind_mismatch (rule kind-mismatch/1)
+    measured_on: [{text: lug_bib, route: heb_scg}]
+    verdict: bantu_kind_check_v1 (D5 drop; D1-D3 mark); adopted by the owner 2026-12-09 on the held claim, without an adoption trial
+    # applied at every Ganda place with a labelled cut; every removed link is kept in the meta channel `removed`, marked carried
+    # outside lug_bib/heb_scg; a place built with one run marks only (its condition cannot be evaluated there).
+    # Does NOT carry to another language (nde_kind_transfer_v1).

@@ -107,3 +107,40 @@ def test_swahili_fills_give_the_noun_tables_version_5_1():
         for r, w in zip(base, want, strict=True):
             got = fills.get((r["surface"], arm))
             assert (got or r["class_agreement"]) == w["class_agreement"] and (got is not None) == (w["class_agreement_filled_by"] == "P1")
+
+
+def test_every_kit_equals_the_alignment_projects_configuration():
+    cfg_file = ANAF_ROOT / "config" / "language_switches.json"
+    if not cfg_file.exists():
+        pytest.skip("the alignment project's configuration is not on this machine")
+    cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+    for iso in kits.available():
+        got = kits.switches(iso)
+        assert set(got) == {s for s, langs in cfg.items() if not s.startswith("_") and iso in langs}, iso
+        for switch, g in got.items():
+            want = cfg[switch][iso]
+            assert g["value"] == want["value"] and g["measured_on"] == sorted(want["measured_on"]), (iso, switch)
+            if "table" in want:
+                assert g["list"] == frozenset(json.loads((ANAF_ROOT / want["table"]).read_text(encoding="utf-8"))["aux"]), (iso, switch)
+
+
+def test_every_kits_fills_give_the_noun_tables_version_5_1():
+    import csv
+    v51 = ANAF_ROOT / "pipeline" / "work" / "noun-roles-v5.1" / "two_columns"
+    if not v51.exists():
+        pytest.skip("the noun tables v5.1 are not on this machine")
+    for iso in kits.available():
+        k = kits.load(iso); nouns = k.meta.get("nouns") or []
+        fl = next((n for n in nouns if n["file"].endswith(".fills.tsv")), None)
+        if not fl:
+            continue
+        assert any(o["file"] == fl["file"] and o["licence"] == "CC-BY-SA-4.0" for o in k.meta["other_licences"]), iso
+        fills = {(r["surface"], r["arm"]): r["class_agreement"] for r in csv.DictReader(open(k.path / fl["file"], encoding="utf-8"), delimiter="\t")}
+        text = fl["text"]
+        for arm, f in (("all", f"{text}.classes.tsv"), ("nosubj", f"{text}.classes.nosubj.tsv")):
+            base = list(csv.DictReader(open(k.path / "nouns" / f, encoding="utf-8"), delimiter="\t"))
+            want = list(csv.DictReader(open(v51 / f"{text}.{arm}.tsv", encoding="utf-8"), delimiter="\t"))
+            for r, w in zip(base, want, strict=True):
+                got = fills.get((r["surface"], arm))
+                assert (got or r["class_agreement"]) == w["class_agreement"], (iso, r["surface"])
+                assert (got is not None) == (w["class_agreement_filled_by"] == "P1"), (iso, r["surface"])

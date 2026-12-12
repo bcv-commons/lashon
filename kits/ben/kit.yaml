@@ -1,0 +1,19 @@
+kit: ben
+glottocode: beng1280
+name: Bengali
+format: 0.6
+version: 2026-12-12.1
+licence: CC-BY-4.0
+other_licences: []
+skippable: []
+sections: [lists, repairs, record]
+texts:
+  - {id: ben_irv, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: BENWTC, work: bible, parts: 27 books, routes: [grc]}
+  - {id: ben_ocv, work: bible, parts: 66 books, routes: [grc, tanakh]}
+no_cut:
+  - {text: "*", why: "Bengali is aligned by whole words; no cut is needed"}
+lists:
+  - {file: lists/helper_verbs.json, items: 77}
+depends: record/depends.json
+local_files: []
