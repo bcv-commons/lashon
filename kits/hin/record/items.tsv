@@ -1,0 +1,13 @@
+section	file	item	text	route	evidence	basis	origin	licence	verdict	removable	carried_by
+lists	lists/helper_verbs.json	helper_verbs	HINIRV	grc	confirmed	found	alignment project, verb_complex	CC-BY-4.0	verb_complex_v1, verb_complex_pooled_v1	with the repair	
+repairs	repairs.yaml	verb_complex	HINIRV	grc	confirmed	found	alignment project builder	CC-BY-4.0	verb_complex_v1, verb_complex_pooled_v1	switch off	
+lists	lists/helper_verbs.json	helper_verbs	HINIRV	tanakh	confirmed	found	alignment project, verb_complex	CC-BY-4.0	verb_complex_v1, verb_complex_pooled_v1	with the repair	
+repairs	repairs.yaml	verb_complex	HINIRV	tanakh	confirmed	found	alignment project builder	CC-BY-4.0	verb_complex_v1, verb_complex_pooled_v1	switch off	
+lists	lists/helper_verbs.json	helper_verbs	HINWTC	grc	carried	found	alignment project, verb_complex	CC-BY-4.0		with the repair	
+repairs	repairs.yaml	verb_complex	HINWTC	grc	carried	found	alignment project builder	CC-BY-4.0		switch off	
+lists	lists/helper_verbs.json	helper_verbs	hin_HNDSKV	grc	carried	found	alignment project, verb_complex	CC-BY-4.0		with the repair	
+repairs	repairs.yaml	verb_complex	hin_HNDSKV	grc	carried	found	alignment project builder	CC-BY-4.0		switch off	
+lists	lists/helper_verbs.json	helper_verbs	hin_cvb	grc	carried	found	alignment project, verb_complex	CC-BY-4.0		with the repair	
+repairs	repairs.yaml	verb_complex	hin_cvb	grc	carried	found	alignment project builder	CC-BY-4.0		switch off	
+lists	lists/helper_verbs.json	helper_verbs	hin_cvb	tanakh	carried	found	alignment project, verb_complex	CC-BY-4.0		with the repair	
+repairs	repairs.yaml	verb_complex	hin_cvb	tanakh	carried	found	alignment project builder	CC-BY-4.0		switch off	

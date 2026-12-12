@@ -9,7 +9,7 @@ description = "lashon: language structure analysis from translated texts; one ve
 requires-python = ">=3.10"
 readme = "README.md"
 license = "MIT"
-dependencies = []
+dependencies = ["pyyaml>=6"]   # the kit reader (lashon/kits.py)
 
 [project.optional-dependencies]
 tables = ["pyarrow"]

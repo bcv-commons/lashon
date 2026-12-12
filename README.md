@@ -1,6 +1,12 @@
 # lashon
 
-*lashon* (Hebrew לָשׁוֹן: tongue, language). Language structure analysis from translated texts.
+*lashon* (Hebrew לָשׁוֹן: tongue, language). Learning the structure of little-known languages from translated texts.
+
+**The aim** is better knowledge of languages that are mostly undescribed: how their words are built, how their sentences are
+ordered, what agrees with what. For most of them the only large text that exists, and that is aligned word by word with an
+analysed source, is a translation of the New Testament (from Koine Greek) and often of the Hebrew Bible. lashon uses those
+translations as its first material because they are the widest parallel text there is, not because its aim is Bible
+translation.
 
 **Status (December 2026): being set up.** What exists now:
 - the kit format, version 0.6, settled for a first use ([`docs/kit-format.md`](docs/kit-format.md));
@@ -13,7 +19,8 @@
   word-cut learner (built first for Bantu languages), learned word lists and profiles, and the per-language repairs the
   alignment builder applies. anaf now imports it from here.
 
-Next: the first real kits (Hindi, then Swahili), read by the alignment builder in place of its own configuration.
+Next: the first real kits (Hindi, then Swahili), read by the alignment builder in place of its own configuration; tools that
+use the Greek source more fully.
 
 lashon learns how a language builds its words and sentences from texts that exist in translation, and keeps what it learns as a
 versioned **language kit**: one per language, made once, improved over time, usable by any program.
@@ -33,11 +40,17 @@ Every item says how well it was tested (`confirmed`, `development`, or `carried`
 from a source, `found` in the texts, or written from a language `model`). A repair adopted for a language is used for every text
 of that language, and marked as carried wherever it was not measured.
 
-## Where it comes from
+## Where it comes from, and the two sources
 
-lashon grows out of Bible-alignment work in [anaf](https://github.com/bcv-commons/anaf) (alignment of translations to the Hebrew and
-Greek source), with [geza](https://github.com/bcv-commons/geza) (source-side analysis) and a drafting project as its first users.
-The Bible is the first corpus because it exists in more languages than any other text, with a source analysed word by word.
+lashon grew out of alignment work in [anaf](https://github.com/bcv-commons/anaf) (alignment of translations to the Hebrew and Greek
+source), with [geza](https://github.com/bcv-commons/geza) (source-side analysis, and the bridge between Hebrew and Greek) and a
+drafting project as its first users. The Bible is the first corpus because it exists in more languages than any other text, with a
+source analysed word by word.
+
+- **Hebrew**: every tool built for the Hebrew Bible stays and is kept up.
+- **Greek**: for a language with only a New Testament, the Greek source is the main one. lashon adds tools that read the Greek
+  side more fully, in a part of their own (`lashon/greek/`); the rest of the code is shared with the alignment project and names
+  Greek words only by identifier (`docs/scope.md`, principle 8).
 
 ## What already exists elsewhere
 
@@ -55,7 +68,8 @@ supplies units (verses, sentences), and optionally word alignments and a source-
 Texts under any licence can be learned from: `import/` files each text by its licence, keeps texts that may not be republished
 on the local machine only, and publishes what was learned from them (word cuts, lists, rules, statistics), never the text.
 
-People interested only in language structure, not in Bible translation, are welcome.
+Linguists and anyone interested in the languages themselves are the people lashon is for; no interest in Bible translation is
+needed.
 
 ## Layout
 

@@ -1,0 +1,20 @@
+kit: hin
+glottocode: hind1269
+name: Hindi
+format: 0.6
+version: 2026-12-12.1
+licence: CC-BY-4.0
+other_licences: []
+skippable: []
+sections: [lists, repairs, record]
+texts:                          # every text the kit was learned from or applies to; licence folders are filled when the texts are imported
+  - {id: HINIRV, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: HINWTC, work: bible, parts: 27 books, routes: [grc]}
+  - {id: hin_HNDSKV, work: bible, parts: 27 books, routes: [grc]}
+  - {id: hin_cvb, work: bible, parts: 66 books, routes: [grc, tanakh]}
+no_cut:
+  - {text: "*", why: "Hindi is aligned by whole words; no cut is needed"}
+lists:
+  - {file: lists/helper_verbs.json, items: 26}
+depends: record/depends.json
+local_files: []

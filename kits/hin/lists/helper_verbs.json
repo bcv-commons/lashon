@@ -1,0 +1,64 @@
+{
+ "list": [
+  "अटल",
+  "उठी",
+  "करके",
+  "कराया",
+  "करूँ",
+  "करूँगा",
+  "करूं",
+  "करे",
+  "करेंगे",
+  "करेगा",
+  "करेगी",
+  "करो",
+  "करोगे",
+  "कहता",
+  "कहना",
+  "किया",
+  "कीजिए",
+  "गईं",
+  "जाएँगे",
+  "डालेगा",
+  "दीं",
+  "मत",
+  "लीजिए",
+  "लूँगा",
+  "लेगा",
+  "लो"
+ ],
+ "what": "helper verbs: words that follow a finite verb word, which the verb-complex repair joins to the verb's link",
+ "learned_from": [
+  {
+   "text": "HINIRV",
+   "route": "grc"
+  },
+  {
+   "text": "HINWTC",
+   "route": "grc"
+  },
+  {
+   "text": "hin_HNDSKV",
+   "route": "grc"
+  },
+  {
+   "text": "hin_cvb",
+   "route": "grc"
+  }
+ ],
+ "learned_by": {
+  "program": "the alignment project's verb-complex rule r2 (develop.py, sha256 d662373c46ef), on the summed counts of the four texts",
+  "pooled_result_sha256": "c67a8c24c0c7",
+  "place": "pooled over the four texts",
+  "date": "2026-12-11"
+ },
+ "method": "words that follow a finite-verb word more often than the text's base rate, learned from each text's own links (no reference), counts summed over the texts, the registered thresholds unchanged",
+ "counts": {
+  "items": 26
+ },
+ "copied_from": {
+  "file": "verb_complex.hin.json (alignment project, language switches)",
+  "sha256": "a89c103d1264",
+  "date": "2026-12-12"
+ }
+}
