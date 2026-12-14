@@ -1,0 +1,128 @@
+"""The ledger (lashon.ledger): materials, their states, and every read with its question."""
+import pytest
+
+from lashon.ledger import chain
+from lashon.ledger import ledger as L
+
+JHN = [f"JHN.{c}" for c in range(1, 22)]
+SHA = "a" * 64
+
+
+def fresh(tmp_path):
+    led = L.Ledger(tmp_path / "ledger")
+    led.add_tag("link-precision", "are the links right", "plan reader, 2026-12-14")
+    led.add_tag("cut-quality", "is the cut right", "plan reader, 2026-12-14")
+    led.add_material("ref/swh_ulb/john", "reference", "worn", text="swh_ulb", route="heb_scg", chapters=JHN)
+    led.add_material("ref/sna_bib/sample", "reference", "fresh", text="sna_bib", route="grc", chapters=["MAT.1", "MAT.2"])
+    led.add_material("tbta/tgl/2026-12-05", "rule_table", "sealed", origin="tbta", sha256=SHA)
+    led.add_material("closed/swh/mrk", "text", "closed", text="swh_ulb", chapters=["MRK.1"])
+    led.add_material("lexicon/tbta/swh", "lexicon", "worn", origin="tbta")
+    return led
+
+
+def test_was_it_read_and_for_which_question(tmp_path):
+    led = fresh(tmp_path)
+    assert led.reads("ref/swh_ulb/john") == [] and led.unread("ref/swh_ulb/john") == JHN
+    led.add_read("ref/swh_ulb/john", "link-precision", "research", "2026-11-28", chapters=["JHN.2", "JHN.4"], source="research RUN.md")
+    led.add_read("ref/swh_ulb/john", "link-precision", "research", "2026-12-01", chapters=["JHN.2"], source="research RUN.md")
+    led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-14", chapters=["JHN.3"])
+    assert led.exposure("ref/swh_ulb/john") == {"link-precision": 2, "cut-quality": 1}
+    assert led.exposure("ref/swh_ulb/john", ["JHN.2"]) == {"link-precision": 2}
+    assert led.exposure("ref/swh_ulb/john", ["JHN.4", "JHN.3"]) == {"link-precision": 1, "cut-quality": 1}
+    assert led.reads("ref/swh_ulb/john", ["JHN.21"]) == []
+    assert led.unread("ref/swh_ulb/john") == [c for c in JHN if c not in ("JHN.2", "JHN.3", "JHN.4")]
+
+
+def test_a_read_of_the_whole_touches_every_chapter(tmp_path):
+    led = fresh(tmp_path)
+    led.add_read("ref/swh_ulb/john", "link-precision", "lashon", "2026-12-14")
+    assert led.unread("ref/swh_ulb/john") == [] and len(led.reads("ref/swh_ulb/john", ["JHN.7"])) == 1
+    assert led.unread("lexicon/tbta/swh") is None
+    led.add_read("lexicon/tbta/swh", "cut-quality", "research", "2026-11-02", source="research register")
+    assert led.unread("lexicon/tbta/swh") == []
+
+
+def test_fresh_sealed_and_closed_material(tmp_path):
+    led = fresh(tmp_path)
+    with pytest.raises(L.Refused, match="fresh material"):
+        led.add_read("ref/sna_bib/sample", "link-precision", "lashon", "2026-12-14")
+    led.add_read("ref/sna_bib/sample", "link-precision", "research", "2026-12-15", owner_word="the owner, 2026-12-15")
+    led.add_read("ref/sna_bib/sample", "link-precision", "lashon", "2026-12-20", plan="phase4-shona", kind="count")
+    with pytest.raises(L.Refused, match="sealed material"):
+        led.add_read("tbta/tgl/2026-12-05", "cut-quality", "lashon", "2026-12-14")
+    led.add_read("tbta/tgl/2026-12-05", "cut-quality", "lashon", "2026-12-14", sealed_run="tgl-decode-1", kind="inventory")
+    with pytest.raises(L.Refused, match="closed material"):
+        led.add_read("closed/swh/mrk", "cut-quality", "lashon", "2026-12-14", owner_word="x", source="y")
+
+
+def test_an_older_read_is_entered_as_it_happened(tmp_path):
+    led = fresh(tmp_path)
+    led.add_read("ref/sna_bib/sample", "link-precision", "research", "2026-12-03", source="research ledger, carry check")
+    assert led.reads("ref/sna_bib/sample")[0]["when"] == "2026-12-03"
+
+
+def test_a_fresh_piece_becomes_worn_with_a_reason(tmp_path):
+    led = fresh(tmp_path)
+    with pytest.raises(L.Refused, match="reason"):
+        led.set_state("ref/sna_bib/sample", "worn", " ")
+    led.set_state("ref/sna_bib/sample", "worn", "phase 4 has counted on it")
+    assert led.materials()["ref/sna_bib/sample"]["state"] == "worn"
+    led.add_read("ref/sna_bib/sample", "link-precision", "research", "2026-12-21")
+    assert [e["event"] for e in led.events()][-2:] == ["state", "read"]
+
+
+def test_what_is_refused(tmp_path):
+    led = fresh(tmp_path)
+    for call in (
+        lambda: led.add_read("no/such", "cut-quality", "lashon", "2026-12-14"),
+        lambda: led.add_read("ref/swh_ulb/john", "a-new-question", "lashon", "2026-12-14"),
+        lambda: led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "14 December"),
+        lambda: led.add_read("ref/swh_ulb/john", "cut-quality", " ", "2026-12-14"),
+        lambda: led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-14", chapters=["MAT.1"]),
+        lambda: led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-14", chapters=["John 3"]),
+        lambda: led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-14", kind="peek"),
+        lambda: led.add_material("ref/swh_ulb/john", "reference", "worn"),
+        lambda: led.add_material("x/y", "reference", "unseen"),
+        lambda: led.add_material("x/y", "poem", "open"),
+        lambda: led.add_tag("cut-quality", "again", "reader"),
+        lambda: led.add_tag("new-tag", "meaning", ""),
+        lambda: led.set_state("no/such", "worn", "reason"),
+        lambda: led.add_seen("no-plan", "a reach count"),
+    ):
+        before = len(led.events())
+        with pytest.raises(L.Refused):
+            call()
+        assert len(led.events()) == before
+
+
+def test_a_plan_history_is_what_the_reader_gets(tmp_path):
+    led = fresh(tmp_path)
+    led.add_plan_version("phase2-sweep", SHA, "first version")
+    led.add_seen("phase2-sweep", "reach on swh_ulb half A: 412 places")
+    led.add_plan_version("phase2-sweep", "b" * 64, "bar moved")
+    history = led.plan_history("phase2-sweep")
+    assert [e["event"] for e in history] == ["plan", "seen", "plan"]
+    assert history[1]["what"].startswith("reach")
+
+
+def test_a_changed_line_shows(tmp_path):
+    led = fresh(tmp_path)
+    led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-14")
+    lines = led.path.read_text().splitlines()
+    led.path.write_text("\n".join(lines[:-1]).replace("worn", "open", 1) + "\n" + lines[-1] + "\n")
+    with pytest.raises(chain.Broken):
+        led.events()
+    with pytest.raises(chain.Broken):
+        led.add_tag("another", "meaning", "reader")
+
+
+def test_the_command(tmp_path, capsys):
+    led = fresh(tmp_path)
+    led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-14", chapters=["JHN.3"])
+    base = ["--ledger", str(tmp_path / "ledger")]
+    assert L.main(base + ["reads", "ref/swh_ulb/john"]) == 0
+    assert L.main(base + ["reads", "ref/swh_ulb/john", "--chapters", "JHN.9"]) == 0
+    assert L.main(base + ["materials"]) == 0 and L.main(base + ["tags"]) == 0 and L.main(base + ["check"]) == 0
+    assert L.main(base + ["reads", "no/such"]) == 2
+    seen = capsys.readouterr()
+    assert "cut-quality" in seen.out and "not read" in seen.out and "sealed" in seen.out and "refused" in seen.err

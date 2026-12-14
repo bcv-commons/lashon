@@ -28,13 +28,14 @@ Command:  python -m lashon.sealed register REGISTRATION.json | run ID | log
 """
 from __future__ import annotations
 
-import datetime
 import hashlib
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+from lashon.ledger import chain
 
 SCHEMA = "lashon-sealed-registration/1"
 FLOOR = 5                      # a cell under this is not shown
@@ -54,10 +55,6 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _now() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 # ---------------------------------------------------------------- the log
 
 def _log_path(ledger: Path) -> Path:
@@ -66,28 +63,15 @@ def _log_path(ledger: Path) -> Path:
 
 def read_log(ledger: Path) -> list[dict]:
     """The log's events. Raises Refused if a line was changed or removed (the chain of checksums breaks)."""
-    path = _log_path(ledger)
-    if not path.exists():
-        return []
-    events, previous = [], ""
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        event = json.loads(line)
-        if event.get("previous") != previous:
-            raise Refused(f"the sealed log is broken at line {number}")
-        previous = hashlib.sha256(line.encode("utf-8")).hexdigest()
-        events.append(event)
-    return events
+    try:
+        return chain.read(_log_path(ledger))
+    except chain.Broken as broken:
+        raise Refused(f"the sealed log is broken: {broken}") from None
 
 
 def _append(ledger: Path, event: dict) -> None:
-    path = _log_path(ledger)
-    path.parent.mkdir(parents=True, exist_ok=True)
     read_log(ledger)                                   # refuse to extend a broken log
-    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    previous = hashlib.sha256(lines[-1].encode("utf-8")).hexdigest() if lines else ""
-    line = json.dumps({"time": _now(), **event, "previous": previous}, sort_keys=True, ensure_ascii=True)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(line + "\n")
+    chain.append(_log_path(ledger), event)
 
 
 # ---------------------------------------------------------------- registrations
