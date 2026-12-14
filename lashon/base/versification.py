@@ -44,6 +44,20 @@ from pathlib import Path
 
 _REG_DIR = Path("pipeline/vendor/versification/schemes")   # our exact diff tables (hebrew.tsv, lxx.tsv)
 _VRS_DIR = Path("pipeline/vendor/versification/vrs")        # pinned CDN structure schemes (*.vrs)
+_TABLES_DIR = Path("pipeline/vendor/versification")         # the folder that holds every vendored table
+
+
+def _need_tables() -> None:
+    """Refuse when the vendored tables are not reachable from the working folder.
+
+    Every table path in this module is relative to the working folder, which must be the root of the alignment
+    project's checkout (its own tables, so a fixed copy of the checkout reads its own). A step started from another
+    folder used to find no table, fall back to plain numbering without a word, and write different files. Called
+    where a table would be read, never at import: this module is also imported without that checkout."""
+    if not _TABLES_DIR.is_dir():
+        raise FileNotFoundError(
+            f"versification tables not found: {_TABLES_DIR} does not exist under the working folder {Path.cwd()}. "
+            "Run from the root of the alignment project's checkout.")
 
 _SCHEME_FILE = {"septuagint": "lxx", "lxx": "lxx", "hebrew": "hebrew",
                "vul": "vul", "rso": "rso", "orgw": "orgw", "catm": "catm"}  # aligner label → tsv basename
@@ -81,6 +95,7 @@ def _parse(ref: str):
 def _load_vrs(name: str) -> dict:
     """Parse a CDN .vrs (last-verse-per-chapter): {book: {chapter: last_verse}}."""
     out: dict[str, dict] = {}
+    _need_tables()
     fp = _VRS_DIR / f"{name}.vrs"
     if not fp.exists():
         return out
@@ -190,6 +205,7 @@ _NT_CACHE: dict[str, tuple] = {}
 @lru_cache(maxsize=None)
 def nt_variant_table() -> dict:
     """{variant name: {"chapter", "detect", "kind", "map": [{"s": ref, "t": [ref, ...]}]}} — edition verse s -> eng.vrs verses t."""
+    _need_tables()
     out = json.loads(_NT_VARIANTS_FILE.read_text(encoding="utf-8")).get("variants", {}) if _NT_VARIANTS_FILE.exists() else {}
     if _NT_VARIANTS_LOCAL.exists():     # local entries not yet in bibles' release (same format; a name here overrides)
         out = {**out, **json.loads(_NT_VARIANTS_LOCAL.read_text(encoding="utf-8")).get("variants", {})}
@@ -334,6 +350,7 @@ def ot_own_rows() -> dict:
 @lru_cache(maxsize=None)
 def ot_variant_table() -> dict:
     """{variant name: {"chapters": {"JOB 38": 41, ...}, "map": [{"s", "t", "o"}], ...}}."""
+    _need_tables()
     if not _OT_VARIANTS_FILE.exists():
         return {}
     return json.loads(_OT_VARIANTS_FILE.read_text(encoding="utf-8")).get("variants", {})
@@ -483,6 +500,8 @@ def multiverse_pairs(scheme: str) -> list[tuple]:
     (every standard verse -> that scheme verse), or several scheme verses covering one standard verse (every scheme verse ->
     it). Relations with several verses on BOTH sides are skipped (nothing in the data needs them)."""
     fname = _SCHEME_FILE.get(scheme)
+    if fname:
+        _need_tables()
     fp = _REG_DIR / f"{fname}.multiverse.json" if fname else None
     if not fp or not fp.exists():
         return []
@@ -503,6 +522,7 @@ def load_reverse_all(scheme: str) -> dict:
     fname = _SCHEME_FILE.get(scheme)
     if not fname:
         return {}
+    _need_tables()
     fp = _REG_DIR / f"{fname}.tsv"
     if not fp.exists():
         return {}
@@ -567,6 +587,7 @@ def check_spine_numbering(spine_db=None) -> str | None:
 
 def load_forward(table: str) -> dict:
     """{(book,ch,v)_scheme: (book,ch,v)_KJV} from one diff table (the `to_standard` direction); titles = verse 0."""
+    _need_tables()
     fp = _REG_DIR / f"{table}.tsv"
     fwd: dict[tuple, tuple] = {}
     if not fp.exists():
