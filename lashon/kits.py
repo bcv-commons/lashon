@@ -76,11 +76,14 @@ def available() -> list[str]:
 
 
 # repair id -> how its setting reads in the alignment project's switch configuration
-_SWITCH_VALUE = {"verb_complex": lambda s: f"arm {s['arm']}", "kind_mismatch": lambda s: s["value"]}
+_SWITCH_VALUE = {"verb_complex": lambda s: f"arm {s['arm']}",
+                 **{k: (lambda s: s["value"]) for k in ("kind_mismatch", "grammar_words", "verb_article_drop", "shared_target_low",
+                                                        "reattach", "trust_score")}}
 
 
 def switches(iso: str) -> dict:
-    """{switch: {"value", "measured_on" (texts), "list" (frozenset)}} for the kit's repairs the alignment builder knows."""
+    """{switch: {"value", "measured_on" (texts), "list" (frozenset), "table" (a word table's data)}} for the kit's repairs the
+    alignment builder knows. A repair that was only described (`described_on`, no bar) has no `measured_on`."""
     k = load(iso); out = {}
     for r in k.repairs:
         rid = r.get("id")
@@ -89,5 +92,6 @@ def switches(iso: str) -> dict:
         s = r.get("setting") or {}
         texts = sorted({k.published_as(m["text"], m.get("route", "")) for m in r.get("measured_on") or []})
         out[rid] = {"value": _SWITCH_VALUE[rid](s), "measured_on": texts,
-                    **({"list": k.list_items(Path(s["list"]).stem)} if s.get("list") else {})}
+                    **({"list": k.list_items(Path(s["list"]).stem)} if s.get("list") else {}),
+                    **({"table": json.loads((k.path / s["table"]).read_text(encoding="utf-8"))["table"]} if s.get("table") else {})}
     return out

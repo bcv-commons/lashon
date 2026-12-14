@@ -1,0 +1,156 @@
+{
+ "what": "the English trust score: per linked target word, the tenth of a logistic score over the link's signals",
+ "fitted_on": {
+  "text": "eng_BSB",
+  "routes": [
+   "grc",
+   "tanakh"
+  ],
+  "cut": "none (English is aligned by whole words)",
+  "edition_state": "rebuilt with every English switch; refitted with the source lists hand-2",
+  "material": "26 FIT books (EST JOL EXO RUT EZR JON NEH 1KI 2JN PHM COL 2PE 1PE MAT PHP 1JN GAL 3JN ROM TIT 1CH NAM ZEC EPH REV JHN), 150,752 pairs against the human-made alignment"
+ },
+ "read_on": [
+  {
+   "text": "eng_BSB",
+   "routes": [
+    "grc",
+    "tanakh"
+   ],
+   "material": "ZEP NUM 1TI 1TH HEB ACT (two fresh runs; trust_score_eng_v1)",
+   "model": "read with the hand-1 model; the hand-2 refit was not read again"
+  }
+ ],
+ "procedure": "logistic regression (L2, C 1.0, seed 0); refitted with the source lists hand-2 (source_classes_v1 step A) on the edition as rebuilt with every English switch",
+ "rule": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1)",
+ "lists": "hand-2",
+ "signals": [
+  "method",
+  "conf",
+  "pairs",
+  "dom",
+  "ntw",
+  "shared",
+  "widened",
+  "cell",
+  "pos"
+ ],
+ "intercept": 0.31662961340122603,
+ "weights": {
+  "method=E": 0.5187728749065377,
+  "method=G": 0.260374662557877,
+  "method=e": -0.4256448101830597,
+  "method=f": -0.9383876289312971,
+  "method=g": -0.150146330755061,
+  "method=x": 1.040782941358442,
+  "conf=1": -0.22671727954082757,
+  "conf=2": 0.5324689884939735,
+  "pairs=0": 0.9315159210953022,
+  "pairs=1": -0.5534144524922556,
+  "pairs=2-4": -0.20685110388990932,
+  "pairs=20+": 0.1381714838666396,
+  "pairs=5-19": -0.0036701396266617375,
+  "dom=0": -0.05990334123815161,
+  "dom=1": 0.36565505019104433,
+  "ntw=1": 0.25938244713322156,
+  "ntw=2": 0.18759858741507057,
+  "ntw=3": -0.14122932559488996,
+  "shared=0": 0.4936974764125224,
+  "shared=1": -0.18794576745947986,
+  "widened=0": -0.1506830324146787,
+  "widened=1": 0.4564347413680384,
+  "cell=grc article -> other": -0.6329119724247291,
+  "cell=grc article -> small": 0.5348387994621226,
+  "cell=grc conjunction -> other": 0.29521629474552835,
+  "cell=grc conjunction -> small": 0.46859971974208564,
+  "cell=grc noun -> other": -0.20591918976360582,
+  "cell=grc noun -> small": -1.2985492310748836,
+  "cell=grc other content -> other": 0.012363095515709466,
+  "cell=grc other function -> other": 0.4080453621405047,
+  "cell=grc other function -> small": 0.5095785184547209,
+  "cell=grc preposition -> other": 0.41139704359552587,
+  "cell=grc preposition -> small": 0.5056333078757402,
+  "cell=grc pronoun or suffix -> other": 0.40481212122884175,
+  "cell=grc pronoun or suffix -> small": 0.5409090233619764,
+  "cell=grc verb -> other": 0.5550575229143291,
+  "cell=grc verb -> small": -0.1569634602477313,
+  "cell=hbo article -> other": 0.13563866498356436,
+  "cell=hbo article -> small": 0.08618045866107564,
+  "cell=hbo conjunction -> other": -0.29987022572190425,
+  "cell=hbo conjunction -> small": 0.006542343794243937,
+  "cell=hbo noun -> other": -0.11953550551820845,
+  "cell=hbo noun -> small": -0.39654869057999376,
+  "cell=hbo other content -> other": -0.10551450173075966,
+  "cell=hbo other content -> small": -0.2360769496511183,
+  "cell=hbo other function -> other": 0.08371269950234522,
+  "cell=hbo other function -> small": 0.11555672227522691,
+  "cell=hbo preposition -> other": 0.05555591312666889,
+  "cell=hbo preposition -> small": 0.07148131471889303,
+  "cell=hbo pronoun or suffix -> other": -0.6357707958140114,
+  "cell=hbo pronoun or suffix -> small": -0.6667697842666791,
+  "cell=hbo verb -> other": 0.3871548882705064,
+  "cell=hbo verb -> small": -0.528091798622797,
+  "pos=alone": 0.25938244713322156,
+  "pos=edge": 0.614346625144763,
+  "pos=far": -1.3134474021864164,
+  "pos=inside": 1.350358945076954,
+  "pos=one apart": -0.604888906215091
+ },
+ "wrong share per tenth (ruled reading, run1; tenth, pairs, wrong share)": [
+  [
+   0.0,
+   164,
+   0.9024
+  ],
+  [
+   0.1,
+   664,
+   0.8494
+  ],
+  [
+   0.2,
+   1069,
+   0.6819
+  ],
+  [
+   0.3,
+   1317,
+   0.6507
+  ],
+  [
+   0.4,
+   2151,
+   0.5026
+  ],
+  [
+   0.5,
+   2454,
+   0.4315
+  ],
+  [
+   0.6,
+   4405,
+   0.3124
+  ],
+  [
+   0.7,
+   6289,
+   0.2401
+  ],
+  [
+   0.8,
+   15623,
+   0.1188
+  ],
+  [
+   0.9,
+   15759,
+   0.0577
+  ]
+ ],
+ "copied_from": {
+  "file": "trust.eng.json (alignment project, language switches)",
+  "sha256": "1acee6f7a1a9",
+  "date": "2026-12-12"
+ }
+}

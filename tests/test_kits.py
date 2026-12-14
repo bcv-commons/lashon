@@ -13,7 +13,7 @@ def test_every_kit_loads_and_names_format_0_6():
         k = kits.load(iso)
         assert k.meta["kit"] == iso and str(k.meta["format"]) == "0.6"
         for r in k.repairs:
-            assert r.get("measured_on"), (iso, r.get("id"))
+            assert r.get("measured_on") or r.get("described_on"), (iso, r.get("id"))
 
 
 def test_hindi_kit_equals_the_alignment_projects_configuration():
@@ -119,9 +119,41 @@ def test_every_kit_equals_the_alignment_projects_configuration():
         assert set(got) == {s for s, langs in cfg.items() if not s.startswith("_") and iso in langs}, iso
         for switch, g in got.items():
             want = cfg[switch][iso]
-            assert g["value"] == want["value"] and g["measured_on"] == sorted(want["measured_on"]), (iso, switch)
+            measured = want.get("measured_on") or ([want["fitted_on"]] if want.get("fitted_on") else [])
+            assert g["value"] == want["value"] and g["measured_on"] == sorted(measured), (iso, switch)
             if "table" in want:
-                assert g["list"] == frozenset(json.loads((ANAF_ROOT / want["table"]).read_text(encoding="utf-8"))["aux"]), (iso, switch)
+                table = json.loads((ANAF_ROOT / want["table"]).read_text(encoding="utf-8"))
+                if "aux" in table:
+                    assert g["list"] == frozenset(table["aux"]), (iso, switch)
+                else:
+                    data = table.get("forms", {k: v for k, v in table.items() if not k.startswith("_")})
+                    assert g["table"] == data, (iso, switch)
+
+
+def test_english_kit_beyond_the_switch_values():
+    cfg_file = ANAF_ROOT / "config" / "language_switches.json"
+    if not cfg_file.exists():
+        pytest.skip("the alignment project's configuration is not on this machine")
+    cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
+    k = kits.load("eng")
+    # the trust model: every field the builder reads equals the configuration's model
+    want = json.loads((ANAF_ROOT / cfg["trust_score"]["eng"]["model"]).read_text(encoding="utf-8"))
+    got = json.loads((k.path / k.repair("trust_score")["setting"]["model"]).read_text(encoding="utf-8"))
+    assert {f: got[f] for f in want if f != "_doc"} == {f: v for f, v in want.items() if f != "_doc"}
+    assert k.repair("trust_score")["setting"]["lists"] == want["lists"] == "hand-2"
+    # each reattach rule is named once, on the route of the source grammar it reads
+    from lashon.repairs import small_word_reattach as swr
+    rr = k.repair("reattach")["rules"]
+    assert [r["rule"] for r in rr] == k.repair("reattach")["setting"]["value"] and all(r["rule"] in swr.RULES for r in rr)
+    assert {r["rule"]: r["route"] for r in rr} == {"of-construct": "tanakh", "the-construct": "tanakh", "possessive-suffix": "tanakh",
+                                                  "possessive-pronoun": "grc", "of-genitive-np": "grc"}
+    # the described repair carries no measurement; the Hebrew-only repair names its route
+    assert "measured_on" not in k.repair("shared_target_low") and k.repair("shared_target_low")["described_on"]
+    assert k.repair("verb_article_drop")["acts_on"] == ["tanakh"]
+    # every text has rows, and only eng_BSB is anything but carried
+    rows = [r.split("\t") for r in (k.path / "record" / "items.tsv").read_text(encoding="utf-8").rstrip("\n").split("\n")[1:]]
+    assert {r[3] for r in rows} == {t["id"] for t in k.meta["texts"]}
+    assert {r[3] for r in rows if r[5] != "carried"} == {"eng_BSB"}
 
 
 def test_every_kits_fills_give_the_noun_tables_version_5_1():

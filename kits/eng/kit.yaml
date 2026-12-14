@@ -1,0 +1,48 @@
+kit: eng
+glottocode: stan1293
+name: English
+format: 0.6
+version: 2026-12-12.1
+licence: CC-BY-4.0
+other_licences: []
+skippable: []
+sections: [lists, repairs, trust, record]
+texts:                          # every text the kit applies to (the alignment project's editions); routes from the books each holds
+  - {id: eng_asv, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_bbe, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_BSB, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_cpb, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_dby, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_dra, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_EN1ESV, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_f35, work: bible, parts: 27 books, routes: [grc]}
+  - {id: eng_fbv, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_GHT, work: bible, parts: 27 books, routes: [grc]}
+  - {id: eng_gnv, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_jps, work: bible, parts: 39 books, routes: [tanakh]}
+  - {id: eng_lee, work: bible, parts: 39 books, routes: [tanakh]}
+  - {id: eng_net, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_ojb, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_rv5, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_t4t, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_ulb, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_wyc2017, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: eng_ylt, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: enge2t, work: bible, parts: 1 book, routes: [tanakh]}
+  - {id: ENGEVD, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: ENGNAS, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: ENGNLH, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: ENGNLV, work: bible, parts: 27 books, routes: [grc]}
+  - {id: engoebcw, work: bible, parts: 44 books, routes: [grc, tanakh]}
+  - {id: engoebus, work: bible, parts: 44 books, routes: [grc, tanakh]}
+  - {id: ENGWEB, work: bible, parts: 66 books, routes: [grc, tanakh]}
+  - {id: ENGWMV, work: bible, parts: 66 books, routes: [grc, tanakh]}
+no_cut:
+  - {text: "*", why: "English is aligned by whole words; no cut is needed"}
+lists:
+  - {file: lists/grammar_words.json, items: 87}
+  - {file: lists/reattach_words.json, items: 10}
+trust:
+  - {file: trust/models/trust.eng.json, fitted_on: {text: eng_BSB, routes: [grc, tanakh], cut: none}, read_on: [{text: eng_BSB, routes: [grc, tanakh], cut: none}]}
+depends: record/depends.json
+local_files: []

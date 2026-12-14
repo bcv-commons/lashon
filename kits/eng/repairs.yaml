@@ -1,0 +1,38 @@
+repairs:
+  - id: grammar_words
+    kind: move                 # adds the grammar words just before a linked verb to its link; no link added or removed
+    setting: {value: true, table: lists/grammar_words.json, max_before: 3}
+    library: lashon.repairs.language_switches (rule grammar-words/1)
+    measured_on: [{text: eng_BSB, route: grc}, {text: eng_BSB, route: tanakh}]
+    verdict: grammar_word_pass_adopt_v2
+  - id: verb_article_drop
+    kind: remove               # a Hebrew finite verb's one-word link to an article-like word of the edition; kept in the channel `removed`
+    setting: {value: true, min_links: 200, min_share: .5}
+    library: lashon.repairs.language_switches (rule verb-article-drop/1)
+    acts_on: [tanakh]          # Hebrew finite verbs only: nothing to do on the Greek route
+    measured_on: [{text: eng_BSB, route: tanakh}]
+    verdict: none (adopted by the owner on a measurement without a registered trial; grammar-facts step 5 rule A)
+  - id: shared_target_low
+    kind: mark                 # a function word's link onto a content word's target is marked low; no link changed
+    setting: {value: all}
+    library: lashon.repairs.shared_target
+    described_on: [{text: eng_BSB, route: grc}, {text: eng_BSB, route: tanakh}]   # described against the human-made alignment, no bar: not a measurement every other place is carried from
+    verdict: none (adopted by the owner as a mark on the description)
+  - id: reattach
+    kind: move                 # a small word moves to the neighbouring source word its grammar names
+    setting: {value: [of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np], table: lists/reattach_words.json}
+    library: lashon.repairs.small_word_reattach (rule small-word-reattach/1)
+    rules:                     # each rule acts on one route only, by the source grammar it reads
+      - {rule: of-construct, route: tanakh, verdict: small_word_reattach_v1}
+      - {rule: the-construct, route: tanakh, verdict: small_word_reattach_v1}
+      - {rule: possessive-suffix, route: tanakh, verdict: small_word_reattach_v1}
+      - {rule: possessive-pronoun, route: grc, verdict: small_word_reattach_v1}
+      - {rule: of-genitive-np, route: grc, verdict: "near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)"}
+    measured_on: [{text: eng_BSB, route: grc}, {text: eng_BSB, route: tanakh}]
+    verdict: "small_word_reattach_v1 (four rules; not measured as a set), near_miss_eng_v1 (of-genitive-np; limit: these books' gold read before for other questions)"
+  - id: trust_score
+    kind: mark                 # per linked target word, the tenth of a logistic score; no link changed
+    setting: {value: true, model: trust/models/trust.eng.json, lists: hand-2}
+    library: lashon.repairs.trust_score (rule trust-score/1)
+    measured_on: [{text: eng_BSB, route: grc}, {text: eng_BSB, route: tanakh}]
+    verdict: "trust_score_eng_v1 (E1 held; E2 held under its named limit: material read before by a like cut; E3 held)"

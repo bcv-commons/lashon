@@ -54,7 +54,8 @@ that crosses languages, and the tables every kit's rules refer to.
 ## 3. Rules that hold for every section
 
 1. **Evidence per item AND place.** An item's level is given for each place in `record/items.tsv` (section 5, record/):
-   - `confirmed`: a registered verdict holds on material of that place not read before;
+   - `confirmed`: a registered verdict holds on material of that place not read before for this question; an earlier reading for
+     other questions, named at registration, stays as a limit in the verdict cell;
    - `development`: measured on material read during development, or described without a bar;
    - `carried`: applied at that place, measured at another place (another text, route or language); never tested there.
 

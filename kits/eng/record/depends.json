@@ -1,0 +1,50 @@
+{
+ "depends": [
+  {
+   "table": "parts spine (word parts with lexeme ids, verb codes, case, state)",
+   "dataset": "alignment project, lexeme-spine-macula-parts-v1.1.db",
+   "revision": "sha256 9b487aaaf2d5",
+   "key": "word id",
+   "used_for": [
+    "repairs/grammar_words (verb person + number, verb form)",
+    "repairs/reattach (construct state, genitive case, pronoun suffix, article)",
+    "trust/models/trust.eng (source kind)"
+   ],
+   "public": false,
+   "licence": "CC-BY-4.0 (MACULA)"
+  },
+  {
+   "table": "Hebrew finite verb forms",
+   "dataset": "alignment project, hbo_finite_verbs.txt.gz (MACULA Hebrew verb forms, via the source project's part-context 0.3)",
+   "revision": "sha256 9da42e0c4bdc",
+   "key": "part id",
+   "used_for": [
+    "repairs/verb_article_drop"
+   ],
+   "public": false,
+   "licence": "CC-BY-4.0 (MACULA)"
+  },
+  {
+   "table": "source word lists by consumer (hand-2)",
+   "dataset": "lashon, lashon/base/source_lists.py",
+   "revision": "version hand-2",
+   "key": "lexeme id",
+   "used_for": [
+    "trust/models/trust.eng (source kind x small word)"
+   ],
+   "public": true,
+   "licence": "MIT"
+  },
+  {
+   "table": "human-made alignment of eng_BSB (the reference the trust model was fitted and read against)",
+   "dataset": "Clear's alignment of the BSB",
+   "revision": "as read by trust_score_eng_v1",
+   "key": "word id",
+   "used_for": [
+    "trust/models/trust.eng (fit and reading)"
+   ],
+   "public": true,
+   "licence": "CC-BY-4.0"
+  }
+ ]
+}

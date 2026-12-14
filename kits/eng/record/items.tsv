@@ -1,0 +1,417 @@
+section	file	item	text	route	evidence	basis	origin	licence	verdict	removable	carried_by
+lists	lists/grammar_words.json	grammar_words	eng_asv	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_asv	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_bbe	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_bbe	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_BSB	grc	confirmed	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_BSB	tanakh	confirmed	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_cpb	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_cpb	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_dby	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_dby	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_dra	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_dra	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_EN1ESV	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_EN1ESV	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_f35	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_fbv	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_fbv	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_GHT	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_gnv	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_gnv	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_jps	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_lee	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_net	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_net	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_ojb	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_ojb	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_rv5	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_rv5	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_t4t	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_t4t	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_ulb	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_ulb	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_wyc2017	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_wyc2017	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_ylt	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	eng_ylt	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	enge2t	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGEVD	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGEVD	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGNAS	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGNAS	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGNLH	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGNLH	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGNLV	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	engoebcw	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	engoebcw	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	engoebus	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	engoebus	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGWEB	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGWEB	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGWMV	grc	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+lists	lists/grammar_words.json	grammar_words	ENGWMV	tanakh	carried	found	alignment project, grammar-facts tables	CC-BY-4.0	grammar_word_pass_adopt_v2	with the repair	
+repairs	repairs.yaml	grammar_words	eng_asv	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_asv	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_bbe	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_bbe	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_BSB	grc	confirmed	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_BSB	tanakh	confirmed	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_cpb	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_cpb	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_dby	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_dby	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_dra	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_dra	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_EN1ESV	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_EN1ESV	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_f35	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_fbv	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_fbv	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_GHT	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_gnv	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_gnv	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_jps	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_lee	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_net	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_net	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_ojb	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_ojb	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_rv5	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_rv5	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_t4t	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_t4t	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_ulb	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_wyc2017	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_wyc2017	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_ylt	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	eng_ylt	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	enge2t	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGEVD	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGEVD	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGNAS	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGNAS	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGNLH	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGNLH	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGNLV	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	engoebcw	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	engoebcw	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	engoebus	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	engoebus	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGWEB	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGWEB	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGWMV	grc	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	grammar_words	ENGWMV	tanakh	carried	found	alignment project builder	CC-BY-4.0	grammar_word_pass_adopt_v2	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_asv	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_bbe	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_BSB	tanakh	development	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_cpb	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_dby	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_dra	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_EN1ESV	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_fbv	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_gnv	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_jps	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_lee	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_net	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_ojb	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_rv5	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_t4t	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_wyc2017	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	eng_ylt	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	enge2t	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	ENGEVD	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	ENGNAS	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	ENGNLH	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	engoebcw	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	engoebus	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	ENGWEB	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	verb_article_drop	ENGWMV	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (grammar-facts step 5 rule A, measured)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_asv	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_asv	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_bbe	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_bbe	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_BSB	grc	development	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_BSB	tanakh	development	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_cpb	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_cpb	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_dby	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_dby	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_dra	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_dra	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_EN1ESV	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_EN1ESV	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_f35	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_fbv	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_fbv	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_GHT	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_gnv	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_gnv	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_jps	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_lee	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_net	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_net	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_ojb	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_ojb	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_rv5	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_rv5	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_t4t	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_t4t	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_ulb	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_wyc2017	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_wyc2017	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_ylt	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	eng_ylt	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	enge2t	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGEVD	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGEVD	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGNAS	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGNAS	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGNLH	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGNLH	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGNLV	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	engoebcw	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	engoebcw	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	engoebus	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	engoebus	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGWEB	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGWEB	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGWMV	grc	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+repairs	repairs.yaml	shared_target_low	ENGWMV	tanakh	carried	found	alignment project builder	CC-BY-4.0	none (described, no bar)	switch off	
+lists	lists/reattach_words.json	reattach_words	eng_asv	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_asv	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_bbe	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_bbe	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_BSB	grc	confirmed	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_BSB	tanakh	confirmed	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_cpb	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_cpb	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_dby	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_dby	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_dra	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_dra	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_EN1ESV	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_EN1ESV	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_f35	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_fbv	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_fbv	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_GHT	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_gnv	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_gnv	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_jps	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_lee	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_net	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_net	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_ojb	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_ojb	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_rv5	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_rv5	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_t4t	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_t4t	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_ulb	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_ulb	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_wyc2017	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_wyc2017	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_ylt	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	eng_ylt	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	enge2t	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGEVD	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGEVD	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGNAS	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGNAS	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGNLH	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGNLH	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGNLV	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	engoebcw	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	engoebcw	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	engoebus	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	engoebus	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGWEB	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGWEB	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGWMV	grc	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+lists	lists/reattach_words.json	reattach_words	ENGWMV	tanakh	carried	model	written by hand	CC-BY-4.0	small_word_reattach_v1, near_miss_eng_v1	with the repair	
+repairs	repairs.yaml	reattach/of-construct	eng_asv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_bbe	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_BSB	tanakh	confirmed	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_cpb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_dby	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_dra	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_EN1ESV	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_fbv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_gnv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_jps	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_lee	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_net	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_ojb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_rv5	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_t4t	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_wyc2017	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	eng_ylt	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	enge2t	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	ENGEVD	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	ENGNAS	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	ENGNLH	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	engoebcw	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	engoebus	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	ENGWEB	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-construct	ENGWMV	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_asv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_bbe	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_BSB	tanakh	confirmed	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_cpb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_dby	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_dra	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_EN1ESV	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_fbv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_gnv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_jps	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_lee	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_net	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_ojb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_rv5	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_t4t	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_wyc2017	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	eng_ylt	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	enge2t	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	ENGEVD	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	ENGNAS	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	ENGNLH	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	engoebcw	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	engoebus	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	ENGWEB	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/the-construct	ENGWMV	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_asv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_bbe	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_BSB	tanakh	confirmed	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_cpb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_dby	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_dra	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_EN1ESV	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_fbv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_gnv	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_jps	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_lee	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_net	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_ojb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_rv5	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_t4t	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_wyc2017	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	eng_ylt	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	enge2t	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	ENGEVD	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	ENGNAS	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	ENGNLH	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	engoebcw	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	engoebus	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	ENGWEB	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-suffix	ENGWMV	tanakh	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_asv	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_bbe	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_BSB	grc	confirmed	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_cpb	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_dby	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_dra	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_EN1ESV	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_f35	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_fbv	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_GHT	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_gnv	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_net	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_ojb	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_rv5	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_t4t	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_ulb	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_wyc2017	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	eng_ylt	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	ENGEVD	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	ENGNAS	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	ENGNLH	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	ENGNLV	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	engoebcw	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	engoebus	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	ENGWEB	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/possessive-pronoun	ENGWMV	grc	carried	found	alignment project builder	CC-BY-4.0	small_word_reattach_v1	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_asv	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_bbe	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_BSB	grc	confirmed	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_cpb	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_dby	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_dra	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_EN1ESV	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_f35	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_fbv	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_GHT	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_gnv	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_net	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_ojb	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_rv5	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_t4t	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_ulb	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_wyc2017	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	eng_ylt	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	ENGEVD	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	ENGNAS	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	ENGNLH	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	ENGNLV	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	engoebcw	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	engoebus	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	ENGWEB	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+repairs	repairs.yaml	reattach/of-genitive-np	ENGWMV	grc	carried	found	alignment project builder	CC-BY-4.0	near_miss_eng_v1 (limit: these books' gold read before for other questions, not for small-word moves)	switch off (the rule leaves the setting's value)	
+trust	trust/models/trust.eng.json	trust.eng	eng_asv	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_asv	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_bbe	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_bbe	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_BSB	grc	confirmed	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_BSB	tanakh	confirmed	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_cpb	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_cpb	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_dby	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_dby	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_dra	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_dra	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_EN1ESV	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_EN1ESV	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_f35	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_fbv	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_fbv	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_GHT	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_gnv	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_gnv	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_jps	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_lee	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_net	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_net	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_ojb	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_ojb	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_rv5	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_rv5	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_t4t	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_t4t	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_ulb	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_ulb	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_wyc2017	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_wyc2017	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_ylt	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	eng_ylt	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	enge2t	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGEVD	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGEVD	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGNAS	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGNAS	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGNLH	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGNLH	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGNLV	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	engoebcw	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	engoebcw	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	engoebus	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	engoebus	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGWEB	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGWEB	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGWMV	grc	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	
+trust	trust/models/trust.eng.json	trust.eng	ENGWMV	tanakh	carried	found	alignment project builder	CC-BY-4.0	trust_score_eng_v1 (hand-1 model; E2 under its named limit); hand-2 refit adopted as a correction, source_classes_v1 A (5 of 20,805 links changed kind), not read again	switch off	

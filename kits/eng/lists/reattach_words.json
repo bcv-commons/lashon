@@ -1,0 +1,43 @@
+{
+ "what": "small words of English the re-attachment rules may move, by group: `of` (of-construct, of-genitive-np), `the` (the-construct), `possessive` (possessive-suffix, possessive-pronoun); `to` belongs to the rule to-article, which is not adopted (the repair never reads it)",
+ "table": {
+  "of": [
+   "of"
+  ],
+  "the": [
+   "the"
+  ],
+  "to": [
+   "to"
+  ],
+  "possessive": [
+   "his",
+   "her",
+   "their",
+   "my",
+   "your",
+   "our",
+   "its"
+  ]
+ },
+ "learned_from": [],
+ "learned_by": {
+  "program": "written by hand from English grammar",
+  "date": "2026-12-09"
+ },
+ "method": "by hand: the English words of each grammatical relation",
+ "counts": {
+  "of": 1,
+  "the": 1,
+  "to": 1,
+  "possessive": 7
+ },
+ "unused": {
+  "to": "used by no adopted rule (it belongs to to-article, which is not adopted); kept so the table equals the builder's"
+ },
+ "copied_from": {
+  "file": "reattach.eng.json (alignment project, language switches)",
+  "sha256": "16754b610c25",
+  "date": "2026-12-12"
+ }
+}
