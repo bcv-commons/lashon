@@ -46,6 +46,9 @@ DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 PAST = "past-record"            # the one tag for reads taken over from records older than the ledger
 PAST_BEFORE = "2026-12-15"
+REPORTED = "peer-report"                 # what a peer says it read: entered as stated
+AS_STATED = (PAST, REPORTED)
+PARTED = ("text", "split_part")          # kinds of material whose reads state their chapters
 
 
 class Refused(Exception):
@@ -129,10 +132,13 @@ class Ledger:
 
     def add_read(self, material: str, question: str, by: str, when: str, *, kind: str = "development", chapters=None,
                  plan: str | None = None, owner_word: str | None = None, sealed_run: str | None = None,
-                 source: str | None = None, note: str = "") -> None:
+                 source: str | None = None, note: str = "", whole: bool = False, program: dict | None = None) -> None:
         """Enter a read. `when` is the day of the read (YYYY-MM-DD), which may lie before the day of the entry;
         `source` says whose record an older read comes from. A read of fresh material needs `plan` or `owner_word`;
-        of sealed material `sealed_run`; of closed material it is refused."""
+        of sealed material `sealed_run`; of closed material it is refused.
+        A development or count read of a TEXT states which chapters it opened, or `whole=True` on purpose (reads taken
+        over from older records and reads reported by peers are entered as they are stated). `program` names the
+        program that made the read: {"path", "sha256"} and, where a copy was kept, "kept"."""
         materials = self.materials()
         _need(material in materials, f"unknown material: {material}")
         _need(question in self.tags(), f"unknown question tag: {question}")
@@ -144,6 +150,13 @@ class Ledger:
         if chapters is not None and declared is not None:
             outside = [c for c in chapters if c not in declared]
             _need(not outside, f"chapters outside the material: {outside[:5]}")
+        _need(isinstance(whole, bool) and not (whole and chapters is not None), "whole, or chapters: not both")
+        if (materials[material]["kind"] in PARTED and kind in ("development", "count") and question not in AS_STATED):
+            _need(chapters is not None or whole,
+                  f"a {kind} read of a text states its chapters, or whole=True on purpose: {material}")
+        if program is not None:
+            _need(isinstance(program, dict) and _text(program.get("path"))
+                  and re.fullmatch(r"[0-9a-f]{64}", str(program.get("sha256") or "")), "program: its path and sha256")
         state = materials[material]["state"]
         _need(state != "closed", f"closed material is never read: {material}")
         # A read taken over from an older record: only under the tag PAST, always naming its record, and dated before
@@ -159,7 +172,8 @@ class Ledger:
                   f"fresh material is read only under the plan that counts on it or with the owner's word: {material}")
         chain.append(self.path, {"event": "read", "material": material, "question": question, "by": by, "when": when,
                                  "kind": kind, "chapters": chapters, "plan": plan, "owner_word": owner_word,
-                                 "sealed_run": sealed_run, "source": source, "note": note})
+                                 "sealed_run": sealed_run, "source": source, "note": note, "whole": whole,
+                                 "program": program})
 
     def add_plan_version(self, plan: str, sha256: str, note: str = "") -> None:
         _need(NAME.match(plan or ""), "plan: lower-case letters, digits, . _ : / -")
@@ -259,7 +273,10 @@ def main(argv=None) -> int:
             if not reads:
                 print("not read")
             for e in reads:
-                where = "whole" if e.get("chapters") is None else f"{len(e['chapters'])} chapters"
+                where = (f"{len(e['chapters'])} chapters" if e.get("chapters") is not None
+                         else "whole" if e.get("whole") else "whole (chapters not stated)")
+                if e.get("program"):
+                    where += f"  program {e['program']['sha256'][:12]}"
                 source = f"  source: {e['source']}" if e.get("source") else ""
                 print(f"{e['when']}  {e['question']}  {e['kind']}  {where}  by {e['by']}{source}")
             for tag, n in sorted(ledger.exposure(args.material, args.chapters or None).items()):

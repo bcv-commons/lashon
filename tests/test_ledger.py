@@ -142,3 +142,41 @@ def test_the_command(tmp_path, capsys):
     assert L.main(base + ["reads", "no/such"]) == 2
     seen = capsys.readouterr()
     assert "cut-quality" in seen.out and "not read" in seen.out and "sealed" in seen.out and "refused" in seen.err
+
+
+def test_a_text_read_states_its_chapters(tmp_path):
+    led = fresh(tmp_path)
+    led.add_material("text/swh_ulb", "text", "open", text="swh_ulb")
+    led.add_tag("peer-report", "what a peer says it read", "reader")
+    with pytest.raises(L.Refused, match="states its chapters"):
+        led.add_read("text/swh_ulb", "cut-quality", "lashon", "2026-12-15")
+    with pytest.raises(L.Refused, match="not both"):
+        led.add_read("text/swh_ulb", "cut-quality", "lashon", "2026-12-15", chapters=["MAT.5"], whole=True)
+    led.add_read("text/swh_ulb", "cut-quality", "lashon", "2026-12-15", chapters=["MAT.5"])
+    led.add_read("text/swh_ulb", "cut-quality", "lashon", "2026-12-15", whole=True)
+    led.add_read("text/swh_ulb", "cut-quality", "lashon", "2026-12-15", kind="inventory")      # no text is opened
+    led.add_read("text/swh_ulb", "peer-report", "anaf", "2026-12-15")                           # entered as stated
+    led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-15")                      # not a text
+    assert [bool(e["whole"]) for e in led.reads("text/swh_ulb")] == [False, True, False, False]
+
+
+def test_a_program_keeps_itself_and_writes_its_own_entry(tmp_path):
+    from lashon.ledger import run as R
+    led = fresh(tmp_path)
+    led.add_material("text/swh_ulb", "text", "open", text="swh_ulb")
+    program = tmp_path / "prog.py"
+    program.write_text("print(1)\n")
+    first = R.log_run(tmp_path / "ledger", "text/swh_ulb", "cut-quality", program, ["MAT.6", "MAT.5"], by="prog")
+    program.write_text("print(2)\n")                                         # the program grows
+    second = R.log_run(tmp_path / "ledger", "text/swh_ulb", "cut-quality", program, ["MAT.5"], by="prog")
+    assert first["sha256"] != second["sha256"]
+    assert open(first["kept"]).read() == "print(1)\n" and open(second["kept"]).read() == "print(2)\n"
+    reads = led.reads("text/swh_ulb")
+    assert [e["program"]["sha256"] for e in reads] == [first["sha256"], second["sha256"]]
+    assert reads[0]["chapters"] == ["MAT.5", "MAT.6"]
+    with pytest.raises(RuntimeError, match="names the chapters"):
+        R.log_run(tmp_path / "ledger", "text/swh_ulb", "cut-quality", program, [], by="prog")
+    with pytest.raises(L.Refused):                                           # no entry, no run
+        R.log_run(tmp_path / "ledger", "text/swh_ulb", "no-such-tag", program, ["MAT.5"], by="prog")
+    with pytest.raises(L.Refused, match="program"):
+        led.add_read("text/swh_ulb", "cut-quality", "x", "2026-12-15", chapters=["MAT.5"], program={"path": "p"})
