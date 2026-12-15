@@ -1,0 +1,60 @@
+{
+ "schema": "lashon-kit-verdicts/1",
+ "order": "place",
+ "items": [
+  {
+   "section": "lists",
+   "file": "lists/helper_verbs.json",
+   "item": "helper_verbs",
+   "basis": "found",
+   "origin": "alignment project, verb_complex",
+   "licence": "CC-BY-4.0",
+   "removable": "with the repair",
+   "places": "all",
+   "records": [
+    {
+     "evidence": "confirmed",
+     "verdict": "verb_complex_v1, verb_complex_pooled_v1",
+     "carried_by": "",
+     "places": [
+      [
+       "HINIRV",
+       "grc"
+      ],
+      [
+       "HINIRV",
+       "tanakh"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "section": "repairs",
+   "file": "repairs.yaml",
+   "item": "verb_complex",
+   "basis": "found",
+   "origin": "alignment project builder",
+   "licence": "CC-BY-4.0",
+   "removable": "switch off",
+   "places": "all",
+   "records": [
+    {
+     "evidence": "confirmed",
+     "verdict": "verb_complex_v1, verb_complex_pooled_v1",
+     "carried_by": "",
+     "places": [
+      [
+       "HINIRV",
+       "grc"
+      ],
+      [
+       "HINIRV",
+       "tanakh"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "schema": "lashon-kit-verdicts/1",
+ "order": "item",
+ "items": [
+  {
+   "section": "repairs",
+   "file": "repairs.yaml",
+   "item": "kind_mismatch",
+   "basis": "found",
+   "origin": "alignment project builder",
+   "licence": "CC-BY-4.0",
+   "removable": "switch off",
+   "places": [
+    [
+     "swh_ulb",
+     "heb_scg"
+    ],
+    [
+     "swh_ulb",
+     "grc"
+    ],
+    [
+     "swh_ulb",
+     "tanakh"
+    ]
+   ],
+   "records": [
+    {
+     "evidence": "confirmed",
+     "verdict": "bantu_kind_check_v1 (D5 drop; D1-D3 mark)",
+     "carried_by": "",
+     "places": [
+      [
+       "swh_ulb",
+       "heb_scg"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "section": "nouns",
+   "file": "nouns/swh_ulb.classes.tsv",
+   "item": "noun classes (form, agreement), arm all",
+   "basis": "found",
+   "origin": "alignment project, noun tables v5",
+   "licence": "CC-BY-4.0",
+   "removable": "with the file",
+   "places": [
+    [
+     "swh_ulb",
+     "grc"
+    ],
+    [
+     "swh_ulb",
+     "tanakh"
+    ],
+    [
+     "swh_ulb",
+     "heb_scg"
+    ]
+   ],
+   "records": [
+    {
+     "evidence": "development",
+     "verdict": "",
+     "carried_by": "",
+     "places": [
+      [
+       "swh_ulb",
+       "grc"
+      ],
+      [
+       "swh_ulb",
+       "tanakh"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "section": "nouns",
+   "file": "nouns/swh_ulb.classes.nosubj.tsv",
+   "item": "noun classes (form, agreement), arm nosubj",
+   "basis": "found",
+   "origin": "alignment project, noun tables v5",
+   "licence": "CC-BY-4.0",
+   "removable": "with the file",
+   "places": [
+    [
+     "swh_ulb",
+     "grc"
+    ],
+    [
+     "swh_ulb",
+     "tanakh"
+    ],
+    [
+     "swh_ulb",
+     "heb_scg"
+    ]
+   ],
+   "records": [
+    {
+     "evidence": "development",
+     "verdict": "",
+     "carried_by": "",
+     "places": [
+      [
+       "swh_ulb",
+       "grc"
+      ],
+      [
+       "swh_ulb",
+       "tanakh"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "section": "nouns",
+   "file": "nouns/swh_ulb.fills.tsv",
+   "item": "class 1 fills (rule P1)",
+   "basis": "found",
+   "origin": "alignment project, noun tables v5.1 (rule P1)",
+   "licence": "CC-BY-SA-4.0",
+   "removable": "own file",
+   "places": [
+    [
+     "swh_ulb",
+     "grc"
+    ],
+    [
+     "swh_ulb",
+     "tanakh"
+    ],
+    [
+     "swh_ulb",
+     "heb_scg"
+    ]
+   ],
+   "records": [
+    {
+     "evidence": "development",
+     "verdict": "noun_persons2_v1 (held on lug_bib; Swahili rows 5, from swh_swa / swh_bib, not above guessing)",
+     "carried_by": "",
+     "places": [
+      [
+       "swh_ulb",
+       "heb_scg"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
