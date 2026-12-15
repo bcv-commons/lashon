@@ -176,3 +176,12 @@ def test_every_kits_fills_give_the_noun_tables_version_5_1():
                 got = fills.get((r["surface"], arm))
                 assert (got or r["class_agreement"]) == w["class_agreement"], (iso, r["surface"])
                 assert (got is not None) == (w["class_agreement_filled_by"] == "P1"), (iso, r["surface"])
+
+
+def test_record_names_the_kit_version_and_the_files_a_builder_reads():
+    from lashon import kits
+    got = kits.record("hin")
+    assert got["version"].startswith("2026-") and got["format"] == "0.6"
+    assert set(got["files"]) == {"kit.yaml", "repairs.yaml", "lists/helper_verbs.json"}
+    assert all(len(v) == 64 for v in got["files"].values())
+    assert "lists/grammar_words.json" in kits.record("eng")["files"]

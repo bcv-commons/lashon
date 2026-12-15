@@ -70,6 +70,19 @@ def load(iso: str) -> Kit:
     return Kit(iso, path, meta, tuple(reps))
 
 
+def record(iso: str) -> dict:
+    """What a run record names of a kit: its version and format, and the checksum of every file a builder reads from it
+    (the files directly in the kit's folder, and each list or table a repair's setting names)."""
+    import hashlib
+    k = load(iso)
+    names = sorted(p.name for p in k.path.iterdir() if p.is_file())
+    for r in k.repairs:
+        s = r.get("setting") or {}
+        names += [s[key] for key in ("list", "table", "model") if isinstance(s.get(key), str) and (k.path / s[key]).is_file()]
+    return {"kit": iso, "path": str(k.path), "version": str(k.meta.get("version")), "format": str(k.meta.get("format")),
+            "files": {name: hashlib.sha256((k.path / name).read_bytes()).hexdigest() for name in dict.fromkeys(names)}}
+
+
 def available() -> list[str]:
     r = root()
     return sorted(p.name for p in r.iterdir() if (p / "kit.yaml").exists()) if r.is_dir() else []
