@@ -1,4 +1,4 @@
-# Language kit format (format 0.6, 2026-12-12; read and agreed by the drafting project, open points in section 8 stay open)
+# Language kit format (format 0.7, 2026-12-15; read and agreed by the drafting project, open points in section 8 stay open)
 
 A **kit** is everything lashon knows about one language, in one versioned folder. It is made once and improved over time;
 programs pin a kit version and apply it to every text of the language.
@@ -9,7 +9,7 @@ Sources of this draft:
 - the owner's decisions of 2026-12-11 and 2026-12-12 (Greek words have one place: `docs/scope.md`, principle 8), with the answers
   of the source project and the drafting project to them.
 
-**One version number.** This document is format 0.6; a kit names the format version it follows (`format: 0.6`). The number
+**One version number.** This document is format 0.7; a kit names the format version it follows (`format: 0.7`). The number
 changes with every change of this document that changes what a kit holds.
 
 ## 1. Folder
@@ -24,14 +24,15 @@ kits/<iso>/
   lexicon/            stems per source lexeme, with counts per part of the work
   nouns/              noun classes and their roles
   rules/              target-side rule book (readable rule lines)
+  associations/       forms that go with a source condition: observations, not rules; a reader may skip it
   repairs.yaml        alignment repairs that are on for this language
   trust/              measured reliability of signals; fitted trust models
   record/             evidence per item and place; origin and licence; verdict copies; held-back material
   greek/              what can only be said with Greek words; a reader may skip it
 ```
 
-Every section except `greek/` is written with identifiers only (rule 10). `greek/` is listed in `kit.yaml` under `skippable`; a
-kit is complete for every builder and reader without it.
+Every section except `greek/` is written with identifiers only (rule 10). `greek/` and `associations/`
+are listed in `kit.yaml` under `skippable`; a kit is complete for every builder and reader without them.
 
 A kit has only the sections that exist for the language. `<iso>` is the ISO 639-3 code; `kit.yaml` also gives the Glottolog code.
 
@@ -62,6 +63,10 @@ that crosses languages, and the tables every kit's rules refer to.
    One item can be `confirmed` on one place and `carried` on others (Hindi's helper-verb list: confirmed on `HINIRV/grc` and
    `HINIRV/tanakh`, carried on `HINWTC/grc`, `hin_HNDSKV/grc`, `hin_cvb/grc`). A consumer reads the level of the place it uses, never a single
    level of the item.
+
+   **A file kind may set a highest level.** Sweep facts (section 5, associations/) stay at `development`, because the registered
+   verdict is about the set of candidates at a place, not about each fact, and because the confirming chapters had been read by
+   other work before.
 
    **Carried between routes.** Where an item learned on one route is applied on another (Greek New Testament, Hebrew Bible, a
    Hebrew New Testament), `record/items.tsv` says how it got there in the column `carried_by`:
@@ -127,14 +132,14 @@ that crosses languages, and the tables every kit's rules refer to.
 kit: swh                 # ISO 639-3
 glottocode: swah1253
 name: Swahili
-format: 0.6              # the format version this kit follows
+format: 0.7              # the format version this kit follows
 version: 2026-12-11.1    # date + counter; `sum` is the checksum of the kit's file list with checksums
 sum: ""
 licence: CC-BY-4.0       # files under another licence are listed under `other_licences`
 other_licences:          # {file, licence, source}: share-alike files (rule 3) and files with a source's own conditions
   - {file: nouns/swh_ulb.fills.tsv, licence: CC-BY-SA-4.0, source: "UBS semantic domains, through the noun relations"}
-skippable: [greek]       # sections a reader may leave unopened (rule 10)
-sections: [cut, grammar, lists, profile, lexicon, nouns, rules, repairs, trust, record, greek]
+skippable: [greek, associations]   # sections a reader may leave unopened
+sections: [cut, grammar, lists, profile, lexicon, nouns, rules, associations, repairs, trust, record, greek]
 texts:                   # every text the kit was learned from or applies to
   - {id: swh_ulb, work: bible, licence_folder: CC-BY-SA, parts: 66 books, routes: [grc, tanakh, heb_scg]}
   - {id: swh_bib, work: bible, licence_folder: non-free, parts: 66 books, routes: [grc, tanakh]}
@@ -224,6 +229,57 @@ rule language. The kit names:
 **Files derived from a source with its own conditions**: such rules sit in a file of their own (`rules/<iso>.tbta.rules`),
 every line naming its origin, the file listed in `record/items.tsv` with `removable: own file`, so that removing the file
 removes every trace. Example in `kits-draft/swh/`.
+
+### associations/
+**Sweep facts**, one file per place: `associations/<text-id>.<route>.tsv`. A sweep fact says that a form of the language
+goes together with a condition on the source side more often than the surrounding chapters lead one to expect. It is an
+observation, NOT a rule: it does not say "write this form", it names no word that carries the form, and it gives no cause.
+A reader may skip this section (`kit.yaml`, `skippable`). No repair, list, cut or rule line that a builder applies may depend
+on it. A rule line that was suggested by a sweep fact is an item of its own, with its own evidence from other chapters than
+those the fact was found or confirmed on.
+
+The unit is the verse. Terms: the **finding halves** are the two parts of the text on which a fact was looked for, each half
+checking what the other gave; the **confirming part** is a third part, read once, in a registered count.
+
+| Column | Meaning |
+|---|---|
+| `condition` | the source-side condition, `<feature path>=<value>`, from the source project's feature vocabulary pinned in `record/depends.json`. Met when at least one source part in the verse has this value; not tied to the word that carries the form |
+| `condition_kind` | `lexical` when the condition names a source word by its id (`lex:...`), otherwise `grammatical`; describes the condition, not the result |
+| `position` | where the form stands: `word` (a whole word), `prefix` (a longer word begins with it), `suffix` (a longer word ends with it) |
+| `form` | the form in lower case; for `prefix` and `suffix` a string of letters, not a claimed morpheme |
+| `verses_confirm` | verses of the confirming part in which the condition is met |
+| `verses_with_form_confirm` | those of them that have the form |
+| `expected_rate` | the share expected from the chapters in which these verses lie |
+| `p` | one-sided binomial: the chance of so many verses with the form, or more, at the expected share; NOT corrected for the number of candidates |
+| `rate_other_half` | the share of the condition's verses that have the form, on the finding half the fact was NOT found on; for a fact found on both halves, the lower of the two shares |
+| `evidence` | always `development` (see below) |
+| `measured_on` | the place, `<text>/<route>` |
+| `method` | the sweep program's version |
+| `plan` | the registered plan of the count |
+| `source_sha256` | the first 12 characters of the checksum of the count's output file |
+
+**Held.** A candidate was testable with at least 8 verses in the confirming part. It held if it passed the false-discovery
+cut at .05 (Benjamini and Hochberg) over all testable candidates of the place. The file has only candidates that held, and
+only for a place whose registered verdict holds.
+
+**Selection.** Because only facts that passed are in the file, their shares in the confirming part are on average too high.
+`rate_other_half` was not selected in that last step.
+
+**The misses stay visible.** `record/associations/<text-id>.<route>.tested.tsv` lists every candidate that went to the
+confirming part, with the same columns and `outcome` (`held`, `not held`, `not testable`). A place whose verdict is "not shown"
+has no file in `associations/`, but it has this list and its verdict.
+
+**Level.** `development`, as the highest level of this section (rule 1).
+
+**Record.** `record/items.tsv` has one row per file (`item`: `sweep_facts`; `basis`: `found`; `removable`: `own file`). Its `verdict`
+cell names the plan; the candidates tested, held and not held; and the limits word for word: "association at verse level inside
+chapters; the word that carries the form is not known; source and text verse numbering taken as equal; blindness of reserve 1
+rests on the session's statement, not on file history". The verdict copy names the chapters of the finding halves AND of the
+confirming part. The numbers cannot be split by book or chapter (an exception to rule 6): whoever tests on one of those
+chapters leaves the whole file out.
+
+**Licence.** It follows the source table of the conditions (rule 3), for the facts and for the list of tested candidates alike:
+conditions from a share-alike table make the file share-alike, and it is listed under `other_licences`.
 
 ### repairs.yaml
 ```yaml
@@ -335,6 +391,7 @@ program. The registry is filled when the first kit moves; its sets are named her
 | A trust value or model that a consumer filters on | yes |
 | A new list for a place where the repair was not measured (result marked `carried`) | no |
 | A description (profile row, grammar rule, lexicon, noun table) at level `development` | no |
+| Sweep facts (associations/) added at level `development` | no (their count was registered) |
 | Raising an item's level to `confirmed` at a place | yes |
 | A repair of kind `remove` switched on | yes, as for any repair |
 | A repair (also a removal) carried to another place of the same language | no; marked `carried`, removals with the `removed` channel |
@@ -355,6 +412,8 @@ Settled since 0.4: the `removed` channel's form in the alignment files (items `s
 carried; written by the alignment project's builder).
 
 ## Changes
+- 0.7 (2026-12-15): `associations/`, sweep facts in a skippable section with the list of tested candidates in the record; a file kind may
+  set a highest level. A kit without the section stays valid as 0.6.
 - 0.6 (2026-12-12): Greek words have one place (rule 10, the skippable `greek/` section); classes of source words by the pinned
   class table; names by entity code; licence per pinned table and the display pin; share-alike items in files of their own (the
   noun tables' fills among them, default table without fills); `carried_by` with `same_id`, `occurrence`, `concept`,

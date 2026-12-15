@@ -153,6 +153,34 @@
      ]
     }
    ]
+  },
+  {
+   "section": "associations",
+   "file": "associations/lug_bib.tanakh.tsv",
+   "item": "sweep_facts",
+   "basis": "found",
+   "origin": "lashon, text-only sweep (lashon-sweep-verse/2)",
+   "licence": "CC-BY-SA-4.0",
+   "removable": "own file",
+   "places": [
+    [
+     "lug_bib",
+     "tanakh"
+    ]
+   ],
+   "records": [
+    {
+     "evidence": "development",
+     "carried_by": "",
+     "places": [
+      [
+       "lug_bib",
+       "tanakh"
+      ]
+     ],
+     "verdict": "phase2-sweep-lug (the place's set of candidates holds: 433 tested, 258 held, 175 not held; 136 more not testable); limits: association at verse level inside chapters; the word that carries the form is not known; source and text verse numbering taken as equal; blindness of reserve 1 rests on the session's statement, not on file history"
+    }
+   ]
   }
  ]
 }

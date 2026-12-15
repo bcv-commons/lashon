@@ -1,14 +1,18 @@
 kit: swh
 glottocode: swah1253
 name: Swahili
-format: 0.6
-version: 2026-12-12.4
+format: 0.7
+version: 2026-12-15.1
 licence: CC-BY-4.0
 other_licences:
   - {file: nouns/swh_ulb.fills.tsv, licence: CC-BY-SA-4.0,
      source: "rule P1 rests on the source project's noun types (noun-type-v4), derived from the UBS semantic domains (CC BY-SA 4.0)"}
-skippable: []
-sections: [nouns, repairs, record]
+  - {file: associations/swh_ulb.tanakh.tsv, licence: CC-BY-SA-4.0,
+     source: "conditions from the clause scheme of the Hebrew Bible (bcv-commons/tanakh-clause-scheme, CC BY-SA 4.0)"}
+  - {file: record/associations/swh_ulb.tanakh.tested.tsv, licence: CC-BY-SA-4.0,
+     source: "conditions from the clause scheme of the Hebrew Bible (bcv-commons/tanakh-clause-scheme, CC BY-SA 4.0)"}
+skippable: [associations]
+sections: [nouns, associations, repairs, record]
 texts:                          # published_as: the alignment project's edition for a place, where its name differs from the text id
   - {id: swh_ulb, work: bible, parts: 66 books, routes: [grc, tanakh, heb_scg], published_as: {heb_scg: swh-hm_ulb},
      cut: "swh_ulb@c612340a9a69 (labelled cut, cut specification v0.5.5, noun repair)"}

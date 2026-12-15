@@ -1,14 +1,18 @@
 kit: lug
 glottocode: gand1255
 name: Ganda
-format: 0.6
-version: 2026-12-12.1
+format: 0.7
+version: 2026-12-15.1
 licence: CC-BY-4.0
 other_licences:
   - {file: nouns/lug_bib.fills.tsv, licence: CC-BY-SA-4.0,
      source: "rule P1 rests on the source project's noun types (noun-type-v4), derived from the UBS semantic domains (CC BY-SA 4.0)"}
-skippable: []
-sections: [nouns, repairs, record]
+  - {file: associations/lug_bib.tanakh.tsv, licence: CC-BY-SA-4.0,
+     source: "conditions from the clause scheme of the Hebrew Bible (bcv-commons/tanakh-clause-scheme, CC BY-SA 4.0)"}
+  - {file: record/associations/lug_bib.tanakh.tested.tsv, licence: CC-BY-SA-4.0,
+     source: "conditions from the clause scheme of the Hebrew Bible (bcv-commons/tanakh-clause-scheme, CC BY-SA 4.0)"}
+skippable: [associations]
+sections: [nouns, associations, repairs, record]
 texts:                          # published_as: the alignment project's edition for a place, where its name differs from the text id
   - {id: lug_bib, work: bible, parts: 66 books, routes: [grc, tanakh, heb_scg], published_as: {heb_scg: lug-hm_bib},
      cut: "lug_bib@8cd18fcc5793 (labelled cut)"}

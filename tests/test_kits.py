@@ -7,11 +7,11 @@ from lashon import kits
 from lashon.base.config import ANAF_ROOT
 
 
-def test_every_kit_loads_and_names_format_0_6():
+def test_every_kit_loads_and_names_a_format_the_reader_knows():
     assert "hin" in kits.available()
     for iso in kits.available():
         k = kits.load(iso)
-        assert k.meta["kit"] == iso and str(k.meta["format"]) == "0.6"
+        assert k.meta["kit"] == iso and str(k.meta["format"]) in kits.FORMATS
         for r in k.repairs:
             assert r.get("measured_on") or r.get("described_on"), (iso, r.get("id"))
 
@@ -185,3 +185,27 @@ def test_record_names_the_kit_version_and_the_files_a_builder_reads():
     assert set(got["files"]) == {"kit.yaml", "repairs.yaml", "lists/helper_verbs.json"}
     assert all(len(v) == 64 for v in got["files"].values())
     assert "lists/grammar_words.json" in kits.record("eng")["files"]
+
+
+def test_sweep_facts_are_the_held_rows_of_the_tested_list():
+    import csv
+    read = lambda p: list(csv.DictReader(open(p, encoding="utf-8"), delimiter="\t"))
+    seen = 0
+    for iso in kits.available():
+        k = kits.load(iso)
+        for p in sorted((k.path / "associations").glob("*.tsv")):
+            seen += 1
+            facts, tested = read(p), read(k.path / "record" / "associations" / f"{p.stem}.tested.tsv")
+            assert "associations" in k.meta["skippable"] and str(k.meta["format"]) != "0.6"
+            assert facts == [{c: v for c, v in r.items() if c != "outcome"} for r in tested if r["outcome"] == "held"]
+            assert {r["evidence"] for r in tested} == {"development"} and {r["position"] for r in tested} <= {"word", "prefix", "suffix"}
+            assert all((r["outcome"] == "not testable") == (int(r["verses_confirm"]) < 8) for r in tested)
+            verdict = next(r["verdict"] for r in read(k.path / "record" / "items.tsv") if r["file"] == f"associations/{p.name}")
+            held, n = len(facts), sum(r["outcome"] != "not testable" for r in tested)
+            assert f"{n} tested, {held} held, {n - held} not held" in verdict and "not on file history" in verdict
+            copy = json.loads((k.path / "record" / "verdicts" / f"{facts[0]['plan']}.json").read_text(encoding="utf-8"))
+            assert copy["verdicts"]["ot_holds_on_untouched_text"] is True and len(copy["chapters"]["tanakh"]["confirming part (reserve 1)"]) == 46
+            named = {o["file"]: o["licence"] for o in k.meta["other_licences"]}
+            assert named[f"associations/{p.name}"] == named[f"record/associations/{p.stem}.tested.tsv"] == "CC-BY-SA-4.0"
+            assert not any(f.startswith("associations/") for f in kits.record(iso)["files"])
+    assert seen == 2

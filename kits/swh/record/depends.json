@@ -6,5 +6,7 @@
  {"table": "parts spine (Greek ending codes)", "dataset": "alignment project, lexeme-spine-macula-parts-v1.1.db",
   "revision": "sha256 9b487aaaf2d5", "key": "word id", "used_for": ["repairs/kind_mismatch (source kinds, route grc)"], "public": false, "licence": "CC-BY-4.0 (MACULA)"},
  {"table": "Hebrew New Testament words (class, form)", "dataset": "bcv-commons/hebrew-nt-source, edition heb_scg",
-  "revision": "as pinned by the alignment project's edition swh-hm_ulb", "key": "scg: unit id", "used_for": ["repairs/kind_mismatch (source kinds, route heb_scg)"], "public": true, "licence": "CC-BY-4.0"}
+  "revision": "as pinned by the alignment project's edition swh-hm_ulb", "key": "scg: unit id", "used_for": ["repairs/kind_mismatch (source kinds, route heb_scg)"], "public": true, "licence": "CC-BY-4.0"},
+ {"table": "clause scheme of the Hebrew Bible (clauses, constituents)", "dataset": "bcv-commons/tanakh-clause-scheme", "revision": "9ade3f46", "tag": "v0.5", "key": "verse (book, chapter, verse; Hebrew numbering)", "used_for": ["associations/swh_ulb.tanakh (conditions)"], "public": true, "licence": "CC-BY-SA-4.0"},
+ {"table": "source-feature vocabulary (names of the conditions)", "dataset": "source project (geza), vocab.json of its delivery of 2026-12-15", "revision": "sha256 799a1c3e73f8", "key": "feature path", "used_for": ["associations/swh_ulb.tanakh (conditions)"], "public": false, "licence": "that of the tables it names (names and value counts only)"}
 ]}

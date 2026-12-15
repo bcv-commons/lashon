@@ -54,6 +54,8 @@
    ],
    "public": false,
    "licence": "CC-BY-SA-4.0"
-  }
+  },
+ {"table": "clause scheme of the Hebrew Bible (clauses, constituents)", "dataset": "bcv-commons/tanakh-clause-scheme", "revision": "9ade3f46", "tag": "v0.5", "key": "verse (book, chapter, verse; Hebrew numbering)", "used_for": ["associations/lug_bib.tanakh (conditions)"], "public": true, "licence": "CC-BY-SA-4.0"},
+ {"table": "source-feature vocabulary (names of the conditions)", "dataset": "source project (geza), vocab.json of its delivery of 2026-12-15", "revision": "sha256 799a1c3e73f8", "key": "feature path", "used_for": ["associations/lug_bib.tanakh (conditions)"], "public": false, "licence": "that of the tables it names (names and value counts only)"}
  ]
 }

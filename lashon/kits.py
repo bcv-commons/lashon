@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Reader of language kits (`kits/<iso>/`, format `docs/kit-format.md`).
 
-A builder reads a kit through this module; nothing here opens a section a kit marks `skippable` (rule 10: `greek/`).
+A builder reads a kit through this module; nothing here opens a section a kit marks `skippable` (`greek/`, `associations/`).
 
     from lashon import kits
     k = kits.load("hin")
@@ -24,7 +24,7 @@ import yaml
 
 from lashon.base.config import LASHON_ROOT
 
-FORMATS = ("0.6",)
+FORMATS = ("0.6", "0.7")
 
 
 def root() -> Path:

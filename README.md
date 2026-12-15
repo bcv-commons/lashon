@@ -9,7 +9,7 @@ translations as its first material because they are the widest parallel text the
 translation.
 
 **Status (December 2026): being set up.** What exists now:
-- the kit format, version 0.6, settled for a first use ([`docs/kit-format.md`](docs/kit-format.md));
+- the kit format, version 0.7, settled for a first use ([`docs/kit-format.md`](docs/kit-format.md));
 - the rule language that kits write target-side rules in ([`docs/rule-language.md`](docs/rule-language.md));
 - two example kits used to settle the format (Hindi, Swahili; [`kits-draft/`](kits-draft/));
 - an import layout that files every text by its licence ([`import/`](import/));

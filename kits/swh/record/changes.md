@@ -23,3 +23,8 @@
   give version 5.1 exactly.
 - 2026-12-12.4: the fills' rows on the right route. Rule P1 read swh_ulb's links to the Hebrew New Testament (heb_scg), so the fills
   are development on swh_ulb/heb_scg and carried on swh_ulb/grc and swh_ulb/tanakh (they were the other way round in .3).
+- 2026-12-15.1: format 0.7. Sweep facts of swh_ulb on the Hebrew Bible: associations/swh_ulb.tanakh.tsv, 318 forms that go with a source
+  condition (515 tested, 318 held; plan phase2-sweep-swh, counted once on 2026-12-15), CC BY-SA 4.0, level development; a reader may
+  skip them. All 687 candidates, those that failed or could not be tested included, are in record/associations/; the verdict copy in
+  record/verdicts/. The New Testament (heb_scg) held too (135 of 219); its lists are left out until the licence of their source table
+  (hebrew-nt-analysis) is settled. No repair, noun table or setting changed.
