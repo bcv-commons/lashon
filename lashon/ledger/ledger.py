@@ -15,6 +15,9 @@ Events (one line each in `<ledger>/events.jsonl`, an append-only chained log; th
              and what kind of read it was
 - plan       a version of a plan, by checksum
 - seen       an output that was seen while a plan was written (a reach count, a development figure)
+- budget     a language's confirm budget, in held-back verses (set once, with its basis)
+- debit      a plan takes verses from a language's budget, at its registration
+- verdict    a count's verdict record: the plan, the material as (text, route, chapters, link source), the bars' answers
 
 States of a material:
   open     nothing is held back (a development text)
@@ -157,9 +160,46 @@ class Ledger:
         _need(_text(what), "say what was seen")
         chain.append(self.path, {"event": "seen", "plan": plan, "what": what})
 
+    def add_budget(self, language: str, verses: int, basis: str) -> None:
+        """Set a language's confirm budget: how many held-back verses its plans may count on in all."""
+        _need(NAME.match(language or ""), "language: lower-case letters, digits, . _ : / -")
+        _need(isinstance(verses, int) and verses > 0 and _text(basis), "a budget needs its verses and its basis")
+        _need(not any(e["event"] == "budget" and e["language"] == language for e in self.events()),
+              f"the budget exists: {language}")
+        chain.append(self.path, {"event": "budget", "language": language, "verses": verses, "basis": basis})
+
+    def budget(self, language: str) -> dict:
+        total = sum(e["verses"] for e in self.events() if e["event"] == "budget" and e["language"] == language)
+        spent = sum(e["verses"] for e in self.events() if e["event"] == "debit" and e["language"] == language)
+        return {"total": total, "spent": spent, "left": total - spent}
+
+    def debit(self, language: str, plan: str, verses: int) -> None:
+        _need(isinstance(verses, int) and verses > 0, "a debit needs its verses")
+        left = self.budget(language)["left"]
+        _need(verses <= left, f"the confirm budget of {language} has {left} verses left, the plan asks for {verses}")
+        chain.append(self.path, {"event": "debit", "language": language, "plan": plan, "verses": verses})
+
+    def add_verdict(self, plan: str, record: dict) -> None:
+        """Enter a verdict record. Its material must be structured: text, route, chapters and link source each stated."""
+        _need(any(e["event"] == "plan" and e["plan"] == plan for e in self.events()), f"unknown plan: {plan}")
+        material = record.get("material")
+        _need(isinstance(material, list) and material, "a verdict record states its material")
+        for m in material:
+            _need(isinstance(m, dict) and all(k in m for k in ("text", "route", "chapters", "link_source"))
+                  and _text(m["text"]) and _text(m["route"]) and _text(m["link_source"]),
+                  "each material of a verdict record states text, route, chapters and link source")
+        _need("verdicts" in record and "bars" in record, "a verdict record holds the bars' answers and the verdicts")
+        chain.append(self.path, {"event": "verdict", "plan": plan, "record": record})
+
+    def verdicts(self, plan: str | None = None) -> list[dict]:
+        return [e for e in self.events() if e["event"] == "verdict" and (plan is None or e["plan"] == plan)]
+
+    def plan_versions(self, plan: str) -> list[dict]:
+        return [e for e in self.events() if e["event"] == "plan" and e["plan"] == plan]
+
     def plan_history(self, plan: str) -> list[dict]:
         """A plan's versions and the outputs seen, in order: what the plan reader is given."""
-        return [e for e in self.events() if e["event"] in ("plan", "seen") and e["plan"] == plan]
+        return [e for e in self.events() if e["event"] in ("plan", "seen", "debit", "verdict") and e["plan"] == plan]
 
 
 def _need(condition, message: str) -> None:
