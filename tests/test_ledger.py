@@ -12,6 +12,7 @@ def fresh(tmp_path):
     led = L.Ledger(tmp_path / "ledger")
     led.add_tag("link-precision", "are the links right", "plan reader, 2026-12-14")
     led.add_tag("cut-quality", "is the cut right", "plan reader, 2026-12-14")
+    led.add_tag(L.PAST, "what another session read before the ledger existed", "plan reader, 2026-12-15")
     led.add_material("ref/swh_ulb/john", "reference", "worn", text="swh_ulb", route="heb_scg", chapters=JHN)
     led.add_material("ref/sna_bib/sample", "reference", "fresh", text="sna_bib", route="grc", chapters=["MAT.1", "MAT.2"])
     led.add_material("tbta/tgl/2026-12-05", "rule_table", "sealed", origin="tbta", sha256=SHA)
@@ -23,12 +24,12 @@ def fresh(tmp_path):
 def test_was_it_read_and_for_which_question(tmp_path):
     led = fresh(tmp_path)
     assert led.reads("ref/swh_ulb/john") == [] and led.unread("ref/swh_ulb/john") == JHN
-    led.add_read("ref/swh_ulb/john", "link-precision", "research", "2026-11-28", chapters=["JHN.2", "JHN.4"], source="research RUN.md")
-    led.add_read("ref/swh_ulb/john", "link-precision", "research", "2026-12-01", chapters=["JHN.2"], source="research RUN.md")
+    led.add_read("ref/swh_ulb/john", L.PAST, "research", "2026-11-28", chapters=["JHN.2", "JHN.4"], source="research RUN.md, John")
+    led.add_read("ref/swh_ulb/john", L.PAST, "research", "2026-12-01", chapters=["JHN.2"], source="research RUN.md, John")
     led.add_read("ref/swh_ulb/john", "cut-quality", "lashon", "2026-12-14", chapters=["JHN.3"])
-    assert led.exposure("ref/swh_ulb/john") == {"link-precision": 2, "cut-quality": 1}
-    assert led.exposure("ref/swh_ulb/john", ["JHN.2"]) == {"link-precision": 2}
-    assert led.exposure("ref/swh_ulb/john", ["JHN.4", "JHN.3"]) == {"link-precision": 1, "cut-quality": 1}
+    assert led.exposure("ref/swh_ulb/john") == {L.PAST: 2, "cut-quality": 1}
+    assert led.exposure("ref/swh_ulb/john", ["JHN.2"]) == {L.PAST: 2}
+    assert led.exposure("ref/swh_ulb/john", ["JHN.4", "JHN.3"]) == {L.PAST: 1, "cut-quality": 1}
     assert led.reads("ref/swh_ulb/john", ["JHN.21"]) == []
     assert led.unread("ref/swh_ulb/john") == [c for c in JHN if c not in ("JHN.2", "JHN.3", "JHN.4")]
 
@@ -38,7 +39,7 @@ def test_a_read_of_the_whole_touches_every_chapter(tmp_path):
     led.add_read("ref/swh_ulb/john", "link-precision", "lashon", "2026-12-14")
     assert led.unread("ref/swh_ulb/john") == [] and len(led.reads("ref/swh_ulb/john", ["JHN.7"])) == 1
     assert led.unread("lexicon/tbta/swh") is None
-    led.add_read("lexicon/tbta/swh", "cut-quality", "research", "2026-11-02", source="research register")
+    led.add_read("lexicon/tbta/swh", L.PAST, "research", "2026-11-02", source="research register, lexicon")
     assert led.unread("lexicon/tbta/swh") == []
 
 
@@ -52,13 +53,28 @@ def test_fresh_sealed_and_closed_material(tmp_path):
         led.add_read("tbta/tgl/2026-12-05", "cut-quality", "lashon", "2026-12-14")
     led.add_read("tbta/tgl/2026-12-05", "cut-quality", "lashon", "2026-12-14", sealed_run="tgl-decode-1", kind="inventory")
     with pytest.raises(L.Refused, match="closed material"):
-        led.add_read("closed/swh/mrk", "cut-quality", "lashon", "2026-12-14", owner_word="x", source="y")
+        led.add_read("closed/swh/mrk", L.PAST, "lashon", "2026-12-14", owner_word="x", source="y")
 
 
 def test_an_older_read_is_entered_as_it_happened(tmp_path):
     led = fresh(tmp_path)
-    led.add_read("ref/sna_bib/sample", "link-precision", "research", "2026-12-03", source="research ledger, carry check")
+    led.add_read("ref/sna_bib/sample", L.PAST, "research", "2026-12-03", source="research ledger, carry check")
     assert led.reads("ref/sna_bib/sample")[0]["when"] == "2026-12-03"
+
+
+def test_a_source_does_not_open_fresh_or_sealed_material_under_another_tag(tmp_path):
+    led = fresh(tmp_path)
+    with pytest.raises(L.Refused, match="past-record"):         # a source under another tag: refused, whatever the state
+        led.add_read("ref/sna_bib/sample", "link-precision", "lashon", "2026-12-03", source="some record")
+    with pytest.raises(L.Refused, match="past-record"):
+        led.add_read("tbta/tgl/2026-12-05", "cut-quality", "lashon", "2026-12-03", source="some record")
+    with pytest.raises(L.Refused, match="names its source"):    # the tag without a record
+        led.add_read("ref/swh_ulb/john", L.PAST, "research", "2026-12-03")
+    with pytest.raises(L.Refused, match="names the record"):
+        led.add_read("ref/swh_ulb/john", L.PAST, "research", "2026-12-03", source="  ")
+    with pytest.raises(L.Refused, match="dated before"):        # nothing read from the ledger's first day on is "past"
+        led.add_read("ref/sna_bib/sample", L.PAST, "research", "2026-12-15", source="research RUN.md")
+    assert led.reads("ref/sna_bib/sample") == [] and led.reads("tbta/tgl/2026-12-05") == []
 
 
 def test_a_fresh_piece_becomes_worn_with_a_reason(tmp_path):

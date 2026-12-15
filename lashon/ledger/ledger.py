@@ -44,6 +44,10 @@ CHAPTER = re.compile(r"^[A-Z0-9]{3}\.[1-9][0-9]{0,2}$")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+PAST = "past-record"            # the one tag for reads taken over from records older than the ledger
+PAST_BEFORE = "2026-12-15"
+
+
 class Refused(Exception):
     """The ledger refuses the entry; nothing was written."""
 
@@ -142,6 +146,13 @@ class Ledger:
             _need(not outside, f"chapters outside the material: {outside[:5]}")
         state = materials[material]["state"]
         _need(state != "closed", f"closed material is never read: {material}")
+        # A read taken over from an older record: only under the tag PAST, always naming its record, and dated before
+        # the ledger's first day. Only that pair is entered "as it happened", past the fresh and sealed refusals.
+        _need((source is not None) == (question == PAST),
+              f"a read with a source is entered under the tag {PAST}, and a {PAST} read names its source")
+        if source is not None:
+            _need(_text(source), "the source names the record and the entry in it")
+            _need(when < PAST_BEFORE, f"a {PAST} read is dated before {PAST_BEFORE}")
         if source is None:                      # an older read taken over from a record is entered as it happened
             _need(state != "sealed" or _text(sealed_run), f"sealed material is read only by a sealed run: {material}")
             _need(state != "fresh" or _text(plan) or _text(owner_word),
@@ -239,7 +250,7 @@ def main(argv=None) -> int:
                 print(f"{m['state']:7} {m['kind']:11} {name}  {m.get('text') or ''} {m.get('route') or ''}".rstrip())
         elif args.command == "tags":
             for name, t in ledger.tags().items():
-                print(f"{name}  {t['meaning']}")
+                print(f"{name}  {t['meaning']}\n    approved by: {t['approved_by']}")
         elif args.command == "check":
             print("events:", len(ledger.events()), "- the chain holds")
         else:
@@ -249,7 +260,8 @@ def main(argv=None) -> int:
                 print("not read")
             for e in reads:
                 where = "whole" if e.get("chapters") is None else f"{len(e['chapters'])} chapters"
-                print(f"{e['when']}  {e['question']}  {e['kind']}  {where}  by {e['by']}")
+                source = f"  source: {e['source']}" if e.get("source") else ""
+                print(f"{e['when']}  {e['question']}  {e['kind']}  {where}  by {e['by']}{source}")
             for tag, n in sorted(ledger.exposure(args.material, args.chapters or None).items()):
                 print(f"  {tag}: {n}")
     except (Refused, chain.Broken) as refusal:
