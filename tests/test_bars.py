@@ -105,3 +105,8 @@ def test_two_way_is_one_test_per_candidate():
     assert B.two_way(0.01, 0.03, 0.6, 0.5) == {"p": 0.03, "directions": 2, "rate": 0.5}
     with pytest.raises(ValueError):
         B.two_way(None, None)
+
+
+def test_share_above():
+    assert B.share_above(141, 143, 0.5)["holds"] and not B.share_above(20, 36, 0.5)["holds"]
+    assert B.share_above(20, 36, 0.5)["share"] == pytest.approx(20 / 36)

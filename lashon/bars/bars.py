@@ -153,6 +153,12 @@ def above_null(observed: float, null_values, margin: float = 0.0, quantile: floa
             "holds": observed > cut + margin}
 
 
+def share_above(hits: int, total: int, least: float) -> dict:
+    """A share whose whole interval (Wilson) lies above `least`."""
+    w = wilson(hits, total)
+    return {"bar": "share_above", **w, "least": least, "holds": w["interval"][0] > least}
+
+
 def wilson(hits: int, total: int, z: float = 1.959964) -> dict:
     """A share with its Wilson interval (for a recall over a small group of rules)."""
     if total <= 0:

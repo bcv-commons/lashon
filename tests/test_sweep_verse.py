@@ -78,3 +78,22 @@ def test_blocks_remove_what_only_shares_a_chapter():
     blocks2 = {v: v.split(":")[0] for v in verses2}
     got = V.sweep(verses2, conditions2, parts2, blocks=blocks2)
     assert any((c["template"], c["form"], c["confirmed"]) == ("prefix", "zq", True) for c in got["candidates"])
+
+
+def test_candidates_are_confirmed_on_text_never_read():
+    verses, conditions, parts, _ = world()
+    found = V.sweep(verses, conditions, parts)
+    cands = [c for c in found["candidates"] if c["confirmed"]] + [
+        {"condition": "clause.noise", "template": "prefix", "form": "zq"},
+        {"condition": "clause.polarity=neg", "template": "word", "form": "w1"},
+        {"condition": "clause.rare", "template": "prefix", "form": "zq"}]
+    new, cond, _, _ = world(seed=9, n=600)                  # other verses, same planted rule
+    new = {"N" + v: w for v, w in new.items()}
+    cond = {k: {"N" + v for v in vs} for k, vs in cond.items()}
+    cond["clause.rare"] = set(sorted(new)[:3])
+    got = V.confirm_on(new, cond, {v: v.split(":")[0] for v in new}, cands)
+    by = {(c["condition"], c["template"], c["form"]): e for c, e in zip(cands, got["entries"])}
+    assert by[("clause.polarity=neg", "prefix", "zq")]["held"]
+    assert not by[("clause.noise", "prefix", "zq")]["held"] and not by[("clause.polarity=neg", "word", "w1")]["held"]
+    assert by[("clause.rare", "prefix", "zq")] == {"sites": 3, "testable": False, "held": False}
+    assert got["testable"] == len(cands) - 1

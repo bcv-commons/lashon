@@ -135,7 +135,8 @@ def sweep(verses: dict, conditions: dict, parts: dict, settings: dict = SETTINGS
     for i, c in enumerate(candidates):
         c["confirmed"] = bool(family["members"][str(i)]["holds"])
     return {"version": VERSION, "settings": dict(s), "verses": len(keys), "forms": len(forms), "conditions": len(names),
-            "found": len(candidates), "confirmed": sum(c["confirmed"] for c in candidates), "candidates": candidates}
+            "found": len(candidates), "confirmed": sum(c["confirmed"] for c in candidates), "candidates": candidates,
+            "forms_tried": [list(f) for f in forms]}
 
 
 def shuffled(conditions: dict, strata: dict, seed: int) -> dict:
@@ -192,3 +193,44 @@ def facts(candidates: list, conditions: dict, overlap: float = SETTINGS["OVERLAP
     for i in chosen:
         groups.setdefault(root(i), []).append(i)
     return sorted(groups.values(), key=lambda g: (-len(g), g))
+
+
+def has_form(words, template: str, form: str) -> bool:
+    if template == "word":
+        return form in words
+    if template == "prefix":
+        return any(w.startswith(form) and len(w) > len(form) for w in words)
+    return any(w.endswith(form) and len(w) > len(form) for w in words)
+
+
+def confirm_on(verses: dict, conditions: dict, blocks: dict, candidates: list, floor: int = 8, q: float = SETTINGS["Q"]) -> dict:
+    """Test candidates once more on verses the method has never read (`verses`: {verse: set of words}).
+
+    For each candidate: the condition's verses among them (sites), those that hold the form (hits), and the rate
+    expected from the blocks where the sites lie (the form's rate per block). A candidate with fewer than `floor` sites
+    is not testable. The false-discovery cut `q` runs over the testable ones. Returns one entry per candidate, in order."""
+    by_block: dict = {}
+    for v in verses:
+        by_block.setdefault(blocks[v], []).append(v)
+    present: dict = {}
+    out, tested = [], {}
+    for i, c in enumerate(candidates):
+        key = (c["template"], c["form"])
+        if key not in present:
+            present[key] = {v for v, words in verses.items() if has_form(words, *key)}
+        sites = [v for v in conditions.get(c["condition"], ()) if v in verses]
+        entry = {"sites": len(sites), "testable": len(sites) >= floor}
+        if entry["testable"]:
+            hits = sum(v in present[key] for v in sites)
+            per_block: dict = {}
+            for v in sites:
+                per_block[blocks[v]] = per_block.get(blocks[v], 0) + 1
+            expected = sum(n * sum(v in present[key] for v in by_block[b]) / len(by_block[b]) for b, n in per_block.items())
+            rate = min(1.0, expected / len(sites))
+            entry.update(hits=hits, rate=rate, p=bars.binomial_tail(hits, len(sites), rate) if rate > 0 else (0.0 if hits else 1.0))
+            tested[str(i)] = entry["p"]
+        out.append(entry)
+    family = bars.benjamini_hochberg(tested, q) if tested else {"members": {}}
+    for i, entry in enumerate(out):
+        entry["held"] = bool(entry["testable"] and family["members"][str(i)]["holds"])
+    return {"entries": out, "testable": len(tested), "held": sum(e["held"] for e in out)}
