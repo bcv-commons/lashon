@@ -132,8 +132,14 @@ def binomial_tail(hits: int, places: int, base_rate: float) -> float:
         raise ValueError("hits must lie between 0 and places")
     if hits == 0:
         return 1.0
-    return min(1.0, sum(math.comb(places, k) * base_rate ** k * (1 - base_rate) ** (places - k)
-                        for k in range(hits, places + 1)))
+    if base_rate <= 0:
+        return 0.0
+    if base_rate >= 1:
+        return 1.0
+    log_p, log_q = math.log(base_rate), math.log1p(-base_rate)       # in logarithms: thousands of places do not overflow
+    term = lambda k: math.exp(math.lgamma(places + 1) - math.lgamma(k + 1) - math.lgamma(places - k + 1)
+                              + k * log_p + (places - k) * log_q)
+    return min(1.0, math.fsum(term(k) for k in range(hits, places + 1)))
 
 
 def above_null(observed: float, null_values, margin: float = 0.0, quantile: float = 0.95) -> dict:

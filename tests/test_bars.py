@@ -82,6 +82,8 @@ def test_binomial_tail():
     assert B.binomial_tail(8, 20, 0.2) == pytest.approx(0.0321427, abs=1e-6)
     with pytest.raises(ValueError):
         B.binomial_tail(11, 10, 0.5)
+    assert B.binomial_tail(2600, 5000, 0.5) == pytest.approx(0.00244, abs=2e-4)     # large counts do not overflow
+    assert B.binomial_tail(3, 10, 0.0) == 0.0 and B.binomial_tail(3, 10, 1.0) == 1.0
 
 
 def test_above_null():
