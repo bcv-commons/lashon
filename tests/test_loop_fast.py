@@ -11,7 +11,7 @@ from lashon.loop import fast, invented, model as M, run as R
 pytestmark = pytest.mark.skipif(not fast.program(), reason="the Rust reader is not built (see lashon/loop/fast.py)")
 
 
-@pytest.mark.parametrize("choice", [{"order": "SOV"}, {"of": "on_owner"}, {"of": "on_owned", "person": "end", "order": "VSO"}])
+@pytest.mark.parametrize("choice", [{"order": "SOV"}, {"of": "on_owner"}, {"of": "on_owned", "person": "end", "order": "VSO"}, {"tails": ("a", "eni", "wa")}])
 def test_both_readers_are_the_same(choice):
     verses, _ = invented.make(321, verses=250, **choice)
     slow, quick = (R.Reader(verses, {**R.SETTINGS, "workers": 1, "engine": e}) for e in ("python", "rust"))

@@ -26,7 +26,7 @@ def chapters(config) -> tuple:
     with open(config["split"], encoding="utf-8") as f:
         mine = sorted(r["key"] for r in csv.DictReader(f, delimiter="\t") if r["deal_D"] in ("A", "B") and r["key"].split(".")[0] in config["books"] and r["key"] not in never)
     out = {c for c in mine if int(hashlib.sha256(f"{config['name']} left out {c}".encode()).hexdigest(), 16) % 10 == 0}
-    return [c for c in mine if c not in out], sorted(out)
+    return [c for c in mine if c not in out and c.split(".")[0] in config.get("loop_books", config["books"])], sorted(out)      # loop_books: to learn from less, measured on the same chapters
 
 
 def source(config) -> dict:
@@ -91,6 +91,12 @@ def kinds(config) -> dict:
         c = of_class.get(bare(key))
         seen[lexeme]["name" if c in ("noun", "adj") and (lemma or " ")[0].isupper() else c if c in ("noun", "verb") else "other"] += 1
     return {x: max(t, key=lambda k: (t[k], k)) for x, t in seen.items()}
+
+
+def names(config) -> dict:
+    """{source name: its dictionary form}"""
+    which, db = kinds(config), sqlite3.connect(f"file:{config['spine']}?mode=ro", uri=True)
+    return {x: lemma for x, lemma in db.execute("select lexeme, min(lemma) from spine_words where lexeme like 'grc:%' group by lexeme") if which.get(x) == "name" and lemma}
 
 
 def text(config, wanted) -> dict:

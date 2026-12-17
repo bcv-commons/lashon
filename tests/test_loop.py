@@ -128,3 +128,20 @@ def test_the_of_card(tmp_path, choice, answer):
     r = R.loop(twin, tmp_path / "twin", ONE)
     assert read.answers(twin, r["state"], M.Base(twin))["of"]["answer"] == read.NOT_YET and not read.sure(r["state"])
     assert r["length"]["total"] > .96 * r["bare"]
+
+
+def test_a_stem_with_something_on_both_sides():
+    """Verbs that always have a mark before and an ending after: their stems stand alone in no word."""
+    verses, truth = invented.make(305, order="SVO", tails=("a", "eni", "wa"), verses=700)
+    r = R.loop(verses, __import__("tempfile").mkdtemp(), ONE)
+    seen = M.occurrences(verses)
+    often = [x for x, n in seen.items() if x[0] == "v" and n >= 10]
+    lead = {x: max(t, key=lambda s: (t[s], s)) for x, t in r["state"]["rows"].items()}
+    assert sum(truth["rows"][x] in lead.get(x, "") for x in often) >= .9 * len(often)
+    assert r["state"]["hows"]["V"]["both"] > 200
+
+
+def test_around():
+    assert M.around("alisema", "sema") == {"front": "ali"} and M.around("semeni", "sem") == {"end": "eni"}
+    assert M.around("msemeni", "sem") == {"front": "m", "end": "eni"} and M.around("sema", "sema") == {} and M.around("sema", "ona") is None
+    assert ("sem", 2) in M.pieces("msemeni") and all(len(p) >= 3 for p, _ in M.pieces("msemeni"))

@@ -29,7 +29,8 @@ class Process:
             rows.append(f"{len(v['src'])}\t{len(v['tgt'])}")
             rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]))) for w in v["src"]]
             rows += [f"{w}\t{base.price(w)!r}" for w in v["tgt"]]
-        self._send(rows)
+        near = [f"{x}\t{w}\t{b!r}" for x, t in base.near.items() for w, b in t.items()]
+        self._send([*rows, str(len(near)), *near])
         if next(self._lines()) != ["ready", str(len(verses))]:
             raise RuntimeError("the Rust reader did not take the text")
 
@@ -80,8 +81,8 @@ class Process:
                     state[f[0]].setdefault(f[1], {})[f[2]] = int(f[3])
             elif kind == "count":
                 c[f[0]][f[1] if f[0] == "linkers" else (f[1], f[2])] = int(f[-1])
-            elif kind == "saved":
-                c["saved"][f[0], f[1]] = float(f[2])
+            elif kind in ("saved", "open"):
+                c[kind][f[0], f[1]] = float(f[2])
             elif kind == "bits":
                 length = dict(zip((*M.KIT, *M.TEXT, "total"), map(float, f)))
             elif kind == "left":

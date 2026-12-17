@@ -15,8 +15,9 @@ from . import model as M
 KINDS = ("name", "noun", "verb", "other")
 
 
-def links(verses, program, folder, runs: int = 3) -> dict:
-    """{(verse number, source place): target place} given by both directions in every run. Kept in `folder`, so that a loop started again has the same ones."""
+def links(verses, program, folder, runs: int = 3, need=None) -> dict:
+    """{(verse number, source place): target place} given by both directions in every run. Kept in `folder`, so that a loop started again has the same ones.
+    `need`: a function of a source word that says in how many runs its link has to be there."""
     folder = Path(folder)
     kept = folder / "steady.json"
     if kept.exists():
@@ -35,7 +36,7 @@ def links(verses, program, folder, runs: int = 3) -> dict:
             for pair in set(x.split()) & set(y.split()):
                 i, j = map(int, pair.split("-"))
                 seen[n, i, j] += 1
-    steady = sorted(k for k, c in seen.items() if c == runs)
+    steady = sorted((n, i, j) for (n, i, j), c in seen.items() if c >= (need(verses[n]["src"][i]) if need else runs))
     per_source, per_target = collections.Counter((n, i) for n, i, _ in steady), collections.Counter((n, j) for n, _, j in steady)
     out = [(n, i, j) for n, i, j in steady if per_source[n, i] == 1 and per_target[n, j] == 1]
     kept.write_text(json.dumps(out))
@@ -51,7 +52,7 @@ def forms(verses, found) -> dict:
 
 
 def witness(table, state, kinds, least: int = 5, lead: float = .67) -> dict:
-    """Per kind of word, where the aligner is steady (one form has `lead` of at least `least` links): how many have a row in the state, and how many the same main form (a stem counts when it is the form's beginning or end of three letters or more)."""
+    """Per kind of word, where the aligner is steady (one form has `lead` of at least `least` links): how many have a row in the state, and how many the same main form (a stem counts when it is a part of the form of three letters or more)."""
     out = {k: {"steady": 0, "with a row": 0, "same": 0} for k in KINDS}
     for x, t in table.items():
         form, n = max(t.items(), key=lambda kv: (kv[1], kv[0]))
@@ -63,5 +64,5 @@ def witness(table, state, kinds, least: int = 5, lead: float = .67) -> dict:
         if rows:
             stem = max(rows, key=lambda s: (rows[s], s))
             row["with a row"] += 1
-            row["same"] += stem == form or len(stem) >= 3 and (form.startswith(stem) or form.endswith(stem))
+            row["same"] += stem == form or len(stem) >= 3 and stem in form
     return out

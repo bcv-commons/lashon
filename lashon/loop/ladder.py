@@ -22,7 +22,7 @@ from . import anchors as A, invented, model as M, read, run as R
 
 HERE = Path(__file__).parent
 SETTINGS = {**R.SETTINGS, "max_rounds": 600, "climb_turns": 2, "anchors": True}
-VERSION = hashlib.sha256(b"".join((HERE / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "rust/src/main.rs", "anchors.py", "ladder.py", "ladder.yaml"))).hexdigest()[:12]
+VERSION = hashlib.sha256(b"".join((HERE / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "sounds.py", "rust/src/main.rs", "anchors.py", "ladder.py", "ladder.yaml"))).hexdigest()[:12]
 
 
 def plan() -> list:

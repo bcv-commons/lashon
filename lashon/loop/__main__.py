@@ -8,19 +8,24 @@ import json
 import sys
 from pathlib import Path
 
-from . import invented, model as M, read, run as R
+from . import first as F, invented, model as M, read, run as R
 
 
-def twin_and_true(name, verses, held, folder, settings, say):
+def twin_and_true(name, verses, held, folder, settings, say, first=None, lemmas=None, sister=None, guesses=None):
     """Every start on the true text and one on mixed-up verses; the kits measured on text they have not read."""
     base, out = M.Base(verses), {}
     jobs = [(f"start {s}", verses, held, s) for s in range(settings.get("starts", 1))] + [("mixed up", invented.mixed(verses), invented.mixed(held), 0)]
     for title, data, unread, seed in jobs:
         own = {k: v for k, v in settings.items() if k != "starts"}
-        r = R.loop(data, Path(folder) / title.replace(" ", "-"), {**own, "seed": seed}, say=lambda line, t=title: say(f"{name} {t} {line}"))
+        r = R.loop(data, Path(folder) / title.replace(" ", "-"), {**own, "seed": seed}, lemmas=lemmas, sister=sister, first=first(data, Path(folder) / "first" / title.replace(" ", "-")) if first else None, say=lambda line, t=title: say(f"{name} {t} {line}"))
         out[title] = {"rounds": r["rounds"], "finished": r["done"], "bits": r["length"], "bare": r["bare"], "share of bare": r["length"]["total"] / r["bare"],
                       "unread text": R.fit(unread, r["state"], base, M.occurrences(data)), "unread text, mixed up": R.fit(invented.mixed(unread, 1), r["state"], base, M.occurrences(data)),
                       "answers": read.answers(data, r["state"], base), "rows": sum(map(len, r["state"]["rows"].values())), "source words with rows": len(r["state"]["rows"]), "sure": len(read.sure(r["state"])), "state": r["state"]}
+        if guesses:
+            reader = R.Reader(data, {**R.SETTINGS, **own}, lemmas, sister)
+            wide = R.widen(reader, r["state"], guesses(data, Path(folder) / "first" / title.replace(" ", "-")))
+            reader.close()
+            out[title] |= {"wide state": wide, "unread text, with guesses": R.fit(unread, wide, base, M.occurrences(data)), "guessed rows": sum(s not in r["state"]["rows"].get(x, {}) for x, t in wide["rows"].items() for s in t)}
     return out
 
 
@@ -76,10 +81,14 @@ def real(path) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     verses, held = T.load(config, Path(__file__).parent / "real.py")
     print(f"{len(verses)} verses for the loop, {len(held)} left out", flush=True)
-    got = twin_and_true(config["name"], verses, held, folder, config.get("settings", {}), lambda line: print(line, flush=True))
+    names = T.names(config) if "names" in config.get("first", []) or config.get("names") else None
+    start = (lambda data, where: F.state(data, config["first"], lemmas=names, aligner=config.get("aligner"), folder=where)) if config.get("first") else None
+    sister = F.sister(config["family"], names or T.names(config)) if config.get("family") else None
+    guesses = (lambda data, where: F.state(data, ["split"], lemmas=names, aligner=config["aligner"], folder=where)) if config.get("guess") else None
+    got = twin_and_true(config["name"], verses, held, folder, config.get("settings", {}), lambda line: print(line, flush=True), start, names if config.get("names") else None, sister, guesses)
     result = {"config": config, "version": R.VERSION, "verses": len(verses), "left out": len(held), "starts agree (same, both, either)": agreement(got), "results": got}
     R.save(folder / "result.json", result)
-    print(json.dumps({k: {a: b for a, b in r.items() if a != "state"} for k, r in got.items()}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: {a: b for a, b in r.items() if a not in ("state", "wide state")} for k, r in got.items()}, ensure_ascii=False, indent=1))
     return 0
 
 

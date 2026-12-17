@@ -15,11 +15,11 @@ import os
 import random
 from pathlib import Path
 
-from . import fast, model as M
+from . import fast, model as M, sounds, split
 
 SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto"}
 KINDS = ("rows", "common", "rows again", "edges", "longer edges", "regroup", "linkers", "drop")
-VERSION = hashlib.sha256(b"".join((Path(__file__).parent / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "rust/src/main.rs"))).hexdigest()[:12]
+VERSION = hashlib.sha256(b"".join((Path(__file__).parent / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "sounds.py", "split.py", "rust/src/main.rs"))).hexdigest()[:12]
 LINK = 2.5       # bits a link costs beside its form, as an estimate for proposals only
 RIVALS = 3
 _w: dict = {}
@@ -39,21 +39,21 @@ def _prices(state, mode, base, lexemes, seen) -> M.Prices:
 def _pass(job):
     """One share of the text read with the given state: its counts, its price, and what stood unexplained."""
     part, parts, state, mode = job         # mode: "true" = the number's own prices and all details; else the softness of a trial reading (0: strict; "rows": strict, rows carry their cost too)
-    detail, strict = mode == "true", mode in (0, "rows")
+    detail = mode == "true"
     prices = _prices(state, mode, _w["base"], _w["lexemes"], _w["seen"])
     c, bits, left = M.fresh(), collections.Counter(), []
     between, forms, beside = collections.Counter(), collections.Counter(), collections.Counter()
     for n in range(part, len(_w["verses"]), parts):
         v = _w["verses"][n]
         links = M.encode(v, prices, _w["base"], _w["beam"])[1]
-        M.count(v, links, _w["base"], c, prices if detail or strict else None)
+        M.count(v, links, _w["base"], c, prices)
         if detail:
             bits.update(M.price_of(v, links, prices, _w["base"]))
             for word, k in zip(v["tgt"], links):
                 if isinstance(k, tuple):
                     forms[v["src"][k[0]][M.X], word, v["src"][k[0]][M.CELL]] += 1
-                    if k[2] != "whole":
-                        beside[k[2], v["src"][k[0]][M.CELL], k[3] + k[4] if k[2] == "front" else k[4] + k[3]] += 1
+                    for side, e, m in M.sides(k):
+                        beside[side, v["src"][k[0]][M.CELL], M.said(side, e, m)] += 1
             left.append((n, [i for i, k in enumerate(links) if k is None], sorted({k[0] for k in links if isinstance(k, tuple)})))
             for a in range(1, len(links) - 1):
                 x, y = links[a - 1], links[a + 1]
@@ -65,9 +65,10 @@ def _pass(job):
 class Reader:
     """The text, and the workers that read it."""
 
-    def __init__(self, verses, settings):
+    def __init__(self, verses, settings, lemmas=None, sister=None):
         self.verses = [{**v, "groups": M.groups(v["src"])} for v in verses]
-        self.base, self.set = M.Base(verses), settings
+        self.base, self.set = M.Base(verses, sounds.known(verses, lemmas, sister)), settings
+        self.names = {**sounds.names(sounds.with_stems(verses), sister, .7), **sounds.names(verses, lemmas)}
         self.seen = M.occurrences(verses)
         self.lexemes = len(self.seen)
         self.parts, self.fast = settings["workers"], None
@@ -99,7 +100,7 @@ class Reader:
         if soft == 0:
             for x, t in list(new["rows"].items()):
                 uses = sum(t.values())
-                for stem in [s for s in t if c["saved"][x, s] < M.row_cost(s, self.base, self.lexemes, uses)]:
+                for stem in [s for s in t if c["saved"][x, s] < M.row_cost(x, s, self.base, uses)]:
                     del t[stem]
                 if not t:
                     del new["rows"][x]
@@ -142,14 +143,6 @@ class Reader:
             self.pool = None
 
 
-def pieces(word: str) -> list:
-    """The word itself, and its ends and beginnings that may be stems: (piece, letters left over)."""
-    out = [(word, 0)]
-    for cut in range(1, min(M.REST, len(word) - 3) + 1):
-        out += [(word[cut:], cut), (word[:-cut], cut)]
-    return out
-
-
 def meet(reader, least: int, left) -> dict:
     """{(source word, piece): (verses in which they meet, letters left over, bits of the words, verses of the source word, verses of the piece)} among the open words, where they meet more often than chance."""
     base, cache = reader.base, {}
@@ -160,7 +153,7 @@ def meet(reader, least: int, left) -> dict:
         here: dict = {}
         for w in (v["tgt"][i] for i in open_words):
             if w not in cache:
-                cache[w] = [(p, (5.0 if r else 0.0), base.price(w)) for p, r in pieces(w)]
+                cache[w] = [(p, 5.0 * r, base.price(w)) for p, r in M.pieces(w)]
             for p, r, b in cache[w]:
                 if p not in here or r < here[p][0]:
                     here[p] = (r, b)
@@ -198,7 +191,7 @@ def propose_rows(reader, state, left, again: bool, rng) -> list:
         if p in state["rows"].get(x, {}):
             continue
         true = n - seen * with_piece / len(reader.verses)
-        gain = true / n * (price - rest) - true * (LINK + math.log2(seen / n)) - (M.NAME + M.spell(p, reader.base) + 5)
+        gain = true / n * (price - rest) - true * (LINK + math.log2(seen / n)) - (M.NAME + M.spell(p, reader.base, x) + 5)
         if gain > 0:
             found.append((gain * luck(salt, x, p), x, p, n))
     found.sort(key=lambda r: (-r[0], r[1], r[2]))
@@ -308,7 +301,7 @@ def sum_up(rows) -> collections.Counter:
 
 
 def propose_regroup(state, forms) -> list:
-    """One stem in place of a source word's rows: the longest beginning or end shared by at least four fifths of its forms.
+    """One stem in place of a source word's rows: the longest piece (the word, or what is left without letters at its ends) shared by at least four fifths of its forms.
     A source word with a single form loses a middle that the regrouped words show, if at least three of them do."""
     by, cell_of, out = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter), []
     for (x, form, cell), n in forms.items():
@@ -318,7 +311,7 @@ def propose_regroup(state, forms) -> list:
     for x, t in sorted(by.items()):
         total, shared = sum(t.values()), collections.Counter()
         for form, n in t.items():
-            for p in {p for p, _ in pieces(form)}:
+            for p in {p for p, _ in M.pieces(form)}:
                 shared[p] += n
         good = [p for p, n in shared.items() if n >= .8 * total]
         if good:
@@ -327,10 +320,8 @@ def propose_regroup(state, forms) -> list:
             if len(t) > 1:
                 fam = M.family(max(cell_of[x], key=lambda c: (cell_of[x][c], c)))
                 for form in t:
-                    if form != stem and form.endswith(stem):
-                        shown["front", fam, form[:-len(stem)]].add(x)
-                    elif form != stem and form.startswith(stem):
-                        shown["end", fam, form[len(stem):]].add(x)
+                    for side, rest in (M.around(form, stem) or {}).items():
+                        shown[side, fam, rest].add(x)
     known = sorted((k for k, xs in shown.items() if len(xs) >= 3), key=lambda k: (-len(k[2]), k))
     batch = []
     for x, stem, uses in out:
@@ -344,10 +335,8 @@ def propose_regroup(state, forms) -> list:
             continue
         mids = {}
         for form, n in by[x].items():       # the middles its forms leave come along, or they would be spelt out first
-            if form != stem and form.endswith(stem):
-                mids.setdefault(f"front|{cell}", collections.Counter())[form[:-len(stem)]] += n
-            elif form != stem and form.startswith(stem):
-                mids.setdefault(f"end|{cell}", collections.Counter())[form[len(stem):]] += n
+            for side, rest in (M.around(form, stem) or {}).items():
+                mids.setdefault(f"{side}|{cell}", collections.Counter())[rest] += n
         batch.append(("only row", x, stem, [uses, {k: dict(m) for k, m in mids.items()}]))
     return batch
 
@@ -400,6 +389,8 @@ def propose(kind, reader, now, rng) -> list:
         return propose_common(reader, state, now["left"])
     if kind == "regroup":
         return propose_regroup(state, now["forms"])
+    if kind == "names":
+        return [("row", x, w, n) for x, t in sorted(reader.names.items()) for w, n in t.items() if w not in state["rows"].get(x, {})]
     if kind == "linkers":
         whole = sum(now["between"].values())
         return [("linker", w, "", n) for w, n in sorted(now["between"].items(), key=lambda t: (-t[1], t[0])) if n >= 5 and w not in state["linkers"]
@@ -407,7 +398,7 @@ def propose(kind, reader, now, rng) -> list:
     c, out = now["counts"], []
     for x, t in state["rows"].items():
         for stem in t:
-            worth = c["saved"][x, stem] - M.row_cost(stem, reader.base, reader.lexemes, sum(t.values()))
+            worth = c["saved"][x, stem] - M.row_cost(x, stem, reader.base, sum(t.values()))
             if worth < 0:
                 out.append((worth, x, stem))
     return [("no row", x, stem, 0) for _, x, stem in sorted(out)]
@@ -419,29 +410,38 @@ def save(path: Path, data) -> None:
     os.replace(new, path)
 
 
-def loop(verses, folder, settings=None, *, stop_after=None, say=lambda line: None) -> dict:
-    """Runs until nothing helps any more. Returns the best state with its number. `stop_after`: rounds after which to stop early (for tests of the going on)."""
+def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None, stop_after=None, say=lambda line: None) -> dict:
+    """Runs until nothing helps any more. Returns the best state with its number. `first`: a state to start from (first.py) in place of nothing. `lemmas`: {source name: its dictionary form}, to look for words that sound alike. `sister`: {source word: its stem in a related language}, for the same. `stop_after`: rounds after which to stop early (for tests of the going on)."""
     opts = {**SETTINGS, **(settings or {})}
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     text = hashlib.sha256(json.dumps([[v["id"], v["src"], v["tgt"]] for v in verses], ensure_ascii=False).encode()).hexdigest()[:12]
     kept = {k: v for k, v in opts.items() if k not in ("workers", "max_rounds", "engine")}
+    kinds = ("names", *KINDS) if lemmas or sister else KINDS
+    if sister:
+        kept["sister"] = hashlib.sha256(json.dumps(sister, sort_keys=True).encode()).hexdigest()[:12]
+    if lemmas:
+        kept["names"] = hashlib.sha256(json.dumps(lemmas, sort_keys=True).encode()).hexdigest()[:12]
+    if first:
+        kept["first"] = hashlib.sha256(json.dumps(first, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
     where = folder / "state.json"
     if where.exists():
         at = json.loads(where.read_text(encoding="utf-8"))
         if (at["version"], at["text"], at["settings"]) != (VERSION, text, kept):
             raise SystemExit(f"{folder} was made by another program version, text or setting: take a new folder")
     else:
-        at = {"version": VERSION, "text": text, "settings": kept, "round": 0, "turn": 0, "idle": 0, "size": {k: opts["batch"] for k in KINDS}, "shaken": 0, "state": M.empty(), "best": None, "done": False, "bare": None}
-    reader, done = Reader(verses, opts), 0
+        at = {"version": VERSION, "text": text, "settings": kept, "round": 0, "turn": 0, "idle": 0, "size": {k: opts["batch"] for k in kinds}, "shaken": 0, "state": M.empty(), "best": None, "done": False, "bare": None}
+    reader, done = Reader(verses, opts, lemmas, sister), 0
     try:
         at["bare"] = reader.trial(M.empty(), 0)
-        now = reader.read(at["state"] if at["round"] else at["bare"])
+        if first and not at["round"]:
+            at["state"] = reader.settle({**first, "events": {c: dict(t) for c, t in (first["events"] or at["bare"]["events"]).items()}}, hot=not first["events"])["state"]
+        now = reader.read(at["state"] if at["round"] or first else at["bare"])
         bare = sum(reader.base.price(w) for v in verses for w in v["tgt"])
         while not at["done"] and at["round"] < opts["max_rounds"] and (stop_after is None or done < stop_after):
             rng = random.Random(f"{opts['seed']} {at['round']}")
             climbing = at["round"] < opts["climb"]      # the free climb out of the empty state: the first rows cost more than they save
-            kind, before = KINDS[at["turn"] % len(KINDS)], now["length"]["total"]
+            kind, before = kinds[at["turn"] % len(kinds)], now["length"]["total"]
             batch = propose(kind, reader, now, rng)[:at["size"][kind]]
             keep = False
             if batch:
@@ -460,10 +460,10 @@ def loop(verses, folder, settings=None, *, stop_after=None, say=lambda line: Non
                 at["size"][kind] = opts["batch"]
             at["turn"] += 1
             if climbing:
-                at["idle"], at["size"] = 0, {k: opts["batch"] for k in KINDS}
+                at["idle"], at["size"] = 0, {k: opts["batch"] for k in kinds}
                 if at["round"] == opts["climb"] - 1 and now["length"]["total"] >= bare:
                     at["best"] = {**{k: v for k, v in reader.read(at["bare"]).items() if k in ("state", "length")}, "round": 0}   # what has to be beaten
-            if at["idle"] >= len(KINDS):
+            if at["idle"] >= len(kinds):
                 total = now["length"]["total"]
                 if at["best"] is None or total < at["best"]["length"]["total"]:
                     at["best"] = {"state": now["state"], "length": now["length"], "round": at["round"]}
@@ -486,6 +486,15 @@ def loop(verses, folder, settings=None, *, stop_after=None, say=lambda line: Non
         return {**best, "rounds": at["round"], "done": at["done"], "bare": bare}
     finally:
         reader.close()
+
+
+def widen(reader, state, kit) -> dict:
+    """The finished state with the rows of another kit that did not pay, read a few times but not trimmed: what is new in it is a guess, outside the number."""
+    batch = [("row", x, s, n) for x, t in kit["rows"].items() for s, n in t.items() if s not in state["rows"].get(x, {})]
+    wide = changed(state, batch)
+    for soft in (.1, .05, .02):
+        wide = reader.trial(wide, soft)
+    return wide
 
 
 def fit(verses, state, base, seen, beam=6) -> dict:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 PERSONS = ("1s", "2s", "3s", "1p", "2p", "3p")
-DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4}
+DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": ()}
 
 
 def _word(rng, taken, parts):
@@ -17,11 +17,13 @@ def _word(rng, taken, parts):
 
 
 def make(seed: int = 0, **choice) -> tuple:
-    """(verses, truth). of: between | on_owner | on_owned | order; person: front | end | none; order: any of SVO, SOV, VSO ..."""
+    """(verses, truth). of: between | on_owner | on_owned | order; person: front | end | none; order: any of SVO, SOV, VSO ...; tails: what a verb may end on after its stem (then every verb has something before and after it)."""
     o = {**DEFAULT, **choice}
     rng, taken = random.Random(f"invented {seed}"), set()
     nouns = {f"n{i}": _word(rng, taken, rng.choice((2, 3))) for i in range(o["nouns"])}
     verbs = {f"v{i}": _word(rng, taken, rng.choice((2, 3))) for i in range(o["verbs"])}
+    if o["tails"]:
+        verbs = {x: w + rng.choice("bdfgklmnprstvz") for x, w in verbs.items()}
     small = {f"c{i}": _word(rng, taken, 1) for i in range(4)}
     person = dict(zip(PERSONS, rng.sample(["ni", "u", "a", "tu", "mo", "wa", "ke", "si"], 6)))
     tense, between, mark = ["li", "na", "ta"], _word(rng, taken, 1), "sho"
@@ -60,6 +62,8 @@ def make(seed: int = 0, **choice) -> tuple:
                     src.append([x, "V", cell, clause, f"{clause}V", (), -1])
                     stem, t = verbs[x], rng.choice(tense)
                     says["V"] = [person[cell] + t + stem if o["person"] == "front" else stem + t + person[cell] if o["person"] == "end" else t + stem]
+                    if o["tails"]:
+                        says["V"][0] += rng.choice(o["tails"])
                 elif rng.random() < .75:
                     says[role] = phrase(role, clause, f"{clause}{role}", src)
             tgt += [small[c], *(w for role in o["order"] for w in says.get(role, []))]

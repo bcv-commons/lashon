@@ -38,13 +38,16 @@ def _lead(t, enough=ENOUGH, lead=LEAD) -> str:
 def answers(verses, state, base) -> dict:
     pairs, sides, between, order = 0, collections.Counter(), collections.Counter(), collections.defaultdict(collections.Counter)
     beside = collections.defaultdict(collections.Counter)      # letters written onto a noun, by owner / owned / plain
+    kinds = collections.Counter()
     for v, links in links_of(verses, state, base):
         src, at = v["src"], {k[0]: n for n, k in enumerate(links) if isinstance(k, tuple)}
         for i, n in at.items():
-            w, (_, _, how, edge, mid) = src[i], links[n]
+            w = src[i]
             if w[M.CELL].startswith("n:"):
                 kind = "owner" if w[M.OWNED] >= 0 else "owned" if w[M.OWNERS] else "plain"
-                beside[kind][how, edge + mid if how == "front" else mid + edge] += 1
+                kinds[kind] += 1
+                for side, edge, mid in M.sides(links[n]):
+                    beside[kind][side, M.said(side, edge, mid)] += 1
             for j in w[M.OWNERS]:
                 if j in at and src[j][M.CAT] == "G":
                     pairs += 1
@@ -56,7 +59,7 @@ def answers(verses, state, base) -> dict:
             for j, m in at.items():
                 if src[i][M.CLAUSE] == src[j][M.CLAUSE] and src[i][M.CAT] in "SO" and src[j][M.CAT] == "V":
                     order[src[i][M.CAT]]["before the verb" if n < m else "after the verb"] += 1
-    out = {"of": _of(pairs, between, beside, sides)}
+    out = {"of": _of(pairs, between, beside, kinds, sides)}
     for k, name in (("S", "subject"), ("O", "object")):
         out[f"order: {name}"] = {"answer": _lead(order[k]), "counts": dict(order[k])}
     person = {}
@@ -70,10 +73,10 @@ def answers(verses, state, base) -> dict:
     return out
 
 
-def _of(pairs, between, beside, sides) -> dict:
+def _of(pairs, between, beside, kinds, sides) -> dict:
     marks = []
     for kind in ("owner", "owned"):
-        n, m = sum(beside[kind].values()), sum(beside["plain"].values())
+        n, m = kinds[kind], kinds["plain"]
         if min(n, m) >= ENOUGH:
             for (how, s), k in beside[kind].items():
                 if s and k / n - beside["plain"][how, s] / m >= .3:
