@@ -132,3 +132,22 @@ def test_a_rare_word_takes_the_stem_of_one_of_like_meaning(tmp_path):
         state = M.empty() | {"rows": {x: {truth["rows"][x]: 9} for x in some} | {x: {s: 2} for x, s in right.items()}}
         a, b = slow.settle(state), quick.settle(state)
         assert a == b and R.propose("alike", slow, a, None) == R.propose("alike", quick, b, None)
+
+
+def test_tables_of_like_meaning(tmp_path):
+    (tmp_path / "one.tsv").write_text("A\tB\tDistance\nG1\tG2\t0.4\nG1\tG3\t0.7\nH1\tG4\t0.1\nG5\tG6\t0.2\nG7\tG7a\t0.1\n")
+    head = "strong_a\tstrong_b\tnear\topposite\tchecked\tchecked_native\n"
+    (tmp_path / "two.tsv").write_text(head + "G0001\tG0002\t0.9\t\tcross_signal\t1\nG0005\tG0006\t0.8\tllm\t\t0\nG0001\tG0008\t0.2\t\tllm\t0\nG0001\tG0009\t0.3\t\t\t0\nG0002\tG0010\t0.3\t\tcross_signal\t1\n")
+    both = [str(tmp_path / n) for n in ("one.tsv", "two.tsv")]
+    assert first.alike(both[0]) == {"grc:1": {"grc:2": .4}, "grc:2": {"grc:1": .4}, "grc:5": {"grc:6": .2}, "grc:6": {"grc:5": .2}}
+    got = first.alike(both)
+    assert got["grc:1"] == {"grc:2": .3, "grc:8": .6} and got["grc:10"] == {"grc:2": .6} and "grc:5" not in got
+    assert "grc:8" not in first.alike(both, native=True)
+
+
+def test_a_word_takes_only_from_what_may_stand_for_it(tmp_path):
+    table = tmp_path / "verdicts.tsv"
+    table.write_text("word_a\tword_b\tagreed\nG0001\tG0002\tusable\nG0002\tG0001\tnot_usable\nG0003\tG0001\tdisputed\nG0004\tG0001\tusable\n")
+    got = first.directed({"grc:1": {"grc:2": .5, "grc:3": .2}, "grc:2": {"grc:1": .5}, "grc:3": {"grc:1": .2}}, table)
+    assert sorted(got["grc:1"], key=got["grc:1"].get) == ["grc:2", "grc:3"] and "grc:2" not in got
+    assert got["grc:3"] == {"grc:1": .2} and list(got["grc:4"]) == ["grc:1"]

@@ -85,7 +85,10 @@ def real(path) -> int:
     start = (lambda data, where: F.state(data, config["first"], lemmas=names, aligner=config.get("aligner"), folder=where)) if config.get("first") else None
     sister = F.sister(config["family"], names or T.names(config)) if config.get("family") else None
     guesses = (lambda data, where: F.state(data, ["split"], lemmas=names, aligner=config["aligner"], folder=where)) if config.get("guess") else None
-    got = twin_and_true(config["name"], verses, held, folder, config.get("settings", {}), lambda line: print(line, flush=True), start, names if config.get("names") else None, sister, guesses, F.habits(config["habits"]) if config.get("habits") else None, F.alike(config["alike"]) if config.get("alike") else None)
+    meant = F.alike(config["alike"], native=bool(config.get("alike_native"))) if config.get("alike") else None
+    if config.get("substitutes"):
+        meant = F.directed(meant or {}, config["substitutes"])
+    got = twin_and_true(config["name"], verses, held, folder, config.get("settings", {}), lambda line: print(line, flush=True), start, names if config.get("names") else None, sister, guesses, F.habits(config["habits"]) if config.get("habits") else None, meant)
     result = {"config": config, "version": R.VERSION, "verses": len(verses), "left out": len(held), "starts agree (same, both, either)": agreement(got), "results": got}
     R.save(folder / "result.json", result)
     print(json.dumps({k: {a: b for a, b in r.items() if a not in ("state", "wide state")} for k, r in got.items()}, ensure_ascii=False, indent=1))

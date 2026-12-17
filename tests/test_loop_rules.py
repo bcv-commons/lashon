@@ -40,16 +40,19 @@ def test_which_rule_wins():
     assert R.decide(links, {"class": "noun", "group": "2"}, tables)[1] == "ya"
     assert R.decide(links, {"class": "noun", "group": "9"}, tables) is None        # no entry for it
     assert R.decide(links, {"class": "noun"}, tables) is None
-    assert R.decide(links, {"class": "name", "group": "2"}, tables)[1] == "ya"     # the surer one
-    _, two = R.read("word : a=1 => x\nword : a=1 b=2 => y\nword : a=1 => z")
+    assert R.decide(links, {"class": "name", "group": "2"}, tables)[1] == "wa"     # the later one
+    _, two = R.read("word : a=1 => x\nword : a=1 => z\nword : a=1 b=2 => y")
     assert R.decide(two, {"a": "1", "b": "2"})[1] == "y" and R.decide(two, {"a": "1"})[1] == "z"
+    _, copy = R.read("form adj.front : => -\nform adj.front : head.form? => copy head.form 0:2 0.8\nform adj.front : head.form=*tu|*u head.link? => copy head.link 0:-1")
+    assert all(R.read_line(R.write(r)) == r for r in copy) and len({R.say(r) for r in copy}) == 3
+    assert [R.decide(copy, {"head": h})[1] for h in (None, {"form": "kitabo"}, {"form": "watu", "link": "wa"})] == ["-", "ki", "w"]
     verb = [r for r in rules if r["kind"] == "form"]
     assert R.decide(verb, {"number": "s", "subject": {"group": "1"}})[1] == "a"
     assert R.decide(verb, {"number": "s", "subject": None}) is None and R.decide(verb, {"number": "p", "subject": {"group": "1"}}) is None
 
 
 @pytest.mark.parametrize("line", ["verb : a=1 => x", "word a=1 => x", "word : a=1", "word : A => x", "add beside : a=1 => x", "form verb : => x", "add link : => nowhere[group]",
-                                  "word : uncle.group=1 => x", "order : => near head", 'word : a="1 => x', "word : a=b*|c => x", "table t by group = 1"])
+                                  "word : uncle.group=1 => x", "order : => near head", 'word : a="1 => x', "word : a=b*|c => x", "word : a=1 => copy 2", "table t by group = 1"])
 def test_faults_are_told(line):
     with pytest.raises(R.RuleError):
         R.read(line)

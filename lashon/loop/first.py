@@ -29,19 +29,54 @@ def habits(path) -> dict:
     return {"events": s["events"], "hows": s["hows"]}
 
 
-def alike(path, most: float = .6) -> dict:
-    """{source word: {another: distance}} from a table of distances between Strong's numbers (two numbers with a letter for the language, and the distance), up to `most`."""
-    out = {}
+def alike(paths, most: float = .6, native: bool = False) -> dict:
+    """{source word: {another: distance}}, up to `most`, from one table or several; where two know a pair, the smaller distance.
+    Two kinds of table: distances (two Strong's numbers with a letter for the language, and the distance), and checked candidates
+    (strong_a, strong_b, near, checked ...), whose distance is 1.2 - near, and `most` for a pair that passed a check. `native`:
+    only checks without English glosses and without a language model. A pair marked as opposites in any table is left out."""
+    out, opposite = {}, set()
+    for path in [paths] if isinstance(paths, str) else paths:
+        with open(path, encoding="utf-8") as f:
+            head = next(f).rstrip("\n").split("\t")
+            for line in f:
+                r = line.rstrip("\n").split("\t")
+                if not r[0][0] == r[1][0] == "G":
+                    continue
+                pair = frozenset("grc:" + "".join(c for c in x if c.isdigit()).lstrip("0") for x in r[:2])
+                if "near" in head:
+                    r = dict(zip(head, r))
+                    if r["opposite"]:
+                        opposite.add(pair)
+                    d = 1.2 - float(r["near"])
+                    if d > most and (r["checked_native"] == "1" if native else r["checked"]):
+                        d = most
+                    d = max(0.0, round(d, 3))
+                else:
+                    d = float(r[2])
+                if d <= most and len(pair) == 2:
+                    out[pair] = min(d, out.get(pair, 9.0))
+    by = {}
+    for pair, d in out.items():
+        if pair not in opposite:
+            for x, y in (sorted(pair), sorted(pair, reverse=True)):
+                by.setdefault(x, {})[y] = d
+    return by
+
+
+def directed(by, path) -> dict:
+    """The same with a direction, from a table of verdicts (word_a, word_b, agreed: may b stand in the place of a?). Where b may, it
+    comes first among the words a takes a stem from; where it may not, a takes nothing from it; the rest stays as it was."""
+    out = {x: dict(t) for x, t in by.items()}
     with open(path, encoding="utf-8") as f:
-        next(f)
+        head = next(f).rstrip("\n").split("\t")
         for line in f:
-            a, b, d = line.rstrip("\n").split("\t")
-            if a[0] == b[0] == "G" and float(d) <= most:
-                a, b = ("grc:" + "".join(c for c in x if c.isdigit()) for x in (a, b))
-                if a != b:
-                    for x, y in ((a, b), (b, a)):
-                        out.setdefault(x, {})[y] = min(float(d), out.get(x, {}).get(y, 9.0))
-    return out
+            r = dict(zip(head, line.rstrip("\n").split("\t")))
+            a, b = ("grc:" + r[k][1:].lstrip("0") for k in ("word_a", "word_b"))
+            if r["agreed"] == "usable":
+                out.setdefault(a, {})[b] = round(out.get(a, {}).get(b, 1.0) / 10, 4)
+            elif r["agreed"] == "not_usable":
+                out.get(a, {}).pop(b, None)
+    return {x: t for x, t in out.items() if t}
 
 
 def trust(w) -> int:

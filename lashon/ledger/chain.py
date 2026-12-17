@@ -7,6 +7,7 @@ changed or removed line shows when the log is read. Nothing in a log is ever edi
 from __future__ import annotations
 
 import datetime
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -39,10 +40,11 @@ def append(path: Path, event: dict) -> dict:
     """Add one event; returns it as written. Refuses to extend a broken log."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    read(path)
-    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    previous = hashlib.sha256(lines[-1].encode("utf-8")).hexdigest() if lines else ""
-    written = {"time": now(), **event, "previous": previous}
     with open(path, "a", encoding="utf-8") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)           # two programs at once would both continue from the same line; freed when the file is closed
+        read(path)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        previous = hashlib.sha256(lines[-1].encode("utf-8")).hexdigest() if lines else ""
+        written = {"time": now(), **event, "previous": previous}
         f.write(json.dumps(written, sort_keys=True, ensure_ascii=True) + "\n")
     return written

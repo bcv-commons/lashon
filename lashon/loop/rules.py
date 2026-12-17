@@ -11,11 +11,12 @@
   sound   letters where two parts meet             sound : n => m / _ b|p
 Declarations:  language CODE key=value ...  |  table NAME by FIELD = KEY:FORM ...  |  fact FIELD NAME = VALUE
 
-A test is PATH=A|B, PATH!=A|B, PATH? (has a value), PATH>=N or PATH<=N; A* is a beginning. A path is a field of the source word,
+A test is PATH=A|B, PATH!=A|B, PATH? (has a value), PATH>=N or PATH<=N; A* is a beginning, *A an ending. A path is a field of the source word,
 reached through at most three relations (RELATIONS). `-` stands for an empty field and for every field of a word that is not
 there. An outcome is a form, several forms with their shares (the first is what the rule writes), an entry of a table NAME[PATH],
-or a place. One decision = one kind and place. Of the rules that match, the surest wins (the share of its first form; without a
-share it counts as sure), then the one with more tests, then the later one.
+a place, or letters copied from elsewhere: copy head.form 0:2 (the first two letters of the word it describes), copy head.link 0:-1
+(all but the last of that word's "of"), with a share if wanted. One decision = one kind and place. Of the rules that match, the LAST
+one in the file wins: general rules stand first, exceptions after them.
 
 This file reads, writes, explains and applies rules. It finds none, and knows no language."""
 from __future__ import annotations
@@ -55,7 +56,7 @@ def _bare(v: str) -> str:
 
 
 def _safe(v: str) -> str:
-    return f'"{v}"' if not v or re.search(r'[\s|=:\[\]#]', v) and not re.fullmatch(r"\w+:\w+", v) or v.endswith("*") else v
+    return f'"{v}"' if not v or re.search(r'[\s|=:\[\]#]', v) and not re.fullmatch(r"\w+:\w+", v) or v.endswith("*") or v.startswith("*") else v
 
 
 def _test(text: str) -> tuple:
@@ -69,10 +70,10 @@ def _test(text: str) -> tuple:
         return path, op, ()
     if op in (">=", "<="):
         return path, op, (float(rest),)
-    values = [(_bare(v[:-1]), True) if v.endswith("*") else (_bare(v), False) for v in _cut(rest, "|".__contains__)]
+    values = [(_bare(v[:-1]), "*") if v.endswith("*") else (_bare(v[1:]), "^") if v.startswith("*") else (_bare(v), "") for v in _cut(rest, "|".__contains__)]
     if len({b for _, b in values}) > 1:
-        raise RuleError(f"whole values and beginnings mixed: {text}")
-    return path, op + ("*" if values[0][1] else ""), tuple(v for v, _ in values)
+        raise RuleError(f"whole values, beginnings and endings mixed: {text}")
+    return path, op + values[0][1], tuple(v for v, _ in values)
 
 
 def _outcome(kind: str, text: str) -> tuple:
@@ -92,6 +93,11 @@ def _outcome(kind: str, text: str) -> tuple:
         if len(words) == 2 and words[0] in ("before", "after") and words[1] in RELATIONS:
             return "place", *words
         raise RuleError(f"not a place: {text}")
+    if words[0] == "copy" and len(words) > 1:
+        m = re.fullmatch(r"copy ([a-z_][\w.]*) (\d):(-?\d)(?: ([\d.]+))?", " ".join(words))
+        if not m:
+            raise RuleError(f"copy needs a path and letters from:to: {text}")
+        return "copy", m[1], int(m[2]), int(m[3]), float(m[4]) if m[4] else None
     m = re.fullmatch(r"(\w+)\[([\w.]+)\]", text.strip())
     if m:
         return "table", *m.groups()
@@ -170,7 +176,7 @@ def wrong(r: dict, tables=()) -> list:
         out.append(f"{r['kind']} takes no place")
     if r["out"][0] == "table" and r["out"][1] not in tables:
         out.append(f"no table {r['out'][1]}")
-    for path in [t[0] for t in r["tests"]] + ([r["out"][2]] if r["out"][0] == "table" else []):
+    for path in [t[0] for t in r["tests"]] + ([r["out"][2]] if r["out"][0] == "table" else [r["out"][1]] if r["out"][0] == "copy" else []):
         *way, _ = path.split(".")
         if len(way) > 3 or any(w not in RELATIONS for w in way):
             out.append(f"no such path: {path}")
@@ -191,6 +197,8 @@ def write(x: dict) -> str:
         out = " | ".join(_safe(f) + ("" if share is None else f" {share:g}") for f, share in o[0])
     elif kind == "table":
         out = f"{o[0]}[{o[1]}]"
+    elif kind == "copy":
+        out = f"copy {o[0]} {o[1]}:{o[2]}" + ("" if o[3] is None else f" {o[3]:g}")
     elif kind == "place":
         out = " ".join(w for w in o if w)
     else:
@@ -199,20 +207,27 @@ def write(x: dict) -> str:
     return " ".join(w for w in (front, ":", tests, "=>", out) if w)
 
 
+CLASSES = {"adj": "describing word"}
+
+
 def _write_test(t: tuple) -> str:
     path, op, values = t
     if op[0] in "<>":
         return f"{path}{op}{values[0]:g}"
-    star = op.endswith("*")
-    return path + op.rstrip("*") + "|".join(_safe(v) + "*" * star for v in values)
+    front, end = "*" * op.endswith("^"), "*" * op.endswith("*")
+    return path + op.rstrip("*^") + "|".join(front + _safe(v) + end for v in values)
 
 
 def say(r: dict) -> str:
     """The rule as an English sentence, always made from the rule."""
     def path(p):
         *way, field = p.split(".")
+        if way[:1] == ["stem"]:
+            return "its stem"
+        if field in ("form", "begins", "ends"):
+            field = None
         whose = RELATIONS[way[0]] + "".join(f", {RELATIONS[w]}" for w in way[1:]) if way else "the word"
-        return f"the {field.replace('_', ' ')} of {whose}"
+        return whose if field is None else f"the {field.replace('_', ' ')} of {whose}"
 
     def test(t):
         p, op, values = t
@@ -220,7 +235,9 @@ def say(r: dict) -> str:
             return f"{path(p)} is known"
         if op[0] in "<>":
             return f"{path(p)} is at {'least' if op[0] == '>' else 'most'} {values[0]:g}"
-        does = {"=": "is", "!=": "is not", "=*": "begins with", "!=*": "does not begin with"}[op]
+        if op in ("=*", "!=*", "=^", "!=^"):
+            values = [f"{v}-" if op[-1] == "*" else f"-{v}" for v in values]
+        does = {"=": "is", "!=": "is not", "=*": "begins with", "!=*": "does not begin with", "=^": "ends with", "!=^": "does not end with"}[op]
         return f"{path(p)} {does} {' or '.join(values)}"
 
     kind, *o = r["out"]
@@ -232,11 +249,14 @@ def say(r: dict) -> str:
         what = first + (f" (sometimes {', '.join(rest)})" if rest else "")
     elif kind == "table":
         what = f"the entry of the table {o[0]} for {path(o[1])}"
+    elif kind == "copy":
+        part = f"the first {o[2]} letters" if not o[1] and o[2] > 1 else "the first letter" if (o[1], o[2]) == (0, 1) else f"all but the last {-o[2] if o[2] < -1 else 'letter'}" if not o[1] and o[2] < 0 else f"the letters {o[1] + 1} to {o[2]}"
+        what = f"{part} of {path(o[0])}".replace("the link of ", 'the "of" that goes with ')
     else:
         what = f"{o[0]} {RELATIONS[o[1]]}" if o[1] else f"{o[0]} in its clause"
-    when = f"If {' and '.join(map(test, r['tests']))}, " if r["tests"] else "Always, "
+    when = f"If {' and '.join(map(test, r['tests']))}, " if r["tests"] else "In general, "
     where = {"word": "the word is written as ", "order": "the word stands ", "add": {"before": "before the word comes ", "after": "after the word comes ", "link": "between the word and the one it belongs to comes "}.get(r["place"]),
-             "form": "the {} has at its {} ".format(*(r["place"].split(".") + ["", ""])[:2])}[r["kind"]]
+             "form": "the {} has at its {} ".format(*(CLASSES.get(w, w) for w in (r["place"].split(".") + ["", ""])[:2]))}[r["kind"]]
     return when + where + what + "."
 
 
@@ -256,22 +276,23 @@ def holds(t: tuple, word: dict) -> bool:
         return v != "-"
     if op[0] in "<>":
         return v != "-" and (float(v) >= values[0] if op[0] == ">" else float(v) <= values[0])
-    hit = v != "-" and str(v).startswith(values) if op.endswith("*") else str(v) in values
+    hit = v != "-" and (str(v).startswith(values) if op.endswith("*") else str(v).endswith(values)) if op[-1] in "*^" else str(v) in values
     return hit == (op[0] == "=")
 
 
 def decide(rules, word: dict, tables=None) -> tuple | None:
-    """(rule, what it writes) for rules of ONE decision, or None where none matches. A table without an entry for the word does not match."""
-    best = None
-    for n, r in enumerate(rules):
+    """(rule, what it writes) for rules of ONE decision: the last that matches; None where none does. A table without an entry for the
+    word, and a copy from nothing, do not match."""
+    for r in reversed(rules):
         if all(holds(t, word) for t in r["tests"]):
             kind, *o = r["out"]
             if kind == "table":
-                got, share = tables[o[0]]["entries"].get(str(value(word, o[1]))), 1.0
-                if got is None:
-                    continue
+                got = tables[o[0]]["entries"].get(str(value(word, o[1])))
+            elif kind == "copy":
+                whole = str(value(word, o[0]))
+                got = None if whole == "-" else whole[o[1]:o[2]]
             else:
-                got, share = (o[0][0][0], 1.0 if o[0][0][1] is None else o[0][0][1]) if kind == "forms" else (tuple(o), 1.0)
-            if best is None or (share, len(r["tests"]), n) > best[0]:
-                best = (share, len(r["tests"]), n), r, got
-    return best and best[1:]
+                got = o[0][0][0] if kind == "forms" else tuple(o)
+            if got is not None:
+                return r, got
+    return None
