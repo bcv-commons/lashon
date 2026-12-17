@@ -2,7 +2,7 @@
 """Kinds of nouns, and the rules found from them, where the truth is known: invented languages with the links given by the truth."""
 import random
 
-from lashon.loop import forms as F, grammar as Q, invented, rules as R, sights as G
+from lashon.loop import forms as F, grammar as Q, invented, page, rules as R, sights as G
 
 
 def links(verses, truth):
@@ -74,7 +74,9 @@ def test_forms_dealt_out_anew_leave_hardly_a_rule():
             rng.shuffle(forms)
             for i, w in zip(at, forms):
                 dealt[i] = (*here[i][:2], w, here[i][3])
-        few += sum(len(t) - 1 for t in Q.Found(dealt, found.kernels).rules.values())
+        none = Q.Found(dealt, found.kernels)
+        few += sum(len(t) - 1 for t in none.rules.values())
+        assert not any(none.kinds.names.values())
     assert few <= 4 and sum(len(t) - 1 for t in found.rules.values()) >= 10
 
 
@@ -87,3 +89,16 @@ def test_no_kinds_where_there_are_none():
 def test_languages_without_groups_stay_as_they_were():
     import hashlib, json
     assert hashlib.sha256(json.dumps(invented.make(3)[0]).encode()).hexdigest()[:12] == "4f8ef80ffd97"
+
+
+def test_the_page_tells_rules_kinds_and_the_yardstick():
+    found, here, there, _ = learned(731, groups=4, adjs=20, plural=.3)
+    judged, again = page.yardstick({str(k): here[k::5] for k in range(5)}, {"x": there}, found.kernels)
+    said = page.text(again, judged)
+    assert "If the kind of the word is " in said and "left out" in said and "xyz:" not in said
+    assert judged["left out"]["link"]["with record"] > 2 * judged["left out"]["link"]["commonest"]
+
+
+def test_kinds_are_found_where_only_verbs_and_describing_words_show_them():
+    found, *_ = learned(801, groups=4, adjs=20, plural=.3, agree=("adj", "verb"))
+    assert found.kinds.place != "link" and sum(map(len, found.kinds.names.values())) == 8

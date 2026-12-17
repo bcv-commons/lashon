@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """python -m lashon.loop run CONFIG.yaml        the loop on one language, its twin, and the measurements; started again, it goes on
-python -m lashon.loop test FOLDER [HOW MANY [FIRST SEED]]      the same on invented languages whose kit is known"""
+python -m lashon.loop test FOLDER [HOW MANY [FIRST SEED]]      the same on invented languages whose kit is known
+python -m lashon.loop grammar CONFIG.yaml    the grammar found in a finished run, and how often it chooses the right form"""
 from __future__ import annotations
 
 import collections
@@ -8,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import first as F, invented, model as M, read, run as R
+from . import first as F, invented, model as M, page, read, run as R
 
 
 def twin_and_true(name, verses, held, folder, settings, say, first=None, lemmas=None, sister=None, guesses=None, habits=None, alike=None):
@@ -95,7 +96,19 @@ def real(path) -> int:
     return 0
 
 
+def grammar(path) -> int:
+    import yaml
+    from . import real as T
+    config = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    results = json.loads((Path(config["folder"]) / "result.json").read_text(encoding="utf-8"))["results"]
+    verses, held = T.load(config, Path(__file__).parent / "real.py")
+    print(page.write(config["folder"], verses, held, results["start 0"]["state"]))
+    return 0
+
+
 def main(argv) -> int:
+    if len(argv) == 2 and argv[0] == "grammar":
+        return grammar(argv[1])
     if len(argv) == 2 and argv[0] == "run":
         return real(argv[1])
     if len(argv) in (2, 3, 4) and argv[0] == "test":

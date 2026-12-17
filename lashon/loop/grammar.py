@@ -18,7 +18,7 @@ KIND = {"link": ("add", "link"), "adj front": ("form", "adj.front"), "verb front
 LETTERS = (1, 2, 3)
 LETTER = math.log2(27)
 HIT, MISS = ("hit",), ("miss",)
-MARGIN = 5.0         # bits a rule has to save beyond its price: thousands are tried, and a lucky one is to stay out
+MARGIN = 10.0        # bits a rule has to save beyond its price: thousands are tried, and a lucky one is to stay out
 LOUD = (1000.0, 8.0, 2.0, .5)         # a rule may speak as loud as so many sightings of the word itself
 
 
@@ -26,13 +26,13 @@ TO = {"link": "", "adj front": "head.", "verb front": "subject."}
 COPIES = {"adj front": [("head.form", 0, k) for k in (1, 2, 3)] + [("head.link", 0, k) for k in (1, 2, -1)], "verb front": [("subject.form", 0, 1), ("subject.link", 0, 1)]}
 
 
-def features(place, h, form, x, stem="", link=None) -> dict:
+def features(place, h, form, x, stem="", kind=None, link=None) -> dict:
     """What a rule may ask about: {path: value}. At a describing word or a verb the noun stands behind a relation. `stem`: what does not
-    change in the word that shows the form; `link`: the word for "of" that goes with the noun."""
+    change in the word that shows the form; `kind`: the noun's kind; `link`: the word for "of" that goes with it."""
     to = TO[place]
     out = {to + "number": h[-1], to + "lexeme": h.split("|")[0]}
-    if link:
-        out[to + "kind"] = link
+    if kind:
+        out[to + "kind"] = kind
     if form:
         out |= {f"{to}begins{k}": form[:k] for k in LETTERS if len(form) > k} | {f"{to}ends{k}": form[-k:] for k in LETTERS if len(form) > k}
     if place != "link":
@@ -197,7 +197,8 @@ class Found:
 
     def features(self, place, h, form, x, without=None) -> dict:
         form = self.own.get(h, form)
-        return features(place, h, form, x, self.kernels.get(x, ""), self.kinds.guess(h, form, without=without)[0])
+        kind = self.kinds.guess(h, form, without=without)[0]
+        return features(place, h, form, x, self.kernels.get(x, ""), kind, self.kinds.link.get((kind, h[-1])))
 
     def choose(self, place, h, form, x):
         return decide(self.rules[place], self.features(place, h, form, x))[1]

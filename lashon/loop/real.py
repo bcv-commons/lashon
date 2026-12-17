@@ -115,6 +115,49 @@ def text(config, wanted) -> dict:
     return out
 
 
+def joined(texts, least: int = 10, known: float = .5) -> set:
+    """The small words written together with the next one by an apostrophe (n', olw'): pieces that stand before many different rests,
+    most of which are found elsewhere without them. An apostrophe inside a word (ng'ombe) leaves rests that are no words."""
+    words = {w for t in texts for w in t}
+    rests = collections.defaultdict(set)
+    for w in words:
+        while "'" in w[1:-1]:
+            front, w = w.split("'", 1)
+            rests[front + "'"].add(w)
+    alone = lambda w, front: w in words or any(w in t for f, t in rests.items() if f != front)
+    return {f for f, t in rests.items() if len(t) >= least and sum(alone(w, f) for w in t) >= known * len(t)}
+
+
+def parted(words, small) -> list:
+    out = []
+    for w in words:
+        while "'" in w[1:-1] and w[:w.index("'") + 1] in small:
+            k = w.index("'") + 1
+            out.append(w[:k])
+            w = w[k:]
+        out.append(w)
+    return out
+
+
+def whole_forms(texts, small, most: float = .15, cover: float = .7) -> tuple:
+    """({w': wa}, the letter that drops, the letters it drops before, how often it stays there) from parted texts. The one letter is
+    looked for with which the small words are found as whole words too, and hardly ever where the short form stands; it has to
+    explain most of them. ({}, "", set(), 0): there is none."""
+    count, follows = collections.Counter(w for t in texts for w in t), collections.defaultdict(collections.Counter)
+    for t in texts:
+        for a, b in zip(t, t[1:]):
+            follows[a][b[0]] += 1
+    before = {c for w in small for c in follows[w]}
+    stays = lambda w: sum(n for c, n in follows[w].items() if c in before)
+    best = (0, 0, "")
+    for letter in sorted({w[-1] for w in count if w[:-1] + "'" in small}):
+        good = [w for w in small if count[w[:-1] + letter] and stays(w[:-1] + letter) <= most * max(count[w[:-1] + letter], 10)]
+        best = max(best, (len(good), -sum(stays(w[:-1] + letter) for w in small), letter))
+    if best[0] < cover * len(small) or not small:
+        return {}, "", set(), 0
+    return {w: w[:-1] + best[2] for w in small}, best[2], before, -best[1]
+
+
 def load(config, program) -> tuple:
     """(verses for the loop, verses left out). Writes the ledger line first."""
     from lashon.ledger.run import log_run
@@ -124,4 +167,15 @@ def load(config, program) -> tuple:
     left = set(out)
     both = [{"id": v, "src": trees[v], "tgt": said[v]} for v in sorted(said) if trees.get(v) and said[v]]
     inside = lambda v: v["id"].rsplit(":", 1)[0].replace(" ", ".") in left
-    return [v for v in both if not inside(v)], [v for v in both if inside(v)]
+    read, held = [v for v in both if not inside(v)], [v for v in both if inside(v)]
+    if config.get("part"):              # what is written together is learned from the text read, and parted in both
+        small = joined([v["tgt"] for v in read])
+        for v in both:
+            v["tgt"] = parted(v["tgt"], small)
+        print("parted:", " ".join(sorted(small)) or "nothing", flush=True)
+        whole, letter, before, stays = whole_forms([v["tgt"] for v in read], small) if config["part"] == "whole" else ({}, "", set(), 0)
+        if whole:
+            for v in both:
+                v["tgt"] = [whole.get(w, w) for w in v["tgt"]]
+            print(f"sound : {letter} => - / _ {'|'.join(sorted(before))}   # written with an apostrophe; stays {stays} times", flush=True)
+    return read, held
