@@ -1,0 +1,12 @@
+# The ladder: steps in a fixed order, the same for every language. Read by ladder.py. The answers differ by language; NOT YET never blocks.
+# words: kinds of source words opened by this step (earlier ones stay open). may: kinds of change it may propose, in turn.
+# edges: whose forms may get marks. provisional: the number may be worse at its end (anchors cost before they pay).
+# needs: source words with a sure row, below which the step says NOT YET. again: earlier steps opened once more when this one has found something.
+version: 1
+steps:
+  - {id: names, cards: [names], words: [name], may: [anchors, rows, common, rows again, drop], provisional: true, needs: 5}
+  - {id: nouns, cards: [nouns], words: [noun], may: [anchors, rows, common, rows again, regroup, drop], provisional: true, needs: 20, again: [names]}
+  - {id: verb stems, cards: [verbs], words: [verb], may: [anchors, rows, rows again, regroup, drop], needs: 10, again: [nouns]}
+  - {id: person and tense, cards: [person_on_verb, time], words: [], edges: [verb], may: [edges, longer edges, rows again, regroup, drop], needs: 10, again: [verb stems]}
+  # steps 5 to 8 are not built apart yet: everything still closed is opened at once, as in the loop without a ladder
+  - {id: the rest, cards: [of_nouns], words: [other], edges: [verb, noun, other], may: [rows, common, rows again, edges, longer edges, regroup, linkers, drop], needs: 20, again: [nouns, verb stems, person and tense]}
