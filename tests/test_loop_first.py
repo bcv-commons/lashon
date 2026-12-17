@@ -1,5 +1,6 @@
 """Starting from something: names by their sound, an earlier kit."""
 import json
+import random
 
 from lashon.loop import fast, first, invented, model as M, run as R, sounds
 
@@ -88,3 +89,46 @@ def test_a_sister_language_helps_and_a_wrong_one_is_dropped(tmp_path):
         right[name] = sum(truth["rows"][x] in lead.get(x, "") for x in xs if seen[x])
         assert sum(truth["rows"][x] not in lead[x] for x in lead) <= .08 * len(lead), name
     assert right["alike"] > right["none"] and right["wrong"] >= right["none"] - 3
+
+
+def test_habits_of_a_sister_save_a_small_text(tmp_path):
+    """A small text with the tables of a language that puts its words in the same way, and with those of one that does not."""
+    ends, big = {}, {}
+    for order in ("SOV", "VOS"):
+        sister, _ = invented.make(316, verses=900, order=order)
+        s = R.loop(sister, tmp_path / f"big {order}", ONE)["state"]
+        big[order] = {"events": s["events"], "hows": s["hows"]}
+    verses, truth = invented.make(317, verses=90, order="SOV")
+    for name, given in (("none", None), ("alike", big["SOV"]), ("other", big["VOS"])):
+        ends[name] = R.loop(verses, tmp_path / name, ONE, habits=given)
+    assert ends["alike"]["length"]["total"] < ends["none"]["length"]["total"] - 100
+    assert ends["other"]["length"]["total"] < ends["none"]["length"]["total"] + 100
+    assert ends["alike"]["state"]["given"] and not ends["none"]["state"]["given"]
+    if fast.program():
+        slow, quick = (R.Reader(verses, {**R.SETTINGS, "workers": 1, "engine": e}, None, None, big["SOV"]) for e in ("python", "rust"))
+        state = ends["alike"]["state"]
+        a, b = slow.settle(state, False), quick.settle(state, False)
+        assert a == b and R.propose("habits", slow, a, None) == R.propose("habits", quick, b, None)
+
+
+def test_a_rare_word_takes_the_stem_of_one_of_like_meaning(tmp_path):
+    """Two uses each of twenty frequent source words are given another number: rare words that share a stem with a frequent one."""
+    verses, truth = invented.make(318, verses=300)
+    seen, rng = M.occurrences(verses), random.Random(1)
+    some = [x for x, n in sorted(seen.items()) if n >= 12 and len(truth["rows"].get(x, "")) >= 4][:20]
+    places = {x: rng.sample([(n, i) for n, v in enumerate(verses) for i, w in enumerate(v["src"]) if w[M.X] == x], 2) for x in some}
+    new = {p: x + "0000" for x, t in places.items() for p in t}
+    verses = [{**v, "src": [(new.get((n, i), w[M.X]), *w[1:]) for i, w in enumerate(v["src"])]} for n, v in enumerate(verses)]
+    right = {x + "0000": truth["rows"][x] for x in some}
+    good, bad = {x + "0000": {x: .3} for x in some}, {x + "0000": {y: .3} for x, y in zip(some, some[7:] + some[:7])}
+    found, wrong = {}, {}
+    for name, given in (("none", None), ("good", good), ("bad", bad)):
+        rows = R.loop(verses, tmp_path / name, ONE, alike=given)["state"]["rows"]
+        found[name] = sum(right[x] in rows.get(x, {}) for x in right)
+        wrong[name] = sum(right[x] not in rows[x] for x in right if x in rows)
+    assert found["good"] >= found["none"] + 5 and wrong["good"] <= wrong["none"] + 1 and wrong["bad"] <= wrong["none"] + 2, (found, wrong)
+    if fast.program():
+        slow, quick = (R.Reader(verses, {**R.SETTINGS, "workers": 1, "engine": e}, alike=good) for e in ("python", "rust"))
+        state = M.empty() | {"rows": {x: {truth["rows"][x]: 9} for x in some} | {x: {s: 2} for x, s in right.items()}}
+        a, b = slow.settle(state), quick.settle(state)
+        assert a == b and R.propose("alike", slow, a, None) == R.propose("alike", quick, b, None)

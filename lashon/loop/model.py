@@ -29,7 +29,9 @@ Counter = collections.Counter
 class Base:
     """The bare word list of the training text: seen words by their share, unseen ones by their letters."""
 
-    def __init__(self, verses, near=None):
+    def __init__(self, verses, near=None, habits=None, alike=None):
+        self.alike = alike or {}     # {source word: [more frequent source words that mean much the same, the nearest first]}
+        self.habits = habits or {"events": {}, "hows": {}}     # tables of a related language, which a kit may use at no cost
         self.near = near or {}      # {source name: {word of the list: bits}}: the cheap way to name a word that sounds like it (first.py)
         self.count = Counter(w for v in verses for w in v["tgt"])
         self.n = sum(self.count.values())
@@ -81,11 +83,22 @@ def said(side: str, edge: str, mid: str) -> str:
 
 
 def empty() -> dict:
-    """A state with nothing learned. rows {lexeme: {stem: uses}}, edges {side|cell: {edge: uses}}, linkers {form: uses}; the rest are tables."""
-    return {"rows": {}, "edges": {}, "linkers": {}, "mids": {}, "events": {}, "hows": {}}
+    """A state with nothing learned. rows {lexeme: {stem: uses}}, edges {side|cell: {edge: uses}}, linkers {form: uses}; given {table|context: weight}: started from a related language's; the rest are tables."""
+    return {"rows": {}, "edges": {}, "linkers": {}, "mids": {}, "events": {}, "hows": {}, "given": {}}
 
 
-def spell(s: str, base: Base, x: str = "") -> float:
+def copied(s: str, base: Base, x: str, rows: dict) -> int:
+    """The place of a stem among those of the source words that mean much the same as `x`; 0: not there."""
+    k = 0
+    for y in base.alike.get(x, ()):
+        for stem in sorted(rows.get(y, ())):
+            k += 1
+            if stem == s:
+                return k
+    return 0
+
+
+def spell(s: str, base: Base, x: str = "", rows=None) -> float:
     """Naming a stem: by its letters, as a word of the word list, or as such a word without some letters at one end or at both;
     for a source name `x` also as the word that sounds most like it, or second most, and so on."""
     ways = [(len(s) + 1) * LETTER]
@@ -97,6 +110,9 @@ def spell(s: str, base: Base, x: str = "") -> float:
         ways.append(math.log2(len(base.count)) + 2 + 2 * math.log2(REST))
     if s in base.near.get(x, ()):
         ways.append(base.near[x][s])
+    k = copied(s, base, x, rows) if rows else 0      # a stem that a word of like meaning has already
+    if k:
+        ways.append(3.0 + 2 * (k.bit_length() - 1))
     return 1 + min(ways)
 
 
@@ -129,7 +145,7 @@ class Prices:
             base, lexemes, rows_too = kit
             for x, t in state["rows"].items() if rows_too else ():
                 for s, n in t.items():
-                    self.rows[x][s] += (NAME + spell(s, base, x)) / max(n, 1)
+                    self.rows[x][s] += (NAME + spell(s, base, x, state["rows"])) / max(n, 1)
             for side, t in state["mids"].items():
                 for m, n in t.items():
                     if m:
@@ -396,11 +412,39 @@ def state_of(c: dict) -> dict:
 
 
 KIT, TEXT = ("rows", "edges", "middles", "linkers", "tables"), ("unexplained words", "which source word", "which form")     # the parts of the number, in the order they are added up
+WEIGHTS = (0, 10, 30, 100, 300, 1000)        # how many uses a table of the related language may count for; 0: not at all
+
+
+def blended(own: dict, given: dict, weight: int) -> dict:
+    """The language's own counts, and the related language's shares as if they had been seen `weight` times."""
+    t, whole = dict(own), sum(given.values())
+    for e, n in given.items():
+        k = (2 * weight * n + whole) // (2 * whole)
+        if k:
+            t[e] = t.get(e, 0) + k
+    return dict(sorted(t.items()))
+
+
+def with_given(s: dict, given: dict, habits) -> dict:
+    """The state, its tables made of own counts alone, with those named in `given` blended with the related language's."""
+    s["given"] = dict(sorted(given.items()))
+    for key, weight in s["given"].items():
+        name, where = key.split("|", 1)
+        s[name][where] = blended(s[name].get(where, {}), habits[name][where], weight)
+    return s
+
+
+def table_bits(t: dict, weight: int = 0) -> float:
+    """What a table costs. One that starts from a related language's costs only as far as the own uses move it."""
+    n = sum(t.values())
+    return len(t) * (.5 * math.log2(max(1.0, n / weight)) if weight else .5 * math.log2(n + 1) + 3)
+
+
 NAME = 5.0        # about what one more source word adds to the list of those with rows; used while reading, never in the number
 
 
-def row_cost(x: str, stem: str, base: Base, uses: float) -> float:
-    return NAME + spell(stem, base, x) + .5 * math.log2(uses + 1)
+def row_cost(x: str, stem: str, base: Base, uses: float, rows=None) -> float:
+    return NAME + spell(stem, base, x, rows) + .5 * math.log2(uses + 1)
 
 
 def kit_bits(s: dict, base: Base, lexemes: int) -> dict:
@@ -409,11 +453,11 @@ def kit_bits(s: dict, base: Base, lexemes: int) -> dict:
     cells = math.log2(max(2, len(s["edges"])))
     k = len(s["rows"])
     which = sum(-n * math.log2(n / lexemes) for n in (k, lexemes - k) if n) + .5 * math.log2(lexemes)     # the list of source words with rows
-    return {"rows": which + sum(2 + spell(stem, base, x) + size(t) for x, t in s["rows"].items() for stem in t),
+    return {"rows": which + sum(2 + spell(stem, base, x, s["rows"]) + size(t) for x, t in s["rows"].items() for stem in t),
             "edges": sum((cells + 1 + (len(e) + 1) * LETTER + size(t) if e else size(t) for t in s["edges"].values() for e in t if len(t) > 1 or e), 0.0),
             "middles": sum(((len(m) + 1) * LETTER + size(t) for t in s["mids"].values() for m in t if m), 0.0),
             "linkers": sum((math.log2(len(base.count)) + size(s["linkers"]) for _ in s["linkers"]), 0.0),
-            "tables": sum((len(t) * (size(t) + 3) for n in ("events", "hows") for t in s[n].values()), 0.0)}
+            "tables": sum((table_bits(t, s["given"].get(f"{n}|{c}", 0)) for n in ("events", "hows") for c, t in sorted(s[n].items())), 0.0) + 3 * sum(map(len, base.habits.values()))}
 
 
 def with_total(parts: dict) -> dict:

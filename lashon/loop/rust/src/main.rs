@@ -47,7 +47,7 @@ struct Verse { src: Vec<Src>, tgt: Vec<Word>, groups: Vec<Vec<(u32, Mask)>> }
 struct Text {
     lexemes: Names, cats: Names, cells: Names, events: Names, words: Names, pieces: Names,
     of_word: Vec<Vec<(u32, u8)>>,
-    family: Vec<String>, parts: HashSet<String>, inside: HashSet<String>, near: HashMap<String, HashMap<String, f64>>, seen: Vec<u64>,
+    family: Vec<String>, parts: HashSet<String>, inside: HashSet<String>, near: HashMap<String, HashMap<String, f64>>, habits: [Table; 2], alike: HashMap<String, Vec<String>>, seen: Vec<u64>,
     owner: u32, owned: u32, none: u32, link: u32,
     verses: Vec<Verse>,
 }
@@ -107,7 +107,7 @@ fn groups(src: &[Src], cats: &Names, events: &mut Names) -> Vec<Vec<(u32, Mask)>
 
 fn load<R: BufRead>(from: &mut Lines<R>) -> Text {
     let mut t = Text { lexemes: Names::default(), cats: Names::default(), cells: Names::default(), events: Names::default(), words: Names::default(), pieces: Names::default(),
-        of_word: vec![], family: vec![], parts: HashSet::new(), inside: HashSet::new(), near: HashMap::new(), seen: vec![], owner: 0, owned: 0, none: 0, link: 0, verses: vec![] };
+        of_word: vec![], family: vec![], parts: HashSet::new(), inside: HashSet::new(), near: HashMap::new(), habits: Default::default(), alike: HashMap::new(), seen: vec![], owner: 0, owned: 0, none: 0, link: 0, verses: vec![] };
     t.owner = t.events.id("owner"); t.owned = t.events.id("owned"); t.none = t.events.id("U"); t.link = t.events.id("K");
     for _ in 0..from.count() {
         let size = from.fields();
@@ -120,6 +120,8 @@ fn load<R: BufRead>(from: &mut Lines<R>) -> Text {
         t.verses.push(Verse { src, tgt, groups: g });
     }
     for _ in 0..from.count() { let f = from.fields(); t.near.entry(f[0].clone()).or_default().insert(f[1].clone(), num(&f[2])); }
+    t.habits = [table(from), table(from)];
+    for _ in 0..from.count() { let f = from.fields(); t.alike.insert(f[0].clone(), f[1..].to_vec()); }
     t.family = t.cells.all.iter().map(|c| family(c)).collect();
     t.seen = vec![0; t.lexemes.all.len()];
     for v in &t.verses { for w in &v.src { t.seen[w.x as usize] += 1; } }
@@ -138,14 +140,20 @@ fn load<R: BufRead>(from: &mut Lines<R>) -> Text {
 
 /// A state as model.py has it: counts.
 #[derive(Default, Clone)]
-struct State { rows: Table, events: Table, hows: Table, edges: Table, mids: Table, linkers: BTreeMap<String, u64> }
+struct State { rows: Table, events: Table, hows: Table, edges: Table, mids: Table, linkers: BTreeMap<String, u64>, given: BTreeMap<String, u64> }
+const TABLES: [&str; 2] = ["events", "hows"];
+
+fn table<R: BufRead>(from: &mut Lines<R>) -> Table {
+    let mut t = Table::default();
+    for _ in 0..from.count() { let f = from.fields(); let own = t.entry(f[0].clone()).or_default(); if f.len() > 1 { own.insert(f[1].clone(), f[2].parse().expect("a count")); } }
+    t
+}
 
 fn state<R: BufRead>(from: &mut Lines<R>) -> State {
     let mut s = State::default();
-    for t in [&mut s.rows, &mut s.events, &mut s.hows, &mut s.edges, &mut s.mids] {
-        for _ in 0..from.count() { let f = from.fields(); let own = t.entry(f[0].clone()).or_default(); if f.len() > 1 { own.insert(f[1].clone(), f[2].parse().expect("a count")); } }
-    }
+    for t in [&mut s.rows, &mut s.events, &mut s.hows, &mut s.edges, &mut s.mids] { *t = table(from); }
     for _ in 0..from.count() { let f = from.fields(); s.linkers.insert(f[0].clone(), f[1].parse().expect("a count")); }
+    for _ in 0..from.count() { let f = from.fields(); s.given.insert(f[0].clone(), f[1].parse().expect("a weight")); }
     s
 }
 
@@ -162,11 +170,17 @@ struct Prices {
     linkers: HashMap<u32, f64>,
     weight: Vec<f64>, events: usize,
 }
-fn spell(s: &str, t: &Text, x: &str) -> f64 {
+/// `copied` of model.py: the place of a stem among those of the source words of like meaning; 0: not there.
+fn copied(s: &str, t: &Text, x: &str, rows: &Table) -> usize {
+    t.alike.get(x).and_then(|near| near.iter().filter_map(|y| rows.get(y)).flat_map(|own| own.keys()).position(|stem| stem == s)).map_or(0, |k| k + 1)
+}
+fn spell(s: &str, t: &Text, x: &str, rows: &Table) -> f64 {
     let way = (s.chars().count() + 1) as f64 * letter();
     let n = (t.words.all.len() as f64).log2();
     let way = if t.words.ids.contains_key(s) { way.min(n) } else if t.parts.contains(s) { way.min(n + 1.0 + (REST as f64).log2()) } else if t.inside.contains(s) { way.min(n + 2.0 + 2.0 * (REST as f64).log2()) } else { way };
-    1.0 + t.near.get(x).and_then(|o| o.get(s)).map_or(way, |b| way.min(*b))
+    let way = t.near.get(x).and_then(|o| o.get(s)).map_or(way, |b| way.min(*b));
+    let k = copied(s, t, x, rows);
+    1.0 + if k > 0 { way.min(3.0 + 2.0 * k.ilog2() as f64) } else { way }
 }
 fn chars(s: &str) -> f64 { s.chars().count() as f64 }
 fn uses(t: &BTreeMap<String, u64>) -> u64 { t.values().sum() }
@@ -191,7 +205,7 @@ fn prices(s: &State, mode: Mode, t: &Text) -> Prices {
         let Some(&x) = t.lexemes.ids.get(lexeme) else { continue };
         p.rate[x as usize] = ((uses(own) as f64 + 0.5) / (t.seen[x as usize] + 1) as f64).min(1.0);
         p.rows[x as usize] = shares(own, &[], 0.5).into_iter().map(|(stem, mut b)| {
-            if mode == Mode::StrictRows { b += (NAME + spell(&stem, t, lexeme)) / own[&stem].max(1) as f64; }
+            if mode == Mode::StrictRows { b += (NAME + spell(&stem, t, lexeme, &s.rows)) / own[&stem].max(1) as f64; }
             let n = stem.chars().count();
             (stem, n, b) }).collect();
     }
@@ -491,10 +505,19 @@ fn trial(t: &Text, s: &State, mode: Mode, beam: usize, parts: usize) -> State {
     for (c, own) in &mut to.events {      // `state_of` of model.py: what is seldom open weighs more than its uses say
         for (e, n) in own { *n = (*n as f64 * open[&(c.clone(), "U".to_string())] / open[&(c.clone(), e.clone())] + 0.5) as u64; }
     }
+    to.given = s.given.clone();       // `with_given` of model.py
+    for (key, &weight) in &to.given {
+        let (name, place) = key.split_once('|').expect("table|context");
+        let k = TABLES.iter().position(|t| *t == name).expect("events or hows");
+        let (habit, own) = (&t.habits[k][place], if k == 0 { &mut to.events } else { &mut to.hows }.entry(place.into()).or_default());
+        let whole = uses(habit);
+        for (e, n) in habit { let more = (2 * weight * n + whole) / (2 * whole); if more > 0 { *own.entry(e.clone()).or_default() += more; } }
+    }
     if mode == Mode::Strict {
+        let before = to.rows.clone();
         to.rows.retain(|x, own| {
             let n = uses(own);
-            own.retain(|stem, _| saved[&(x.clone(), stem.clone())] >= NAME + spell(stem, t, x) + 0.5 * ((n + 1) as f64).log2());
+            own.retain(|stem, _| saved[&(x.clone(), stem.clone())] >= NAME + spell(stem, t, x, &before) + 0.5 * ((n + 1) as f64).log2());
             !own.is_empty()
         });
     }
@@ -509,11 +532,13 @@ fn kit_bits(s: &State, t: &Text) -> [f64; 5] {
     let cells = (s.edges.len().max(2) as f64).log2();
     let words = (t.words.all.len() as f64).log2();
     let between: u64 = s.linkers.values().sum();
-    [which + sum(s.rows.iter().flat_map(|(x, own)| own.keys().map(move |stem| 2.0 + spell(stem, t, x) + size(uses(own))))),
+    [which + sum(s.rows.iter().flat_map(|(x, own)| own.keys().map(move |stem| 2.0 + spell(stem, t, x, &s.rows) + size(uses(own))))),
      sum(s.edges.values().flat_map(|own| own.keys().filter(move |e| own.len() > 1 || !e.is_empty()).map(move |e| if e.is_empty() { size(uses(own)) } else { cells + 1.0 + (chars(e) + 1.0) * letter() + size(uses(own)) }))),
      sum(s.mids.values().flat_map(|own| own.keys().filter(|m| !m.is_empty()).map(move |m| (chars(m) + 1.0) * letter() + size(uses(own))))),
      sum(s.linkers.iter().map(|_| words + size(between))),
-     sum(s.events.values().chain(s.hows.values()).map(|own| own.len() as f64 * (size(uses(own)) + 3.0)))]
+     sum(s.events.iter().map(|e| (0, e)).chain(s.hows.iter().map(|h| (1, h))).map(|(k, (c, own))| own.len() as f64 * match s.given.get(&format!("{}|{c}", TABLES[k])) {
+         Some(&weight) => 0.5 * (uses(own) as f64 / weight as f64).max(1.0).log2(),
+         None => size(uses(own)) + 3.0 })) + (3 * (t.habits[0].len() + t.habits[1].len())) as f64]
 }
 
 struct Read { of: State, kit: [f64; 5], total: f64, got: Reading }
@@ -542,6 +567,7 @@ fn tell_state(s: &State, name: &str, out: &mut impl Write) -> io::Result<()> {
         for (a, own) in t { for (b, n) in own { writeln!(out, "{name}\t{kind}\t{a}\t{b}\t{n}")?; } }
     }
     for (w, n) in &s.linkers { writeln!(out, "{name}\tlinkers\t{w}\t{n}")?; }
+    for (k, w) in &s.given { writeln!(out, "{name}\tgiven\t{k}\t{w}")?; }
     Ok(())
 }
 
@@ -580,7 +606,7 @@ fn rows(t: &Text, salt: &str, least: u32, have: &HashSet<(String, String)>, left
             let chance = of_x * with / verses;
             if met - chance < 2.0 * chance.sqrt() { continue; }
             let (lexeme, piece) = (&t.lexemes.all[x as usize], &t.pieces.all[p as usize]);
-            let gain = (met - chance) / met * (price - rest) - (met - chance) * (LINK + (of_x / met).log2()) - (NAME + spell(piece, t, lexeme) + 5.0);
+            let gain = (met - chance) / met * (price - rest) - (met - chance) * (LINK + (of_x / met).log2()) - (NAME + spell(piece, t, lexeme, &Table::new()) + 5.0);
             if gain > 0.0 && !have.contains(&(lexeme.clone(), piece.clone())) { out.push((gain * luck(salt, lexeme, piece), x, p, n)); }
         }
         out

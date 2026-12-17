@@ -62,14 +62,20 @@ def _pass(job):
     return c, bits, left, between, forms, beside
 
 
+def frequent_first(alike, seen) -> dict:
+    """{source word: the more frequent ones of like meaning, the nearest first}: a stem is taken over in this direction only, so never in a circle."""
+    return {x: near for x, t in sorted((alike or {}).items()) if x in seen
+            for near in [[y for _, y in sorted((d, y) for y, d in t.items()) if y in seen and (seen[y], y) > (seen[x], x)]] if near}
+
+
 class Reader:
     """The text, and the workers that read it."""
 
-    def __init__(self, verses, settings, lemmas=None, sister=None):
+    def __init__(self, verses, settings, lemmas=None, sister=None, habits=None, alike=None):
         self.verses = [{**v, "groups": M.groups(v["src"])} for v in verses]
-        self.base, self.set = M.Base(verses, sounds.known(verses, lemmas, sister)), settings
-        self.names = {**sounds.names(sounds.with_stems(verses), sister, .7), **sounds.names(verses, lemmas)}
         self.seen = M.occurrences(verses)
+        self.base, self.set = M.Base(verses, sounds.known(verses, lemmas, sister), habits, frequent_first(alike, self.seen)), settings
+        self.names = {**sounds.names(sounds.with_stems(verses), sister, .7), **sounds.names(verses, lemmas)}
         self.lexemes = len(self.seen)
         self.parts, self.fast = settings["workers"], None
         engine = settings.get("engine", "auto")       # rust | python | auto (rust where it is built); both give the same
@@ -96,11 +102,12 @@ class Reader:
         c = M.fresh()
         for got in self._all(state, soft):
             M.add(c, got[0])
-        new = M.state_of(c)
+        new = M.with_given(M.state_of(c), state["given"], self.base.habits)
         if soft == 0:
+            before = {x: dict(t) for x, t in new["rows"].items()}
             for x, t in list(new["rows"].items()):
                 uses = sum(t.values())
-                for stem in [s for s in t if c["saved"][x, s] < M.row_cost(x, s, self.base, uses)]:
+                for stem in [s for s in t if c["saved"][x, s] < M.row_cost(x, s, self.base, uses, before)]:
                     del t[stem]
                 if not t:
                     del new["rows"][x]
@@ -370,11 +377,50 @@ def changed(state: dict, batch) -> dict:
             s["rows"][a] = {b: n[0]}
             for side, uses in n[1].items():
                 _middles(s, side, uses)
+        elif kind == "habit":          # n: (own counts, the related language's table)
+            s["given"].pop(a, None)
+            if b:
+                s["given"][a] = b
+            name, where = a.split("|", 1)
+            s[name][where] = M.blended(n[0], n[1], b)
         elif kind == "no row":
             s["rows"].get(a, {}).pop(b, None)
             if not s["rows"].get(a, True):
                 del s["rows"][a]
     return s
+
+
+def propose_habits(reader, now) -> list:
+    """How much each table of the related language should count for, where another weight looks shorter."""
+    own, out = M.state_of(now["counts"]), []
+    for name, tables in reader.base.habits.items():
+        for where, given in tables.items():
+            t, key, bits = own[name].get(where, {}), f"{name}|{where}", {}
+            for w in M.WEIGHTS:
+                mix = M.blended(t, given, w)
+                n = sum(mix.values()) + 1
+                bits[w] = M.table_bits(mix, w) - sum(now["counts"][name][where, e] * math.log2((mix.get(e, 0) + .5) / n) for e in t)
+            best, at = min(M.WEIGHTS, key=lambda w: (bits[w], w)), now["state"]["given"].get(key, 0)
+            if bits[at] - bits[best] > 1:
+                out.append((bits[best] - bits[at], key, best, t))
+    return [("habit", key, w, (t, reader.base.habits[key.split("|", 1)[0]][key.split("|", 1)[1]])) for _, key, w, t in sorted(out, key=lambda r: r[:2])]
+
+
+def propose_alike(reader, now) -> list:
+    """For source words left untranslated: the stem of one of like meaning, where an unexplained word of at least a third of the verses holds it."""
+    words, rows = collections.defaultdict(list), now["state"]["rows"]
+    for n, unexplained, used in now["left"]:
+        v, taken = reader.verses[n], set(used)
+        here = [v["tgt"][k] for k in unexplained]
+        for x in {w[M.X] for i, w in enumerate(v["src"]) if i not in taken and w[M.X] in reader.base.alike}:
+            words[x].append(here)
+    out = []
+    for x, verses in sorted(words.items()):
+        stems = list(dict.fromkeys(s for y in reader.base.alike[x] for s in sorted(rows.get(y, ())) if len(s) >= 3 and s not in rows.get(x, {})))
+        hits = [(sum(any(s in w for w in here) for here in verses), -k, s) for k, s in enumerate(stems)]
+        if hits and 3 * max(hits)[0] >= len(verses):
+            out.append(("row", x, max(hits)[2], max(hits)[0]))
+    return out
 
 
 def propose(kind, reader, now, rng) -> list:
@@ -391,6 +437,10 @@ def propose(kind, reader, now, rng) -> list:
         return propose_regroup(state, now["forms"])
     if kind == "names":
         return [("row", x, w, n) for x, t in sorted(reader.names.items()) for w, n in t.items() if w not in state["rows"].get(x, {})]
+    if kind == "alike":
+        return propose_alike(reader, now)
+    if kind == "habits":
+        return propose_habits(reader, now)
     if kind == "linkers":
         whole = sum(now["between"].values())
         return [("linker", w, "", n) for w, n in sorted(now["between"].items(), key=lambda t: (-t[1], t[0])) if n >= 5 and w not in state["linkers"]
@@ -398,7 +448,7 @@ def propose(kind, reader, now, rng) -> list:
     c, out = now["counts"], []
     for x, t in state["rows"].items():
         for stem in t:
-            worth = c["saved"][x, stem] - M.row_cost(x, stem, reader.base, sum(t.values()))
+            worth = c["saved"][x, stem] - M.row_cost(x, stem, reader.base, sum(t.values()), state["rows"])
             if worth < 0:
                 out.append((worth, x, stem))
     return [("no row", x, stem, 0) for _, x, stem in sorted(out)]
@@ -410,14 +460,18 @@ def save(path: Path, data) -> None:
     os.replace(new, path)
 
 
-def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None, stop_after=None, say=lambda line: None) -> dict:
-    """Runs until nothing helps any more. Returns the best state with its number. `first`: a state to start from (first.py) in place of nothing. `lemmas`: {source name: its dictionary form}, to look for words that sound alike. `sister`: {source word: its stem in a related language}, for the same. `stop_after`: rounds after which to stop early (for tests of the going on)."""
+def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None, habits=None, alike=None, stop_after=None, say=lambda line: None) -> dict:
+    """Runs until nothing helps any more. Returns the best state with its number. `first`: a state to start from (first.py) in place of nothing. `lemmas`: {source name: its dictionary form}, to look for words that sound alike. `sister`: {source word: its stem in a related language}, for the same. `habits`: its tables (events, hows), to start with. `alike`: {source word: {one of like meaning: distance}}. `stop_after`: rounds after which to stop early (for tests of the going on)."""
     opts = {**SETTINGS, **(settings or {})}
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     text = hashlib.sha256(json.dumps([[v["id"], v["src"], v["tgt"]] for v in verses], ensure_ascii=False).encode()).hexdigest()[:12]
     kept = {k: v for k, v in opts.items() if k not in ("workers", "max_rounds", "engine")}
-    kinds = ("names", *KINDS) if lemmas or sister else KINDS
+    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []))
+    if alike:
+        kept["alike"] = hashlib.sha256(json.dumps(alike, sort_keys=True).encode()).hexdigest()[:12]
+    if habits:
+        kept["habits"] = hashlib.sha256(json.dumps(habits, sort_keys=True).encode()).hexdigest()[:12]
     if sister:
         kept["sister"] = hashlib.sha256(json.dumps(sister, sort_keys=True).encode()).hexdigest()[:12]
     if lemmas:
@@ -431,9 +485,11 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
             raise SystemExit(f"{folder} was made by another program version, text or setting: take a new folder")
     else:
         at = {"version": VERSION, "text": text, "settings": kept, "round": 0, "turn": 0, "idle": 0, "size": {k: opts["batch"] for k in kinds}, "shaken": 0, "state": M.empty(), "best": None, "done": False, "bare": None}
-    reader, done = Reader(verses, opts, lemmas, sister), 0
+    reader, done = Reader(verses, opts, lemmas, sister, habits, alike), 0
     try:
         at["bare"] = reader.trial(M.empty(), 0)
+        if habits and not at["round"]:
+            first = M.with_given(json.loads(json.dumps({**(first or M.empty()), "given": {}})), {f"{n}|{c}": 100 for n, t in habits.items() for c in t}, habits)
         if first and not at["round"]:
             at["state"] = reader.settle({**first, "events": {c: dict(t) for c, t in (first["events"] or at["bare"]["events"]).items()}}, hot=not first["events"])["state"]
         now = reader.read(at["state"] if at["round"] or first else at["bare"])

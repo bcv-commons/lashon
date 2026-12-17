@@ -30,7 +30,9 @@ class Process:
             rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]))) for w in v["src"]]
             rows += [f"{w}\t{base.price(w)!r}" for w in v["tgt"]]
         near = [f"{x}\t{w}\t{b!r}" for x, t in base.near.items() for w, b in t.items()]
-        self._send([*rows, str(len(near)), *near])
+        habits = [line for name in ("events", "hows") for line in self._table(base.habits[name])]
+        alike = ["\t".join((x, *ys)) for x, ys in base.alike.items()]
+        self._send([*rows, str(len(near)), *near, *habits, str(len(alike)), *alike])
         if next(self._lines()) != ["ready", str(len(verses))]:
             raise RuntimeError("the Rust reader did not take the text")
 
@@ -49,12 +51,15 @@ class Process:
             yield row
 
     @staticmethod
-    def _state(s: dict) -> list:
+    def _table(t: dict) -> list:
+        lines = [f"{a}\t{b}\t{n}" for a, own in t.items() for b, n in own.items()] + [a for a, own in t.items() if not own]
+        return [str(len(lines)), *lines]
+
+    def _state(self, s: dict) -> list:
         rows = []
         for name in ("rows", "events", "hows", "edges", "mids"):
-            lines = [f"{a}\t{b}\t{n}" for a, t in s[name].items() for b, n in t.items()] + [a for a, t in s[name].items() if not t]
-            rows += [str(len(lines)), *lines]
-        return [*rows, str(len(s["linkers"])), *(f"{w}\t{n}" for w, n in s["linkers"].items())]
+            rows += self._table(s[name])
+        return [*rows, str(len(s["linkers"])), *(f"{w}\t{n}" for w, n in s["linkers"].items()), str(len(s["given"])), *(f"{k}\t{w}" for k, w in s["given"].items())]
 
     def trial(self, state: dict, soft) -> dict:
         self._send([f"trial\t{soft if soft == 'rows' else 'strict' if soft == 0 else repr(soft)}", *self._state(state)])
@@ -75,8 +80,8 @@ class Process:
         places = lambda s: [int(k) for k in s.split(",")] if s else []
         for kind, *f in self._lines():
             if kind == "state":
-                if f[0] == "linkers":
-                    state["linkers"][f[1]] = int(f[2])
+                if f[0] in ("linkers", "given"):
+                    state[f[0]][f[1]] = int(f[2])
                 else:
                     state[f[0]].setdefault(f[1], {})[f[2]] = int(f[3])
             elif kind == "count":

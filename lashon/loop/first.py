@@ -22,6 +22,28 @@ def sister(path, names=()) -> dict:
     return {x: max(t, key=lambda s: (t[s], s)) for x, t in rows.items() if x not in names}
 
 
+def habits(path) -> dict:
+    """The tables of a related language's finished loop: how often each kind of word is linked, in what order, and whether it has marks."""
+    with open(path, encoding="utf-8") as f:
+        s = json.load(f)["best"]["state"]
+    return {"events": s["events"], "hows": s["hows"]}
+
+
+def alike(path, most: float = .6) -> dict:
+    """{source word: {another: distance}} from a table of distances between Strong's numbers (two numbers with a letter for the language, and the distance), up to `most`."""
+    out = {}
+    with open(path, encoding="utf-8") as f:
+        next(f)
+        for line in f:
+            a, b, d = line.rstrip("\n").split("\t")
+            if a[0] == b[0] == "G" and float(d) <= most:
+                a, b = ("grc:" + "".join(c for c in x if c.isdigit()) for x in (a, b))
+                if a != b:
+                    for x, y in ((a, b), (b, a)):
+                        out.setdefault(x, {})[y] = min(float(d), out.get(x, {}).get(y, 9.0))
+    return out
+
+
 def trust(w) -> int:
     """In how many of three runs an aligner's link must be there, by the class of the source word: pronouns and small words are linked much less well than names, nouns, verbs and adjectives."""
     return 3 if not w[M.CELL] or w[M.CELL].startswith("pron") else 2
