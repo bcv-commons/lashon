@@ -2,25 +2,54 @@
 
 *lashon* (Hebrew לָשׁוֹן: tongue, language). Learning the structure of little-known languages from translated texts.
 
-**The aim** is better knowledge of languages that are mostly undescribed: how their words are built, how their sentences are
-ordered, what agrees with what. For most of them the only large text that exists, and that is aligned word by word with an
-analysed source, is a translation of the New Testament (from Koine Greek) and often of the Hebrew Bible. lashon uses those
-translations as its first material because they are the widest parallel text there is, not because its aim is Bible
+**The aim: run a script on a translated text and get an analysis of the language.** No linguist has to prepare anything and
+no language model is asked. The script reads a text in the language beside the same text in a well-analysed source, and works
+out by itself which words stand for which, how words are built, what order the sentence takes and what agrees with what.
+
+It is meant for languages that are mostly undescribed. Large language models are weak on exactly those languages, because they
+have seen almost none of their text; a description learned from the text itself is what is missing. For most such languages the
+one large text that exists beside an analysed source is a translation of the New Testament (from Koine Greek) and often of the
+Hebrew Bible. lashon uses these translations because they are the widest parallel text there is, not because its aim is Bible
 translation.
 
-**Status (December 2026): being set up.** What exists now:
-- the kit format, version 0.7, settled for a first use ([`docs/kit-format.md`](docs/kit-format.md));
-- the rule language that kits write target-side rules in ([`docs/rule-language.md`](docs/rule-language.md));
-- two example kits used to settle the format (Hindi, Swahili; [`kits-draft/`](kits-draft/));
-- an import layout that files every text by its licence ([`import/`](import/));
-- a survey of existing research and resources we may build on, with licences ([`research/`](research/)).
+## What it does today (December 2026, development)
 
-- the code (`lashon/`), moved from the alignment project anaf on 2026-12-11: reading a translated text and its source, the
-  word-cut learner (built first for Bantu languages), learned word lists and profiles, and the per-language repairs the
-  alignment builder applies. anaf now imports it from here.
+Given a text and the analysed Greek behind it, the programs start from nothing and work in rounds. Every round proposes
+something (a word, an ending, a small word between two nouns) and keeps it only if it describes the text more shortly. The
+finished result is measured on chapters the programs never read, and beside a copy of the text with its verses mixed up, which
+must give nothing.
 
-Next: the first real kits (Hindi, then Swahili), read by the alignment builder in place of its own configuration; tools that
-use the Greek source more fully.
+| step | command | what comes out |
+|---|---|---|
+| learn | `python -m lashon.loop run CONFIG.yaml` | the words: which stems, beginnings and endings stand for which source word |
+| grammar | `python -m lashon.loop grammar CONFIG.yaml` | kinds of nouns and rules of agreement, as readable lines |
+| account | `python -m lashon.loop account CONFIG.yaml` | what every letter of the text is, and how much is still unexplained |
+
+One command per step today; one command for all of it is the aim.
+
+Tried so far on four well-known languages, used as tests because their grammar can be checked: Swahili, Ganda, Hindi and
+Arabic, each from nothing, with the same program. Nothing about the language is told to it; the only setting
+used was for the script (Arabic read without its vowel points). It finds, for example, the noun classes of
+Swahili and Ganda with their words for "of", masculine and feminine in Hindi, the person marks on verbs, and the word order of
+each language (in Hindi the verb comes last; in Arabic the object and the owner follow). These are development results: checked by the measures above and by
+our own reading, not yet by outside reviewers.
+
+**Not done yet:**
+- a first run on a little-known language, which is what all of this is for;
+- most of grammar beyond agreement and order (tense, negation, how words are derived);
+- the finished **language kit** as one file a person or a program can pick up (the format exists, see below; the programs do
+  not write it yet);
+- the small words (and, in, is, that): the programs still leave most of them unexplained.
+
+## How it sees a sentence
+
+The source is a fixed tree with standard numbers: every word has a class (noun 10, verb 20, ...), every group a head, every
+link a name (owner, describing, article, ...). The table of numbers is in [`lashon/trees/numbers.py`](lashon/trees/numbers.py)
+and maps onto Universal Dependencies. The text of the language is laid against this tree; what is not yet matched is a gap, and
+the work is to close the gaps, clause by clause. The Greek New Testament is built this way from MACULA Greek; the Hebrew Bible
+is planned.
+
+## The language kit
 
 lashon learns how a language builds its words and sentences from texts that exist in translation, and keeps what it learns as a
 versioned **language kit**: one per language, made once, improved over time, usable by any program.
@@ -80,10 +109,11 @@ kits-draft/  example kits used to settle the format
 record/      held-back material and tables every kit refers to
 research/    survey of existing work and resources we may build on (with licences)
 kits/        one folder per language (to come; possibly a dataset of its own)
-lashon/      the code: base/ (texts, verse references, versification, the source, the paired corpus), cuts/ (word cuts),
-             lists/ (learned word lists), profile/ (typology), repairs/ (per-language rules for alignments),
-             adapters/ (the one place that reaches into anaf, only when it is installed)
-tests/       checks that lashon stands alone
+lashon/      the code: loop/ (learning a language from nothing, the grammar page, the account), trees/ (the numbered source
+             trees), base/ (texts, verse references, the source), cuts/ (word cuts), lists/ (learned word lists),
+             profile/ (typology), repairs/ (per-language rules for alignments), adapters/ (the one place that reaches into
+             anaf, only when it is installed)
+tests/       the tests, on invented languages whose answer is known
 ```
 
 ## Licence

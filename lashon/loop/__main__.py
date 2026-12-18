@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """python -m lashon.loop run CONFIG.yaml        the loop on one language, its twin, and the measurements; started again, it goes on
 python -m lashon.loop test FOLDER [HOW MANY [FIRST SEED]]      the same on invented languages whose kit is known
+python -m lashon.loop account CONFIG.yaml    what every letter of the text is, where every source word went, which clauses are closed
 python -m lashon.loop grammar CONFIG.yaml    the grammar found in a finished run, and how often it chooses the right form"""
 from __future__ import annotations
 
@@ -106,7 +107,29 @@ def grammar(path) -> int:
     return 0
 
 
+def account(path) -> int:
+    """The account of a finished run: its own chapters, the chapters left out, and a mixed-up text beside. Written into the run's folder as account.json."""
+    import yaml
+    from . import account as A, real as T
+    config = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    state = json.loads((Path(config["folder"]) / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["state"]
+    verses, held = T.load(config, Path(__file__).parent / "real.py")
+    base, seen = M.Base(verses), M.occurrences(verses)
+    own = A.account(verses, state, base, seen)
+    quiet = set(own["silent lexemes"])
+    out = {"read": own, "left out": A.account(held, state, base, seen, quiet=quiet), "mixed up": A.account(invented.mixed(held, 1), state, base, seen, quiet=quiet)}
+    where = Path(config["folder"]) / "account.json"
+    if where.exists():
+        raise SystemExit(f"{where} is there: move it away first")
+    R.save(where, out)
+    for name, a in out.items():
+        print(f"{name}: letters {a['letters, shares']}  source words {a['source words, shares']}  clauses closed {a['clauses closed']} of {a['clauses']} ({a['clauses closed, share']:.1%})")
+    return 0
+
+
 def main(argv) -> int:
+    if len(argv) == 2 and argv[0] == "account":
+        return account(argv[1])
     if len(argv) == 2 and argv[0] == "grammar":
         return grammar(argv[1])
     if len(argv) == 2 and argv[0] == "run":
