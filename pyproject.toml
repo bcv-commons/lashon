@@ -14,6 +14,7 @@ dependencies = ["pyyaml>=6"]   # the kit reader (lashon/kits.py)
 [project.optional-dependencies]
 tables = ["pyarrow"]
 stats = ["numpy", "scipy"]
+ja = ["fugashi", "unidic-lite"]   # cuts/ja_split.py; for Sudachi instead: sudachipy, sudachidict-core
 
 [project.urls]
 Repository = "https://github.com/bcv-commons/lashon"
