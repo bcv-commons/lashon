@@ -15,6 +15,7 @@ import os
 import random
 from pathlib import Path
 
+from . import patterns as P
 from . import fast, model as M, sounds, split
 
 SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto"}
@@ -383,6 +384,15 @@ def changed(state: dict, batch) -> dict:
                 s["given"][a] = b
             name, where = a.split("|", 1)
             s[name][where] = M.blended(n[0], n[1], b)
+        elif kind == "linker over":      # a word the owner link explains, taken from the rows that held it (b: those source words)
+            s["linkers"][a] = n
+            for x in b:
+                s["rows"].get(x, {}).pop(a, None)
+                if not s["rows"].get(x, True):
+                    del s["rows"][x]
+            for ctx in list(s["events"]):
+                if ctx.split("|")[1:2] not in ([""], []) and not ctx.endswith("linker"):
+                    s["events"][ctx]["K"] = s["events"][ctx].get("K", 0) + n
         elif kind == "no row":
             s["rows"].get(a, {}).pop(b, None)
             if not s["rows"].get(a, True):
@@ -443,8 +453,13 @@ def propose(kind, reader, now, rng) -> list:
         return propose_habits(reader, now)
     if kind == "linkers":
         whole = sum(now["between"].values())
-        return [("linker", w, "", n) for w, n in sorted(now["between"].items(), key=lambda t: (-t[1], t[0])) if n >= 5 and w not in state["linkers"]
-                and n * (reader.base.price(w) + math.log2(n / whole)) > 20][:10]
+        out = [("linker", w, "", n) for w, n in sorted(now["between"].items(), key=lambda t: (-t[1], t[0])) if n >= 5 and w not in state["linkers"]
+               and n * (reader.base.price(w) + math.log2(n / whole)) > 20][:10]
+        # words right between an owner and what it owns that a source word's row now holds (an "of" given to an article)
+        words, claims = P.owner_words(reader.verses, {x: set(t) for x, t in state["rows"].items()})
+        out += [("linker over", w, tuple(sorted(claims[w])), n) for w, n in words.most_common(10)
+                if n >= 20 and w not in state["linkers"] and w in claims]
+        return out
     c, out = now["counts"], []
     for x, t in state["rows"].items():
         for stem in t:

@@ -82,6 +82,87 @@ def source(config) -> dict:
     return out
 
 
+BOOKS = ("MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV").split()
+TREE_ROLES = {2: "s", 3: "o", 4: "o2", 5: "io", 6: "p", 7: "adv"}
+TREE_PERSON, TREE_NUMBER = {1: "1", 2: "2", 3: "3"}, {1: "s", 2: "p"}
+
+
+def _above(i, groups):
+    i = groups[i]["parent"]
+    while i in groups:
+        yield i
+        i = groups[i]["parent"]
+
+
+def source_numbered(config) -> dict:
+    """{'MAT 1:1': [source word]} as `source` gives it, read from a numbered tree (python -m lashon.trees): the clause is the
+    nearest clause above a word, the part is the clause part it stands in, with that part's role; a word owns the head of the
+    group it stands under when its part has the relation "owner"."""
+    import csv
+    folder = Path(config["numbered"])
+    read = lambda f: [{k: int(v) for k, v in r.items()} for r in csv.DictReader(open(folder / f), delimiter="\t")]
+    words, groups = read("words.tsv"), {g["id"]: g for g in read("groups.tsv")}
+    parent = lambda i: groups[i]["parent"] if i in groups else 0
+    mood = {w["id"]: w["mood"] for w in words}
+    if config.get("clauses") == "finite":       # a participle's or infinitive's clause is a part of the clause around it
+        for g in groups.values():
+            if g["class"] == 200 and mood.get(g["head"]) in (5, 6) and any(groups.get(i, {}).get("class") == 200 for i in _above(g["id"], groups)):
+                g["class"] = 120
+    out = collections.defaultdict(list)
+    rows = {}
+    for w in sorted(words, key=lambda w: w["id"]):
+        i, part, clause = w["parent"], None, None
+        child = None
+        while i:                                    # climb to the nearest clause; the part is the child of that clause we came from
+            if groups[i]["class"] == 200:
+                clause, part = i, child
+                break
+            child, i = i, parent(i)
+        if clause is not None and part is None:     # the word stands right under its clause
+            part = -w["id"]
+        role = w["role"] if part is not None and part < 0 else groups[part]["role"] if part else 0
+        rows[w["id"]] = (w, clause, part, role)
+    # owner: a part with relation 1 owns the head of the group above it
+    owned, cls = {}, {w["id"]: w["class"] for w in words}
+    nounish = lambda wid: cls.get(wid) in (10, 11, 12)     # the model links owners to nouns: "the least of these" stays out
+    for gid, g in groups.items():
+        if g["relation"] == 1 and g["parent"] in groups and nounish(groups[g["parent"]]["head"]):
+            owned.setdefault(g["head"], groups[g["parent"]]["head"])
+    for w in words:
+        if w["relation"] == 1 and w["parent"] in groups and nounish(groups[w["parent"]]["head"]):
+            owned.setdefault(w["id"], groups[w["parent"]]["head"])
+    verse_of = lambda wid: f"{BOOKS[wid // 10 ** 9 - 40]} {wid // 10 ** 6 % 1000}:{wid // 10 ** 3 % 1000}"
+    by_verse = collections.defaultdict(list)
+    for wid in sorted(rows):
+        by_verse[verse_of(wid)].append(wid)
+    for v, ids in by_verse.items():
+        here = {wid: n for n, wid in enumerate(ids)}
+        owners = collections.defaultdict(list)
+        for wid in ids:
+            if owned.get(wid) in here:
+                owners[owned[wid]].append(here[wid])
+        clause = None
+        for wid in reversed(ids):                   # a joining word outside every clause goes with the clause that follows it
+            w, c, part, role = rows[wid]
+            clause = c if c is not None else clause
+            rows[wid] = (w, clause, part if c is not None else None, role)
+        for wid in ids:
+            w, c, part, role = rows[wid]
+            kind, number = w["class"], TREE_NUMBER.get(w["number"], "")
+            mine = here.get(owned.get(wid), -1)
+            if kind == 20:
+                cell = "participle" if w["mood"] == 6 else "infinitive" if w["mood"] == 5 else TREE_PERSON.get(w["person"], "") + number + ("!" if w["mood"] == 4 else "")
+                cat = "W" if w["mood"] in (5, 6) else "V"
+            elif kind in (10, 11, 30, 13, 12):
+                cat = "P" if kind == 12 and w["case"] == 2 else "G" if mine >= 0 and kind in (10, 11) else "J" if kind in (30, 13) else ROLES.get(TREE_ROLES.get(role, ""), "N")
+                cell = f"n:{number}:{'owner' if mine >= 0 else 'owned' if owners[wid] else ''}" if kind in (10, 11) else f"{ {30: 'adj', 13: 'num', 12: 'pron'}[kind]}:{number}"
+            else:
+                cat, cell = "c", ""
+            name = f"cl{c}" if c is not None else "-"
+            out[v].append((f"grc:{w['lexeme']}", cat, cell, name, f"{name} {part}" if part is not None else f"{name} -", tuple(owners[wid]), mine))
+    return dict(out)
+
+
 def kinds(config) -> dict:
     """{source word: name | noun | verb | other}, from the source side alone; a source word of several classes goes with the most frequent."""
     import pyarrow.parquet as pq
@@ -200,7 +281,7 @@ def load(config, program) -> tuple:
     from lashon.ledger.run import log_run
     read, out = chapters(config)
     log_run(config["ledger"], config["material"], config["tag"], program, read + out, by="lashon.loop", plan=None, note=f"loop {config['name']}; {len(out)} chapters used only to measure the finished kit")
-    trees, said = source(config), text(config, read + out)
+    trees, said = (source_numbered(config) if config.get("numbered") else source(config)), text(config, read + out)
     left = set(out)
     both = [{"id": v, "src": trees[v], "tgt": said[v]} for v in sorted(said) if trees.get(v) and said[v]]
     inside = lambda v: v["id"].rsplit(":", 1)[0].replace(" ", ".") in left
