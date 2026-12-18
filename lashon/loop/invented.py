@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 PERSONS = ("1s", "2s", "3s", "1p", "2p", "3p")
-DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0}
+DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0, "ends": ()}
 
 
 def _word(rng, taken, parts):
@@ -20,7 +20,8 @@ def make(seed: int = 0, **choice) -> tuple:
     """(verses, truth). of: between | on_owner | on_owned | order; person: front | end | none; order: any of SVO, SOV, VSO ...; tails: what a verb may end on after its stem (then every verb has something before and after it).
     groups: how many groups the nouns fall into in each number (0: none); agree: where a noun's group shows: link (the word for
     "of"), adj (the front of a describing word), verb (the front of a verb with a noun as subject), noun (its own front);
-    adjs: how many describing words there are; plural: how often a noun is plural, which puts it into another group."""
+    adjs: how many describing words there are; plural: how often a noun is plural, which puts it into another group;
+    ends: places (adj, verb) whose mark stands at the end of the word in place of its front."""
     o = {**DEFAULT, **choice}
     rng, taken = random.Random(f"invented {seed}"), set()
     nouns = {f"n{i}": _word(rng, taken, rng.choice((2, 3))) for i in range(o["nouns"])}
@@ -53,7 +54,7 @@ def make(seed: int = 0, **choice) -> tuple:
         adj = [pick(list(adjs))] if adjs and more.random() < .4 else []
         if not owned:
             src += [[j, "J", f"adj:{n}", clause, part, (), -1] for j in adj]
-            return [first, *(shows("adj", x, n, "") + adjs[j] for j in adj)]
+            return [first, *(adjs[j] + shows("adj", x, n, "") if "adj" in o["ends"] else shows("adj", x, n, "") + adjs[j] for j in adj)]
         y, m = pick(N), number()
         src.append([y, "G", f"n:{m}:owner", clause, part, (), head])
         a, b = first, shows("noun", y, m, "") + nouns[y]
@@ -86,7 +87,7 @@ def make(seed: int = 0, **choice) -> tuple:
                 (x, n), (_, t, stem) = says["S noun"], says["V parts"]
                 at = next(i for i in range(len(src) - 1, -1, -1) if src[i][1] == "V")
                 src[at][2] = f"3{n}"
-                says["V"] = [marks["verb"][group(x, n)] + t + stem]
+                says["V"] = [t + stem + marks["verb"][group(x, n)] if "verb" in o["ends"] else marks["verb"][group(x, n)] + t + stem]
             tgt += [small[c], *(w for role in o["order"] for w in says.get(role, []))]
         tgt = [w for w in tgt if rng.random() >= o["dropped"]]
         for _ in range(len(tgt)):

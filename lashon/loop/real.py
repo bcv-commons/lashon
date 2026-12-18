@@ -14,7 +14,8 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
-WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
+MARKS = "".join(c for c in map(chr, range(0x300, 0x10000)) if unicodedata.category(c) in ("Mn", "Mc")) + "\u200c\u200d"      # vowel signs and the like belong to their word
+WORD = re.compile(rf"[^\W\d_](?:[^\W\d_]|[{MARKS}])*(?:'[^\W\d_](?:[^\W\d_]|[{MARKS}])*)*")
 APOSTROPHES = str.maketrans({chr(n): "'" for n in (0x2018, 0x2019, 0x201B, 0x02BB, 0x02BC, 0x02BD, 0x00B4, 0x0060, 0x2032)})
 ROLES = {"s": "S", "o": "O", "o2": "O", "io": "I", "adv": "A", "p": "N"}
 PERSON, NUMBER = {"first": "1", "second": "2", "third": "3"}, {"singular": "s", "plural": "p"}
@@ -99,8 +100,18 @@ def names(config) -> dict:
     return {x: lemma for x, lemma in db.execute("select lexeme, min(lemma) from spine_words where lexeme like 'grc:%' group by lexeme") if which.get(x) == "name" and lemma}
 
 
+def words(said: str, marks=None) -> list:
+    """The words of a verse, lower case. marks = "drop": without the signs written above or below a letter, for an edition that
+    writes what most of its language leaves out (vowel points)."""
+    said = unicodedata.normalize("NFC", said).translate(APOSTROPHES)
+    if marks == "drop":
+        said = unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", said) if unicodedata.category(c) != "Mn"))
+    return [m.group().lower() for m in WORD.finditer(said)]
+
+
 def text(config, wanted) -> dict:
-    """{'MAT 1:1': [word]} of these chapters only, lower case, apostrophes inside words kept."""
+    """{'MAT 1:1': [word]} of these chapters only, lower case, apostrophes inside words kept; with `marks: drop` without the signs
+    written above or below a letter."""
     from lashon.base import usj_source as U
     out, wanted = {}, set(wanted)
     if wanted & {c.replace(" ", ".") for c in config["unread"]}:
@@ -111,7 +122,7 @@ def text(config, wanted) -> dict:
             verses = U.read_verses(path, warn=quiet)
         for (ch, vs), said in verses.items():
             if f"{book}.{ch}" in wanted:
-                out[f"{book} {ch}:{vs}"] = [m.group().lower() for m in WORD.finditer(unicodedata.normalize("NFC", said).translate(APOSTROPHES))]
+                out[f"{book} {ch}:{vs}"] = words(said, config.get("marks"))
     return out
 
 
@@ -137,6 +148,32 @@ def parted(words, small) -> list:
             w = w[k:]
         out.append(w)
     return out
+
+
+def fronts(texts, least: int = 30, known: float = .45, longest: int = 3) -> set:
+    """Small words written onto the front of the next one without a mark (Arabic "and", "the"): pieces of up to `longest` letters that
+    stand before at least `least` different rests, of which at least `known` are found as words alone. A piece that begins with a
+    shorter piece is left to that one (wal = w + al)."""
+    words = {w for t in texts for w in t}
+    rests = collections.defaultdict(set)
+    for w in words:
+        for k in range(1, longest + 1):
+            if len(w) >= k + 2:
+                rests[w[:k]].add(w[k:])
+    found = {p for p, r in rests.items() if len(r) >= least and sum(x in words for x in r) >= known * len(r)}
+    return {p for p in found if not any(p[:k] in found for k in range(1, len(p)))}
+
+
+def parted_front(words, pieces, alone) -> list:
+    """Each word parted into pieces and a rest, where the rest is a word found alone (or parts so in turn)."""
+    def split(w):
+        for k in sorted({len(p) for p in pieces}):
+            if w[:k] in pieces and len(w) - k >= 2:
+                rest = split(w[k:])
+                if rest:
+                    return [w[:k], *rest]
+        return [w] if w in alone else None
+    return [x for w in words for x in (split(w) or [w])]
 
 
 def whole_forms(texts, small, most: float = .15, cover: float = .7) -> tuple:
@@ -168,6 +205,13 @@ def load(config, program) -> tuple:
     both = [{"id": v, "src": trees[v], "tgt": said[v]} for v in sorted(said) if trees.get(v) and said[v]]
     inside = lambda v: v["id"].rsplit(":", 1)[0].replace(" ", ".") in left
     read, held = [v for v in both if not inside(v)], [v for v in both if inside(v)]
+    if config.get("part") == "front":   # small words written onto the front of the next, learned from the text read
+        pieces = fronts([v["tgt"] for v in read])
+        alone = {w for v in read for w in v["tgt"]}
+        for v in both:
+            v["tgt"] = parted_front(v["tgt"], pieces, alone)
+        print("parted at the front:", " ".join(sorted(pieces)) or "nothing", flush=True)
+        return read, held
     if config.get("part"):              # what is written together is learned from the text read, and parted in both
         small = joined([v["tgt"] for v in read])
         for v in both:

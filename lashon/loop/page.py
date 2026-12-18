@@ -58,7 +58,7 @@ def write(folder, verses, held, state) -> str:
     twin, _, names = gather(invented.mixed(verses, 1), [], state)
     folder, page = Path(folder), text(found, judged)
     mixed = Q.Found([s for c in sorted(twin) for s in twin[c]], names)
-    judged["mixed up"] = {"places": sum(p in F.PLACES for c in twin.values() for _, p, _, _ in c), "kinds": sum(map(len, mixed.kinds.names.values())), "rules": {p: max(0, len(t) - 1) for p, t in mixed.rules.items()}}
+    judged["mixed up"] = {"places": sum(p in F.PLACES for c in twin.values() for _, p, *_ in c), "kinds": sum(map(len, mixed.kinds.names.values())), "rules": {p: max(0, len(t) - 1) for p, t in mixed.rules.items()}}
     page += f"\nMixed-up text: {judged['mixed up']}\n"
     (folder / "grammar.txt").write_text(page, encoding="utf-8")
     (folder / "grammar.rules").write_text("\n".join(line for line, _, _ in sentences(found)) + "\n", encoding="utf-8")

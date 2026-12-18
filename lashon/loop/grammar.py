@@ -14,31 +14,41 @@ import math
 from . import forms as F, sights as G, kinds as N, rules as R
 
 Counter = collections.Counter
-KIND = {"link": ("add", "link"), "adj front": ("form", "adj.front"), "verb front": ("form", "verb.front")}
+KIND = {"link": ("add", "link"), "adj front": ("form", "adj.front"), "verb front": ("form", "verb.front"), "adj end": ("form", "adj.end"), "verb end": ("form", "verb.end")}
 LETTERS = (1, 2, 3)
 LETTER = math.log2(27)
 HIT, MISS = ("hit",), ("miss",)
 MARGIN = 10.0        # bits a rule has to save beyond its price: thousands are tried, and a lucky one is to stay out
-LOUD = (1000.0, 8.0, 2.0, .5)         # a rule may speak as loud as so many sightings of the word itself
+LOUD = (1000.0, 8.0, 2.0, .5, .1, .02)       # a rule may speak as loud as so many sightings of the word itself
 
 
-TO = {"link": "", "adj front": "head.", "verb front": "subject."}
-COPIES = {"adj front": [("head.form", 0, k) for k in (1, 2, 3)] + [("head.link", 0, k) for k in (1, 2, -1)], "verb front": [("subject.form", 0, 1), ("subject.link", 0, 1)]}
+TO = {"link": "", "adj front": "head.", "verb front": "subject.", "adj end": "head.", "verb end": "subject."}
+COPIES = {"adj front": [("head.form", 0, k) for k in (1, 2, 3)] + [("head.link", 0, k) for k in (1, 2, -1)] + [("previous.form", 0, k) for k in (1, 2, 3)],
+          "verb front": [("subject.form", 0, 1), ("subject.link", 0, 1), ("previous.form", 0, 1)],
+          "adj end": [("head.form", -k, None) for k in (1, 2)] + [("previous.form", -k, None) for k in (1, 2)], "verb end": [("previous.form", -1, None)]}
 
 
-def features(place, h, form, x, stem="", kind=None, link=None) -> dict:
+def features(place, h, form, x, stem="", kind=None, link=None, near=None) -> dict:
     """What a rule may ask about: {path: value}. At a describing word or a verb the noun stands behind a relation. `stem`: what does not
-    change in the word that shows the form; `kind`: the noun's kind; `link`: the word for "of" that goes with it."""
+    change in the word that shows the form; `kind`: the noun's kind; `link`: the word for "of" that goes with it; `near`: the words before and after."""
     to = TO[place]
     out = {to + "number": h[-1], to + "lexeme": h.split("|")[0]}
+    if place.startswith("verb"):
+        out["person"] = h[len(G.PERSON)] if h.startswith(G.PERSON) else "3"
     if kind:
         out[to + "kind"] = kind
+    for side, v in zip(("previous", "next"), near or ()):
+        if v:
+            out[side + ".form"] = v
+            out |= {f"{side}.begins{k}": v[:k] for k in LETTERS if len(v) > k} | {f"{side}.ends{k}": v[-k:] for k in LETTERS if len(v) > k}
     if form:
         out |= {f"{to}begins{k}": form[:k] for k in LETTERS if len(form) > k} | {f"{to}ends{k}": form[-k:] for k in LETTERS if len(form) > k}
+    if form:
+        out[to + "form"] = form
     if place != "link":
         out["lexeme"] = x
         if stem:
-            out["stem.begins1"] = stem[0]
+            out["stem.form"], out["stem.begins1"], out["stem.ends1"] = stem, stem[0], stem[-1]
         out |= {to + k: v for k, v in (("form", form), ("link", link)) if v}
     return out
 
@@ -47,11 +57,14 @@ def _tests(f: dict, place: str) -> list:
     """The conditions tried: one thing about the noun, with or without its number, and at other places also the word that shows the
     form, or how its stem begins."""
     number = next(p for p in f if p.endswith("number"))
-    noun = [(p, v) for p, v in f.items() if "begins" in p and not p.startswith("stem") or "ends" in p or p.endswith("kind") or p.endswith("lexeme") and (place == "link" or p != "lexeme")]
+    noun = [(p, v) for p, v in f.items() if ("begins" in p or "ends" in p) and not p.startswith(("stem", "previous", "next")) or p.endswith("kind") or p == "person" or p.endswith("lexeme") and (place == "link" or p != "lexeme")]
     one = [(q,) for q in noun] + [(q, (number, f[number])) for q in noun if not q[0].endswith("lexeme")] + [((number, f[number]),)]
+    near = [(p, f[p]) for p in ("previous.form", "next.form") if p in f]
+    by = [q for q in noun if q[0].endswith("kind")] + [(number, f[number])]
+    one += [(q,) for q in near] + [(q, b) for q in near for b in by] + [((p, v),) for p, v in f.items() if p.startswith(("previous.", "next.")) and p[-1].isdigit()]
     if place == "link":
         return one
-    word = [(p, f[p]) for p in ("lexeme", "stem.begins1") if p in f]
+    word = [(p, f[p]) for p in ("lexeme", "stem.ends1" if place.endswith("end") else "stem.begins1") if p in f]
     return one + [(w,) for w in word] + [(*t, w) for t in one for w in word]
 
 
@@ -65,8 +78,9 @@ def _bits(t: Counter, whole: dict) -> float:
     copies are, each place says first whether the copy is right."""
     lg = math.lgamma
     if HIT in t or MISS in t:
-        hit, miss = t[HIT], sum(t.values()) - t[HIT] - t[MISS]
-        return (math.log(math.pi) + lg(hit + miss + 1) - lg(hit + .5) - lg(miss + .5)) / math.log(2) - sum(k * math.log2(whole[m]) for m, k in t.items() if m not in (HIT, MISS))
+        hit, rest = t[HIT], Counter({m: k for m, k in t.items() if m not in (HIT, MISS) and k})
+        miss = sum(rest.values())
+        return (math.log(math.pi) + lg(hit + miss + 1) - lg(hit + .5) - lg(miss + .5)) / math.log(2) + _bits(rest, whole)
     return (lg(sum(t.values()) + 1) - sum(lg(k + whole[m]) - lg(whole[m]) for m, k in t.items() if k)) / math.log(2)
 
 
@@ -92,7 +106,10 @@ def learn(rows, place: str, least: int = 3) -> list:
             if copied(c, f) is not None:
                 for t in [()] + [t for t in tests if len(t) == 1 or all(p.startswith(("stem", "lexeme")) or p.endswith("number") for p, _ in t)]:
                     places[t, c].append(i)
-    places = {t: p for t, p in places.items() if len(p) >= least}
+    # a copy has to be right at least as often as the commonest form of its places, or it writes worse than a plain rule would
+    # and what a rule writes has to stand at least `least` times at its places
+    good = lambda t, p: max(Counter(rows[i][1] for i in p).values()) >= least if t[1] is None else sum(copied(t[1], rows[i][0]) == rows[i][1] for i in p) >= max(least, *Counter(rows[i][1] for i in p).values())
+    places = {t: p for t, p in places.items() if len(p) >= least and good(t, p)}
     kinds = len({(tuple(p for p, _ in t), c) for t, c in places}) or 1
     values = collections.defaultdict(set)
     for f, _ in rows:
@@ -165,9 +182,9 @@ class Found:
     def __init__(self, sights, kernels=None):
         self.own, self.kernels, self.kinds = G.own_form(sights), kernels or {}, N.Kinds(sights)
         # a place is learned from as if this one sight of the noun had not been seen: so it is when a text is read
-        self.rules = {p: learn([(self.features(p, h, None, x, (p, x if p == "adj front" else "", F.said(p, w))), F.said(p, w)) for h, q, w, x in sights if q == p], p) for p in F.PLACES}
+        self.rules = {p: learn([(self.features(p, h, None, x, (p, x if p.startswith("adj") else "", F.said(p, w)), _near(more)), F.said(p, w)) for h, q, w, x, *more in sights if q == p], p) for p in F.PLACES}
         self.record = collections.defaultdict(Counter)          # {(place, noun at "of", elsewhere the word that shows the form): forms}
-        for h, p, w, x in sights:
+        for h, p, w, x, *_ in sights:
             if p in F.PLACES:
                 self.record[p, h if p == "link" else x][F.said(p, w)] += 1
         self.loud = {p: self._loud(sights, p) for p in F.PLACES}
@@ -176,12 +193,12 @@ class Found:
         """Whom to believe more here, the rule or the word's own record: what was right more often in the text read, where each sight is
         foretold from the others."""
         right = Counter({w: 0 for w in LOUD})
-        for h, p, w, x in sights:
+        for h, p, w, x, *more in sights:
             if p == place:
                 m = F.said(p, w)
                 others = self.record[p, h if p == "link" else x].copy()
                 others[m] -= 1
-                says = self._says(p, self.features(p, h, None, x, (p, x if p == "adj front" else "", m)))
+                says = self._says(p, self.features(p, h, None, x, (p, x if p.startswith("adj") else "", m), _near(more)))
                 for loud in LOUD:
                     right[loud] += F._lead(_both(says, others, loud)) == m
         return max(LOUD, key=lambda w: (right[w], w))
@@ -195,17 +212,21 @@ class Found:
         n = max(1, sum(forms.values()))
         return {got: max(hits, 1) / n} if c else {m: q / n for m, q in forms.items()}
 
-    def features(self, place, h, form, x, without=None) -> dict:
+    def features(self, place, h, form, x, without=None, near=None) -> dict:
         form = self.own.get(h, form)
-        kind = self.kinds.guess(h, form, without=without)[0]
-        return features(place, h, form, x, self.kernels.get(x, ""), kind, self.kinds.link.get((kind, h[-1])))
+        kind = None if h.startswith(G.PERSON) else self.kinds.guess(h, form, without=without)[0]
+        return features(place, h, form, x, self.kernels.get(x, ""), kind, self.kinds.link.get((kind, h[-1])), near)
 
-    def choose(self, place, h, form, x):
-        return decide(self.rules[place], self.features(place, h, form, x))[1]
+    def choose(self, place, h, form, x, near=None):
+        return decide(self.rules[place], self.features(place, h, form, x, near=near))[1]
 
-    def together(self, place, h, form, x):
+    def together(self, place, h, form, x, near=None):
         """The rule and the word's own record."""
-        return F._lead(_both(self._says(place, self.features(place, h, form, x)), self.record.get((place, h if place == "link" else x), {}), self.loud[place]))
+        return F._lead(_both(self._says(place, self.features(place, h, form, x, near=near)), self.record.get((place, h if place == "link" else x), {}), self.loud[place]))
+
+
+def _near(more):
+    return tuple(more[0]) if more else None
 
 
 def _both(says, record, loud) -> Counter:
@@ -242,5 +263,5 @@ class Kit(F.Kit):
         super().__init__(sights)
         self.grammar = Found(sights, kernels)
 
-    def choose(self, place, h, form=None, x="") -> dict:
-        return {**super().choose(place, h, form, x), "rules": self.grammar.choose(place, h, form, x), "with record": self.grammar.together(place, h, form, x)}
+    def choose(self, place, h, form=None, x="", near=None) -> dict:
+        return {**super().choose(place, h, form, x), "rules": self.grammar.choose(place, h, form, x, near), "with record": self.grammar.together(place, h, form, x, near)}

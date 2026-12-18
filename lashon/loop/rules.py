@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 
 KINDS = ("word", "add", "form", "order", "sound")
-RELATIONS = {"owner": "the word that belongs to it", "owned": "the word it belongs to", "subject": "its subject", "object": "its object", "head": "the word it describes", "verb": "its verb", "clause": "its clause"}
+RELATIONS = {"previous": "the word before", "next": "the next word", "owner": "the word that belongs to it", "owned": "the word it belongs to", "subject": "its subject", "object": "its object", "head": "the word it describes", "verb": "its verb", "clause": "its clause"}
 PLACES = {"add": ("before", "after", "link")}
 TEST = re.compile(r"([a-z_][\w.]*)(!=|>=|<=|=|\?)(.*)", re.S)
 
@@ -94,10 +94,10 @@ def _outcome(kind: str, text: str) -> tuple:
             return "place", *words
         raise RuleError(f"not a place: {text}")
     if words[0] == "copy" and len(words) > 1:
-        m = re.fullmatch(r"copy ([a-z_][\w.]*) (\d):(-?\d)(?: ([\d.]+))?", " ".join(words))
+        m = re.fullmatch(r"copy ([a-z_][\w.]*) (-?\d):(-?\d)?(?: ([\d.]+))?", " ".join(words))
         if not m:
             raise RuleError(f"copy needs a path and letters from:to: {text}")
-        return "copy", m[1], int(m[2]), int(m[3]), float(m[4]) if m[4] else None
+        return "copy", m[1], int(m[2]), int(m[3]) if m[3] else None, float(m[4]) if m[4] else None
     m = re.fullmatch(r"(\w+)\[([\w.]+)\]", text.strip())
     if m:
         return "table", *m.groups()
@@ -198,7 +198,7 @@ def write(x: dict) -> str:
     elif kind == "table":
         out = f"{o[0]}[{o[1]}]"
     elif kind == "copy":
-        out = f"copy {o[0]} {o[1]}:{o[2]}" + ("" if o[3] is None else f" {o[3]:g}")
+        out = f"copy {o[0]} {o[1]}:{'' if o[2] is None else o[2]}" + ("" if o[3] is None else f" {o[3]:g}")
     elif kind == "place":
         out = " ".join(w for w in o if w)
     else:
@@ -221,6 +221,8 @@ def _write_test(t: tuple) -> str:
 def say(r: dict) -> str:
     """The rule as an English sentence, always made from the rule."""
     def path(p):
+        if p == "person":
+            return "its person"
         *way, field = p.split(".")
         if way[:1] == ["stem"]:
             return "its stem"
@@ -250,7 +252,7 @@ def say(r: dict) -> str:
     elif kind == "table":
         what = f"the entry of the table {o[0]} for {path(o[1])}"
     elif kind == "copy":
-        part = f"the first {o[2]} letters" if not o[1] and o[2] > 1 else "the first letter" if (o[1], o[2]) == (0, 1) else f"all but the last {-o[2] if o[2] < -1 else 'letter'}" if not o[1] and o[2] < 0 else f"the letters {o[1] + 1} to {o[2]}"
+        part = (f"the last {-o[1]} letters" if o[1] < -1 else "the last letter") if o[2] is None else f"the first {o[2]} letters" if not o[1] and o[2] > 1 else "the first letter" if (o[1], o[2]) == (0, 1) else f"all but the last {-o[2] if o[2] < -1 else 'letter'}" if not o[1] and o[2] < 0 else f"the letters {o[1] + 1} to {o[2]}"
         what = f"{part} of {path(o[0])}".replace("the link of ", 'the "of" that goes with ')
     else:
         what = f"{o[0]} {RELATIONS[o[1]]}" if o[1] else f"{o[0]} in its clause"

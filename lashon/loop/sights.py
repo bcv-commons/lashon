@@ -11,6 +11,7 @@ import collections
 from . import model as M
 
 Counter = collections.Counter
+PERSON = "person:"          # a holder that is no noun: the person and number of a verb without a noun as its subject
 
 
 def described(src, i) -> int:
@@ -49,7 +50,8 @@ def kernels_of(pairs) -> dict:
 
 
 def in_verse(v, links, known) -> list:
-    """[(holder, place, what stands there, the source word that shows it)]; a noun itself stands at "own"."""
+    """[(holder, place, what stands there, the source word that shows it, (the word before, the word after))]; a noun itself
+    stands at "own". At "of" the words around the noun, its owner and the word between them."""
     src, tgt, out = v["src"], v["tgt"], []
     at = {k[0]: n for n, k in enumerate(links) if isinstance(k, tuple)}
     subject = collections.defaultdict(list)
@@ -57,27 +59,31 @@ def in_verse(v, links, known) -> list:
         if w[M.CAT] == "S" and w[M.CELL].startswith("n:"):
             subject[w[M.CLAUSE]].append(i)
 
-    def changing(h, what, x, word):
-        kernel = known.get(x)
+    near = lambda a, b: (tgt[a - 1] if a > 0 else "", tgt[b + 1] if b + 1 < len(tgt) else "")
+
+    def changing(h, what, x, n):
+        kernel, word = known.get(x), tgt[n]
         if kernel and kernel in word:
             k = word.find(kernel)
-            out.extend([(h, f"{what} front", word[:k], x), (h, f"{what} end", word[k + len(kernel):], x)])
+            out.extend([(h, f"{what} front", word[:k], x, near(n, n)), (h, f"{what} end", word[k + len(kernel):], x, near(n, n))])
 
     for i, n in at.items():
         w = src[i]
         if w[M.CELL].startswith("n:"):
-            out.append((holder(w), "own", tgt[n], w[M.X]))
+            out.append((holder(w), "own", tgt[n], w[M.X], near(n, n)))
             for j in w[M.OWNERS]:
                 if j in at and abs(at[j] - n) == 2 and not isinstance(links[min(n, at[j]) + 1], tuple):
-                    out.append((holder(w), "link", tgt[min(n, at[j]) + 1], src[j][M.X]))
+                    out.append((holder(w), "link", tgt[min(n, at[j]) + 1], src[j][M.X], near(min(n, at[j]), max(n, at[j]))))
         elif w[M.CELL].startswith(("adj:s", "adj:p")):
             j = described(src, i)
             if j >= 0:
-                changing(holder(src[j]), "adj", w[M.X], tgt[n])
-        elif w[M.CAT] == "V" and w[M.CELL][:1] == "3" and len(subject[w[M.CLAUSE]]) == 1:
-            j = subject[w[M.CLAUSE]][0]
-            if src[j][M.CELL].split(":")[1] == w[M.CELL][1:2]:
-                changing(holder(src[j]), "verb", w[M.X], tgt[n])
+                changing(holder(src[j]), "adj", w[M.X], n)
+        elif w[M.CAT] == "V" and w[M.CELL][:1] in "123" and w[M.CELL][1:2] in ("s", "p"):
+            j = subject[w[M.CLAUSE]][0] if w[M.CELL][:1] == "3" and len(subject[w[M.CLAUSE]]) == 1 else -1
+            if j >= 0 and src[j][M.CELL].split(":")[1] == w[M.CELL][1:2]:
+                changing(holder(src[j]), "verb", w[M.X], n)
+            else:               # no noun to stand for the subject: its person and number do
+                changing(f"{PERSON}{w[M.CELL]}|{w[M.CELL][1]}", "verb", w[M.X], n)
     return out
 
 

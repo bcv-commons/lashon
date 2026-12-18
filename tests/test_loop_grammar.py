@@ -9,7 +9,7 @@ def links(verses, truth):
     for v in verses:
         out, free = [None] * len(v["tgt"]), set(range(len(v["src"])))
         for n, word in enumerate(v["tgt"]):
-            fits = [(len(s), -i) for i in free for s in [truth["rows"][v["src"][i][0]]] if word == s or len(s) >= 4 and word.endswith(s)]
+            fits = [(len(s), -i) for i in free for s in [truth["rows"][v["src"][i][0]]] if word == s or len(s) >= 4 and s in word]
             if fits:
                 i = -max(fits)[1]
                 free.discard(i)
@@ -30,8 +30,8 @@ def nested(place, f) -> dict:
     """The features as rules.py wants a word."""
     out = {}
     for path, v in f.items():
-        if path[-1].isdigit():
-            continue
+        if path[-1].isdigit():          # begins / ends: rules.py looks at the whole form
+            path, v = path.rstrip("0123456789"), f[path.rstrip("0123456789")[:-len("begins") if "begins" in path else -len("ends")] + "form"]
         at = out
         *way, last = path.split(".")
         for step in way:
@@ -50,10 +50,10 @@ def test_kinds_and_rules_are_found_and_the_lines_say_the_same():
     text = "\n".join(R.write(r) for r in Q.lines(found.rules))
     _, read = R.read(text)
     right = total = 0
-    for h, place, what, x in there:
+    for h, place, what, x, near in there:
         if place not in F.PLACES:
             continue
-        f = found.features(place, h, None, x)
+        f = found.features(place, h, None, x, near=near)
         mine = Q.decide(found.rules[place], f)[1]
         kind, where = Q.KIND[place]
         theirs = R.decide([r for r in read if (r["kind"], r["place"]) == (kind, where)], nested(place, f))[1]
@@ -73,7 +73,7 @@ def test_forms_dealt_out_anew_leave_hardly_a_rule():
             forms = [here[i][2] for i in at]
             rng.shuffle(forms)
             for i, w in zip(at, forms):
-                dealt[i] = (*here[i][:2], w, here[i][3])
+                dealt[i] = (*here[i][:2], w, *here[i][3:])
         none = Q.Found(dealt, found.kernels)
         few += sum(len(t) - 1 for t in none.rules.values())
         assert not any(none.kinds.names.values())
@@ -102,3 +102,21 @@ def test_the_page_tells_rules_kinds_and_the_yardstick():
 def test_kinds_are_found_where_only_verbs_and_describing_words_show_them():
     found, *_ = learned(801, groups=4, adjs=20, plural=.3, agree=("adj", "verb"))
     assert found.kinds.place != "link" and sum(map(len, found.kinds.names.values())) == 8
+
+
+def test_marks_at_the_end_of_describing_words_and_verbs():
+    found, _, there, truth = learned(801, groups=4, adjs=20, plural=.3, ends=("adj", "verb"), agree=("adj", "verb"))
+    by = {}
+    for h, k in found.kinds.of.items():
+        by.setdefault((k, h[-1]), []).append(truth["group"][h])
+    assert found.kinds.place.endswith("end") and len(by) == 8 and sum(max(map(t.count, set(t))) for t in by.values()) >= .9 * sum(map(len, by.values()))
+    right = [found.together(p, h, None, x, near) == F.said(p, w) for h, p, w, x, near in there if p in ("adj end", "verb end")]
+    assert len(right) > 100 and sum(right) >= .9 * len(right)
+
+
+def test_the_person_of_a_verb_is_found():
+    found, _, there, truth = learned(3)
+    for cell, mark in truth["person"].items():
+        assert Q.decide(found.rules["verb front"], {"person": cell[0], "subject.number": cell[1]})[1] == mark[0]
+    right = [found.together(p, h, None, x, n) == F.said(p, w) for h, p, w, x, n in there if p == "verb front"]
+    assert len(right) > 100 and sum(right) >= .95 * len(right)

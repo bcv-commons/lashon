@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The kind of each noun, named by a word or mark that goes with it: by its word for "of" ("the kya nouns") or, where that tells
-no kinds, by the front of its describing words or of its verb ("ki_"). Nouns seen with such a mark start the kinds;
+"""The kind of each noun, named by a word or mark that goes with it: by its word for "of" ("the kya nouns") or by the front of its describing words or of its verb ("ki_"). Nouns seen with such a mark start the kinds;
 then all that is seen of a noun speaks: how it begins and ends, its "of", the fronts of its describing words, its verbs. Each kind of
 sight is counted per kind of noun and number, and a noun goes where its sights fit best. Nothing is told from outside, and a noun
 of which nothing fits better than chance keeps no kind."""
@@ -19,23 +18,30 @@ NAME = 10                # bits a kind has to save
 
 def _wide(place):
     """The same place whatever the describing word."""
-    return (place[0], "", place[2]) if place[0] == "adj front" else place
+    return (place[0], "", place[2]) if place[0].startswith("adj") else place
 
 
 class Kinds:
     def __init__(self, sights, rounds: int = ROUNDS, nouns: int = NOUNS):
         self.own = G.own_form(sights)
         self.at = collections.defaultdict(Counter)              # {noun: {(place, word that shows it, form): times}}
-        for h, p, w, x in sights:
-            if p in F.PLACES:
-                self.at[h][p, x if p == "adj front" else "", F.said(p, w)] += 1
+        for h, p, w, x, *_ in sights:
+            if p in F.PLACES and not h.startswith(G.PERSON):
+                self.at[h][p, x if p.startswith("adj") else "", F.said(p, w)] += 1
         self.seen_ones, self.memo = sorted(h for h, t in self.at.items() if t), {}
-        for self.place in F.PLACES:         # a whole word names a kind best; where the "of" tells no kinds, another place may
-            self._start(self.place, nouns)
+        best = None
+        for place in F.PLACES:              # the kinds may start from any place: kept is the start that foretells the marks best
+            self.place = place
+            self._start(place, nouns)
             self._settle(rounds)
             self._clean()
-            if any(len(k) > 1 for k in self.names.values()):
-                break
+            if any(self.names.values()):
+                now = self.loss(), F.PLACES.index(place), self.of, self.names
+                best = min(best or now, now, key=lambda t: t[:2])
+        if best:
+            _, k, self.of, self.names = best
+            self.place = F.PLACES[k]
+        self._count()
         self._settle(rounds, everyone=True)         # now also the nouns of which nothing but their letters is known
         self._or_none()
         self._name()
