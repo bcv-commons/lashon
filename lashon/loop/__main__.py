@@ -2,6 +2,7 @@
 """python -m lashon.loop run CONFIG.yaml        the loop on one language, its twin, and the measurements; started again, it goes on
 python -m lashon.loop test FOLDER [HOW MANY [FIRST SEED]]      the same on invented languages whose kit is known
 python -m lashon.loop account CONFIG.yaml    what every letter of the text is, where every source word went, which clauses are closed
+python -m lashon.loop pieces CONFIG.yaml     words written onto another word: which the kit has, which it has not, and why (why.py)
 python -m lashon.loop grammar CONFIG.yaml    the grammar found in a finished run, and how often it chooses the right form"""
 from __future__ import annotations
 
@@ -130,7 +131,27 @@ def account(path) -> int:
     return 0
 
 
+def pieces(path) -> int:
+    """Why each piece that is another source word is in a finished kit or is not (why.py). Written into the run's folder as pieces.json."""
+    import yaml
+    from . import real as T, why
+    config = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    state = json.loads((Path(config["folder"]) / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["state"]
+    verses, _ = T.load(config, Path(__file__).parent / "real.py")
+    own = {k: v for k, v in config.get("settings", {}).items() if k not in ("starts", "twin")}
+    reader = R.Reader(verses, {**R.SETTINGS, **own, "joined": True}, T.names(config) if config.get("names") else None, None, F.habits(config["habits"]) if config.get("habits") else None,
+                      F.alike(config["alike"], native=bool(config.get("alike_native"))) if config.get("alike") else None)
+    rows = why.pieces(reader, state)
+    reader.close()
+    R.save(Path(config["folder"]) / "pieces.json", rows)
+    for r in rows:
+        print("\t".join(str(r[k]) for k in why.FIELDS))
+    return 0
+
+
 def main(argv) -> int:
+    if len(argv) == 2 and argv[0] == "pieces":
+        return pieces(argv[1])
     if len(argv) == 2 and argv[0] == "account":
         return account(argv[1])
     if len(argv) == 2 and argv[0] == "grammar":

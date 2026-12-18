@@ -22,8 +22,9 @@ def program() -> Path | None:
 
 
 class Process:
-    def __init__(self, verses, base, beam: int, parts: int):
-        self.run = subprocess.Popen([str(program()), str(beam), str(parts)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+    def __init__(self, verses, base, beam: int, parts: int, joined: bool = False):
+        self.joined = bool(joined)
+        self.run = subprocess.Popen([str(program()), str(beam), str(parts), str(int(joined))], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
         rows = [str(len(verses))]
         for v in verses:
             rows.append(f"{len(v['src'])}\t{len(v['tgt'])}")
@@ -57,7 +58,7 @@ class Process:
 
     def _state(self, s: dict) -> list:
         rows = []
-        for name in ("rows", "events", "hows", "edges", "mids", "company"):
+        for name in ("rows", "events", "hows", "edges", "mids", "company", "joined"):
             rows += self._table(s.get(name) or {})
         return [*rows, str(len(s["linkers"])), *(f"{w}\t{n}" for w, n in s["linkers"].items()), str(len(s["given"])), *(f"{k}\t{w}" for k, w in s["given"].items())]
 
@@ -76,7 +77,7 @@ class Process:
     def _answer(self) -> dict:
         """As Reader.read of run.py gives it."""
         state, c, left, length = M.empty(), M.fresh(), [], {}
-        more = {"between": Counter(), "forms": Counter(), "beside": Counter(), "after": Counter()}
+        more = {"between": Counter(), "forms": Counter(), "beside": Counter(), "after": Counter(), **({"held": Counter()} if self.joined else {})}
         places = lambda s: [int(k) for k in s.split(",")] if s else []
         for kind, *f in self._lines():
             if kind == "state":
@@ -89,10 +90,10 @@ class Process:
             elif kind in ("saved", "open"):
                 c[kind][f[0], f[1]] = float(f[2])
             elif kind == "bits":
-                names = (*(k for k in M.KIT if k != "joined"), *M.TEXT, "total")      # pieces that are another source word: only the Python reader knows them
+                names = (*M.KIT, *M.TEXT, "total")
                 if len(names) != len(f):
                     raise RuntimeError("the Rust reader is of another version: build it again")
-                length = {"joined": 0.0, **dict(zip(names, map(float, f)))}
+                length = dict(zip(names, map(float, f)))
             elif kind == "left":
                 left.append((int(f[0]), places(f[1]), places(f[2])))
             else:

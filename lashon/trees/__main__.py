@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: MIT
-"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER: build the numbered tree, write it as tables of numbers, check it."""
+"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER]: build the numbered tree, write it as tables of numbers, check it.
+With NODES_FOLDER (the source's fuller files) the heads are mended by them (greek_heads.py), and changes.tsv lists every cell that differs."""
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from . import check, greek, numbers
+from . import check, greek, greek_heads, greek_nodes, numbers
 
 
-def write(tree, out: Path, source: Path, columns_words, columns_nodes):
+def write(tree, out: Path, source: Path, columns_words, columns_nodes, nodes: Path | None = None, changes=None):
     out.mkdir(parents=True, exist_ok=False)          # a fresh folder: never write over an earlier build
     for name, rows, cols in (("words", tree.words, columns_words), ("groups", tree.nodes, columns_nodes)):
         with open(out / f"{name}.tsv", "w") as f:
@@ -17,18 +18,28 @@ def write(tree, out: Path, source: Path, columns_words, columns_nodes):
     with open(out / "rules.tsv", "w") as f:
         f.write("number\tsource rule\n")
         f.writelines(f"{k}\t{name}\n" for name, k in sorted(tree.rules.items(), key=lambda r: r[1]))
+    if changes is not None:
+        with open(out / "changes.tsv", "w") as f:
+            f.write("\t".join(greek_heads.CHANGE_COLUMNS) + "\n")
+            f.writelines("\t".join(str(r[c]) for c in greek_heads.CHANGE_COLUMNS) + "\n" for r in changes)
     (out / "NUMBERS.md").write_text(numbers.markdown())
     report = check.report(tree.words, tree.nodes)
     sums = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(source.glob("*.xml"))}
     meta = {"source": str(source.name), "source files": sums, "report": report,
             "not numbered (source value: places)": {f"{a}: {v[:60]}": n for (a, v), n in sorted(tree.unknown.items(), key=lambda r: -r[1])}}
+    if nodes is not None:
+        meta["heads from"] = {"folder": nodes.name, "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(nodes.glob("*.xml"))}, "cells changed": len(changes)}
     (out / "build.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     return report
 
 
 if __name__ == "__main__":
-    what, src, dst = sys.argv[1:4]
-    if what != "greek":
-        sys.exit("only: greek")
+    what, src, dst, *more = sys.argv[1:]
+    if what != "greek" or len(more) > 1:
+        sys.exit("only: greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER]")
     t = greek.build(src)
-    print(json.dumps(write(t, Path(dst), Path(src), greek.WORD_COLUMNS, greek.NODE_COLUMNS), indent=1))
+    if more:
+        changed = greek_heads.mend(t, greek_nodes.sentences(more[0]))
+        print(json.dumps(write(t, Path(dst), Path(src), greek.WORD_COLUMNS, greek_heads.NODE_COLUMNS, Path(more[0]), changed), indent=1))
+    else:
+        print(json.dumps(write(t, Path(dst), Path(src), greek.WORD_COLUMNS, greek.NODE_COLUMNS), indent=1))

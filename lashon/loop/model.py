@@ -154,6 +154,7 @@ class Prices:
         self.linkers = shares(state["linkers"], weight=.5) if state["linkers"] else {}
         self.company = {k: shares(t, weight=.5) for k, t in (state.get("company") or {}).items()}
         self.joined = {x: shares({"": 0, **t}) for x, t in (state.get("joined") or {}).items()}
+        self.widely = {x for x, t in self.joined.items() if any("*" in piece.partition(":")[0] for piece in t)}
         if kit:
             base, lexemes, rows_too = kit
             for x, t in (state.get("joined") or {}).items():
@@ -183,6 +184,10 @@ class Prices:
         self.events = {ctx: (t, sum(t.values())) for ctx, t in state["events"].items()}
         self.hows = {c: shares({**dict.fromkeys(WAYS, 0), **t}) for c, t in state["hows"].items()}
         self.memo: dict = {}
+
+    def wide(self, x: str) -> bool:
+        """Whether any word near by may carry this small word, not only the one it belongs to."""
+        return x in self.widely
 
     def weight(self, ctx: str, e: str) -> float:
         got = self.memo.get((ctx, e))
@@ -281,15 +286,39 @@ def context(src, g, p: int, used: int, linker: bool) -> str:
     return f"{src[p][CAT]}|{mode}|{'linker' if linker == 1 else ''}"
 
 
+PARTNER = ("3<", "6<", "6>")      # the links that join a small word to one other: article and noun, preposition and its word
+
+
 def carried(src) -> list:
-    """For each place: the places of small words and pronouns that its word may carry as a piece: those a named link joins to it,
-    those of its own clause part, and for a verb the pronouns of its clause."""
+    """For each place (near, opening, clause, wide): the places of small words and pronouns that its word may carry as a piece: those a
+    named link joins to it, those of its own clause part, and for a verb the pronouns of its clause. `opening`: the joining words
+    that stand before the parts of its clause, which any word may carry while no other word of the clause is said yet
+    (`clause`: the places, as bits, that end this). A small word that a named link joins to one word (an article, a preposition)
+    is near that word only; the others that could carry it are `wide`, and count where its piece is written "front*:" or "end*:"."""
     small = [w[CAT] in ("c", "P") or w[CELL].startswith("pron:") for w in src]
+    content = {w[PART] for w in src if w[CAT] != "c"}
+    joins = [w[CAT] == "c" and w[PART] not in content for w in src]
+    partners = [{k for k, name in w[NAMED] if name in PARTNER} if len(w) > NAMED else () for w in src]
     out = []
     for i, w in enumerate(src):
         named = dict(w[NAMED]) if len(w) > NAMED else {}
-        out.append([j for j, u in enumerate(src) if j != i and small[j] and (j in named or u[PART] == w[PART] or w[CAT] in ("V", "W") and u[CLAUSE] == w[CLAUSE] and u[CAT] != "c")])
+        around = ([j for j, u in enumerate(src) if j != i and small[j] and (j in named or u[PART] == w[PART] or w[CAT] in ("V", "W") and u[CLAUSE] == w[CLAUSE] and u[CAT] != "c")])
+        opening = [j for j, u in enumerate(src) if j != i and joins[j] and u[CLAUSE] == w[CLAUSE] and j not in around]
+        near = [j for j in around if not partners[j] or i in partners[j]]
+        out.append((near, opening, sum(1 << j for j, u in enumerate(src) if j != i and not joins[j] and u[CLAUSE] == w[CLAUSE]), [j for j in around if j not in near]))
     return out
+
+
+def may_carry(one, used: int, wide=lambda j: False) -> list:
+    """The places a word may carry where these are used. `one`: its entry in `carried`; `wide`: whether any word near by may carry the small word at a place."""
+    near, opening, clause, more = one
+    return near + [j for j in more if wide(j)] + (opening if opening and not used & clause else [])
+
+
+def piece_of(piece: str) -> tuple:
+    """(side, letters) of a piece "front:letters", "front*:letters", "end:..." or "end*:..."."""
+    side, _, letters = piece.partition(":")
+    return side.rstrip("*"), letters
 
 
 def offers(v, prices: Prices) -> list:
@@ -307,7 +336,7 @@ def offers(v, prices: Prices) -> list:
             for rest, got, bits in inner:
                 for j, w in enumerate(src):
                     for piece, b in prices.joined.get(w[X], {}).items():
-                        side, _, letters = piece.partition(":")
+                        side, letters = piece_of(piece)
                         if piece and j not in [k for k, _ in got] and len(rest) - len(letters) >= LEAST_STEM and (rest.startswith(letters) if side == "front" else rest.endswith(letters)):
                             new.append((rest[len(letters):] if side == "front" else rest[:-len(letters)], (*got, (j, piece)), bits + b))
             for rest, got, bits in new:
@@ -318,7 +347,7 @@ def offers(v, prices: Prices) -> list:
         row = list(own)
         for (rest, _), (bits, got) in more.items():
             for i, form, *how in plain_offers(v, prices, [rest])[0]:
-                if all(j in near[i] for j, _ in got):
+                if all(j in near[i][0] or j in near[i][1] or j in near[i][3] and prices.wide(src[j][X]) for j, _ in got):
                     row.append((i, form + bits, *how, got))
         out.append(row)
     return out
@@ -329,7 +358,7 @@ def left_alone(prices, src, near, used: int, i: int, got=()) -> list:
     if not prices.joined:
         return []
     taken = {j for j, _ in got}
-    return [(src[j][X], prices.joined[src[j][X]][""]) for j in near[i] if src[j][X] in prices.joined and j not in taken and not used >> j & 1]
+    return [(src[j][X], prices.joined[src[j][X]][""]) for j in may_carry(near[i], used, lambda j: prices.wide(src[j][X])) if src[j][X] in prices.joined and j not in taken and not used >> j & 1]
 
 
 def plain_offers(v, prices: Prices, words) -> list:
@@ -396,7 +425,7 @@ def encode(v, prices: Prices, base: Base, beam: int = 6) -> tuple:
                 now = used | 1 << i
                 if near:
                     got = how[4] if len(how) > 4 else ()
-                    if any(now >> j & 1 for j, _ in got):
+                    if any(now >> j & 1 for j, _ in got) or not all(j in may_carry(near[i], now, lambda j: prices.wide(src[j][X])) for j, _ in got):
                         continue
                     form += sum(b for _, b in left_alone(prices, src, near, now, i, got))
                     for j, _ in got:
@@ -581,8 +610,8 @@ def kit_bits(s: dict, base: Base, lexemes: int) -> dict:
 
 
 def joined_cost(piece: str, uses: int) -> float:
-    """One piece that is another source word: which one, the side, its letters, its uses."""
-    return NAME + 1 + (len(piece.partition(":")[2]) + 1) * LETTER + .5 * math.log2(uses + 1)
+    """One piece that is another source word: which one, the side, who may carry it, its letters, its uses."""
+    return NAME + 2 + (len(piece.partition(":")[2]) + 1) * LETTER + .5 * math.log2(uses + 1)
 
 
 def company_cost(base: Base, uses: int) -> float:

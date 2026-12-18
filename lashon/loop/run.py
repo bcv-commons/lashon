@@ -19,6 +19,7 @@ from . import patterns as P
 from . import fast, model as M, sounds, split
 
 SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto", "company": False, "joined": False}
+CUTS = 4            # so many pieces are tried with their stems cut in one round
 KINDS = ("rows", "common", "rows again", "edges", "longer edges", "regroup", "linkers", "drop")
 VERSION = hashlib.sha256(b"".join((Path(__file__).parent / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "sounds.py", "split.py", "rust/src/main.rs"))).hexdigest()[:12]
 LINK = 2.5       # bits a link costs beside its form, as an estimate for proposals only
@@ -50,7 +51,7 @@ def _pass(job):
         M.count(v, links, _w["base"], c, prices)
         if detail:
             bits.update(M.price_of(v, links, prices, _w["base"]))
-            last, taken = None, {i for k in links if isinstance(k, tuple) for i in (k[0], *(j for j, _ in (k[5] if len(k) > 5 else ())))}
+            said, last, taken = 0, None, {i for k in links if isinstance(k, tuple) for i in (k[0], *(j for j, _ in (k[5] if len(k) > 5 else ())))}
             for word, k in zip(v["tgt"], links):
                 if k is None:
                     if last is not None:
@@ -62,12 +63,14 @@ def _pass(job):
                         fam = M.family(v["src"][k[0]][M.CELL])
                         bare = word
                         for _, piece in (k[5] if len(k) > 5 else ()):
-                            side_, _, letters = piece.partition(":")
+                            side_, letters = M.piece_of(piece)
                             bare = bare[len(letters):] if side_ == "front" else bare[:-len(letters)]
                         ends = ["", *(f"front:{bare[:a]}" for a in range(1, min(3, len(bare) - 2) + 1)), *(f"end:{bare[-a:]}" for a in range(1, min(3, len(bare) - 2) + 1))]
                         held.update((f"~{fam}", "", e) for e in ends)
-                        for x in {v["src"][j][M.X] for j in v["carried"][k[0]] if j not in taken}:
-                            held.update((x, fam, e) for e in ends)
+                        for mark, wide in (("", lambda j: prices.wide(v["src"][j][M.X])), ("*", lambda j: True)):     # "*x": where any word near by may carry x
+                            for x in {v["src"][j][M.X] for j in M.may_carry(v["carried"][k[0]], said, wide) if j not in taken}:
+                                held.update((mark + x, fam, e) for e in ends)
+                    said |= sum(1 << i for i in {k[0], *(j for j, _ in (k[5] if len(k) > 5 else ()))})
                     forms[v["src"][k[0]][M.X], word, v["src"][k[0]][M.CELL]] += 1
                     for side, e, m in M.sides(k):
                         beside[side, v["src"][k[0]][M.CELL], M.said(side, e, m)] += 1
@@ -95,13 +98,11 @@ class Reader:
         self.names = {**sounds.names(sounds.with_stems(verses), sister, .7), **sounds.names(verses, lemmas)}
         self.lexemes = len(self.seen)
         self.parts, self.fast = settings["workers"], None
-        if settings.get("joined"):      # pieces that are another source word: the Rust reader does not know them yet
-            settings = self.set = {**settings, "engine": "python"}
         engine = settings.get("engine", "auto")       # rust | python | auto (rust where it is built); both give the same
         if engine == "rust" and not fast.program():
             raise SystemExit("the Rust reader is not built: see lashon/loop/fast.py")
         if engine != "python" and fast.program():
-            self.fast, self.pool = fast.Process(self.verses, self.base, settings["beam"], self.parts), None
+            self.fast, self.pool = fast.Process(self.verses, self.base, settings["beam"], self.parts, settings.get("joined")), None
         elif self.parts > 1:
             self.pool = mp.get_context("spawn").Pool(self.parts, _start, (self.verses, self.base, settings["beam"], self.lexemes, self.seen))
         else:
@@ -389,7 +390,9 @@ def _middles(state, key, uses) -> None:
 def changed(state: dict, batch) -> dict:
     s = json.loads(json.dumps(state))
     for kind, a, b, n in batch:
-        if kind == "row":
+        if kind == "as read":           # a whole state a step has already found
+            s = json.loads(json.dumps(b))
+        elif kind == "row":
             s["rows"].setdefault(a, {})[b] = n
         elif kind == "edge":
             s["edges"].setdefault(a, {})[b] = n[0]
@@ -420,7 +423,7 @@ def changed(state: dict, batch) -> dict:
                     s["events"][ctx]["C"] = max(s["events"][ctx].get("C", 0), s["events"][ctx].get("U", 0) // 4)
         elif kind == "joined":
             s.setdefault("joined", {}).setdefault(a, {})[b] = n
-            side, _, letters = b.partition(":")
+            side, letters = M.piece_of(b)
             for key, t in s["edges"].items():       # the same letters as a plain edge would go on explaining them; a form that needs it finds it again
                 if letters and key.startswith(side + "|") and letters in t:
                     t[""] = t.get("", 0) + t.pop(letters)
@@ -473,33 +476,108 @@ def propose_company(reader, now) -> list:
 
 
 def propose_joined(reader, now) -> list:
-    """Letters at one end of linked words that stand there clearly more where a small source word near by is free: the surest one per side and source word."""
+    """Letters at one end of linked words that stand there clearly more where a small source word near by is free: the surest one per side and source word.
+    Who may carry it: the word it belongs to, or any word near by where that is the surer."""
     held, have = now.get("held") or {}, now["state"].get("joined") or {}
     tried = [k for k in held if k[2] and not k[0].startswith("~")]
     bar, best = 2 * math.log(max(1, len(tried)) / .01), {}
+    star = lambda x, piece: piece.replace(":", "*:", 1) if x.startswith("*") else piece
     for x, fam, piece in tried:
-        n, side = held[x, fam, piece], piece.split(":")[0]
-        if n >= 5 and piece not in have.get(x, {}):
+        name, side = x.lstrip("*"), piece.split(":")[0]
+        n, own = held[x, fam, piece], have.get(name, {})
+        if n >= 5 and star(x, piece) not in own and (not any(own) or x.startswith("*") == any("*:" in p for p in own)):
             s = sure(n, held[x, fam, ""], held[f"~{fam}", "", piece], held[f"~{fam}", "", ""])
-            if s >= bar and (s, piece) > best.get((x, side), (0, "", 0))[:2]:
-                best[x, side] = (s, piece, n)
+            mine = [q.replace("*:", ":") for q in own if q and q.startswith(side)]
+            if any(len(q) > len(piece) and held.get((x, fam, q), 0) >= .9 * n for q in mine):      # a part of one the kit has
+                continue
+            if s >= bar and (s, piece, name == x) > best.get((x, side), (0, "", False, 0))[:3]:
+                best[x, side] = (s, piece, name == x, n)
     top, free = {}, collections.Counter()
-    for (x, side), (s, piece, n) in best.items():       # the surer side only; the other may come in a later round
+    for (x, side), (s, piece, _, n) in best.items():       # the surer side only; the other may come in a later round
         fuller = [(len(q), held[y, f, q], q) for y, f, q in tried if y == x and q.startswith(side) and len(q) > len(piece) and held[y, f, q] >= .9 * n
                   and (q.startswith(piece) if side == "front" else q.endswith(piece.partition(":")[2]))]
         if fuller:                  # cut too short: the longest one that nearly all of its words show
             _, n, piece = max(fuller)
-        if (s, piece) > top.get(x, (0, "", 0))[:2]:
-            top[x] = (s, piece, n)
+        name = x.lstrip("*")
+        if star(x, piece) in have.get(name, {}):        # the kit has it: what was found is a part of it
+            continue
+        if (s, piece, name == x) > top.get(name, (0, "", False))[:3]:
+            top[name] = (s, piece, name == x, n, x)
     for x, _, piece in held:
-        if piece == "" and x in top:
-            free[x] += held[x, _, piece]
+        if piece == "" and x.lstrip("*") in top and top[x.lstrip("*")][4] == x:
+            free[x.lstrip("*")] += held[x, _, piece]
     out = []
-    for x, (s, piece, n) in sorted(top.items(), key=lambda t: (-t[1][0], t[0])):
-        out.append(("joined", x, piece, n))
+    for x, (s, piece, _, n, key) in sorted(top.items(), key=lambda t: (-t[1][0], t[0])):
+        out.append(("joined", x, star(key, piece), n))
         if "" not in have.get(x, {}):
             out.append(("joined", x, "", max(1, free[x] - n)))
     return out
+
+
+def cuttable(state, x: str, piece: str) -> list:
+    """[(source word, stem, the stem without the piece)] for the stems that have the letters of a small word's piece in them."""
+    side, letters = M.piece_of(piece)
+    ends = str.startswith if side == "front" else str.endswith
+    return [(y, s, s[len(letters):] if side == "front" else s[:-len(letters)]) for y, t in sorted(state["rows"].items()) if y != x
+            for s in sorted(t) if ends(s, letters) and len(s) - len(letters) >= M.LEAST_STEM]
+
+
+def cut_stems(reader, now, adding, x: str, piece: str) -> dict:
+    """A piece tried with the stems that have its letters in them. The kit may hold them whole, and then the piece has nothing left to say; cut everywhere,
+    it loses the words of which it is a fixed part. So every stem is read whole and cut, and each word keeps its better way.
+    {"whole", "all", "each": total bits, "cut": stems cut, "of": stems that could be, "stays": whether the piece is in that best state, "batch": what makes the best of it}."""
+    whole = reader.settle(changed(now["state"], adding), hot=False) if adding else now
+    stems = cuttable(now["state"], x, piece)
+    steps = lambda some: [op for y, s, rest in some for op in (("row", y, rest, now["state"]["rows"][y][s] + now["state"]["rows"][y].get(rest, 0)), ("no row", y, s, 0))]
+    out = {"whole": whole["length"]["total"], "all": None, "each": None, "cut": 0, "of": len(stems), "stays": piece in whole["state"].get("joined", {}).get(x, {}), "batch": adding}
+    if not stems:
+        return out
+    again = [("joined", x, p, n) for p, n in now["state"].get("joined", {}).get(x, {}).items()] or adding
+    al = reader.settle(changed(now["state"], [*again, *steps(stems)]), hot=False)
+    out["all"] = al["length"]["total"]
+    best = whole if out["whole"] <= out["all"] else al
+    for start in (al, best):            # both stems side by side, so that they are weighed at the same prices; then once more from the best
+        best = side_by_side(reader, start, stems, best)
+    if best is not whole and best is not al:
+        out["each"] = best["length"]["total"]
+    out["stays"] = piece in best["state"].get("joined", {}).get(x, {})
+    if best is not whole:
+        rows = best["state"]["rows"]
+        out["cut"] = sum(s not in rows.get(y, {}) and rest in rows.get(y, {}) for y, s, rest in stems)
+        out["batch"] = [("as read", "", best["state"], 0)]
+    return out
+
+
+def side_by_side(reader, start, stems, best) -> dict:
+    """The better of `best` and what comes of `start` when each word has its stem whole and cut, at equal uses, and then the dearer one of the two goes."""
+    rows = start["state"]["rows"]
+    uses = {(y, s): max(1, (rows.get(y, {}).get(s, 0) + rows.get(y, {}).get(rest, 0)) // 2) for y, s, rest in stems if s in rows.get(y, {}) or rest in rows.get(y, {})}
+    both = reader.read(changed(start["state"], [op for y, s, rest in stems if (y, s) in uses for op in (("row", y, s, uses[y, s]), ("row", y, rest, uses[y, s]))]))
+    saved, used = both["counts"]["saved"], both["counts"]["rows"]
+    gain = lambda y, s: saved[y, s] - M.row_cost(y, s, reader.base, used[y, s], both["state"]["rows"])
+    drop = []
+    for y, s, rest in stems:
+        if (y, s) in uses:
+            a, b = gain(y, s), gain(y, rest)
+            if a <= 0 or b <= 0:        # where both pay for themselves, both stay
+                drop.append(("no row", y, s if a <= b else rest, 0))
+    new = reader.settle(changed(both["state"], drop), hot=False)
+    return new if new["length"]["total"] < best["length"]["total"] else best
+
+
+def propose_cuts(reader, now) -> list:
+    """The small word whose piece gains most when stems that hold its letters are cut, one word at a time (`cut_stems`): pieces of the kit, and the surest ones not in it."""
+    state, new = now["state"], propose_joined(reader, now)
+    pieces = [(sum(state["rows"][y][s] for y, s, _ in cuttable(state, x, p)), x, p, [op for op in new if op[1] == x and op[2] in (p, "")] if p not in state.get("joined", {}).get(x, {}) else [])
+              for x, p in dict.fromkeys([*((x, p) for x, t in sorted(state.get("joined", {}).items()) for p in t if p), *((x, p) for _, x, p, _ in new if p)])]
+    best = (now["length"]["total"], [])
+    for uses, x, p, adding in sorted(pieces, key=lambda t: (-t[0], t[1:3]))[:CUTS]:
+        if uses >= 5:
+            got = cut_stems(reader, now, adding, x, p)
+            total = min(t for t in (got["whole"], got["all"], got["each"]) if t is not None)
+            if got["batch"] and total < best[0]:
+                best = (total, got["batch"])
+    return best[1]
 
 
 def propose_habits(reader, now) -> list:
@@ -551,6 +629,8 @@ def propose(kind, reader, now, rng) -> list:
         return [("row", x, w, n) for x, t in sorted(reader.names.items()) for w, n in t.items() if w not in state["rows"].get(x, {})]
     if kind == "joined":
         return propose_joined(reader, now)
+    if kind == "cuts":
+        return propose_cuts(reader, now)
     if kind == "company":
         return propose_company(reader, now)
     if kind == "alike":
@@ -592,7 +672,7 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
         kept.pop("company", None)
     if not opts.get("joined"):
         kept.pop("joined", None)
-    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []), *(["company"] if opts.get("company") else []), *(["joined"] if opts.get("joined") else []))
+    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []), *(["company"] if opts.get("company") else []), *(["joined", "cuts"] if opts.get("joined") else []))
     if alike:
         kept["alike"] = hashlib.sha256(json.dumps(alike, sort_keys=True).encode()).hexdigest()[:12]
     if habits:

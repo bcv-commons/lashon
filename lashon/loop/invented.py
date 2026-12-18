@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 PERSONS = ("1s", "2s", "3s", "1p", "2p", "3p")
-DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0, "ends": (), "article": 0.0, "loose": 0.0, "named": False, "adjs_owned": 0.0, "helper": 0.0, "carried": 0.0}
+DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0, "ends": (), "article": 0.0, "loose": 0.0, "named": False, "adjs_owned": 0.0, "helper": 0.0, "carried": 0.0, "fronted": False}
 
 
 def _word(rng, taken, parts):
@@ -24,6 +24,7 @@ def make(seed: int = 0, **choice) -> tuple:
     ends: places (adj, verb) whose mark stands at the end of the word in place of its front;
     article: how often a noun of the source has a small word "a0" before it that the new language does not say;
     carried: how often a noun of the source has an article "a1" and, apart from that, a pronoun "p0" to "p2"; both are said as a piece of the noun: before its stem and after it;
+    fronted: the small word that opens a clause is written onto the clause's first word, whatever that is;
     helper: how often a verb in three of the six persons is followed by a helping word of that person, which no source word stands for;
     adjs_owned: how often a noun that owns or is owned has a describing word (two nouns and two such words in one part);
     named: describing words carry a named link to their noun, and it to them (model.NAMED);
@@ -125,6 +126,10 @@ def make(seed: int = 0, **choice) -> tuple:
             said = [small[c]]
             if o["loose"]:
                 said = (said if stray.random() >= o["loose"] else []) + ([small[pick_small()]] if stray.random() < o["loose"] else [])
+            if o["fronted"]:
+                first = [w for role in o["order"] for w in says.get(role, [])]
+                tgt += [*said[:-1], said[-1] + first[0], *first[1:]] if said and first else [*said, *first]
+                continue
             tgt += [*said, *(w for role in o["order"] for w in says.get(role, []))]
         tgt = [w for w in tgt if rng.random() >= o["dropped"]]
         for _ in range(len(tgt)):

@@ -13,11 +13,12 @@ import os
 import re
 from pathlib import Path
 
-from .loop import __main__ as loop, model as M, patterns, real
+from .loop import __main__ as loop, model as M, patterns, real, why
 
 NEEDED = ("name", "trees", "spine", "pairs", "split", "ledger", "tag", "books", "unread")
 FROM_SOURCE = (*NEEDED, "aligner", "alike", "alike_native", "links")
-SETTINGS = {"starts": 1, "company": True, "max_rounds": 600}
+SETTINGS = {"starts": 1, "company": True, "joined": True, "max_rounds": 600}
+STEPS = (("learning the words", "result.json", loop.real), ("the grammar", "grammar.txt", loop.grammar), ("the account", "account.json", loop.account), ("words written onto others", "pieces.json", loop.pieces))
 KINDS = {"S": "the subject", "O": "the object", "I": "the receiver", "A": "a circumstance", "N": "a noun without a verb", "G": "an owner", "J": "a describing word",
          "P": "a pronoun that owns", "W": "a verb form without a person", "c": "a small word"}
 PERSONS = {"1s": "I", "2s": "you (one)", "3s": "he, she, it", "1p": "we", "2p": "you (many)", "3p": "they"}
@@ -61,14 +62,14 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
             raise SystemExit(f"{folder} holds an analysis with other settings: take another name")
     else:
         where.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
-    for step, (result, make) in enumerate((("result.json", loop.real), ("grammar.txt", loop.grammar), ("account.json", loop.account)), 1):
-        print(f"step {step} of 4: {('learning the words', 'the grammar', 'the account')[step - 1]}{' (done before)' if (folder / result).exists() else ''}", flush=True)
+    for step, (title, result, make) in enumerate(STEPS, 1):
+        print(f"step {step} of {len(STEPS) + 1}: {title}{' (done before)' if (folder / result).exists() else ''}", flush=True)
         if not (folder / result).exists():
             if step == 1:
                 print(f"  a whole text takes from a quarter of an hour to an hour; how it goes: {folder / 'run.log'}", flush=True)
             with open(folder / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
                 make(where)
-    print("step 4 of 4: the report", flush=True)
+    print(f"step {len(STEPS) + 1} of {len(STEPS) + 1}: the report", flush=True)
     with contextlib.redirect_stdout(io.StringIO()):
         verses, _ = real.load(config, real.__file__)
     report = folder / "report.md"
@@ -123,6 +124,18 @@ def write(name, folder, verses, lemma: dict) -> str:
     for k, t in sorted((state.get("company") or {}).items(), key=lambda kv: -sum(kv[1].values()))[:14]:
         kind = KINDS.get(k) or f"a verb with \"{PERSONS.get(k.rstrip('!'), k)}\"" + (", as a command" if k.endswith("!") else "")
         lines += ["", f"Right after {kind}, with no source word behind it: " + ", ".join(f"{w} ({n})" for w, n in most(t, 8))]
+    if state.get("joined"):
+        lines += ["", "## Written onto another word", "", "| source word | piece (uses) |", "|---|---|"]
+        for x, t in sorted(state["joined"].items(), key=lambda kv: (-sum(n for p, n in kv[1].items() if p), kv[0])):
+            lines.append(f"| {lemma.get(x, x)} | " + ", ".join(f"{p.partition(':')[2] + '-' if p.startswith('front') else '-' + p.partition(':')[2]} ({n})" for p, n in most({p: n for p, n in t.items() if p}, 6)) + " |")
+    if (folder / "pieces.json").exists():
+        said = {why.STEMS: "the stems in the kit hold these letters already", why.DIFFER: "the source word is often there without them", why.SELDOM: "too few words show it", why.LITTLE: "it would gain too little", why.OPEN: "would pay, but was not tried"}
+        rows = [r for r in load("pieces.json") if not r["in the kit"]]
+        if rows:
+            lines += ["", "Looked at and not kept:", "", "| source word | letters | beside it | elsewhere | why not |", "|---|---|---|---|---|"]
+            for r in rows:
+                side, letters = M.piece_of(r["piece"])
+                lines.append(f"| {lemma.get(r['lexeme'], r['lexeme'])} | {letters + '-' if side == 'front' else '-' + letters} | {r['beside']:.0%} | {r['elsewhere']:.0%} | {'; '.join(said[k] for k in r['reasons'])} |")
     lines += ["", "## Beginnings and endings of verbs, by person", "", "| | beginnings | endings |", "|---|---|---|"]
     for cell, said in PERSONS.items():
         show = lambda side: ", ".join(f"{e} ({n})" for e, n in most({e: n for e, n in state["edges"].get(f"{side}|{cell}", {}).items() if e}, 5))

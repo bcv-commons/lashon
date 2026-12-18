@@ -35,6 +35,9 @@ RELATION = {
 
 CLAUSE_KIND = {1: ("with verb", ""), 2: ("without verb", "")}
 
+# The source's own note on a clause (added 2026-12-18, third version of the Greek tree)
+CLAUSE_TYPE = {1: ("verb left out", ""), 2: ("never had a verb", ""), 3: ("minor", "")}
+
 # Form marks of a word
 PERSON = {1: ("first", "1"), 2: ("second", "2"), 3: ("third", "3")}
 NUMBER = {1: ("singular", "Sing"), 2: ("plural", "Plur"), 3: ("dual", "Dual")}
@@ -48,7 +51,7 @@ MOOD = {1: ("indicative", "Ind"), 2: ("subjunctive", "Sub"), 3: ("optative", "Op
 DEGREE = {1: ("comparative", "Cmp"), 2: ("superlative", "Sup")}
 
 TABLES = {"language": LANGUAGE, "word class": WORD_CLASS, "group class": GROUP_CLASS, "role": ROLE, "relation": RELATION,
-          "clause kind": CLAUSE_KIND, "person": PERSON, "number": NUMBER, "gender": GENDER, "case": CASE, "tense": TENSE,
+          "clause kind": CLAUSE_KIND, "clause type": CLAUSE_TYPE, "person": PERSON, "number": NUMBER, "gender": GENDER, "case": CASE, "tense": TENSE,
           "voice": VOICE, "mood": MOOD, "degree": DEGREE}
 
 
