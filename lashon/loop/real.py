@@ -27,6 +27,10 @@ def chapters(config) -> tuple:
     with open(config["split"], encoding="utf-8") as f:
         mine = sorted(r["key"] for r in csv.DictReader(f, delimiter="\t") if r["deal_D"] in ("A", "B") and r["key"].split(".")[0] in config["books"] and r["key"] not in never)
     out = {c for c in mine if int(hashlib.sha256(f"{config['name']} left out {c}".encode()).hexdigest(), 16) % 10 == 0}
+    if config.get("fold"):      # for choosing between ways of working: a fifth (1 to 5) of the loop's own chapters stands in for those left out, which are not read at all
+        own = [c for c in mine if c not in out]
+        fifth = {c for c in own if int(hashlib.sha256(f"{config['name']} fold {c}".encode()).hexdigest(), 16) % 5 == config["fold"] - 1}
+        return [c for c in own if c not in fifth], sorted(fifth)
     return [c for c in mine if c not in out and c.split(".")[0] in config.get("loop_books", config["books"])], sorted(out)      # loop_books: to learn from less, measured on the same chapters
 
 
@@ -79,6 +83,8 @@ def source(config) -> dict:
                 cat, cell = "c", ""
             row.append((w["lexeme"], cat, cell, w["clause"] or "-", w["part"] or f"{w['clause']} -", owners, owned))
         out[v] = row
+    if config.get("links"):         # the named links of a numbered tree beside this reader's own clauses, parts and owners
+        out = with_links(out, {v: [int(bare(words[i]["key"])) for i in places] for v, places in verses.items()}, named_links(config["links"], tuple(config.get("link_names", (2, 3, 4, 6, 7)))))
     return out
 
 
@@ -161,6 +167,30 @@ def source_numbered(config) -> dict:
             name = f"cl{c}" if c is not None else "-"
             out[v].append((f"grc:{w['lexeme']}", cat, cell, name, f"{name} {part}" if part is not None else f"{name} -", tuple(owners[wid]), mine))
     return dict(out)
+
+
+def named_links(folder, only=(2, 3, 4, 6, 7)) -> dict:
+    """{word: {word: name}} from a numbered tree, both ways: "2>" from a noun to the describing word that hangs on it, "2<" back.
+    The word a group hangs with is its head; a pair keeps the first name it gets."""
+    import csv
+    read = lambda f: [{k: int(v) for k, v in r.items()} for r in csv.DictReader(open(Path(folder) / f, encoding="utf-8"), delimiter="\t")]
+    groups, out = {g["id"]: g for g in read("groups.tsv")}, collections.defaultdict(dict)
+    hang = [(w["id"], w) for w in read("words.tsv")] + [(g["head"], g) for g in groups.values()]
+    for d, one in hang:
+        if one["relation"] in only and one["parent"] in groups:
+            h = groups[one["parent"]]["head"]
+            if h and d and h != d and h not in out[d]:
+                out[h][d], out[d][h] = f"{one['relation']}>", f"{one['relation']}<"
+    return out
+
+
+def with_links(trees, places, links) -> dict:
+    """Source verses with named links added. `places`: {verse: the words' numbers in order}."""
+    out = {}
+    for v, row in trees.items():
+        here = {wid: n for n, wid in enumerate(places[v])}
+        out[v] = [(*w[:7], tuple(sorted((here[d], name) for d, name in links.get(wid, {}).items() if d in here))) for w, wid in zip(row, places[v])]
+    return out
 
 
 def kinds(config) -> dict:

@@ -27,7 +27,7 @@ class Process:
         rows = [str(len(verses))]
         for v in verses:
             rows.append(f"{len(v['src'])}\t{len(v['tgt'])}")
-            rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]))) for w in v["src"]]
+            rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]), ",".join(f"{i}:{name}" for i, name in w[M.NAMED]) if len(w) > M.NAMED else "")) for w in v["src"]]
             rows += [f"{w}\t{base.price(w)!r}" for w in v["tgt"]]
         near = [f"{x}\t{w}\t{b!r}" for x, t in base.near.items() for w, b in t.items()]
         habits = [line for name in ("events", "hows") for line in self._table(base.habits[name])]
@@ -57,8 +57,8 @@ class Process:
 
     def _state(self, s: dict) -> list:
         rows = []
-        for name in ("rows", "events", "hows", "edges", "mids"):
-            rows += self._table(s[name])
+        for name in ("rows", "events", "hows", "edges", "mids", "company"):
+            rows += self._table(s.get(name) or {})
         return [*rows, str(len(s["linkers"])), *(f"{w}\t{n}" for w, n in s["linkers"].items()), str(len(s["given"])), *(f"{k}\t{w}" for k, w in s["given"].items())]
 
     def trial(self, state: dict, soft) -> dict:
@@ -76,7 +76,7 @@ class Process:
     def _answer(self) -> dict:
         """As Reader.read of run.py gives it."""
         state, c, left, length = M.empty(), M.fresh(), [], {}
-        more = {"between": Counter(), "forms": Counter(), "beside": Counter()}
+        more = {"between": Counter(), "forms": Counter(), "beside": Counter(), "after": Counter()}
         places = lambda s: [int(k) for k in s.split(",")] if s else []
         for kind, *f in self._lines():
             if kind == "state":
@@ -89,7 +89,10 @@ class Process:
             elif kind in ("saved", "open"):
                 c[kind][f[0], f[1]] = float(f[2])
             elif kind == "bits":
-                length = dict(zip((*M.KIT, *M.TEXT, "total"), map(float, f)))
+                names = (*(k for k in M.KIT if k != "joined"), *M.TEXT, "total")      # pieces that are another source word: only the Python reader knows them
+                if len(names) != len(f):
+                    raise RuntimeError("the Rust reader is of another version: build it again")
+                length = {"joined": 0.0, **dict(zip(names, map(float, f)))}
             elif kind == "left":
                 left.append((int(f[0]), places(f[1]), places(f[2])))
             else:

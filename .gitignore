@@ -31,6 +31,7 @@ import/CC-NC/*/*/*
 # local material that never enters the repository (answer keys under restrictive licences, internal tables, work files)
 /local/
 /work/
+/analyses/
 /internal-docs/
 __pycache__/
 *.pyc

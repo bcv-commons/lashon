@@ -55,13 +55,14 @@ def match(src, tgt, rows) -> dict:
     return out
 
 
-def count(verses, rows) -> dict:
-    """{kind: {"links", "seen", "before", "after", "next to", "between": Counter}} and the gaps of the whole text."""
+def count(verses, rows, places_of=None) -> dict:
+    """`places_of`: for each verse {source place: text place}, from a reading with the kit (it knows stems); else whole forms are looked up.
+    {kind: {"links", "seen", "before", "after", "next to", "between": Counter}} and the gaps of the whole text."""
     t = collections.defaultdict(lambda: {"links": 0, "seen": 0, "before": 0, "after": 0, "next to": 0, "between": collections.Counter()})
     words = found = places = taken = 0
-    for v in verses:
+    for n, v in enumerate(verses):
         src, tgt = v["src"], v["tgt"]
-        at = match(src, tgt, rows)
+        at = places_of[n] if places_of is not None else match(src, tgt, rows)
         words += len(src)
         found += len(at)
         places += len(tgt)

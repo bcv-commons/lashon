@@ -41,7 +41,20 @@ def test_mixed_up_text_closes_next_to_nothing(known):
     assert a["clauses closed, share"] < .1
 
 
-def test_a_word_often_seen_and_never_linked_is_silent():
-    v = {"src": [("the", "c", "", 0, "0c", (), -1), ("n1", "S", "n:s:", 0, "0S", (), -1)], "tgt": ["bado"]}
-    readings = [[["bado", 0, 1, {"stem": 4}]]] * 25
-    assert A.silent([v] * 25, readings) == {"the"}
+def test_an_article_the_language_does_not_say_is_silent_and_nothing_else():
+    verses, truth = invented.make(302, order="SVO", verses=500, article=.6, loose=.2)
+    reader = R.Reader(verses, {**R.SETTINGS, **ONE})
+    state = reader.settle(true_state(verses, truth))["state"]
+    each = []
+    a = A.account(verses, state, reader.base, reader.seen, each=each)
+    reader.close()
+    assert a["silent lexemes"] == ["a0"]
+    assert len(each) == a["clauses"] and sum(line[2] for line in each) == a["clauses closed"]
+    assert sum(line[3 + A.FIELDS.index("gap")] for line in each) == a["source words"].get("gap", 0)
+
+
+def test_an_unknown_verb_is_a_gap_and_not_silent(known):
+    verses, truth, state, base, seen = known
+    verb = max((x for x in state["rows"] if x.startswith("v")), key=lambda x: seen[x])
+    less = {**state, "rows": {k: v for k, v in state["rows"].items() if k != verb}}
+    assert verb not in A.account(verses, less, base, seen)["silent lexemes"]

@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 PERSONS = ("1s", "2s", "3s", "1p", "2p", "3p")
-DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0, "ends": ()}
+DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0, "ends": (), "article": 0.0, "loose": 0.0, "named": False, "adjs_owned": 0.0, "helper": 0.0, "carried": 0.0}
 
 
 def _word(rng, taken, parts):
@@ -21,7 +21,13 @@ def make(seed: int = 0, **choice) -> tuple:
     groups: how many groups the nouns fall into in each number (0: none); agree: where a noun's group shows: link (the word for
     "of"), adj (the front of a describing word), verb (the front of a verb with a noun as subject), noun (its own front);
     adjs: how many describing words there are; plural: how often a noun is plural, which puts it into another group;
-    ends: places (adj, verb) whose mark stands at the end of the word in place of its front."""
+    ends: places (adj, verb) whose mark stands at the end of the word in place of its front;
+    article: how often a noun of the source has a small word "a0" before it that the new language does not say;
+    carried: how often a noun of the source has an article "a1" and, apart from that, a pronoun "p0" to "p2"; both are said as a piece of the noun: before its stem and after it;
+    helper: how often a verb in three of the six persons is followed by a helping word of that person, which no source word stands for;
+    adjs_owned: how often a noun that owns or is owned has a describing word (two nouns and two such words in one part);
+    named: describing words carry a named link to their noun, and it to them (model.NAMED);
+    loose: how often a small word is left unsaid, and how often one is said that the source has not."""
     o = {**DEFAULT, **choice}
     rng, taken = random.Random(f"invented {seed}"), set()
     nouns = {f"n{i}": _word(rng, taken, rng.choice((2, 3))) for i in range(o["nouns"])}
@@ -41,6 +47,8 @@ def make(seed: int = 0, **choice) -> tuple:
     number = lambda: "p" if o["plural"] and more.random() < o["plural"] else "s"
     shows = lambda place, x, n, plain: marks[place][group(x, n)] if of_noun and place in o["agree"] else plain
     pick = lambda names: names[min(int(rng.paretovariate(.7)) - 1, 10 ** 6) % len(names)]
+    truth_pieces = dict(zip(("a1", "p0", "p1", "p2"), ("el", "ik", "oth", "en"))) if o["carried"] else {}
+    pick_small = lambda: C[min(int(stray.paretovariate(.7)) - 1, 10 ** 6) % len(C)]
     N, V, C = list(nouns), list(verbs), list(small)
 
     def phrase(role, clause, part, src):
@@ -62,12 +70,36 @@ def make(seed: int = 0, **choice) -> tuple:
             b += mark
         if o["of"] == "on_owned":
             a += mark
+        if o["adjs_owned"]:         # the source puts them all after the two nouns, the owner's first as often as not
+            two = [(noun, k, num, pick(list(adjs))) for noun, k, num in ((head, x, n), (head + 1, y, m)) if more.random() < o["adjs_owned"]]
+            more.shuffle(two)
+            for noun, k, num, j in two:
+                if o["named"]:
+                    describes[len(src)] = noun
+                src.append([j, "J", f"adj:{num}", clause, part, (), -1])
+            after = lambda noun: "".join(" " + shows("adj", k, num, "") + adjs[j] for at, k, num, j in two if at == noun)
+            a, b = a + after(head), b + after(head + 1)
         mid = [shows("link", x, n, between)] if o["of"] == "between" else []
-        return [b, *mid, a] if o["owner_first"] else [a, *mid, b]
+        return [*b.split(), *mid, *a.split()] if o["owner_first"] else [*a.split(), *mid, *b.split()]
+
+    stray = random.Random(f"invented small {seed}")      # its own stream too
+    helpers = {c: _word(stray, taken, 2) for c in ("1s", "3s", "3p")} if o["helper"] else {}
+
+    def articles(src):
+        """The same source with an article before some nouns; places move along."""
+        new, at = [], {}
+        for i, w in enumerate(src):
+            if w[0] in nouns and stray.random() < o["article"]:
+                new.append(["a0", "c", "", w[3], w[4], (), -1])
+            at[i] = len(new)
+            new.append(list(w))
+        for w in new:
+            w[5], w[6] = tuple(at[i] for i in w[5]), at.get(w[6], -1)
+        return new
 
     verses = []
     for k in range(o["verses"]):
-        src, tgt = [], []
+        src, tgt, describes = [], [], {}
         for clause in range(rng.choice((1, 1, 2, 3))):
             says, c = {}, pick(C)
             src.append([c, "c", "", clause, f"{clause}c", (), -1])
@@ -79,6 +111,8 @@ def make(seed: int = 0, **choice) -> tuple:
                     stem, t = verbs[x], rng.choice(tense)
                     says["V parts"] = cell, t, stem
                     says["V"] = [person[cell] + t + stem if o["person"] == "front" else stem + t + person[cell] if o["person"] == "end" else t + stem]
+                    if cell in helpers and stray.random() < o["helper"]:
+                        says["V"].append(helpers[cell])
                     if o["tails"]:
                         says["V"][0] += rng.choice(o["tails"])
                 elif rng.random() < .75:
@@ -88,14 +122,35 @@ def make(seed: int = 0, **choice) -> tuple:
                 at = next(i for i in range(len(src) - 1, -1, -1) if src[i][1] == "V")
                 src[at][2] = f"3{n}"
                 says["V"] = [t + stem + marks["verb"][group(x, n)] if "verb" in o["ends"] else marks["verb"][group(x, n)] + t + stem]
-            tgt += [small[c], *(w for role in o["order"] for w in says.get(role, []))]
+            said = [small[c]]
+            if o["loose"]:
+                said = (said if stray.random() >= o["loose"] else []) + ([small[pick_small()]] if stray.random() < o["loose"] else [])
+            tgt += [*said, *(w for role in o["order"] for w in says.get(role, []))]
         tgt = [w for w in tgt if rng.random() >= o["dropped"]]
         for _ in range(len(tgt)):
             if rng.random() < o["noise"]:
                 tgt.insert(rng.randrange(len(tgt) + 1), rng.choice(fillers))
+        if o["named"]:
+            heads = [i for i, w in enumerate(src) if w[1] == "J"]
+            links = {i: [] for i in range(len(src))}
+            for i in heads:
+                h = describes[i] if i in describes else next(k for k in range(i - 1, -1, -1) if src[k][0] in nouns)
+                links[i].append((h, "2<"))
+                links[h].append((i, "2>"))
+            src = [[*w, tuple(links[i])] for i, w in enumerate(src)]
+        if o["article"]:
+            src = articles(src)
+        for i, w in enumerate(src if o["carried"] else ()):
+            if w[0] in nouns and nouns[w[0]] in tgt:
+                at = tgt.index(nouns[w[0]])
+                if stray.random() < o["carried"]:
+                    src, tgt = [*src, ["a1", "c", "", w[3], w[4], (), -1]], [*tgt[:at], truth_pieces["a1"] + tgt[at], *tgt[at + 1:]]
+                if stray.random() < o["carried"] / 2:
+                    x = stray.choice(("p0", "p1", "p2"))
+                    src, tgt = [*src, [x, "P", "pron:s", w[3], w[4], (), -1]], [*tgt[:at], tgt[at] + truth_pieces[x], *tgt[at + 1:]]
         if tgt:
             verses.append({"id": f"{k}", "src": [tuple(w) for w in src], "tgt": tgt})
-    truth = {"rows": {**nouns, **verbs, **small, **adjs}, "between": between, "mark": mark, "person": person, **{k: o[k] for k in ("of", "order", "owner_first")}, "person_side": o["person"], "group": {f"{x}|{n}": group(x, n) for x in of_noun for n in ("s", "p")[:2 if o["plural"] else 1]}, "marks": {p: t for p, t in marks.items() if p in o["agree"]}}
+    truth = {"rows": {**nouns, **verbs, **small, **adjs}, "between": between, "mark": mark, "person": person, "helpers": helpers, "carried": {x: ("front:" if x == "a1" else "end:") + w for x, w in truth_pieces.items()}, **{k: o[k] for k in ("of", "order", "owner_first")}, "person_side": o["person"], "group": {f"{x}|{n}": group(x, n) for x in of_noun for n in ("s", "p")[:2 if o["plural"] else 1]}, "marks": {p: t for p, t in marks.items() if p in o["agree"]}}
     return verses, truth
 
 

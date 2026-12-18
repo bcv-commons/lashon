@@ -16,9 +16,9 @@ from . import first as F, invented, model as M, page, read, run as R
 def twin_and_true(name, verses, held, folder, settings, say, first=None, lemmas=None, sister=None, guesses=None, habits=None, alike=None):
     """Every start on the true text and one on mixed-up verses; the kits measured on text they have not read."""
     base, out = M.Base(verses), {}
-    jobs = [(f"start {s}", verses, held, s) for s in range(settings.get("starts", 1))] + [("mixed up", invented.mixed(verses), invented.mixed(held), 0)]
+    jobs = [(f"start {s}", verses, held, s) for s in range(settings.get("starts", 1))] + ([("mixed up", invented.mixed(verses), invented.mixed(held), 0)] if settings.get("twin", True) else [])
     for title, data, unread, seed in jobs:
-        own = {k: v for k, v in settings.items() if k != "starts"}
+        own = {k: v for k, v in settings.items() if k not in ("starts", "twin")}
         r = R.loop(data, Path(folder) / title.replace(" ", "-"), {**own, "seed": seed}, lemmas=lemmas, sister=sister, habits=habits, alike=alike, first=first(data, Path(folder) / "first" / title.replace(" ", "-")) if first else None, say=lambda line, t=title: say(f"{name} {t} {line}"))
         out[title] = {"rounds": r["rounds"], "finished": r["done"], "bits": r["length"], "bare": r["bare"], "share of bare": r["length"]["total"] / r["bare"],
                       "unread text": R.fit(unread, r["state"], base, M.occurrences(data)), "unread text, mixed up": R.fit(invented.mixed(unread, 1), r["state"], base, M.occurrences(data)),
@@ -115,13 +115,16 @@ def account(path) -> int:
     state = json.loads((Path(config["folder"]) / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["state"]
     verses, held = T.load(config, Path(__file__).parent / "real.py")
     base, seen = M.Base(verses), M.occurrences(verses)
-    own = A.account(verses, state, base, seen)
-    quiet = set(own["silent lexemes"])
-    out = {"read": own, "left out": A.account(held, state, base, seen, quiet=quiet), "mixed up": A.account(invented.mixed(held, 1), state, base, seen, quiet=quiet)}
-    where = Path(config["folder"]) / "account.json"
+    where, lines = Path(config["folder"]) / "account.json", {"read": [], "left out": [], "mixed up": []}
     if where.exists():
         raise SystemExit(f"{where} is there: move it away first")
+    own = A.account(verses, state, base, seen, each=lines["read"])
+    quiet = set(own["silent lexemes"])
+    out = {"read": own, "left out": A.account(held, state, base, seen, quiet=quiet, each=lines["left out"]), "mixed up": A.account(invented.mixed(held, 1), state, base, seen, quiet=quiet, each=lines["mixed up"])}
     R.save(where, out)
+    with open(where.with_name("clauses.tsv"), "w", encoding="utf-8") as f:
+        f.write("\t".join(("text", "verse", "clause", "closed", *A.FIELDS)) + "\n")
+        f.writelines("\t".join(map(str, (name, *line))) + "\n" for name in lines for line in lines[name])
     for name, a in out.items():
         print(f"{name}: letters {a['letters, shares']}  source words {a['source words, shares']}  clauses closed {a['clauses closed']} of {a['clauses']} ({a['clauses closed, share']:.1%})")
     return 0

@@ -19,22 +19,33 @@ something (a word, an ending, a small word between two nouns) and keeps it only 
 finished result is measured on chapters the programs never read, and beside a copy of the text with its verses mixed up, which
 must give nothing.
 
-| step | command | what comes out |
-|---|---|---|
-| learn | `python -m lashon.loop run CONFIG.yaml` | the words: which stems, beginnings and endings stand for which source word |
-| grammar | `python -m lashon.loop grammar CONFIG.yaml` | kinds of nouns and rules of agreement, as readable lines |
-| account | `python -m lashon.loop account CONFIG.yaml` | what every letter of the text is, and how much is still unexplained |
+One command does it all and ends with a report to read (`report.md`):
 
-One command per step today; one command for all of it is the aim.
+```
+python -m lashon analyse TEXT_FOLDER --name swahili
+```
+
+It takes from a quarter of an hour to an hour on a laptop, and goes on where it stopped if started again. Where the analysed source
+lies is said once, in a small source file (`python -m lashon` explains the options). That source is not yet packaged with lashon;
+until it is, the command runs only where the source has been set up. First guesses come from an outside word aligner (eflomal), if one is named there.
+
+| what it does | what comes out |
+|---|---|
+| learns the words | which stems, beginnings and endings stand for which source word; words that go with a kind of word and have no source word behind them, such as a helping verb |
+| finds the grammar | kinds of nouns and rules of agreement, as readable lines |
+| takes the account | what every letter of the text is, and how much is still unexplained |
+| writes the report | how far it got, the order of the sentence, small words, marks of person, the surest words, what is still open |
 
 Tried so far on four well-known languages, used as tests because their grammar can be checked: Swahili, Ganda, Hindi and
-Arabic, each from nothing, with the same program. Nothing about the language is told to it; the only setting
-used was for the script (Arabic read without its vowel points). It finds, for example, the noun classes of
+Arabic, with the same program. Hindi and Arabic were learned from nothing. Swahili and Ganda, which are related, were also given a
+start from each other: how often each kind of step is taken, no words. The only other setting was for the script (Arabic read
+without its vowel points). It finds, for example, the noun classes of
 Swahili and Ganda with their words for "of", masculine and feminine in Hindi, the person marks on verbs, and the word order of
 each language (in Hindi the verb comes last; in Arabic the object and the owner follow). These are development results: checked by the measures above and by
 our own reading, not yet by outside reviewers.
 
 **Not done yet:**
+- the analysed source as a package that comes with lashon, so that the command runs anywhere;
 - a first run on a little-known language, which is what all of this is for;
 - most of grammar beyond agreement and order (tense, negation, how words are derived);
 - the finished **language kit** as one file a person or a program can pick up (the format exists, see below; the programs do

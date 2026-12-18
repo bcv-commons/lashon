@@ -18,7 +18,7 @@ from pathlib import Path
 from . import patterns as P
 from . import fast, model as M, sounds, split
 
-SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto"}
+SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto", "company": False, "joined": False}
 KINDS = ("rows", "common", "rows again", "edges", "longer edges", "regroup", "linkers", "drop")
 VERSION = hashlib.sha256(b"".join((Path(__file__).parent / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "sounds.py", "split.py", "rust/src/main.rs"))).hexdigest()[:12]
 LINK = 2.5       # bits a link costs beside its form, as an estimate for proposals only
@@ -43,24 +43,40 @@ def _pass(job):
     detail = mode == "true"
     prices = _prices(state, mode, _w["base"], _w["lexemes"], _w["seen"])
     c, bits, left = M.fresh(), collections.Counter(), []
-    between, forms, beside = collections.Counter(), collections.Counter(), collections.Counter()
+    between, forms, beside, after, held = (collections.Counter() for _ in range(5))
     for n in range(part, len(_w["verses"]), parts):
         v = _w["verses"][n]
         links = M.encode(v, prices, _w["base"], _w["beam"])[1]
         M.count(v, links, _w["base"], c, prices)
         if detail:
             bits.update(M.price_of(v, links, prices, _w["base"]))
+            last, taken = None, {i for k in links if isinstance(k, tuple) for i in (k[0], *(j for j, _ in (k[5] if len(k) > 5 else ())))}
             for word, k in zip(v["tgt"], links):
+                if k is None:
+                    if last is not None:
+                        after[last, word] += 1
+                    last = None
                 if isinstance(k, tuple):
+                    last = M.place(v["src"][k[0]])
+                    if "carried" in v:
+                        fam = M.family(v["src"][k[0]][M.CELL])
+                        bare = word
+                        for _, piece in (k[5] if len(k) > 5 else ()):
+                            side_, _, letters = piece.partition(":")
+                            bare = bare[len(letters):] if side_ == "front" else bare[:-len(letters)]
+                        ends = ["", *(f"front:{bare[:a]}" for a in range(1, min(3, len(bare) - 2) + 1)), *(f"end:{bare[-a:]}" for a in range(1, min(3, len(bare) - 2) + 1))]
+                        held.update((f"~{fam}", "", e) for e in ends)
+                        for x in {v["src"][j][M.X] for j in v["carried"][k[0]] if j not in taken}:
+                            held.update((x, fam, e) for e in ends)
                     forms[v["src"][k[0]][M.X], word, v["src"][k[0]][M.CELL]] += 1
                     for side, e, m in M.sides(k):
                         beside[side, v["src"][k[0]][M.CELL], M.said(side, e, m)] += 1
-            left.append((n, [i for i, k in enumerate(links) if k is None], sorted({k[0] for k in links if isinstance(k, tuple)})))
+            left.append((n, [i for i, k in enumerate(links) if k is None], sorted(taken)))
             for a in range(1, len(links) - 1):
                 x, y = links[a - 1], links[a + 1]
                 if links[a] is None and isinstance(x, tuple) and isinstance(y, tuple) and (y[0] in v["src"][x[0]][M.OWNERS] or v["src"][x[0]][M.OWNED] == y[0]):
                     between[v["tgt"][a]] += 1
-    return c, bits, left, between, forms, beside
+    return c, bits, left, between, forms, beside, after, held
 
 
 def frequent_first(alike, seen) -> dict:
@@ -73,12 +89,14 @@ class Reader:
     """The text, and the workers that read it."""
 
     def __init__(self, verses, settings, lemmas=None, sister=None, habits=None, alike=None):
-        self.verses = [{**v, "groups": M.groups(v["src"])} for v in verses]
+        self.verses = [{**v, "groups": M.groups(v["src"]), **({"carried": M.carried(v["src"])} if settings.get("joined") else {})} for v in verses]
         self.seen = M.occurrences(verses)
         self.base, self.set = M.Base(verses, sounds.known(verses, lemmas, sister), habits, frequent_first(alike, self.seen)), settings
         self.names = {**sounds.names(sounds.with_stems(verses), sister, .7), **sounds.names(verses, lemmas)}
         self.lexemes = len(self.seen)
         self.parts, self.fast = settings["workers"], None
+        if settings.get("joined"):      # pieces that are another source word: the Rust reader does not know them yet
+            settings = self.set = {**settings, "engine": "python"}
         engine = settings.get("engine", "auto")       # rust | python | auto (rust where it is built); both give the same
         if engine == "rust" and not fast.program():
             raise SystemExit("the Rust reader is not built: see lashon/loop/fast.py")
@@ -112,19 +130,30 @@ class Reader:
                     del t[stem]
                 if not t:
                     del new["rows"][x]
+            for k, t in list(new["company"].items()):
+                uses = sum(t.values())
+                for w in [w for w in t if c["saved"]["@" + k, w] < M.company_cost(self.base, uses)]:
+                    del t[w]
+                if not t:
+                    del new["company"][k]
+            for x, t in list(new["joined"].items()):
+                for piece in [k for k, n in t.items() if k and c["saved"]["+" + x, k] < M.joined_cost(k, n)]:
+                    del t[piece]
+                if not any(t) or sum(c["saved"]["+" + x, k] for k in t) < 0:
+                    del new["joined"][x]
         return new
 
     def read(self, state) -> dict:
         """The number of a state, and what its reading leaves open."""
         if self.fast:
             return self.fast.read(state)
-        c, bits, between, forms, beside, left = M.fresh(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), []
-        for one, b, rest, bt, f, r in self._all(state, "true"):
+        c, bits, between, forms, beside, after, held, left = M.fresh(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), []
+        for one, b, rest, bt, f, r, af, hd in self._all(state, "true"):
             M.add(c, one)
-            for sum_, part in ((bits, b), (between, bt), (forms, f), (beside, r)):
+            for sum_, part in ((bits, b), (between, bt), (forms, f), (beside, r), (after, af), (held, hd)):
                 sum_.update(part)
             left += rest
-        return {"counts": c, "state": state, "length": M.with_total({**M.kit_bits(state, self.base, self.lexemes), **bits}), "left": sorted(left), "between": between, "forms": forms, "beside": beside}
+        return {"counts": c, "state": state, "length": M.with_total({**M.kit_bits(state, self.base, self.lexemes), **bits}), "left": sorted(left), "between": between, "forms": forms, "beside": beside, "after": after, **({"held": held} if self.set.get("joined") else {})}
 
     def settle(self, state, hot=True) -> dict:
         """A changed state read with flat prices, then cooler ones, then strictly, where a row that saves less than it costs goes; the best of the last ones."""
@@ -384,6 +413,17 @@ def changed(state: dict, batch) -> dict:
                 s["given"][a] = b
             name, where = a.split("|", 1)
             s[name][where] = M.blended(n[0], n[1], b)
+        elif kind == "company":
+            s.setdefault("company", {}).setdefault(a, {})[b] = n
+            for ctx in list(s["events"]):       # the kind of step opens in every context it can follow; the readings settle how often it is taken
+                if ctx != "start":
+                    s["events"][ctx]["C"] = max(s["events"][ctx].get("C", 0), s["events"][ctx].get("U", 0) // 4)
+        elif kind == "joined":
+            s.setdefault("joined", {}).setdefault(a, {})[b] = n
+            side, _, letters = b.partition(":")
+            for key, t in s["edges"].items():       # the same letters as a plain edge would go on explaining them; a form that needs it finds it again
+                if letters and key.startswith(side + "|") and letters in t:
+                    t[""] = t.get("", 0) + t.pop(letters)
         elif kind == "linker over":      # a word the owner link explains, taken from the rows that held it (b: those source words)
             s["linkers"][a] = n
             for x in b:
@@ -398,6 +438,68 @@ def changed(state: dict, batch) -> dict:
             if not s["rows"].get(a, True):
                 del s["rows"][a]
     return s
+
+
+def sure(both, a, b, n) -> float:
+    """The likelihood ratio (2 ln) of meeting in `both` of `n` places, where one stands in `a` and the other in `b`; 0 if they meet less than by chance."""
+    if both * n <= a * b:
+        return 0.0
+    out = 0.0
+    for k, e in ((both, a * b / n), (a - both, a * (n - b) / n), (b - both, (n - a) * b / n), (n - a - b + both, (n - a) * (n - b) / n)):
+        if k > 0 and e > 0:
+            out += k * math.log(k / e)
+    return 2 * out
+
+
+def propose_company(reader, now) -> list:
+    """Open words that stand right after one kind of linked word clearly more than after the other kinds, by the bits that would save."""
+    beside, whole, have, out = collections.defaultdict(collections.Counter), collections.Counter(), now["state"].get("company") or {}, []
+    of_word = collections.Counter()
+    for (place, w), n in now["after"].items():
+        beside[place][w] += n
+        whole[place] += n
+        of_word[w] += n
+    for (place, w), n in now["counts"]["company"].items():
+        whole[place] += n
+        of_word[w] += n
+    bar = 2 * math.log(max(1, sum(map(len, beside.values()))) / .01)     # one false word in a hundred texts
+    for place, t in beside.items():
+        for w, n in t.items():
+            if n >= 5 and sure(n, whole[place], of_word[w], sum(whole.values())) >= bar and w not in have.get(place, {}):
+                gain = n * (reader.base.price(w) + math.log2(n / whole[place])) - M.company_cost(reader.base, n)
+                if gain > 0:
+                    out.append((-gain, place, w, n))
+    return [("company", place, w, n) for _, place, w, n in sorted(out)]
+
+
+def propose_joined(reader, now) -> list:
+    """Letters at one end of linked words that stand there clearly more where a small source word near by is free: the surest one per side and source word."""
+    held, have = now.get("held") or {}, now["state"].get("joined") or {}
+    tried = [k for k in held if k[2] and not k[0].startswith("~")]
+    bar, best = 2 * math.log(max(1, len(tried)) / .01), {}
+    for x, fam, piece in tried:
+        n, side = held[x, fam, piece], piece.split(":")[0]
+        if n >= 5 and piece not in have.get(x, {}):
+            s = sure(n, held[x, fam, ""], held[f"~{fam}", "", piece], held[f"~{fam}", "", ""])
+            if s >= bar and (s, piece) > best.get((x, side), (0, "", 0))[:2]:
+                best[x, side] = (s, piece, n)
+    top, free = {}, collections.Counter()
+    for (x, side), (s, piece, n) in best.items():       # the surer side only; the other may come in a later round
+        fuller = [(len(q), held[y, f, q], q) for y, f, q in tried if y == x and q.startswith(side) and len(q) > len(piece) and held[y, f, q] >= .9 * n
+                  and (q.startswith(piece) if side == "front" else q.endswith(piece.partition(":")[2]))]
+        if fuller:                  # cut too short: the longest one that nearly all of its words show
+            _, n, piece = max(fuller)
+        if (s, piece) > top.get(x, (0, "", 0))[:2]:
+            top[x] = (s, piece, n)
+    for x, _, piece in held:
+        if piece == "" and x in top:
+            free[x] += held[x, _, piece]
+    out = []
+    for x, (s, piece, n) in sorted(top.items(), key=lambda t: (-t[1][0], t[0])):
+        out.append(("joined", x, piece, n))
+        if "" not in have.get(x, {}):
+            out.append(("joined", x, "", max(1, free[x] - n)))
+    return out
 
 
 def propose_habits(reader, now) -> list:
@@ -447,6 +549,10 @@ def propose(kind, reader, now, rng) -> list:
         return propose_regroup(state, now["forms"])
     if kind == "names":
         return [("row", x, w, n) for x, t in sorted(reader.names.items()) for w, n in t.items() if w not in state["rows"].get(x, {})]
+    if kind == "joined":
+        return propose_joined(reader, now)
+    if kind == "company":
+        return propose_company(reader, now)
     if kind == "alike":
         return propose_alike(reader, now)
     if kind == "habits":
@@ -482,7 +588,11 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
     folder.mkdir(parents=True, exist_ok=True)
     text = hashlib.sha256(json.dumps([[v["id"], v["src"], v["tgt"]] for v in verses], ensure_ascii=False).encode()).hexdigest()[:12]
     kept = {k: v for k, v in opts.items() if k not in ("workers", "max_rounds", "engine")}
-    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []))
+    if not opts.get("company"):
+        kept.pop("company", None)
+    if not opts.get("joined"):
+        kept.pop("joined", None)
+    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []), *(["company"] if opts.get("company") else []), *(["joined"] if opts.get("joined") else []))
     if alike:
         kept["alike"] = hashlib.sha256(json.dumps(alike, sort_keys=True).encode()).hexdigest()[:12]
     if habits:

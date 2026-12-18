@@ -3,13 +3,19 @@
 
 A verse is {"id", "src", "tgt"}. A source word is a tuple (lexeme, cat, cell, clause, part, owners, owned): cat = its place in
 the order tables (verb, subject ...), cell = what a form may mark (person and number of a verb; number and owner / owned of a
-noun), owners = places of the nouns that belong to it, owned = place of the noun it belongs to, or -1.
+noun), owners = places of the nouns that belong to it, owned = place of the noun it belongs to, or -1. It may have an
+eighth member, its named links: ((place, name), ...), name = the number of the relation (lashon/trees/numbers.py) and ">" towards
+what hangs on this word or "<" towards what it hangs on. A named link is a kind of step of its own, like owner and owned.
 
 The target is read from left to right. Each word is one of
   unexplained   its price is that of the bare word list (`Base`), the same in every state of the loop;
   linked        one unused source word is chosen (by clause, part and cat, never by its place in the source's order), and the
                 form is spelt as a stem of the kit, alone, with edge + middle before it, middle + edge after it, or both;
-  a linker      a word of the kit standing between a noun and the noun that belongs to it.
+  a linker      a word of the kit standing between a noun and the noun that belongs to it;
+  company       a word of the kit that stands right after the kind of word linked last (a verb in the third person, an object ...), or after more company: the
+                language's own word there, with no source word used up.
+A linked form may carry, outside its own stem and ends, a piece that is another source word: a small word or pronoun near by
+(`carried`), which is then used up as well. Where such a word is free and nothing of it is carried, that has its price too.
 Choosing a source word costs only what is open at that place: words with a row in the kit, not yet used.
 Total = kit + these prices. Every row, edge, linker, middle and table entry costs bits, so a useless rule makes it longer.
 """
@@ -22,7 +28,7 @@ LETTER = math.log2(27)
 REST = 6          # longest edge + middle, in letters
 LEAST_STEM = 2
 WAYS = ("whole", "front", "end", "both")
-X, CAT, CELL, CLAUSE, PART, OWNERS, OWNED = range(7)
+X, CAT, CELL, CLAUSE, PART, OWNERS, OWNED, NAMED = range(8)
 Counter = collections.Counter
 
 
@@ -74,7 +80,7 @@ def around(word: str, stem: str) -> dict:
 
 def sides(link) -> list:
     """The marked sides of a link: [(side, edge, middle)]. A form with both has pairs where the others have one edge and one middle."""
-    _, _, how, edge, mid = link
+    how, edge, mid = link[2:5]
     return [] if how == "whole" else [(how, edge, mid)] if how != "both" else [("front", edge[0], mid[0]), ("end", edge[1], mid[1])]
 
 
@@ -83,8 +89,8 @@ def said(side: str, edge: str, mid: str) -> str:
 
 
 def empty() -> dict:
-    """A state with nothing learned. rows {lexeme: {stem: uses}}, edges {side|cell: {edge: uses}}, linkers {form: uses}; given {table|context: weight}: started from a related language's; the rest are tables."""
-    return {"rows": {}, "edges": {}, "linkers": {}, "mids": {}, "events": {}, "hows": {}, "given": {}}
+    """A state with nothing learned. rows {lexeme: {stem: uses}}, edges {side|cell: {edge: uses}}, linkers {form: uses}; company {kind of word linked last: {form: uses}}; joined {lexeme: {"front:letters" or "end:letters": uses, "": times it was free and not carried}}; given {table|context: weight}: started from a related language's; the rest are tables."""
+    return {"rows": {}, "edges": {}, "linkers": {}, "mids": {}, "events": {}, "hows": {}, "given": {}, "company": {}, "joined": {}}
 
 
 def copied(s: str, base: Base, x: str, rows: dict) -> int:
@@ -127,6 +133,11 @@ def family(cell: str) -> str:
     return cell.split(":")[0] if ":" in cell else "v" if cell else "-"
 
 
+def place(w) -> str:
+    """The kind of a linked word, for the company it keeps: a finite verb by its person and number, the rest by their place in the clause."""
+    return w[CELL] if w[CAT] == "V" else w[CAT]
+
+
 class Prices:
     """The state's counts turned into prices, once per pass. `soft`: the share given to every kind of next word alike, for trying
     out changes (else a loop that has linked nothing finds every link too dear); the number itself never uses it.
@@ -141,11 +152,20 @@ class Prices:
         self.edges = {k: shares({"": 0, **t}) for k, t in state["edges"].items()}
         self.mids = {side: (shares({"": 0, **t}), math.log2(sum(t.values()) + 2)) for side, t in state["mids"].items()}
         self.linkers = shares(state["linkers"], weight=.5) if state["linkers"] else {}
+        self.company = {k: shares(t, weight=.5) for k, t in (state.get("company") or {}).items()}
+        self.joined = {x: shares({"": 0, **t}) for x, t in (state.get("joined") or {}).items()}
         if kit:
             base, lexemes, rows_too = kit
+            for x, t in (state.get("joined") or {}).items():
+                for piece, n in t.items():
+                    if piece:
+                        self.joined[x][piece] += joined_cost(piece, 0) / max(n, 1)
             for x, t in state["rows"].items() if rows_too else ():
                 for s, n in t.items():
                     self.rows[x][s] += (NAME + spell(s, base, x, state["rows"])) / max(n, 1)
+            for k, t in (state.get("company") or {}).items() if rows_too else ():
+                for w, n in t.items():
+                    self.company[k][w] += (NAME + math.log2(len(base.count))) / max(n, 1)
             for side, t in state["mids"].items():
                 for m, n in t.items():
                     if m:
@@ -172,16 +192,20 @@ class Prices:
         return got
 
     def steps(self, src, g, p: int, used: int, linker: bool, have: int) -> tuple:
-        """What may come next here and its price: (bits of an unexplained word, bits of a linker or None, {source place: bits}).
+        """What may come next here and its price: (bits of an unexplained word, bits of a linker or None, {source place: bits}, bits of a word that keeps company or None).
         Only source words with a row in the kit count; within one kind of step they share by how often each is translated at all."""
         ctx = context(src, g, p, used, linker)
         free = have & ~used
         self.open = ["U"]
         u = all_ = self.weight(ctx, "U")
-        k = self.weight(ctx, "K") if self.linkers and p >= 0 and not linker and (g[p].get("owner", 0) | g[p].get("owned", 0)) & ~used else 0.0
+        k = self.weight(ctx, "K") if self.linkers and p >= 0 and linker != 1 and (g[p].get("owner", 0) | g[p].get("owned", 0)) & ~used else 0.0
         all_ += k
         if k:
             self.open.append("K")
+        with_ = self.weight(ctx, "C") if p >= 0 and linker == 0 and place(src[p]) in self.company else 0.0
+        all_ += with_
+        if with_:
+            self.open.append("C")
         open_ = []
         for e, mask in g[p].items():
             mask &= free
@@ -199,7 +223,7 @@ class Prices:
                     mask ^= low
                 open_.append((w / total, here))
         self.all = all_
-        return -math.log2(u / all_), -math.log2(k / all_) if k else None, {i: math.log2(all_ / (w * r)) for w, here in open_ for i, r in here}
+        return -math.log2(u / all_), -math.log2(k / all_) if k else None, {i: math.log2(all_ / (w * r)) for w, here in open_ for i, r in here}, -math.log2(with_ / all_) if with_ else None
 
     def how(self, cat: str, how: str) -> float:
         bits = self.hows[cat][how] if cat in self.hows else math.log2(len(WAYS))
@@ -229,6 +253,7 @@ def groups(src) -> list:
         number.setdefault(w[CLAUSE], len(number))
     for p in [*range(len(src)), -1]:
         g = collections.defaultdict(int)
+        named = dict(src[p][NAMED]) if p >= 0 and len(src[p]) > NAMED else {}
         for i, w in enumerate(src):
             if i == p:
                 continue
@@ -241,7 +266,9 @@ def groups(src) -> list:
                 rel = "owned"
             else:
                 rel = {1: "next", -1: "before"}.get(step, "further") if step else "part" if w[PART] == src[p][PART] else "clause"
-            g[rel if rel in ("owner", "owned") else f"{rel}:{w[CAT]}"] |= 1 << i
+            if rel not in ("owner", "owned"):
+                rel = named.get(i) or f"{rel}:{w[CAT]}"
+            g[rel] |= 1 << i
         out.append(dict(g))
     return out
 
@@ -251,15 +278,65 @@ def context(src, g, p: int, used: int, linker: bool) -> str:
         return "start"
     free = ~used
     mode = "owner" if g[p].get("owner", 0) & free else "owned" if g[p].get("owned", 0) & free else ""
-    return f"{src[p][CAT]}|{mode}|{'linker' if linker else ''}"
+    return f"{src[p][CAT]}|{mode}|{'linker' if linker == 1 else ''}"
+
+
+def carried(src) -> list:
+    """For each place: the places of small words and pronouns that its word may carry as a piece: those a named link joins to it,
+    those of its own clause part, and for a verb the pronouns of its clause."""
+    small = [w[CAT] in ("c", "P") or w[CELL].startswith("pron:") for w in src]
+    out = []
+    for i, w in enumerate(src):
+        named = dict(w[NAMED]) if len(w) > NAMED else {}
+        out.append([j for j, u in enumerate(src) if j != i and small[j] and (j in named or u[PART] == w[PART] or w[CAT] in ("V", "W") and u[CLAUSE] == w[CLAUSE] and u[CAT] != "c")])
+    return out
 
 
 def offers(v, prices: Prices) -> list:
-    """For each target word: [(source place, bits of the form, stem, how, edge, middle)], the cheapest spelling per source word."""
+    """For each target word: [(source place, bits of the form, stem, how, edge, middle)], the cheapest spelling per source word;
+    with a seventh member, ((place, "side:letters"), ...), where the form carries pieces of other source words."""
+    plain = plain_offers(v, prices, v["tgt"])
+    if not prices.joined:
+        return plain
+    src, near, out = v["src"], v.get("carried") or carried(v["src"]), []
+    for word, own in zip(v["tgt"], plain):
+        more: dict = {}
+        inner = [(word, (), 0.0)]
+        for _ in range(2):              # at most two pieces, the outer one first
+            new = []
+            for rest, got, bits in inner:
+                for j, w in enumerate(src):
+                    for piece, b in prices.joined.get(w[X], {}).items():
+                        side, _, letters = piece.partition(":")
+                        if piece and j not in [k for k, _ in got] and len(rest) - len(letters) >= LEAST_STEM and (rest.startswith(letters) if side == "front" else rest.endswith(letters)):
+                            new.append((rest[len(letters):] if side == "front" else rest[:-len(letters)], (*got, (j, piece)), bits + b))
+            for rest, got, bits in new:
+                key = (rest, tuple(sorted(got)))
+                if key not in more or bits < more[key][0]:
+                    more[key] = (bits, got)
+            inner = new
+        row = list(own)
+        for (rest, _), (bits, got) in more.items():
+            for i, form, *how in plain_offers(v, prices, [rest])[0]:
+                if all(j in near[i] for j, _ in got):
+                    row.append((i, form + bits, *how, got))
+        out.append(row)
+    return out
+
+
+def left_alone(prices, src, near, used: int, i: int, got=()) -> list:
+    """The small words word i could carry and does not: [(lexeme, bits)]."""
+    if not prices.joined:
+        return []
+    taken = {j for j, _ in got}
+    return [(src[j][X], prices.joined[src[j][X]][""]) for j in near[i] if src[j][X] in prices.joined and j not in taken and not used >> j & 1]
+
+
+def plain_offers(v, prices: Prices, words) -> list:
     src = v["src"]
     here = [(i, s, bits) for i, w in enumerate(src) for s, bits in prices.rows.get(w[X], {}).items()]
     out = []
-    for word in v["tgt"]:
+    for word in words:
         best: dict = {}
         for i, s, bits in here:
             if s not in word:
@@ -291,11 +368,13 @@ def offers(v, prices: Prices) -> list:
 
 
 def encode(v, prices: Prices, base: Base, beam: int = 6) -> tuple:
-    """(bits, links): the cheapest reading of a verse that a search of this width finds. links: one per target word, None (unexplained), "K" (linker) or (source place, stem, how, edge, middle)."""
+    """(bits, links): the cheapest reading of a verse that a search of this width finds. links: one per target word, None (unexplained), "K" (linker), "C" (company) or (source place, stem, how, edge, middle)."""
     src, tgt = v["src"], v["tgt"]
     g = v.get("groups") or groups(src)
     have = sum(1 << i for i, w in enumerate(src) if w[X] in prices.rows)
+    near = (v.get("carried") or carried(src)) if prices.joined else None
     states = {(0, -1, False): (0.0, None)}
+    after_open = 2 if prices.company else 0         # an open word ends the company; told apart only where the kit has any
     for word, offer in zip(tgt, offers(v, prices)):
         new: dict = {}
         plain = base.price(word)
@@ -305,14 +384,24 @@ def encode(v, prices: Prices, base: Base, beam: int = 6) -> tuple:
             if old is None or bits < old[0]:
                 new[key] = (bits, back)
         for (used, p, linker), (bits, back) in states.items():
-            none, link, to = prices.steps(src, g, p, used, linker, have)
-            put((used, p, False), bits + none + plain, (back, None))
+            none, link, to, with_ = prices.steps(src, g, p, used, linker, have)
+            put((used, p, after_open), bits + none + plain, (back, None))
             if link is not None and word in prices.linkers:
                 put((used, p, True), bits + link + prices.linkers[word], (back, "K"))
+            if with_ is not None and word in prices.company[place(src[p])]:
+                put((used, p, False), bits + with_ + prices.company[place(src[p])][word], (back, "C"))
             for i, form, *how in offer:
                 if used >> i & 1:
                     continue
-                put((used | 1 << i, i, False), bits + to[i] + form, (back, (i, *how)))
+                now = used | 1 << i
+                if near:
+                    got = how[4] if len(how) > 4 else ()
+                    if any(now >> j & 1 for j, _ in got):
+                        continue
+                    form += sum(b for _, b in left_alone(prices, src, near, now, i, got))
+                    for j, _ in got:
+                        now |= 1 << j
+                put((now, i, False), bits + to[i] + form, (back, (i, *how)))
         states = dict(sorted(new.items(), key=lambda kv: (kv[1][0], kv[0]))[:beam]) if len(new) > beam else new
     bits, back = min(states.values(), key=lambda s: s[0])
     links = []
@@ -329,20 +418,29 @@ def count(v, links, base: Base, into: dict | None = None, prices: Prices | None 
     src, g = v["src"], v.get("groups") or groups(v["src"])
     used, p, linker = 0, -1, False
     have = sum(1 << i for i, w in enumerate(src) if w[X] in prices.rows) if prices else 0
+    near = (v.get("carried") or carried(src)) if prices and prices.joined else None
     for word, link in zip(v["tgt"], links):
         ctx = context(src, g, p, used, linker)
         if prices:
-            none, _, to = prices.steps(src, g, p, used, linker, have)
+            none, _, to, with_ = prices.steps(src, g, p, used, linker, have)
             for e in prices.open:
                 c["open"][ctx, e] += 1 / prices.all
         if link is None:
             c["events"][ctx, "U"] += 1
-            linker = False
+            linker = 2 if prices and prices.company else 0
             continue
         if link == "K":
             c["events"][ctx, "K"] += 1
             c["linkers"][word] += 1
             linker = True
+            continue
+        if link == "C":
+            k = place(src[p])
+            c["events"][ctx, "C"] += 1
+            c["company"][k, word] += 1
+            if prices:
+                c["saved"]["@" + k, word] += none + base.price(word) - with_ - prices.company[k][word]
+            linker = False
             continue
         i, stem, how = link[:3]
         e = next(e for e, mask in g[p].items() if mask >> i & 1)
@@ -357,7 +455,20 @@ def count(v, links, base: Base, into: dict | None = None, prices: Prices | None 
             form = prices.rows[w[X]][stem] + prices.how(w[CAT], how)
             for side, e, m in sides(link):
                 form += prices.rest(side, w[CELL], said(side, e, m))[0]
+            got = link[5] if len(link) > 5 else ()
+            form += sum(prices.joined[src[j][X]][piece] for j, piece in got)
             c["saved"][w[X], stem] += none + base.price(word) - to[i] - form
+            if near:
+                now = used | 1 << i
+                for x, b in left_alone(prices, src, near, now, i, got):
+                    c["joined"][x, ""] += 1
+                    c["saved"]["+" + x, ""] -= b
+                if got:         # against the cheapest way without these pieces
+                    other = min([none + base.price(word)] + [to[i] + f[1] for f in plain_offers(v, prices, [word])[0] if f[0] == i])
+                    for j, piece in got:
+                        c["joined"][src[j][X], piece] += 1
+                        c["saved"]["+" + src[j][X], piece] += (other - to[i] - form) / len(got)
+                        used |= 1 << j
         used, p, linker = used | 1 << i, i, False
     return c
 
@@ -369,12 +480,14 @@ def price_of(v, links, prices: Prices, base: Base) -> dict:
     used, p, linker = 0, -1, False
     plain = step = form = 0.0
     for word, link in zip(v["tgt"], links):
-        none, k, to = prices.steps(src, g, p, used, linker, have)
-        linker = link == "K"
+        none, k, to, with_ = prices.steps(src, g, p, used, linker, have)
+        linker = 1 if link == "K" else 2 if link is None and prices.company else 0
         if link is None:
             plain, step = plain + base.price(word), step + none
-        elif linker:
+        elif linker == 1:
             step, form = step + k, form + prices.linkers[word]
+        elif link == "C":
+            step, form = step + with_, form + prices.company[place(src[p])][word]
         else:
             i, stem, how = link[:3]
             step += to[i]
@@ -382,11 +495,16 @@ def price_of(v, links, prices: Prices, base: Base) -> dict:
             for side, e, m in sides(link):
                 form += prices.rest(side, src[i][CELL], said(side, e, m))[0]
             used, p = used | 1 << i, i
+            if prices.joined:
+                got = link[5] if len(link) > 5 else ()
+                form += sum(prices.joined[src[j][X]][piece] for j, piece in got) + sum(b for _, b in left_alone(prices, src, v.get("carried") or carried(src), used, i, got))
+                for j, _ in got:
+                    used |= 1 << j
     return {"unexplained words": plain, "which source word": step, "which form": form}
 
 
 def fresh() -> dict:
-    return {"events": Counter(), "rows": Counter(), "hows": Counter(), "edges": Counter(), "mids": Counter(), "linkers": Counter(), "saved": Counter(), "open": Counter()}
+    return {"events": Counter(), "rows": Counter(), "hows": Counter(), "edges": Counter(), "mids": Counter(), "linkers": Counter(), "company": Counter(), "joined": Counter(), "saved": Counter(), "open": Counter()}
 
 
 def add(a: dict, b: dict) -> dict:
@@ -402,7 +520,7 @@ def state_of(c: dict) -> dict:
     """The state these counts give: whatever is not used is gone. A kind of step that is seldom open weighs more than its uses say:
     uses * (the sum of "open" for leaving a word unexplained, which is open everywhere) / (its own sum)."""
     s = empty()
-    for name in ("rows", "events", "hows", "edges", "mids"):
+    for name in ("rows", "events", "hows", "edges", "mids", "company", "joined"):
         for (a, b), n in sorted(c[name].items()):
             if name == "events" and c["open"].get((a, b)):
                 n = int(n * c["open"][a, "U"] / c["open"][a, b] + .5)
@@ -411,7 +529,7 @@ def state_of(c: dict) -> dict:
     return s
 
 
-KIT, TEXT = ("rows", "edges", "middles", "linkers", "tables"), ("unexplained words", "which source word", "which form")     # the parts of the number, in the order they are added up
+KIT, TEXT = ("rows", "edges", "middles", "linkers", "tables", "company", "joined"), ("unexplained words", "which source word", "which form")     # the parts of the number, in the order they are added up
 WEIGHTS = (0, 10, 30, 100, 300, 1000)        # how many uses a table of the related language may count for; 0: not at all
 
 
@@ -457,7 +575,19 @@ def kit_bits(s: dict, base: Base, lexemes: int) -> dict:
             "edges": sum((cells + 1 + (len(e) + 1) * LETTER + size(t) if e else size(t) for t in s["edges"].values() for e in t if len(t) > 1 or e), 0.0),
             "middles": sum(((len(m) + 1) * LETTER + size(t) for t in s["mids"].values() for m in t if m), 0.0),
             "linkers": sum((math.log2(len(base.count)) + size(s["linkers"]) for _ in s["linkers"]), 0.0),
-            "tables": sum((table_bits(t, s["given"].get(f"{n}|{c}", 0)) for n in ("events", "hows") for c, t in sorted(s[n].items())), 0.0) + 3 * sum(map(len, base.habits.values()))}
+            "tables": sum((table_bits(t, s["given"].get(f"{n}|{c}", 0)) for n in ("events", "hows") for c, t in sorted(s[n].items())), 0.0) + 3 * sum(map(len, base.habits.values())),
+            "company": sum((company_cost(base, sum(t.values())) for t in (s.get("company") or {}).values() for _ in t), 0.0),
+            "joined": sum((joined_cost(piece, n) for t in (s.get("joined") or {}).values() for piece, n in t.items() if piece), 0.0)}
+
+
+def joined_cost(piece: str, uses: int) -> float:
+    """One piece that is another source word: which one, the side, its letters, its uses."""
+    return NAME + 1 + (len(piece.partition(":")[2]) + 1) * LETTER + .5 * math.log2(uses + 1)
+
+
+def company_cost(base: Base, uses: int) -> float:
+    """One company word: which kind of word it goes with, the word, its uses."""
+    return NAME + math.log2(len(base.count)) + .5 * math.log2(uses + 1)
 
 
 def with_total(parts: dict) -> dict:
