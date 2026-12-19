@@ -14,10 +14,14 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
+from . import persons
+
 MARKS = "".join(c for c in map(chr, range(0x300, 0x10000)) if unicodedata.category(c) in ("Mn", "Mc")) + "\u200c\u200d"      # vowel signs and the like belong to their word
 WORD = re.compile(rf"[^\W\d_](?:[^\W\d_]|[{MARKS}])*(?:'[^\W\d_](?:[^\W\d_]|[{MARKS}])*)*")
 APOSTROPHES = str.maketrans({chr(n): "'" for n in (0x2018, 0x2019, 0x201B, 0x02BB, 0x02BC, 0x02BD, 0x00B4, 0x0060, 0x2032)})
 ROLES = {"s": "S", "o": "O", "o2": "O", "io": "I", "adv": "A", "p": "N"}
+PERSONAL = {"grc:1473": "1", "grc:4771": "2", "grc:846": "3"}          # I, you, he / she / it
+PREPOSITION = ("prep", "preposition", "adp")
 PERSON, NUMBER = {"first": "1", "second": "2", "third": "3"}, {"singular": "s", "plural": "p"}
 
 
@@ -84,7 +88,7 @@ def source(config) -> dict:
             row.append((w["lexeme"], cat, cell, w["clause"] or "-", w["part"] or f"{w['clause']} -", owners, owned))
         out[v] = row
     if config.get("links"):         # the named links of a numbered tree beside this reader's own clauses, parts and owners
-        out = with_links(out, {v: [int(bare(words[i]["key"])) for i in places] for v, places in verses.items()}, named_links(config["links"], tuple(config.get("link_names", (2, 3, 4, 6, 7)))))
+        out = with_links(out, {v: [int(bare(words[i]["key"])) for i in places] for v, places in verses.items()}, laid_over(named_links(config["links"], tuple(config.get("link_names", (2, 3, 4, 6, 7)))), config.get("layers", ())))
     return out
 
 
@@ -182,6 +186,21 @@ def named_links(folder, only=(2, 3, 4, 6, 7)) -> dict:
             if h and d and h != d and h not in out[d]:
                 out[h][d], out[d][h] = f"{one['relation']}>", f"{one['relation']}<"
     return out
+
+
+def laid_over(links, layers) -> dict:
+    """The named links with those of layers (folders beside the tree, each under its own licence). A pair that has a name keeps it.
+    A layer holds clauses.tsv (word, other, kind): the main words of two joined clauses, named "c1>" and "c1<" by the kind; and
+    links.tsv (word, head, kind), read only where the layer is given as [folder, "links"]: "l2>" and so on."""
+    import csv
+    for layer in layers:
+        folder, files = (layer, ["clauses"]) if isinstance(layer, str) else (layer[0], layer[1:])
+        for name in files:
+            for r in csv.DictReader(open(Path(folder) / f"{name}.tsv", encoding="utf-8"), delimiter="\t"):
+                d, h = int(r["word"]), int(r["head" if name == "links" else "other"])
+                if h not in links[d]:
+                    links[h][d], links[d][h] = f"{name[0]}{r['kind']}>", f"{name[0]}{r['kind']}<"
+    return links
 
 
 def with_links(trees, places, links) -> dict:
@@ -307,7 +326,67 @@ def whole_forms(texts, small, most: float = .15, cover: float = .7) -> tuple:
 
 
 def load(config, program) -> tuple:
-    """(verses for the loop, verses left out). Writes the ledger line first."""
+    """(verses for the loop, verses left out). Writes the ledger line first. `silent`: what the source says inside its words as source words of their own (persons.py): any of persons, tense, voice, case."""
+    got = _load(config, program)
+    kinds = tuple(config.get("silent") or (("persons",) if config.get("persons") else ()))
+    if set(kinds) - set(persons.KINDS):
+        raise SystemExit(f"silent words: only {', '.join(persons.KINDS)}")
+    marks = marks_of(config, {v["id"]: v["src"] for part in got for v in part}) if set(kinds) - {"persons"} else None
+    return tuple(persons.with_silent(part, kinds, marks) for part in got) if kinds else got
+
+
+def with_forms(config, *parts) -> tuple:
+    """Each verse with "forms": {place of a verb: its tense, its voice, the person of its object}, for the rules on verb forms (sights.py)."""
+    marks = marks_of(config, {v["id"]: v["src"] for part in parts for v in part})
+    out = []
+    for part in parts:
+        out.append([])
+        for v in part:
+            forms = collections.defaultdict(dict)
+            for kind, value, i in marks.get(v["id"], ()):
+                if kind != "case":
+                    forms[i][kind] = value
+            for i, told in forms.items():                   # whom the verb is done to: the one object or receiver of its clause that is a pronoun, if there is just one
+                them = [w for w in v["src"] if w[3] == v["src"][i][3] and w[1] in ("O", "I") and w[2] in ("pron:s", "pron:p") and w[0] in PERSONAL]
+                if len(them) == 1:
+                    told["object"] = PERSONAL[them[0][0]] + them[0][2][-1]
+            out[-1].append({**v, "forms": dict(forms)})
+    return tuple(out)
+
+
+def marks_of(config, verses) -> dict:
+    """{verse: [(kind, value, place)]}: tense, voice and case of the source's words, from its own form marks. The mood stands for the tense where a verb
+    states nothing (a command, a wish, a participle). A case counts once for each clause part that has no preposition, at its first noun or pronoun that is no owner."""
+    import pyarrow.parquet as pq
+    db, out, at = sqlite3.connect(f"file:{config['spine']}?mode=ro", uri=True), collections.defaultdict(list), collections.Counter()
+    bare, done = lambda i: re.sub(r"^\D*", "", i.split(":")[-1]), set()
+    before_a_noun = {bare(r["word"]) for r in pq.read_table(Path(config["trees"]) / "words.parquet", columns=["word", "class"]).to_pylist() if r["class"] in PREPOSITION}
+    preposed = collections.defaultdict(set)
+    rows = db.execute("select book, chapter, verse, tense, voice, mood, case_, key from spine_words where lexeme like 'grc:%' order by key").fetchall()
+    for first in (True, False):
+        at.clear()
+        for book, chapter, verse, tense, voice, mood, case, key in rows:
+            v = f"{book} {chapter}:{verse}"
+            i, src = at[v], verses.get(v)
+            at[v] += 1
+            if src is None or i >= len(src):
+                continue
+            w = src[i]
+            if first:
+                if bare(key) in before_a_noun:
+                    preposed[v].add(w[4])
+                continue
+            if mood:
+                out[v].append(("tense", tense if mood == "indicative" else mood, i))
+            if voice == "passive" and mood:
+                out[v].append(("voice", "passive", i))
+            if case and case not in ("nominative", "vocative") and w[1] in ("O", "I", "A", "N") and w[4] not in preposed[v] and (v, w[4]) not in done:
+                done.add((v, w[4]))
+                out[v].append(("case", case, i))
+    return dict(out)
+
+
+def _load(config, program) -> tuple:
     from lashon.ledger.run import log_run
     read, out = chapters(config)
     log_run(config["ledger"], config["material"], config["tag"], program, read + out, by="lashon.loop", plan=None, note=f"loop {config['name']}; {len(out)} chapters used only to measure the finished kit")

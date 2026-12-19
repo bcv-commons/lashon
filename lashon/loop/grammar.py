@@ -14,7 +14,8 @@ import math
 from . import forms as F, sights as G, kinds as N, rules as R
 
 Counter = collections.Counter
-KIND = {"link": ("add", "link"), "adj front": ("form", "adj.front"), "verb front": ("form", "verb.front"), "adj end": ("form", "adj.end"), "verb end": ("form", "verb.end")}
+KIND = {"link": ("add", "link"), "adj front": ("form", "adj.front"), "verb front": ("form", "verb.front"), "adj end": ("form", "adj.end"), "verb end": ("form", "verb.end"),
+        "verb beginning": ("form", "verb.beginning"), "verb ending": ("form", "verb.ending")}
 LETTERS = (1, 2, 3)
 LETTER = math.log2(27)
 HIT, MISS = ("hit",), ("miss",)
@@ -22,7 +23,7 @@ MARGIN = 10.0        # bits a rule has to save beyond its price: thousands are t
 LOUD = (1000.0, 8.0, 2.0, .5, .1, .02)       # a rule may speak as loud as so many sightings of the word itself
 
 
-TO = {"link": "", "adj front": "head.", "verb front": "subject.", "adj end": "head.", "verb end": "subject."}
+TO = {"link": "", "adj front": "head.", "verb front": "subject.", "adj end": "head.", "verb end": "subject.", "verb beginning": "subject.", "verb ending": "subject."}
 COPIES = {"adj front": [("head.form", 0, k) for k in (1, 2, 3)] + [("head.link", 0, k) for k in (1, 2, -1)] + [("previous.form", 0, k) for k in (1, 2, 3)],
           "verb front": [("subject.form", 0, 1), ("subject.link", 0, 1), ("previous.form", 0, 1)],
           "adj end": [("head.form", -k, None) for k in (1, 2)] + [("previous.form", -k, None) for k in (1, 2)], "verb end": [("previous.form", -1, None)]}
@@ -37,6 +38,8 @@ def features(place, h, form, x, stem="", kind=None, link=None, near=None) -> dic
         out["person"] = h[len(G.PERSON)] if h.startswith(G.PERSON) else "3"
     if kind:
         out[to + "kind"] = kind
+    if near and len(near) > 2:
+        out |= near[2]                  # what the source says of the verb itself: tense, voice
     for side, v in zip(("previous", "next"), near or ()):
         if v:
             out[side + ".form"] = v
@@ -57,6 +60,12 @@ def _tests(f: dict, place: str) -> list:
     """The conditions tried: one thing about the noun, with or without its number, and at other places also the word that shows the
     form, or how its stem begins."""
     number = next(p for p in f if p.endswith("number"))
+    if place in F.WHOLE:
+        have = lambda *paths: tuple((p, f[p]) for p in paths if p in f)
+        who = [have("person"), have("person", number), have(number), have(next((p for p in f if p.endswith("kind")), "")), ()]
+        what = [have("tense"), have("voice"), have("tense", "voice"), have("object"), have("tense", "object"), ()]
+        word = [have("lexeme"), have("stem.ends1" if place == "verb ending" else "stem.begins1"), ()]
+        return list({(*a, *b, *c): 0 for a in who for b in what for c in word if a or b or c})
     noun = [(p, v) for p, v in f.items() if ("begins" in p or "ends" in p) and not p.startswith(("stem", "previous", "next")) or p.endswith("kind") or p == "person" or p.endswith("lexeme") and (place == "link" or p != "lexeme")]
     one = [(q,) for q in noun] + [(q, (number, f[number])) for q in noun if not q[0].endswith("lexeme")] + [((number, f[number]),)]
     near = [(p, f[p]) for p in ("previous.form", "next.form") if p in f]
@@ -182,12 +191,12 @@ class Found:
     def __init__(self, sights, kernels=None):
         self.own, self.kernels, self.kinds = G.own_form(sights), kernels or {}, N.Kinds(sights)
         # a place is learned from as if this one sight of the noun had not been seen: so it is when a text is read
-        self.rules = {p: learn([(self.features(p, h, None, x, (p, x if p.startswith("adj") else "", F.said(p, w)), _near(more)), F.said(p, w)) for h, q, w, x, *more in sights if q == p], p) for p in F.PLACES}
+        self.rules = {p: learn([(self.features(p, h, None, x, (p, x if p.startswith("adj") else "", F.said(p, w)), _near(more)), F.said(p, w)) for h, q, w, x, *more in sights if q == p], p) for p in F.ALL}
         self.record = collections.defaultdict(Counter)          # {(place, noun at "of", elsewhere the word that shows the form): forms}
         for h, p, w, x, *_ in sights:
-            if p in F.PLACES:
+            if p in F.ALL:
                 self.record[p, h if p == "link" else x][F.said(p, w)] += 1
-        self.loud = {p: self._loud(sights, p) for p in F.PLACES}
+        self.loud = {p: self._loud(sights, p) for p in F.ALL}
 
     def _loud(self, sights, place) -> float:
         """Whom to believe more here, the rule or the word's own record: what was right more often in the text read, where each sight is

@@ -5,6 +5,9 @@ Settled with the owner on 2026-12-18. Where our head part and the source's diffe
     a preposition and its word         ours: the preposition       (the word is kept as the group's `content`)
     a joining word and its clause      ours: the clause
     a clause with a linking verb       ours: the verb              (what is said is kept as `content`)
+An article that repeats a noun's article before something said of that noun ("the Father, the in heaven"; "James, the of Zebedee") does not stand for a
+noun: it hangs on its group like every other article, and the group describes the noun or, with "of", is its owner (2026-12-19). Where no noun stands
+beside it ("those in the house", "the things of God") the article is the head.
 In "not X but Y" the head is Y, and "not" goes into a group of its own with X, so that it hangs on X.
 Every cell that changes is returned with its old value and the reason; nothing else changes. Three columns are new in the groups: `content` (the word of
 meaning), `article` (the group has an article), `clause` (its kind by the source, numbers.CLAUSE_TYPE)."""
@@ -16,6 +19,7 @@ from . import against, greek, greek_nodes as S, numbers as N
 
 NODE_COLUMNS = greek.NODE_COLUMNS + ("content", "article", "clause")
 CHANGE_COLUMNS = ("what", "id", "column", "old", "new", "source rule", "why")
+AGAIN = {"NpPp": 2, "NPofNP": 1}          # source rule: what the group is to the noun beside it
 BY_WORD = ("PrepNp", "NP-Prep")
 JOINING = ("Conj-CL", "sub-CL", "that-VP")
 LINKING = re.compile(r"(^|-)VC(-|$)|^BeVerb$")
@@ -90,6 +94,15 @@ def mend(tree, sentences) -> list:
             put(old, "relation", 7 if c in (51, 52) else 2 if c == 31 else 4, rule, "no longer the head")
         else:
             put(old, "relation", 3 if c == 40 else 7 if c in (51, 52) else 2, rule, "no longer the head")
+
+    for i, part in list(chosen.items()):
+        rule, g = tree_rule(tree, groups[i]["rule"]), groups[i]
+        if rule in AGAIN and g["relation"] == 5 and part[0] == "w" and words[part[1]]["class"] == 40 and len(parts[i]) == 2:
+            new = next(p for p in parts[i] if p != part)
+            chosen[i] = new
+            put(new, "relation", 0, rule, "an article again beside its noun: not the head")
+            put(part, "relation", 3, rule, "an article again beside its noun: not the head")
+            put(("g", i), "relation", AGAIN[rule], rule, "an article again beside its noun: what is said of the noun")
 
     # head words, from the bottom up
     done = {}

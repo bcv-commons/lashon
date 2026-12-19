@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import collections
 
-from . import model as M
+from . import model as M, persons
 
 Counter = collections.Counter
 FIELDS = ("stem", "mark", "other", "link", "own", "piece", "open", "linked", "silent", "gap")       # of one clause: letters by kind, source words by fate
@@ -74,7 +74,7 @@ def fates(verses, readings) -> tuple:
                     rough.add(r[k + 1][1])
         used = used_up(r)
         for i, w in enumerate(v["src"]):
-            if w[M.CLAUSE] in linked and w[M.CLAUSE] not in rough:
+            if not persons.silent(w[M.X]) and w[M.CLAUSE] in linked and w[M.CLAUSE] not in rough:
                 stood[w[M.X]] += 1
                 over[w[M.X]] += i not in used
     return stood, over
@@ -111,6 +111,8 @@ def account(verses, state, base, seen, beam: int = 6, quiet=None, each=None) -> 
                 bad.add(clause)
                 pieces[(src[i][M.CELL], word)] += 1
         for i, w in enumerate(src):
+            if persons.silent(w[M.X]):         # not a word of the source: nobody misses it
+                continue
             fate = "linked" if i in used else "silent" if w[M.X] in quiet else "gap"
             words[fate] += 1
             lines[w[M.CLAUSE]][fate] += 1

@@ -61,11 +61,16 @@ def in_verse(v, links, known) -> list:
 
     near = lambda a, b: (tgt[a - 1] if a > 0 else "", tgt[b + 1] if b + 1 < len(tgt) else "")
 
-    def changing(h, what, x, n):
+    told = v.get("forms")
+
+    def changing(h, what, x, n, i=None):
         kernel, word = known.get(x), tgt[n]
         if kernel and kernel in word:
             k = word.find(kernel)
             out.extend([(h, f"{what} front", word[:k], x, near(n, n)), (h, f"{what} end", word[k + len(kernel):], x, near(n, n))])
+            if what == "verb" and told is not None:
+                beside = (*near(n, n), told.get(i) or {})
+                out.extend([(h, "verb beginning", word[:k], x, beside), (h, "verb ending", word[k + len(kernel):], x, beside)])
 
     for i, n in at.items():
         w = src[i]
@@ -81,9 +86,9 @@ def in_verse(v, links, known) -> list:
         elif w[M.CAT] == "V" and w[M.CELL][:1] in "123" and w[M.CELL][1:2] in ("s", "p"):
             j = subject[w[M.CLAUSE]][0] if w[M.CELL][:1] == "3" and len(subject[w[M.CLAUSE]]) == 1 else -1
             if j >= 0 and src[j][M.CELL].split(":")[1] == w[M.CELL][1:2]:
-                changing(holder(src[j]), "verb", w[M.X], n)
+                changing(holder(src[j]), "verb", w[M.X], n, i)
             else:               # no noun to stand for the subject: its person and number do
-                changing(f"{PERSON}{w[M.CELL]}|{w[M.CELL][1]}", "verb", w[M.X], n)
+                changing(f"{PERSON}{w[M.CELL]}|{w[M.CELL][1]}", "verb", w[M.X], n, i)
     return out
 
 

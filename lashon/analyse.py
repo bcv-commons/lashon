@@ -11,14 +11,16 @@ import io
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 
-from .loop import __main__ as loop, model as M, patterns, real, why
+from .loop import __main__ as loop, kitfile, model as M, patterns, real, why
 
 NEEDED = ("name", "trees", "spine", "pairs", "split", "ledger", "tag", "books", "unread")
-FROM_SOURCE = (*NEEDED, "aligner", "alike", "alike_native", "links")
+FROM_SOURCE = (*NEEDED, "aligner", "alike", "alike_native", "links", "layers")
+INSIDE = "inside"                # the folder of the second stage
 SETTINGS = {"starts": 1, "company": True, "joined": True, "max_rounds": 600}
-STEPS = (("learning the words", "result.json", loop.real), ("the grammar", "grammar.txt", loop.grammar), ("the account", "account.json", loop.account), ("words written onto others", "pieces.json", loop.pieces))
+STEPS = (("learning the words", "result.json", loop.real), ("the grammar", "grammar.txt", loop.grammar), ("the account", "account.json", loop.account), ("words written onto others", "pieces.json", loop.pieces), ("the kit", "kit.yaml", kitfile.of_run))
 KINDS = {"S": "the subject", "O": "the object", "I": "the receiver", "A": "a circumstance", "N": "a noun without a verb", "G": "an owner", "J": "a describing word",
          "P": "a pronoun that owns", "W": "a verb form without a person", "c": "a small word"}
 PERSONS = {"1s": "I", "2s": "you (one)", "3s": "he, she, it", "1p": "we", "2p": "you (many)", "3p": "they"}
@@ -53,7 +55,8 @@ def configuration(text, name, out, source: dict, marks=None, rounds=None) -> dic
 def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> str:
     """Everything, in order; returns where the report is."""
     import yaml
-    config = configuration(text, name, out, yaml.safe_load(source_file(source).read_text(encoding="utf-8")), marks, rounds)
+    source_says = yaml.safe_load(source_file(source).read_text(encoding="utf-8"))
+    config = configuration(text, name, out, source_says, marks, rounds)
     folder = Path(config["folder"])
     folder.mkdir(parents=True, exist_ok=True)
     where = folder / "config.yaml"
@@ -62,7 +65,10 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
             raise SystemExit(f"{folder} holds an analysis with other settings: take another name")
     else:
         where.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    top, silent = folder, source_says.get("silent")
     for step, (title, result, make) in enumerate(STEPS, 1):
+        if step == 2 and silent:
+            config, folder, where = second_stage(config, folder, where, silent)
         print(f"step {step} of {len(STEPS) + 1}: {title}{' (done before)' if (folder / result).exists() else ''}", flush=True)
         if not (folder / result).exists():
             if step == 1:
@@ -72,9 +78,33 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
     print(f"step {len(STEPS) + 1} of {len(STEPS) + 1}: the report", flush=True)
     with contextlib.redirect_stdout(io.StringIO()):
         verses, _ = real.load(config, real.__file__)
-    report = folder / "report.md"
-    report.write_text(write(name, folder, verses, lemmas(config)), encoding="utf-8")
+    report = top / "report.md"
+    report.write_text(write(name, folder, verses, lemmas(config), json.loads((top / "result.json").read_text(encoding="utf-8"))["results"].get("mixed up")), encoding="utf-8")
+    if folder != top:
+        for part in ("kit.yaml", "kit.md"):
+            shutil.copyfile(folder / part, top / part)
     return str(report)
+
+
+def second_stage(config, folder: Path, where: Path, silent: list) -> tuple:
+    """What the source says only inside its words (loop/persons.py), as words of its own, learned on from the finished kit. It is kept where the language's own
+    text gets shorter by it, and only there: (config, folder, where) of the stage to go on with. The unread chapters have no say in it."""
+    import yaml
+    total = lambda f: json.loads((f / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["bits"]["total"]
+    inside = folder / INSIDE
+    then = config | {"folder": str(inside), "silent": list(silent), "first": [str(folder / "start-0" / "state.json")],
+                                                              "settings": {**config["settings"], "climb": 0, "twin": False}}
+    if not (inside / "result.json").exists():
+        print(f"  words for what the source says inside its words ({', '.join(silent)}): learning on from the finished kit", flush=True)
+        inside.mkdir(exist_ok=True)
+        if (folder / "first").is_dir() and not (inside / "first").exists():
+            shutil.copytree(folder / "first", inside / "first")          # the same first guesses, not new ones
+        (inside / "config.yaml").write_text(yaml.safe_dump(then, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        with open(inside / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
+            loop.real(inside / "config.yaml")
+    before, after = total(folder), total(inside)
+    print(f"  {'kept' if after < before else 'not kept'}: the text takes {abs(after / before - 1):.2%} {'less' if after < before else 'more'} room with them", flush=True)
+    return (then, inside, inside / "config.yaml") if after < before else (config, folder, where)
 
 
 def lemmas(config) -> dict:
@@ -93,11 +123,11 @@ def placed(verses, state) -> list:
     return [{k[0]: n for n, k in enumerate(M.encode(v, prices, base)[1]) if isinstance(k, tuple)} for v in verses]
 
 
-def write(name, folder, verses, lemma: dict) -> str:
+def write(name, folder, verses, lemma: dict, twin=None) -> str:
     """The report, from the parts in the folder."""
     load = lambda f: json.loads((folder / f).read_text(encoding="utf-8"))
     results, account = load("result.json")["results"], load("account.json")
-    true, twin = results["start 0"], results.get("mixed up")
+    true, twin = results["start 0"], results.get("mixed up") or twin
     state, out = true["state"], account["left out"]
     share = lambda a, what, k: a[what].get(k, 0)
     lines = [f"# {name}: what the programs found", "",
@@ -140,13 +170,22 @@ def write(name, folder, verses, lemma: dict) -> str:
     for cell, said in PERSONS.items():
         show = lambda side: ", ".join(f"{e} ({n})" for e, n in most({e: n for e, n in state["edges"].get(f"{side}|{cell}", {}).items() if e}, 5))
         lines.append(f"| {said} | {show('front')} | {show('end')} |")
+    said_alone = {x[1:]: t for x, t in state["rows"].items() if x.startswith("@") and ":" not in x}
+    if said_alone:
+        lines += ["", "## The person of a verb, said as a word of its own", "", "Where the clause has no subject of its own, the source says the person inside the verb only. The words found for it (pronouns, and now and then a helping verb):", "", "| | words (uses) |", "|---|---|"]
+        for cell in sorted(said_alone, key=lambda c: (c.endswith("!"), list(PERSONS).index(c.rstrip("!")))):
+            lines.append(f"| {PERSONS[cell.rstrip('!')]}{', as a command' if cell.endswith('!') else ''} | {', '.join(f'{w} ({n})' for w, n in most(said_alone[cell], 6))} |")
+    inside = {x[1:]: t for x, t in state["rows"].items() if x.startswith("@") and ":" in x}
+    if inside:
+        lines += ["", "## Tense, voice and case said as words of their own", "", "The source says these inside its verbs and nouns:", "", "| form in the source | words (uses) |", "|---|---|"]
+        lines += [f"| {'case: ' if k[0] == 'k' else ''}{k[2:]} | {', '.join(f'{w} ({n})' for w, n in most(t, 8))} |" for k, t in sorted(inside.items())]
     lines += ["", "## The surest words", "", "| source word | in this language (uses) |", "|---|---|"]
-    for x, t in sorted(state["rows"].items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))[:60]:
+    for x, t in sorted(((x, t) for x, t in state["rows"].items() if not x.startswith("@")), key=lambda kv: (-sum(kv[1].values()), kv[0]))[:60]:
         lines.append(f"| {lemma.get(x, x)} | {', '.join(f'{s} ({n})' for s, n in most(t, 4))} |")
     lines += ["", "## Not said as a word of its own", "", ", ".join(lemma.get(x, x) for x in out["silent lexemes"]) or "nothing found", "",
               "## What is still open", "",
               "In the text: " + ", ".join(f"{w} ({n})" for w, n in account["read"]["open words, commonest"][:20]), "",
               "In the source: " + ", ".join(f"{lemma.get(x, x)} ({n})" for x, n in account["read"]["gaps by lexeme, commonest"][:20]), "",
-              "## More", "", "- `grammar.txt`: kinds of nouns, rules of agreement, and how often they choose the right form",
+              "## More", "", "- `kit.md`: the language kit to read, every entry marked sure, likely or guess; `kit.yaml`: the same for programs", "- `grammar.txt`: kinds of nouns, rules of agreement, and how often they choose the right form",
               "- `result.json`: the whole kit and its measurements", "- `clauses.tsv`: the account clause by clause", ""]
     return "\n".join(lines)

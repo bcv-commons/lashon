@@ -73,3 +73,20 @@ def test_the_command_builds_the_same_twice_and_refuses_an_old_folder(tmp_path):
     for f in ("words.tsv", "groups.tsv", "rules.tsv", "changes.tsv", "build.json"):
         assert (tmp_path / "a" / f).read_bytes() == (tmp_path / "b" / f).read_bytes()
     assert all(r["why"] for r in csv.DictReader(open(tmp_path / "a" / "changes.tsv"), delimiter="\t"))
+
+
+def test_an_article_again_beside_its_noun_is_not_the_head(tmp_path):
+    """"the Father, the in heaven": in heaven describes the Father; "James, the of Zebedee": Zebedee is the owner. Alone ("those in heaven") the article stays."""
+    two = lambda rule, inner: f'<sentence><wg class="np" rule="Np-Appos"><w xml:id="n40001004001" class="noun" strong="1">x</w><wg class="np" rule="{rule}">{w(4002, "det")}{inner}</wg></wg></sentence>'
+    for rule, inner, relation in (("NpPp", f'<wg class="pp" rule="PrepNp">{w(4003, "prep")}{w(4004, "noun")}</wg>', 2), ("NPofNP", w(4003, "noun"), 1)):
+        flat, full = tmp_path / rule / "flat", tmp_path / rule / "full"
+        for folder, text in ((flat, f"<book>{two(rule, inner)}</book>"), (full, "<Sentences></Sentences>")):
+            folder.mkdir(parents=True)
+            (folder / "01-x.xml").write_text(text, encoding="utf-8")
+        t = greek.build(flat)
+        article = next(r for r in t.words if r["id"] == ID(4002))
+        mine = next(g for g in t.nodes if g["id"] == article["parent"])
+        mine["relation"], mine["head"] = 5, ID(4002)         # as the source has it
+        changes = H.mend(t, S.sentences(full))
+        assert (mine["head"], mine["relation"], article["relation"]) == (ID(4003), relation, 3)
+        assert all(c["why"] for c in changes)

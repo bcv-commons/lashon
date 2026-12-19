@@ -19,7 +19,8 @@ something (a word, an ending, a small word between two nouns) and keeps it only 
 finished result is measured on chapters the programs never read, and beside a copy of the text with its verses mixed up, which
 must give nothing.
 
-One command does it all and ends with a report to read (`report.md`):
+One command does it all and ends with a report to read (`report.md`) and a first language kit in one file (`kit.yaml` for programs,
+`kit.md` to read), in which every entry is marked sure, likely or guess:
 
 ```
 python -m lashon analyse TEXT_FOLDER --name swahili
@@ -49,8 +50,7 @@ our own reading, not yet by outside reviewers.
 - the analysed source as a package that comes with lashon, so that the command runs anywhere;
 - a first run on a little-known language, which is what all of this is for;
 - most of grammar beyond agreement and order (tense, negation, how words are derived);
-- the finished **language kit** as one file a person or a program can pick up (the format exists, see below; the programs do
-  not write it yet);
+- turning the one-file kit the programs write now into the full **language kit** described below;
 - the small words (and, in, is, that): the programs still leave most of them unexplained.
 
 ## How it sees a sentence

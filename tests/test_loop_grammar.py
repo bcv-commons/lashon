@@ -9,7 +9,7 @@ def links(verses, truth):
     for v in verses:
         out, free = [None] * len(v["tgt"]), set(range(len(v["src"])))
         for n, word in enumerate(v["tgt"]):
-            fits = [(len(s), -i) for i in free for s in [truth["rows"][v["src"][i][0]]] if word == s or len(s) >= 4 and s in word]
+            fits = [(len(s), -i) for i in free for s in [truth["rows"].get(v["src"][i][0], "")] if word == s or len(s) >= 4 and s in word]
             if fits:
                 i = -max(fits)[1]
                 free.discard(i)
@@ -120,3 +120,29 @@ def test_the_person_of_a_verb_is_found():
         assert Q.decide(found.rules["verb front"], {"person": cell[0], "subject.number": cell[1]})[1] == mark[0]
     right = [found.together(p, h, None, x, n) == F.said(p, w) for h, p, w, x, n in there if p == "verb front"]
     assert len(right) > 100 and sum(right) >= .95 * len(right)
+
+
+def test_the_tense_in_a_verb_is_found():
+    """Person and tense stand before the stem (a-li-, a-na-): told the tense, the rules write the whole beginning; not told, they cannot."""
+    found, here, there, _ = learned(735, until=1500, verses=1800, person="front", told=True)
+    judged = F.judge(Q.Kit(here, found.kernels), there)["verb beginning"]
+    assert judged["rules"] >= .9 * judged["places"] and judged["rules"] > 1.5 * judged["this word"]
+    blind = [(h, p, w, x, (*near[:2], {})) for h, p, w, x, near in there]
+    assert F.judge(Q.Kit([(h, p, w, x, (*near[:2], {})) for h, p, w, x, near in here], found.kernels), blind)["verb beginning"]["rules"] < .6 * judged["places"]
+    text = "\n".join(R.say(r) for r in Q.lines(found.rules))
+    assert "its tense is past" in text and "the verb has at its beginning" in text
+
+
+def test_without_the_tenses_nothing_changes():
+    _, here, _, _ = learned(735, person="front")
+    assert not {p for _, p, *_ in here} & set(F.WHOLE)
+
+
+def test_the_object_inside_a_verb_is_found():
+    """a-li-m-: he did it to somebody who is named only inside the verb."""
+    found, here, there, _ = learned(736, until=2500, verses=2900, person="front", told=True, inside=.5)
+    judged = F.judge(Q.Kit(here, found.kernels), there)["verb beginning"]
+    less = lambda xs: [(h, p, w, x, (*near[:2], {k: v for k, v in (near[2] if len(near) > 2 else {}).items() if k != "object"})) for h, p, w, x, near in xs]
+    blind = F.judge(Q.Kit(less(here), found.kernels), less(there))["verb beginning"]
+    assert judged["rules"] >= .75 * judged["places"] and judged["rules"] > 1.3 * blind["rules"]
+    assert "its object is 1s" in "\n".join(R.say(r) for r in Q.lines(found.rules))

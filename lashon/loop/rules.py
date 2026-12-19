@@ -221,8 +221,8 @@ def _write_test(t: tuple) -> str:
 def say(r: dict) -> str:
     """The rule as an English sentence, always made from the rule."""
     def path(p):
-        if p == "person":
-            return "its person"
+        if p in ("person", "tense", "voice", "object"):
+            return f"its {p}"
         *way, field = p.split(".")
         if way[:1] == ["stem"]:
             return "its stem"

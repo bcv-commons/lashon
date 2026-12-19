@@ -104,7 +104,7 @@ def grammar(path) -> int:
     config = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     results = json.loads((Path(config["folder"]) / "result.json").read_text(encoding="utf-8"))["results"]
     verses, held = T.load(config, Path(__file__).parent / "real.py")
-    print(page.write(config["folder"], verses, held, results["start 0"]["state"]))
+    print(page.write(config["folder"], *T.with_forms(config, verses, held), results["start 0"]["state"]))
     return 0
 
 

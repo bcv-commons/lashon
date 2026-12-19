@@ -425,3 +425,23 @@ carried; written by the alignment project's builder).
 - 0.3: the drafting project's points (verdict rows, lexicon route, rule language, class number, conditions carried whole).
 - 0.2: the source project's points (depends.json fields, lexeme scheme, script sections).
 - 0.1: first draft.
+
+## 9. The kit as one file (`lashon-kit-file/1`, 2026-12-19)
+
+`python -m lashon analyse` ends with a kit in one file, made by programs alone: `kit.yaml` for programs and `kit.md`, the same to
+read. It is the raw state a kit folder (section 1) can be made from; it does not replace the folder and claims no `confirmed` item.
+
+| key | holds |
+|---|---|
+| `made_from`, `licence` | the text, how many verses were read and left out, the source tree and its layers, the program version; the licence is the owner's to settle |
+| `how_sure` | what `sure`, `likely` and `guess` mean for each part, and how the entries of each mark did on the chapters left out |
+| `words` | source word by number: its kind, and for each stem the uses, the places the source word has (`of`), the mark, and the commonest whole forms |
+| `person_words` | words for the person of a verb, where the source says it inside the verb only |
+| `form_words` | words for a tense, a voice or a case that the source says inside its verb or noun (`t:`, `v:`, `k:`) |
+| `of_words`, `words_after` | words between a noun and its owner; words of the language's own that follow a kind of word |
+| `order` | the side on which each part of a sentence stands |
+| `verb_and_noun_marks`, `written_onto_others` | beginnings and endings by form; source words written onto others |
+| `rules`, `noun_kinds` | the grammar rules as lines (rk-rule) and sentences, with places and share right; nouns that agree alike |
+
+Rules 4 and 10 of section 3 hold: no running text, and source words by number only. `kit.md` shows dictionary forms and a gloss as a
+help for the reader; it is not part of the kit. Counts by part of the work (rule 6) are not in the file yet.

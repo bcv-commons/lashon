@@ -12,6 +12,8 @@ from . import sights as G
 
 Counter = collections.Counter
 PLACES = ("link", "adj front", "verb front", "adj end", "verb end")
+WHOLE = ("verb beginning", "verb ending")      # all that changes before and after what a verb's forms share, beside its person, number, tense and voice
+ALL = PLACES + WHOLE
 WAYS = ("commonest", "noun before", "beginning", "this word", "rules", "with record")
 
 
@@ -33,7 +35,7 @@ class Kit:
         self.own = G.own_form(sights)
         self.any, self.noun, self.start, self.shown = (collections.defaultdict(Counter) for _ in range(4))
         for h, place, what, x, *_ in sights:
-            if place in PLACES:
+            if place in ALL:
                 m = said(place, what)
                 self.any[place][m] += 1
                 self.noun[place, h][m] += 1
@@ -49,9 +51,9 @@ class Kit:
 
 def judge(kit: Kit, sights) -> dict:
     """{place: {"places": n, way: right ones}}; "PLACE, new noun": only nouns never seen at that place before."""
-    out, forms = {p + more: Counter() for p in PLACES for more in ("", ", new noun")}, G.own_form(sights)
+    out, forms = {p + more: Counter() for p in ALL for more in ("", ", new noun")}, G.own_form(sights)
     for h, place, what, x, *near in sights:
-        if place in PLACES:
+        if place in ALL:
             for row in (place, place + ", new noun") if (place, h) not in kit.noun else (place,):
                 out[row]["places"] += 1
                 for way, m in kit.choose(place, h, forms.get(h), x, tuple(near[0]) if near else None).items():

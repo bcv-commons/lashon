@@ -59,10 +59,41 @@ def test_the_report_says_what_was_found(tmp_path):
     a = A.account(verses, now["state"], reader.base, reader.seen)
     (tmp_path / "account.json").write_text(json.dumps({"read": a, "left out": a, "mixed up": A.account(invented.mixed(verses, 1), now["state"], reader.base, reader.seen)}))
     said = analyse.write("abc", tmp_path, verses, {"v0": "to go"})
+    assert "said as a word of its own\n\nWhere" not in said
     assert "| subject | before the verb |" in said and "| object | before the verb |" in said
     assert truth["between"] in said and all(w in said for w in truth["helpers"].values())
     assert 'a verb with "he, she, it"' in said and "to go" in said and "Nobody has checked it" in said
 
 
+def test_the_report_shows_the_words_for_a_person():
+    import pathlib, tempfile
+    state = M.empty()
+    state["rows"] = {"n0": {"abc": 9}, "@3p!": {"x": 1}, "@1s": {"mei": 7, "ne": 2}}
+    kit = {"letters, shares": {}, "source words, shares": {}, "clauses closed, share": 0.0, "silent lexemes": [], "open words, commonest": [], "gaps by lexeme, commonest": []}
+    with tempfile.TemporaryDirectory() as folder:
+        folder = pathlib.Path(folder)
+        (folder / "result.json").write_text(json.dumps({"left out": 5, "results": {"start 0": {"state": state, "unread text": {"saved": .5}}}}))
+        (folder / "account.json").write_text(json.dumps({"read": kit, "left out": kit, "mixed up": kit}))
+        said = analyse.write("abc", folder, [{"id": "1", "src": [("n0", "S", "n:s:", "a", "aS", (), -1)], "tgt": ["abc"]}], {})
+    assert "| I | mei (7), ne (2) |\n| they, as a command | x (1) |" in said and "| n0 | abc (9) |" in said and "@" not in said
+
+
 def test_without_a_command_it_explains_itself(capsys):
     assert main([]) == 2 and "analyse TEXT" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("after, kept", [(90, True), (110, False)])
+def test_the_second_stage_is_kept_only_where_the_text_gets_shorter(tmp_path, monkeypatch, capsys, after, kept):
+    import yaml
+    say = lambda folder, bits: (folder / "result.json").write_text(json.dumps({"results": {"start 0": {"bits": {"total": bits}}}}))
+    folder, config = tmp_path / "abc", {"folder": str(tmp_path / "abc"), "settings": {"company": True}, "first": ["split"], "guess": True}
+    (folder / "first").mkdir(parents=True)
+    say(folder, 100)
+    asked = []
+    monkeypatch.setattr(analyse.loop, "real", lambda where: (asked.append(yaml.safe_load(where.read_text())), say(where.parent, after)))
+    then, where, file = analyse.second_stage(config, folder, folder / "config.yaml", ["persons"])
+    assert (where == folder / "inside") is kept and file == where / "config.yaml" and then["folder"] == str(where)
+    assert asked[0]["first"] == [str(folder / "start-0/state.json")] and asked[0]["silent"] == ["persons"] and asked[0]["settings"] == {"company": True, "climb": 0, "twin": False}
+    assert (folder / "inside/first").is_dir() and config["first"] == ["split"]
+    analyse.second_stage(config, folder, folder / "config.yaml", ["persons"])
+    assert len(asked) == 1 and "room with them" in capsys.readouterr().out
