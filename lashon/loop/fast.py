@@ -70,8 +70,14 @@ class Process:
         self._send(["read", *self._state(state)])
         return self._answer()
 
-    def settle(self, state: dict, hot: bool) -> dict:
-        self._send([f"settle\t{'hot' if hot else 'cool'}", *self._state(state)])
+    def worth(self, state: dict) -> dict:
+        """The uses and the savings of the rows, as `read` counts them."""
+        self._send(["worth", *self._state(state)])
+        return self._answer()["counts"]
+
+    def settle(self, state: dict, hot: bool, want: str = "all", below: float | None = None) -> dict:
+        """want "state": state and length only. below: where the total is not under it, the length only (the state is empty then)."""
+        self._send([f"settle\t{'hot' if hot else 'cool'}\t{want}\t{'-' if below is None else repr(below)}", *self._state(state)])
         return self._answer()
 
     def _answer(self) -> dict:

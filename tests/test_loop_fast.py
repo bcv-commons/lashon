@@ -20,6 +20,7 @@ def test_both_readers_are_the_same(choice):
         for n, kind in enumerate([*R.KINDS, *R.KINDS]):
             a, b = slow.read(state), quick.read(state)
             assert a == b
+            assert {k: slow.worth(state)[k] for k in ('rows', 'saved')} == {k: quick.worth(state)[k] for k in ('rows', 'saved')}
             batches = [R.propose(kind, r, now, random.Random(n)) for r, now in ((slow, a), (quick, b))]
             assert batches[0] == batches[1]
             state = R.changed(state, batches[0])
@@ -40,3 +41,35 @@ def test_the_loop_is_the_same_in_every_process(tmp_path):
     ends = {subprocess.run([sys.executable, "-c", code, str(tmp_path / f"{n}"), engine], env={**os.environ, "PYTHONHASHSEED": str(n), "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}, capture_output=True, text=True, check=True).stdout
             for n, engine in ((1, "python"), (2, "python"), (3, "rust"))}
     assert len(ends) == 1
+
+
+def test_settling_tells_no_more_than_is_asked_for():
+    verses, _ = invented.make(323, verses=250)
+    reader = R.Reader(verses, {**R.SETTINGS, "workers": 2, "engine": "rust"})
+    try:
+        state = R.changed(M.empty(), R.propose("rows", reader, reader.read(reader.trial(M.empty(), 0)), random.Random(1)))
+        whole = reader.settle(state, hot=False)
+        total = whole["length"]["total"]
+        some = reader.settle(state, hot=False, want="state")
+        assert some["state"] == whole["state"] and some["length"] == whole["length"] and not some["left"]
+        assert reader.settle(state, hot=False, below=total)["length"] == whole["length"]             # not under it: nothing else is told
+        assert not reader.settle(state, hot=False, below=total)["state"]["rows"]
+        assert reader.settle(state, hot=False, below=total + 1) == whole
+    finally:
+        reader.close()
+
+
+def test_what_is_remembered_of_stems_does_not_change_a_reading():
+    """The reader remembers where stems stand from reading to reading: after many other states it reads the first one as a fresh reader does."""
+    verses, _ = invented.make(324, verses=250, tails=("a", "eni", "wa"))
+    used, fresh = (R.Reader(verses, {**R.SETTINGS, "workers": 2, "engine": "rust"}) for _ in range(2))
+    words, rng = sorted({w for v in verses for w in v["tgt"]}), random.Random(5)
+    try:
+        first = used.settle(R.changed(M.empty(), R.propose("rows", used, used.read(used.trial(M.empty(), 0)), rng)))["state"]
+        for _ in range(12):
+            other = R.changed(first, [("row", x, w[k:] or w, 2) for x in first["rows"] for w, k in [(rng.choice(words), rng.randrange(3))]])
+            used.read(other)
+        assert used.read(first) == fresh.read(first)
+    finally:
+        used.close()
+        fresh.close()

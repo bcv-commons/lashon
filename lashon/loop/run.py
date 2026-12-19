@@ -156,10 +156,11 @@ class Reader:
             left += rest
         return {"counts": c, "state": state, "length": M.with_total({**M.kit_bits(state, self.base, self.lexemes), **bits}), "left": sorted(left), "between": between, "forms": forms, "beside": beside, "after": after, **({"held": held} if self.set.get("joined") else {})}
 
-    def settle(self, state, hot=True) -> dict:
-        """A changed state read with flat prices, then cooler ones, then strictly, where a row that saves less than it costs goes; the best of the last ones."""
+    def settle(self, state, hot=True, want="all", below=None) -> dict:
+        """A changed state read with flat prices, then cooler ones, then strictly, where a row that saves less than it costs goes; the best of the last ones.
+        What is not needed need not be told: `want` "state" (state and length do), `below` (a total that is not under it: its length does)."""
         if self.fast:
-            return self.fast.settle(state, hot)
+            return self.fast.settle(state, hot, want, below)
         for soft in (.9, .6, .3, .1, "rows", 0) if hot else (.3, .1, 0):
             state = self.trial(state, soft)
         best = self.read(state)
@@ -170,6 +171,10 @@ class Reader:
                 break
             best = new
         return best
+
+    def worth(self, state) -> dict:
+        """What each row is used for and what it saves in this state: those two counts of `read`."""
+        return self.fast.worth(state) if self.fast else self.read(state)["counts"]
 
     def close(self):
         if self.fast:
@@ -526,14 +531,14 @@ def cut_stems(reader, now, adding, x: str, piece: str) -> dict:
     """A piece tried with the stems that have its letters in them. The kit may hold them whole, and then the piece has nothing left to say; cut everywhere,
     it loses the words of which it is a fixed part. So every stem is read whole and cut, and each word keeps its better way.
     {"whole", "all", "each": total bits, "cut": stems cut, "of": stems that could be, "stays": whether the piece is in that best state, "batch": what makes the best of it}."""
-    whole = reader.settle(changed(now["state"], adding), hot=False) if adding else now
+    whole = reader.settle(changed(now["state"], adding), hot=False, want="state") if adding else now
     stems = cuttable(now["state"], x, piece)
     steps = lambda some: [op for y, s, rest in some for op in (("row", y, rest, now["state"]["rows"][y][s] + now["state"]["rows"][y].get(rest, 0)), ("no row", y, s, 0))]
     out = {"whole": whole["length"]["total"], "all": None, "each": None, "cut": 0, "of": len(stems), "stays": piece in whole["state"].get("joined", {}).get(x, {}), "batch": adding}
     if not stems:
         return out
     again = [("joined", x, p, n) for p, n in now["state"].get("joined", {}).get(x, {}).items()] or adding
-    al = reader.settle(changed(now["state"], [*again, *steps(stems)]), hot=False)
+    al = reader.settle(changed(now["state"], [*again, *steps(stems)]), hot=False, want="state")
     out["all"] = al["length"]["total"]
     best = whole if out["whole"] <= out["all"] else al
     for start in (al, best):            # both stems side by side, so that they are weighed at the same prices; then once more from the best
@@ -552,16 +557,17 @@ def side_by_side(reader, start, stems, best) -> dict:
     """The better of `best` and what comes of `start` when each word has its stem whole and cut, at equal uses, and then the dearer one of the two goes."""
     rows = start["state"]["rows"]
     uses = {(y, s): max(1, (rows.get(y, {}).get(s, 0) + rows.get(y, {}).get(rest, 0)) // 2) for y, s, rest in stems if s in rows.get(y, {}) or rest in rows.get(y, {})}
-    both = reader.read(changed(start["state"], [op for y, s, rest in stems if (y, s) in uses for op in (("row", y, s, uses[y, s]), ("row", y, rest, uses[y, s]))]))
-    saved, used = both["counts"]["saved"], both["counts"]["rows"]
-    gain = lambda y, s: saved[y, s] - M.row_cost(y, s, reader.base, used[y, s], both["state"]["rows"])
+    both = changed(start["state"], [op for y, s, rest in stems if (y, s) in uses for op in (("row", y, s, uses[y, s]), ("row", y, rest, uses[y, s]))])
+    counts = reader.worth(both)
+    saved, used = counts["saved"], counts["rows"]
+    gain = lambda y, s: saved[y, s] - M.row_cost(y, s, reader.base, used[y, s], both["rows"])
     drop = []
     for y, s, rest in stems:
         if (y, s) in uses:
             a, b = gain(y, s), gain(y, rest)
             if a <= 0 or b <= 0:        # where both pay for themselves, both stay
                 drop.append(("no row", y, s if a <= b else rest, 0))
-    new = reader.settle(changed(both["state"], drop), hot=False)
+    new = reader.settle(changed(both, drop), hot=False, want="state")
     return new if new["length"]["total"] < best["length"]["total"] else best
 
 
@@ -706,8 +712,9 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
             batch = propose(kind, reader, now, rng)[:at["size"][kind]]
             keep = False
             if batch:
-                new = reader.settle(changed(now["state"], batch), hot=climbing)
-                keep = climbing and kind != "regroup" or new["length"]["total"] < before - opts["least_gain"] * before
+                free, limit = climbing and kind != "regroup", before - opts["least_gain"] * before
+                new = reader.settle(changed(now["state"], batch), hot=climbing, below=None if free else limit)
+                keep = free or new["length"]["total"] < limit
             line = {"round": at["round"], "kind": kind, "tried": len(batch), "kept": keep, "before": round(before, 1), "after": round(new["length"]["total"], 1) if batch else None, "version": VERSION}
             if keep:
                 at["state"] = new["state"]

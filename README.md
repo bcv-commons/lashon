@@ -25,7 +25,8 @@ One command does it all and ends with a report to read (`report.md`):
 python -m lashon analyse TEXT_FOLDER --name swahili
 ```
 
-It takes from a quarter of an hour to an hour on a laptop, and goes on where it stopped if started again. Where the analysed source
+It takes about ten minutes for a New Testament on a laptop with nothing else to do (longer on a busy one), and goes on where it stopped
+if started again. Where the analysed source
 lies is said once, in a small source file (`python -m lashon` explains the options). That source is not yet packaged with lashon;
 until it is, the command runs only where the source has been set up. First guesses come from an outside word aligner (eflomal), if one is named there.
 

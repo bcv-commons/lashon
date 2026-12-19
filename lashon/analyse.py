@@ -66,7 +66,7 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
         print(f"step {step} of {len(STEPS) + 1}: {title}{' (done before)' if (folder / result).exists() else ''}", flush=True)
         if not (folder / result).exists():
             if step == 1:
-                print(f"  a whole text takes from a quarter of an hour to an hour; how it goes: {folder / 'run.log'}", flush=True)
+                print(f"  a whole text takes some five to ten minutes, longer on a busy computer; how it goes: {folder / 'run.log'}", flush=True)
             with open(folder / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
                 make(where)
     print(f"step {len(STEPS) + 1} of {len(STEPS) + 1}: the report", flush=True)

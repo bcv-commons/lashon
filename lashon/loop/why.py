@@ -49,7 +49,7 @@ def pieces(reader, state, most: int = 12) -> list:
             t = state["joined"][x]
             row |= {"words": t[p], "beside": round(t[p] / max(1, sum(t.values())), 3)}
             less = {**state, "joined": {y: {q: n for q, n in u.items() if (y, q) != (x, p)} for y, u in state["joined"].items() if y != x or any(q not in ("", p) for q in u)}}
-            row["alone"] = row["cut"] = round(reader.settle(less, hot=False)["length"]["total"] - total, 1)
+            row["alone"] = row["cut"] = round(reader.settle(less, hot=False, want="state")["length"]["total"] - total, 1)
         else:
             got = R.cut_stems(reader, now, [op for op in batch if op[1] == x], x, p)
             row["alone"] = round(got["whole"] - total, 1)
