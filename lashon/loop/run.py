@@ -16,9 +16,9 @@ import random
 from pathlib import Path
 
 from . import patterns as P
-from . import fast, model as M, sounds, split
+from . import chains as C, fast, model as M, sounds, split
 
-SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto", "company": False, "joined": False}
+SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto", "company": False, "joined": False, "chain": False, "listed": False}
 CUTS = 4            # so many pieces are tried with their stems cut in one round
 KINDS = ("rows", "common", "rows again", "edges", "longer edges", "regroup", "linkers", "drop")
 VERSION = hashlib.sha256(b"".join((Path(__file__).parent / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "sounds.py", "split.py", "rust/src/main.rs"))).hexdigest()[:12]
@@ -94,7 +94,7 @@ class Reader:
     def __init__(self, verses, settings, lemmas=None, sister=None, habits=None, alike=None):
         self.verses = [{**v, "groups": M.groups(v["src"]), **({"carried": M.carried(v["src"])} if settings.get("joined") else {})} for v in verses]
         self.seen = M.occurrences(verses)
-        self.base, self.set = M.Base(verses, sounds.known(verses, lemmas, sister), habits, frequent_first(alike, self.seen)), settings
+        self.base, self.set = M.Base(verses, sounds.known(verses, lemmas, sister), habits, frequent_first(alike, self.seen), bool(settings.get("listed"))), settings
         self.names = {**sounds.names(sounds.with_stems(verses), sister, .7), **sounds.names(verses, lemmas)}
         self.lexemes = len(self.seen)
         self.parts, self.fast = settings["workers"], None
@@ -421,6 +421,10 @@ def changed(state: dict, batch) -> dict:
                 s["given"][a] = b
             name, where = a.split("|", 1)
             s[name][where] = M.blended(n[0], n[1], b)
+        elif kind == "told":            # the middles of this side and family by what the source says of the word; the readings fill the tables
+            s.setdefault("told", {}).update({f"{a}|{value}": {} for value in n})
+        elif kind == "chain":
+            s["mids"][a], s["mids"][a + M.CHAIN] = dict(b), dict(n)
         elif kind == "company":
             s.setdefault("company", {}).setdefault(a, {})[b] = n
             for ctx in list(s["events"]):       # the kind of step opens in every context it can follow; the readings settle how often it is taken
@@ -478,6 +482,72 @@ def propose_company(reader, now) -> list:
                 if gain > 0:
                     out.append((-gain, place, w, n))
     return [("company", place, w, n) for _, place, w, n in sorted(out)]
+
+
+def reader_told(verses) -> dict:
+    """{family: what the source says of its words beside their cell (as the tense)}."""
+    out: dict = {}
+    for v in verses:
+        for w in v["src"]:
+            if M.told(w):
+                out.setdefault(M.family(w[M.CELL]), set()).add(M.told(w))
+    return out
+
+
+def propose_told(reader, now) -> list:
+    """That a side of a family of words depends on what the source says of the word: its middles get a table of uses for each tense, leaning on the common one."""
+    values, have = reader_told(reader.verses), {key.rpartition("|")[0] for key in now["state"].get("told") or {}}
+    return [("told", side, "", sorted(values[side.split("|")[1]])) for side in sorted(now["state"]["mids"]) if side not in have and side.split("|")[1] in values]
+
+
+def one_by_one(reader, now, batch, limit) -> tuple:
+    """Those of a few proposals that pay, each tried by itself on top of the ones taken before it, and the state with them; ([], None) where none does."""
+    taken, best = [], None
+    for b in batch:
+        new = reader.settle(changed((best or now)["state"], [b]), hot=False)
+        if new["length"]["total"] < (best["length"]["total"] if best else limit):
+            taken, best = [*taken, b], new
+    return taken, best
+
+
+def with_pieces(reader, state, batch) -> tuple:
+    """The chain proposals under which pieces are in use once the text has settled, and the state with only those: ([], None) where there is none.
+    A table of next pieces that has run empty says nothing, it only turns the course of the loop."""
+    while batch:
+        new = reader.settle(changed(state, batch), hot=False)
+        living = [b for b in batch if any(new["state"]["mids"].get(b[1] + M.CHAIN, ()))]
+        if len(living) == len(batch):
+            return batch, new
+        batch = living
+    return [], None
+
+
+def propose_chain(reader, now) -> list:
+    """For each kind of word with middles: the pieces these are made of (chains.py), from the middles in use and from those of open words that hold a known
+    stem of a free source word and were too dear so far. One whole proposal each, the kind with most to win first."""
+    state = now["state"]
+    uses = {side: collections.Counter(t) for side, t in state["mids"].items() if not side.endswith(("|-", M.CHAIN)) and side + M.CHAIN not in state["mids"]}
+    prices, more = M.Prices(state, seen=reader.seen), collections.Counter()
+    for n, unexplained, used in now["left"]:
+        v, used = reader.verses[n], set(used)
+        for k in unexplained:
+            word, found = v["tgt"][k], None
+            for i, w in enumerate(v["src"]):
+                for stem in state["rows"].get(w[M.X], ()) if i not in used and w[M.CELL] else ():          # a small word says nothing of how words are built
+                    if M.LEAST_STEM <= len(stem) < len(word) and stem in word and (found is None or len(stem) > len(found[1])):
+                        found = (w, stem)
+            if found:
+                for side, rest in (M.around(word, found[1]) or {}).items():
+                    key = f"{side}|{M.family(found[0][M.CELL])}"
+                    if rest and key + M.CHAIN not in state["mids"]:
+                        uses.setdefault(key, collections.Counter())[M.pieces_of(prices.rest(side, found[0][M.CELL], rest)[2])[0]] += 1
+                        more[key] += 1
+    out = []
+    for side, t in sorted(uses.items(), key=lambda kv: (-more[kv[0]], kv[0])):
+        got = C.sift(t)
+        if got:
+            out.append(("chain", side, got[0], got[1]))
+    return out
 
 
 def propose_joined(reader, now) -> list:
@@ -635,6 +705,10 @@ def propose(kind, reader, now, rng) -> list:
         return [("row", x, w, n) for x, t in sorted(reader.names.items()) for w, n in t.items() if w not in state["rows"].get(x, {})]
     if kind == "joined":
         return propose_joined(reader, now)
+    if kind == "told":
+        return propose_told(reader, now)
+    if kind == "chain":         # that beginnings (or ends) may be rows of known pieces: one whole proposal for each kind of word, the one with most pieces first
+        return propose_chain(reader, now)
     if kind == "cuts":
         return propose_cuts(reader, now)
     if kind == "company":
@@ -678,7 +752,7 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
         kept.pop("company", None)
     if not opts.get("joined"):
         kept.pop("joined", None)
-    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []), *(["company"] if opts.get("company") else []), *(["joined", "cuts"] if opts.get("joined") else []))
+    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []), *(["told"] if reader_told(verses) else []), *(["company"] if opts.get("company") else []), *(["joined", "cuts"] if opts.get("joined") else []), *(["chain"] if opts.get("chain") else []))
     if alike:
         kept["alike"] = hashlib.sha256(json.dumps(alike, sort_keys=True).encode()).hexdigest()[:12]
     if habits:
@@ -712,9 +786,14 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
             batch = propose(kind, reader, now, rng)[:at["size"][kind]]
             keep = False
             if batch:
-                free, limit = climbing and kind != "regroup", before - opts["least_gain"] * before
-                new = reader.settle(changed(now["state"], batch), hot=climbing, below=None if free else limit)
-                keep = free or new["length"]["total"] < limit
+                free, limit = climbing and kind not in ("regroup", "chain", "told"), before - opts["least_gain"] * before
+                if kind == "chain":
+                    batch, new = with_pieces(reader, now["state"], batch)
+                elif kind == "told":
+                    batch, new = one_by_one(reader, now, batch, limit)
+                else:
+                    new = reader.settle(changed(now["state"], batch), hot=climbing, below=None if free else limit)
+                keep = bool(batch) and (free or new["length"]["total"] < limit)
             line = {"round": at["round"], "kind": kind, "tried": len(batch), "kept": keep, "before": round(before, 1), "after": round(new["length"]["total"], 1) if batch else None, "version": VERSION}
             if keep:
                 at["state"] = new["state"]
@@ -767,7 +846,7 @@ def widen(reader, state, kit) -> dict:
 
 def fit(verses, state, base, seen, beam=6) -> dict:
     """Verses the loop has not read, priced with a finished state (`seen`: how often each source word stood in the text it did read): bits with the kit against bits of the bare word list."""
-    prices = M.Prices(state, seen=seen)
+    prices, base = M.Prices(state, seen=seen), base.plain()
     got = [M.encode(v, prices, base, beam)[0] for v in verses]
     words = [w for v in verses for w in v["tgt"]]
     bare = sum(map(base.price, words))

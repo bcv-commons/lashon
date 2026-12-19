@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: MIT
-"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER]: build the numbered tree, write it as tables of numbers, check it.
+"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], or hebrew SOURCE_FOLDER OUT_FOLDER: build the numbered tree, write it as tables of numbers, check it.
 With NODES_FOLDER (the source's fuller files) the heads are mended by them (greek_heads.py), and changes.tsv lists every cell that differs."""
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from . import check, greek, greek_heads, greek_nodes, numbers
+from . import check, greek, greek_heads, greek_nodes, hebrew, numbers
 
 
-def write(tree, out: Path, source: Path, columns_words, columns_nodes, nodes: Path | None = None, changes=None):
+def write(tree, out: Path, source: Path, columns_words, columns_nodes, nodes: Path | None = None, changes=None, files="*.xml"):
     out.mkdir(parents=True, exist_ok=False)          # a fresh folder: never write over an earlier build
     for name, rows, cols in (("words", tree.words, columns_words), ("groups", tree.nodes, columns_nodes)):
         with open(out / f"{name}.tsv", "w") as f:
@@ -24,7 +24,7 @@ def write(tree, out: Path, source: Path, columns_words, columns_nodes, nodes: Pa
             f.writelines("\t".join(str(r[c]) for c in greek_heads.CHANGE_COLUMNS) + "\n" for r in changes)
     (out / "NUMBERS.md").write_text(numbers.markdown())
     report = check.report(tree.words, tree.nodes)
-    sums = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(source.glob("*.xml"))}
+    sums = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(source.glob(files))}
     meta = {"source": str(source.name), "source files": sums, "report": report,
             "not numbered (source value: places)": {f"{a}: {v[:60]}": n for (a, v), n in sorted(tree.unknown.items(), key=lambda r: -r[1])}}
     if nodes is not None:
@@ -35,8 +35,12 @@ def write(tree, out: Path, source: Path, columns_words, columns_nodes, nodes: Pa
 
 if __name__ == "__main__":
     what, src, dst, *more = sys.argv[1:]
+    if what == "hebrew" and not more:
+        t = hebrew.build(Path(src) / "tf")
+        print(json.dumps(write(t, Path(dst), Path(src), hebrew.WORD_COLUMNS, hebrew.NODE_COLUMNS, files="tf/*.tf"), indent=1))
+        sys.exit()
     if what != "greek" or len(more) > 1:
-        sys.exit("only: greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER]")
+        sys.exit("only: greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], hebrew SOURCE_FOLDER OUT_FOLDER")
     t = greek.build(src)
     if more:
         changed = greek_heads.mend(t, greek_nodes.sentences(more[0]))

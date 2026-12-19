@@ -45,7 +45,9 @@ def reading(v, state, prices, base, beam: int = 6) -> list:
             cell = src[i][M.CELL]
             for side, edge, mid in M.sides(link):
                 letters["mark" if edge in state["edges"].get(f"{side}|{cell}", {}) else "piece"] += len(edge)
-                letters["mark" if mid in state["mids"].get(f"{side}|{M.family(cell)}", {}) else "piece"] += len(mid)
+                first, more = M.pieces_of(mid)
+                for part, table in ((first, ""), *((p, M.CHAIN) for p in more)):
+                    letters["mark" if part in state["mids"].get(f"{side}|{M.family(cell)}{table}", {}) else "piece"] += len(part)
             out.append([word, src[i][M.CLAUSE], i, {k: n for k, n in letters.items() if n}, *([tuple(j for j, _ in got)] if got else [])])
     last = next((e[1] for e in out if e[1] is not None), None)      # a word without a link goes with the linked word before it
     for e in out:

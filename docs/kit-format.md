@@ -440,7 +440,8 @@ read. It is the raw state a kit folder (section 1) can be made from; it does not
 | `form_words` | words for a tense, a voice or a case that the source says inside its verb or noun (`t:`, `v:`, `k:`) |
 | `of_words`, `words_after` | words between a noun and its owner; words of the language's own that follow a kind of word |
 | `order` | the side on which each part of a sentence stands |
-| `verb_and_noun_marks`, `written_onto_others` | beginnings and endings by form; source words written onto others |
+| `verb_and_noun_marks`, `written_onto_others` | beginnings and endings by form (`by_tense`, where the language asks for it: those of verbs under each tense or mood of the source); source words written onto others |
+| `verb_table` | the beginning and the ending of a verb as a row of slots (who, when, whom, voice), each piece with its uses and mark; only where it writes more verbs right than the commonest form does |
 | `rules`, `noun_kinds` | the grammar rules as lines (rk-rule) and sentences, with places and share right; nouns that agree alike |
 
 Rules 4 and 10 of section 3 hold: no running text, and source words by number only. `kit.md` shows dictionary forms and a gloss as a

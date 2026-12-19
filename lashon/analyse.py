@@ -14,11 +14,12 @@ import re
 import shutil
 from pathlib import Path
 
-from .loop import __main__ as loop, kitfile, model as M, patterns, real, why
+from .loop import __main__ as loop, kitfile, model as M, patterns, persons, real, why
 
 NEEDED = ("name", "trees", "spine", "pairs", "split", "ledger", "tag", "books", "unread")
 FROM_SOURCE = (*NEEDED, "aligner", "alike", "alike_native", "links", "layers")
-INSIDE = "inside"                # the folder of the second stage
+INSIDE, BESIDE, ROWS = "inside", "beside", "rows"         # the folders of the later stages
+LISTED, TOLD = True, False       # what the source file may say otherwise (listed: each word form pays for its letters while learning; told: the tense beside the verb)
 SETTINGS = {"starts": 1, "company": True, "joined": True, "max_rounds": 600}
 STEPS = (("learning the words", "result.json", loop.real), ("the grammar", "grammar.txt", loop.grammar), ("the account", "account.json", loop.account), ("words written onto others", "pieces.json", loop.pieces), ("the kit", "kit.yaml", kitfile.of_run))
 KINDS = {"S": "the subject", "O": "the object", "I": "the receiver", "A": "a circumstance", "N": "a noun without a verb", "G": "an owner", "J": "a describing word",
@@ -44,7 +45,7 @@ def configuration(text, name, out, source: dict, marks=None, rounds=None) -> dic
         raise SystemExit(f"no books found in {text} (files like 41-MAT.json)")
     config = {k: source[k] for k in FROM_SOURCE if k in source}
     config |= {"folder": str((Path(out) / name).resolve()), "text": str(text), "material": f"text/{text.name.removeprefix('usj-')}", "part": "whole", "names": True,
-               "settings": {**SETTINGS, **({"max_rounds": rounds} if rounds else {})}}
+               "settings": {**SETTINGS, **({"listed": True} if source.get("listed", LISTED) else {}), **({"max_rounds": rounds} if rounds else {})}}
     if source.get("aligner"):
         config |= {"first": ["split"], "guess": True}
     if marks:
@@ -65,10 +66,14 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
             raise SystemExit(f"{folder} holds an analysis with other settings: take another name")
     else:
         where.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
-    top, silent = folder, source_says.get("silent")
+    top, silent = folder, source_says.get("silent", list(persons.KINDS))        # an empty list in the source file: none
     for step, (title, result, make) in enumerate(STEPS, 1):
         if step == 2 and silent:
             config, folder, where = second_stage(config, folder, where, silent)
+        if step == 2 and source_says.get("told", TOLD):
+            config, folder, where = learn_on(config, folder, where, BESIDE, "beginnings and endings chosen by the tense of the verb", {"told": True})
+        if step == 2 and source_says.get("chain", True):
+            config, folder, where = third_stage(config, folder, where)
         print(f"step {step} of {len(STEPS) + 1}: {title}{' (done before)' if (folder / result).exists() else ''}", flush=True)
         if not (folder / result).exists():
             if step == 1:
@@ -87,24 +92,38 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
 
 
 def second_stage(config, folder: Path, where: Path, silent: list) -> tuple:
-    """What the source says only inside its words (loop/persons.py), as words of its own, learned on from the finished kit. It is kept where the language's own
-    text gets shorter by it, and only there: (config, folder, where) of the stage to go on with. The unread chapters have no say in it."""
+    """What the source says only inside its words (loop/persons.py), as words of its own."""
+    return learn_on(config, folder, where, INSIDE, f"words for what the source says inside its words ({', '.join(silent)})", {"silent": list(silent)})
+
+
+def third_stage(config, folder: Path, where: Path) -> tuple:
+    """Beginnings and endings as rows of known pieces (loop/chains.py): only where pieces are in use at the end."""
+    living = lambda state: any(any(t) for side, t in state["mids"].items() if side.endswith(M.CHAIN))
+    return learn_on(config, folder, where, ROWS, "beginnings and endings made of several pieces", {}, {"chain": True}, living)
+
+
+def learn_on(config, folder: Path, where: Path, name: str, what: str, more: dict, settings=None, asked=lambda state: True) -> tuple:
+    """A further stage, learned on from the finished kit. It is kept where the language's own text gets shorter by it, and only there:
+    (config, folder, where) of the stage to go on with. The unread chapters have no say in it."""
     import yaml
-    total = lambda f: json.loads((f / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["bits"]["total"]
-    inside = folder / INSIDE
-    then = config | {"folder": str(inside), "silent": list(silent), "first": [str(folder / "start-0" / "state.json")],
-                                                              "settings": {**config["settings"], "climb": 0, "twin": False}}
-    if not (inside / "result.json").exists():
-        print(f"  words for what the source says inside its words ({', '.join(silent)}): learning on from the finished kit", flush=True)
-        inside.mkdir(exist_ok=True)
-        if (folder / "first").is_dir() and not (inside / "first").exists():
-            shutil.copytree(folder / "first", inside / "first")          # the same first guesses, not new ones
-        (inside / "config.yaml").write_text(yaml.safe_dump(then, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        with open(inside / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
-            loop.real(inside / "config.yaml")
-    before, after = total(folder), total(inside)
+    result = lambda f: json.loads((f / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]
+    then_in = folder / name
+    then = config | {"folder": str(then_in), **more, "first": [str(folder / "start-0" / "state.json")],
+                     "settings": {**config["settings"], "climb": 0, "twin": False, **(settings or {})}}
+    if not (then_in / "result.json").exists():
+        print(f"  {what}: learning on from the finished kit", flush=True)
+        then_in.mkdir(exist_ok=True)
+        if (folder / "first").is_dir() and not (then_in / "first").exists():
+            shutil.copytree(folder / "first", then_in / "first")          # the same first guesses, not new ones
+        (then_in / "config.yaml").write_text(yaml.safe_dump(then, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        with open(then_in / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
+            loop.real(then_in / "config.yaml")
+    before, after = result(folder)["bits"]["total"], result(then_in)["bits"]["total"]
+    if not asked(result(then_in).get("state")):
+        print("  not kept: none found in this language", flush=True)
+        return config, folder, where
     print(f"  {'kept' if after < before else 'not kept'}: the text takes {abs(after / before - 1):.2%} {'less' if after < before else 'more'} room with them", flush=True)
-    return (then, inside, inside / "config.yaml") if after < before else (config, folder, where)
+    return (then, then_in, then_in / "config.yaml") if after < before else (config, folder, where)
 
 
 def lemmas(config) -> dict:

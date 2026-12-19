@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 
 PERSONS = ("1s", "2s", "3s", "1p", "2p", "3p")
-DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0, "ends": (), "article": 0.0, "loose": 0.0, "named": False, "adjs_owned": 0.0, "helper": 0.0, "carried": 0.0, "fronted": False, "pronoun": 0.0, "auxiliary": 0.0, "casing": 0.0, "told": False, "inside": 0.0}
+DEFAULT = {"order": "SVO", "of": "between", "owner_first": False, "person": "front", "verses": 900, "nouns": 120, "verbs": 60, "noise": .05, "dropped": .05, "owners": .4, "tails": (), "groups": 0, "agree": ("link", "adj", "verb"), "adjs": 0, "plural": 0.0, "ends": (), "article": 0.0, "loose": 0.0, "named": False, "adjs_owned": 0.0, "helper": 0.0, "carried": 0.0, "fronted": False, "pronoun": 0.0, "auxiliary": 0.0, "casing": 0.0, "told": False, "inside": 0.0, "insides": 0, "tenses": 0}
 
 
 def _word(rng, taken, parts):
@@ -30,6 +30,8 @@ def make(seed: int = 0, **choice) -> tuple:
     auxiliary: how often the tense of a verb (one of four, told in the verse's "marks") is said as a word after it;
     told: each verse says the tense of its verbs (the piece li, na or ta in the verb) in "forms";
     inside: how often the object is a pronoun, said by a piece in the verb, between its tense and its stem (person "front" only);
+    tenses: so many further tenses beside the three;
+    insides: so many further pieces that may stand there, each for a source word of its own;
     casing: how often the case of a noun as object (one of two, told in the marks) is said as a word after it;
     adjs_owned: how often a noun that owns or is owned has a describing word (two nouns and two such words in one part);
     named: describing words carry a named link to their noun, and it to them (model.NAMED);
@@ -43,6 +45,7 @@ def make(seed: int = 0, **choice) -> tuple:
     small = {f"c{i}": _word(rng, taken, 1) for i in range(4)}
     person = dict(zip(PERSONS, rng.sample(["ni", "u", "a", "tu", "mo", "wa", "ke", "si"], 6)))
     tense, between, mark = ["li", "na", "ta"], _word(rng, taken, 1), "sho"
+    tense += [c + v for c in "hsk" for v in "aeiou"][:o["tenses"]]
     fillers = [_word(rng, taken, 2) for _ in range(15)]
     more = random.Random(f"invented groups {seed}")          # a stream of its own: languages without groups stay as they were
     adjs = {f"j{i}": _word(more, taken, 2) for i in range(o["adjs"])}
@@ -95,6 +98,7 @@ def make(seed: int = 0, **choice) -> tuple:
 
     said_tense = {t: _word(stray, taken, 2) for t in ("past", "now", "later", "ever")} if o["auxiliary"] else {}
     said_objects = {f"o{p}": w for p, w in zip(PERSONS, ("ni", "ku", "m", "tu", "wa", "zi"))} if o["inside"] else {}
+    said_objects |= {f"q{n}s": c + v for n, (c, v) in enumerate([(c, v) for c in "bdfgjprv" for v in "aeiou"][:o["insides"]])}
     said_case = {k: _word(stray, taken, 1) for k in ("goal", "tool")} if o["casing"] else {}
 
     def articles(src):
@@ -121,7 +125,7 @@ def make(seed: int = 0, **choice) -> tuple:
                     x, cell = pick(V), rng.choice(PERSONS)
                     src.append([x, "V", cell, clause, f"{clause}V", (), -1])
                     stem, t = verbs[x], rng.choice(tense)
-                    forms_here[len(src) - 1] = {"tense": {"li": "past", "na": "now", "ta": "later"}[t]}
+                    forms_here[len(src) - 1] = {"tense": {"li": "past", "na": "now", "ta": "later"}.get(t, t)}
                     says["V parts"] = cell, t, stem
                     says["V"] = [person[cell] + t + stem if o["person"] == "front" else stem + t + person[cell] if o["person"] == "end" else t + stem]
                     if said_objects and stray.random() < o["inside"]:
@@ -184,7 +188,7 @@ def make(seed: int = 0, **choice) -> tuple:
                     src, tgt = [*src, [x, "P", "pron:s", w[3], w[4], (), -1]], [*tgt[:at], tgt[at] + truth_pieces[x], *tgt[at + 1:]]
         if tgt:
             verses.append({"id": f"{k}", "src": [tuple(w) for w in src], "tgt": tgt, **({"marks": marks_here} if marks_here else {}), **({"forms": forms_here} if o["told"] else {})})
-    truth = {"rows": {**nouns, **verbs, **small, **adjs}, "between": between, "mark": mark, "person": person, "helpers": helpers, "pronouns": said_persons, "tense words": said_tense, "case words": said_case, "carried": {x: ("front:" if x == "a1" else "end:") + w for x, w in truth_pieces.items()}, **{k: o[k] for k in ("of", "order", "owner_first")}, "person_side": o["person"], "group": {f"{x}|{n}": group(x, n) for x in of_noun for n in ("s", "p")[:2 if o["plural"] else 1]}, "marks": {p: t for p, t in marks.items() if p in o["agree"]}}
+    truth = {"rows": {**nouns, **verbs, **small, **adjs}, "between": between, "mark": mark, "person": person, "helpers": helpers, "pronouns": said_persons, "tense words": said_tense, "case words": said_case, "objects": said_objects, "carried": {x: ("front:" if x == "a1" else "end:") + w for x, w in truth_pieces.items()}, **{k: o[k] for k in ("of", "order", "owner_first")}, "person_side": o["person"], "group": {f"{x}|{n}": group(x, n) for x in of_noun for n in ("s", "p")[:2 if o["plural"] else 1]}, "marks": {p: t for p, t in marks.items() if p in o["agree"]}}
     return verses, truth
 
 

@@ -22,20 +22,22 @@ Total = kit + these prices. Every row, edge, linker, middle and table entry cost
 from __future__ import annotations
 
 import collections
+import copy
 import math
 
 LETTER = math.log2(27)
 REST = 6          # longest edge + middle, in letters
 LEAST_STEM = 2
 WAYS = ("whole", "front", "end", "both")
-X, CAT, CELL, CLAUSE, PART, OWNERS, OWNED, NAMED = range(8)
+X, CAT, CELL, CLAUSE, PART, OWNERS, OWNED, NAMED, TOLD = range(9)        # the last two may be missing
 Counter = collections.Counter
 
 
 class Base:
     """The bare word list of the training text: seen words by their share, unseen ones by their letters."""
 
-    def __init__(self, verses, near=None, habits=None, alike=None):
+    def __init__(self, verses, near=None, habits=None, alike=None, listed=False):
+        self.listed = listed         # while learning: a word form also pays for its own letters, shared out over its uses; else the list of forms is a gift, and a rich form is cheaper unexplained than explained
         self.alike = alike or {}     # {source word: [more frequent source words that mean much the same, the nearest first]}
         self.habits = habits or {"events": {}, "hows": {}}     # tables of a related language, which a kit may use at no cost
         self.near = near or {}      # {source name: {word of the list: bits}}: the cheap way to name a word that sounds like it (first.py)
@@ -53,9 +55,19 @@ class Base:
     def price(self, w: str) -> float:
         c = self.count.get(w, 0)
         if c:
-            return -math.log2((c - .5) / self.n)
-        spelt = -sum(math.log2((self.two[a + b] + .1) / (self.one[a] + .1 * self.letters)) for a, b in zip("^" + w, w + "$"))
-        return spelt - math.log2(.5 * len(self.count) / self.n)
+            return -math.log2((c - .5) / self.n) + (self.spelt(w) / c if self.listed else 0.0)
+        return self.spelt(w) - math.log2(.5 * len(self.count) / self.n)
+
+    def spelt(self, w: str) -> float:
+        return -sum(math.log2((self.two[a + b] + .1) / (self.one[a] + .1 * self.letters)) for a, b in zip("^" + w, w + "$"))
+
+    def plain(self):
+        """The same list with the prices by which a text not read is judged, whatever the learning went by."""
+        if not self.listed:
+            return self
+        out = copy.copy(self)
+        out.listed = False
+        return out
 
 
 def pieces(word: str) -> list:
@@ -85,12 +97,38 @@ def sides(link) -> list:
 
 
 def said(side: str, edge: str, mid: str) -> str:
-    return edge + mid if side == "front" else mid + edge
+    return (edge + mid if side == "front" else mid + edge).replace(CHAIN, "")
+
+
+CHAIN = "+"         # after each piece of a middle in a language whose middles may be rows of pieces: "me+wa+". The pieces after the first have a table of their own, "side|family+", in which "" is the end of the row; where that table is missing a middle is one whole
+
+
+def pieces_of(mid: str) -> tuple:
+    """What a middle counts as: (its first piece, the next ones with "" for the end); without CHAIN: (itself, ())."""
+    first, *more = mid.split(CHAIN)
+    return first, more
+
+
+def chained(m: str, first: dict, then: dict) -> tuple | None:
+    """The cheapest way to say a middle in known pieces: (bits, "me+wa+"); None: there is none."""
+    best: list = [(0.0, 0)] + [None] * len(m)          # up to each letter: (bits, where the last piece begins)
+    for j in range(1, len(m) + 1):
+        for i in range(j):
+            b = (then if i else first).get(m[i:j])
+            if b is not None and best[i] is not None and (best[j] is None or best[i][0] + b < best[j][0]):
+                best[j] = (best[i][0] + b, i)
+    if not m or best[-1] is None:
+        return None
+    out, j = [], len(m)
+    while j:
+        out.append(m[best[j][1]:j])
+        j = best[j][1]
+    return best[-1][0] + then[""], CHAIN.join(out[::-1]) + CHAIN
 
 
 def empty() -> dict:
-    """A state with nothing learned. rows {lexeme: {stem: uses}}, edges {side|cell: {edge: uses}}, linkers {form: uses}; company {kind of word linked last: {form: uses}}; joined {lexeme: {"front:letters" or "end:letters": uses, "": times it was free and not carried}}; given {table|context: weight}: started from a related language's; the rest are tables."""
-    return {"rows": {}, "edges": {}, "linkers": {}, "mids": {}, "events": {}, "hows": {}, "given": {}, "company": {}, "joined": {}}
+    """A state with nothing learned. rows {lexeme: {stem: uses}}, edges {side|cell: {edge: uses}}, linkers {form: uses}; company {kind of word linked last: {form: uses}}; joined {lexeme: {"front:letters" or "end:letters": uses, "": times it was free and not carried}}; told {side|family|what the source says of the word, as its tense: {first piece of the middle: uses}}; given {table|context: weight}: started from a related language's; the rest are tables."""
+    return {"rows": {}, "edges": {}, "linkers": {}, "mids": {}, "events": {}, "hows": {}, "given": {}, "company": {}, "joined": {}, "told": {}}
 
 
 def copied(s: str, base: Base, x: str, rows: dict) -> int:
@@ -126,6 +164,31 @@ def shares(table: dict, prior=None, weight: float = 1.0) -> dict:
     n = sum(table.values()) + weight
     keys = set(table) | set(prior or ())
     return {k: -math.log2((table.get(k, 0) + weight * (prior or {}).get(k, 1 / (len(keys) + 1))) / n) for k in keys}
+
+
+LEAN = 10.0         # how many uses the common table of middles counts for beside those of one tense
+
+
+def leaning(own: dict, common: dict) -> dict:
+    """{middle: (share, uses, the common share)}: the uses under one tense (or whatever is told), leaning on the common table of the family; it lists no middles of its own."""
+    n, each = sum(common.values()) + 1.0, 1.0 / (len({"", *common}) + 1)
+    base = {m: (common.get(m, 0) + each) / n for m in sorted({"", *common})}
+    whole = sum(k for m, k in own.items() if m in base)
+    return {m: ((own.get(m, 0) + LEAN * q) / (whole + LEAN), own.get(m, 0), q) for m, q in base.items()}
+
+
+def told_cost(own: dict, common: dict) -> float:
+    """What knowing the uses under one tense costs: coded one use after the other, each by those before it, they need that much more than with the final shares."""
+    out, k = 1.0, 0
+    for share, n, q in leaning(own, common).values():
+        for i in range(n):
+            out += math.log2(LEAN + k) - math.log2(LEAN * q + i) + math.log2(share)
+            k += 1
+    return out
+
+
+def told(w) -> str:
+    return w[TOLD] if len(w) > TOLD else ""
 
 
 def family(cell: str) -> str:
@@ -175,6 +238,13 @@ class Prices:
                 for e, n in t.items():
                     if e:
                         self.edges[k][e] += (len(e) + 4) * LETTER / max(n, 1)
+        self.told, self.telling = {}, set()         # the middles as each tense uses them
+        for key, t in (state.get("told") or {}).items():
+            side = key.rpartition("|")[0]
+            common = state["mids"].get(side)
+            if common:
+                self.telling.add(side)
+                self.told[key] = {m: -math.log2(share) + ((len(m) + 1) * LETTER / max(common.get(m, 0), 1) if kit and m else 0.0) for m, (share, _, _) in leaning(t, common).items()}
         whole = Counter()
         for t in state["events"].values():
             whole.update(t)
@@ -234,16 +304,22 @@ class Prices:
         bits = self.hows[cat][how] if cat in self.hows else math.log2(len(WAYS))
         return min(bits, 2.0) if self.soft else bits
 
-    def rest(self, side: str, cell: str, rest: str) -> tuple:
-        """The cheapest way to say `rest` as edge and middle: (bits, edge, middle)."""
-        key = (side, cell, rest)
+    def rest(self, side: str, cell: str, rest: str, told: str = "") -> tuple:
+        """The cheapest way to say `rest` as edge and middle: (bits, edge, middle). `told`: what the source says of the word beside its cell, as its tense."""
+        key = (side, cell, rest, told)
         if key not in self.memo:
             edges, (mids, new) = self.edges.get(f"{side}|{cell}", {"": 0.0}), self.mids.get(f"{side}|{family(cell)}", ({}, 1.0))
+            then = self.mids.get(f"{side}|{family(cell)}{CHAIN}", (None, 0.0))[0]
+            mids = self.told.get(f"{side}|{family(cell)}|{told}", mids) if told else mids
             best = None
             for e, bits in edges.items():
                 if rest.startswith(e) if side == "front" else rest.endswith(e):
                     m = rest[len(e):] if side == "front" else rest[:len(rest) - len(e)]
-                    total = bits + (mids[m] if m in mids else 6 * (1 - self.soft) if self.soft else new + (len(m) + 1) * LETTER)
+                    way = mids[m] if m in mids else 6 * (1 - self.soft) if self.soft and then is None else new + (len(m) + 1) * LETTER      # beside known pieces an unknown whole is never cheap
+                    if then is not None and m:
+                        way, chain = way + then[""], chained(m, mids, then)
+                        way, m = chain if chain and chain[0] <= way else (way, m + CHAIN)
+                    total = bits + way
                     if best is None or (total, e) < best[:2]:
                         best = (total, e, m)
             self.memo[key] = best
@@ -370,23 +446,23 @@ def plain_offers(v, prices: Prices, words) -> list:
         for i, s, bits in here:
             if s not in word:
                 continue
-            extra, cat, cell = len(word) - len(s), src[i][CAT], src[i][CELL]
+            extra, cat, cell, tense = len(word) - len(s), src[i][CAT], src[i][CELL], told(src[i])
             ways = []
             if not extra:
                 ways.append((bits + prices.how(cat, "whole"), s, "whole", "", ""))
             elif len(s) >= LEAST_STEM:
                 if extra <= REST and word.endswith(s):
-                    b, e, m = prices.rest("front", cell, word[:extra])
+                    b, e, m = prices.rest("front", cell, word[:extra], tense)
                     ways.append((bits + prices.how(cat, "front") + b, s, "front", e, m))
                 if extra <= REST and word.startswith(s):
-                    b, e, m = prices.rest("end", cell, word[len(s):])
+                    b, e, m = prices.rest("end", cell, word[len(s):], tense)
                     ways.append((bits + prices.how(cat, "end") + b, s, "end", e, m))
                 k = word.find(s, 1)
                 while 0 < k < extra and k <= REST:       # inside the word, wherever it stands
                     if extra - k > REST:
                         k = word.find(s, k + 1)
                         continue
-                    (b, e, m), (b2, e2, m2) = prices.rest("front", cell, word[:k]), prices.rest("end", cell, word[k + len(s):])
+                    (b, e, m), (b2, e2, m2) = prices.rest("front", cell, word[:k], tense), prices.rest("end", cell, word[k + len(s):], tense)
                     ways.append((bits + prices.how(cat, "both") + b + b2, s, "both", (e, e2), (m, m2)))
                     k = word.find(s, k + 1)
             for way in ways:
@@ -479,11 +555,16 @@ def count(v, links, base: Base, into: dict | None = None, prices: Prices | None 
         c["hows"][w[CAT], how] += 1
         for side, e, m in sides(link):
             c["edges"][f"{side}|{w[CELL]}", e] += 1
-            c["mids"][f"{side}|{family(w[CELL])}", m] += 1
+            first, more = pieces_of(m)
+            c["mids"][f"{side}|{family(w[CELL])}", first] += 1
+            if prices and told(w) and f"{side}|{family(w[CELL])}" in prices.telling:
+                c["told"][f"{side}|{family(w[CELL])}|{told(w)}", first] += 1
+            for piece in more:
+                c["mids"][f"{side}|{family(w[CELL])}{CHAIN}", piece] += 1
         if prices:
             form = prices.rows[w[X]][stem] + prices.how(w[CAT], how)
             for side, e, m in sides(link):
-                form += prices.rest(side, w[CELL], said(side, e, m))[0]
+                form += prices.rest(side, w[CELL], said(side, e, m), told(w))[0]
             got = link[5] if len(link) > 5 else ()
             form += sum(prices.joined[src[j][X]][piece] for j, piece in got)
             c["saved"][w[X], stem] += none + base.price(word) - to[i] - form
@@ -522,7 +603,7 @@ def price_of(v, links, prices: Prices, base: Base) -> dict:
             step += to[i]
             form += prices.rows[src[i][X]][stem] + prices.how(src[i][CAT], how)
             for side, e, m in sides(link):
-                form += prices.rest(side, src[i][CELL], said(side, e, m))[0]
+                form += prices.rest(side, src[i][CELL], said(side, e, m), told(src[i]))[0]
             used, p = used | 1 << i, i
             if prices.joined:
                 got = link[5] if len(link) > 5 else ()
@@ -533,7 +614,7 @@ def price_of(v, links, prices: Prices, base: Base) -> dict:
 
 
 def fresh() -> dict:
-    return {"events": Counter(), "rows": Counter(), "hows": Counter(), "edges": Counter(), "mids": Counter(), "linkers": Counter(), "company": Counter(), "joined": Counter(), "saved": Counter(), "open": Counter()}
+    return {"events": Counter(), "rows": Counter(), "hows": Counter(), "edges": Counter(), "mids": Counter(), "linkers": Counter(), "company": Counter(), "joined": Counter(), "told": Counter(), "saved": Counter(), "open": Counter()}
 
 
 def add(a: dict, b: dict) -> dict:
@@ -549,7 +630,7 @@ def state_of(c: dict) -> dict:
     """The state these counts give: whatever is not used is gone. A kind of step that is seldom open weighs more than its uses say:
     uses * (the sum of "open" for leaving a word unexplained, which is open everywhere) / (its own sum)."""
     s = empty()
-    for name in ("rows", "events", "hows", "edges", "mids", "company", "joined"):
+    for name in ("rows", "events", "hows", "edges", "mids", "company", "joined", "told"):
         for (a, b), n in sorted(c[name].items()):
             if name == "events" and c["open"].get((a, b)):
                 n = int(n * c["open"][a, "U"] / c["open"][a, b] + .5)
@@ -602,7 +683,8 @@ def kit_bits(s: dict, base: Base, lexemes: int) -> dict:
     which = sum(-n * math.log2(n / lexemes) for n in (k, lexemes - k) if n) + .5 * math.log2(lexemes)     # the list of source words with rows
     return {"rows": which + sum(2 + spell(stem, base, x, s["rows"]) + size(t) for x, t in s["rows"].items() for stem in t),
             "edges": sum((cells + 1 + (len(e) + 1) * LETTER + size(t) if e else size(t) for t in s["edges"].values() for e in t if len(t) > 1 or e), 0.0),
-            "middles": sum(((len(m) + 1) * LETTER + size(t) for t in s["mids"].values() for m in t if m), 0.0),
+            "middles": sum(((len(m) + 1) * LETTER + size(t) for t in s["mids"].values() for m in t if m), 0.0)
+                       + sum((told_cost(t, s["mids"][key.rpartition("|")[0]]) for key, t in sorted((s.get("told") or {}).items()) if key.rpartition("|")[0] in s["mids"]), 0.0),
             "linkers": sum((math.log2(len(base.count)) + size(s["linkers"]) for _ in s["linkers"]), 0.0),
             "tables": sum((table_bits(t, s["given"].get(f"{n}|{c}", 0)) for n in ("events", "hows") for c, t in sorted(s[n].items())), 0.0) + 3 * sum(map(len, base.habits.values())),
             "company": sum((company_cost(base, sum(t.values())) for t in (s.get("company") or {}).values() for _ in t), 0.0),

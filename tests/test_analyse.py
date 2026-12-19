@@ -20,9 +20,10 @@ def text(tmp_path):
 
 def test_the_configuration_needs_only_the_text_and_a_name(tmp_path):
     c = analyse.configuration(text(tmp_path), "abc", tmp_path / "out", SOURCE)
-    assert c["material"] == "text/abc" and c["settings"] == analyse.SETTINGS and "other" not in c and "marks" not in c
+    assert c["material"] == "text/abc" and c["settings"] == {**analyse.SETTINGS, "listed": True} and "other" not in c and "marks" not in c
     assert c["folder"].endswith("/out/abc") and c["first"] == ["split"]
     assert analyse.configuration(tmp_path / "usj-abc", "abc", tmp_path, SOURCE, marks="drop", rounds=5)["settings"]["max_rounds"] == 5
+    assert "listed" not in analyse.configuration(tmp_path / "usj-abc", "abc", tmp_path, {**SOURCE, "listed": False})["settings"]
 
 
 @pytest.mark.parametrize("name, source, said", [("a/b", SOURCE, "name"), ("abc", {k: v for k, v in SOURCE.items() if k != "unread"}, "unread")])
@@ -97,3 +98,15 @@ def test_the_second_stage_is_kept_only_where_the_text_gets_shorter(tmp_path, mon
     assert (folder / "inside/first").is_dir() and config["first"] == ["split"]
     analyse.second_stage(config, folder, folder / "config.yaml", ["persons"])
     assert len(asked) == 1 and "room with them" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("after, pieces, kept", [(90, {"": 5, "wa": 3}, True), (90, {"": 5}, False), (110, {"": 5, "wa": 3}, False)])
+def test_the_third_stage_is_kept_only_where_pieces_are_in_use_and_the_text_gets_shorter(tmp_path, monkeypatch, after, pieces, kept):
+    say = lambda folder, bits: (folder / "result.json").write_text(json.dumps({"results": {"start 0": {"bits": {"total": bits}, "state": {"mids": {"front|v": {"li": 9}, "front|v+": pieces}}}}}))
+    folder = tmp_path / "abc"
+    folder.mkdir()
+    say(folder, 100)
+    monkeypatch.setattr(analyse.loop, "real", lambda where: say(where.parent, after))
+    config = {"folder": str(folder), "settings": {"company": True}, "silent": ["persons"]}
+    then, where, _ = analyse.third_stage(config, folder, folder / "config.yaml")
+    assert (where == folder / "rows") is kept and (then["settings"].get("chain") is True) is kept and then["silent"] == ["persons"]

@@ -56,7 +56,7 @@ impl Names {
     }
 }
 
-struct Src { x: u32, cat: u32, cell: u32, clause: String, part: String, owners: Vec<usize>, owned: i32, named: Vec<(usize, String)>, place: u32 }
+struct Src { x: u32, cat: u32, cell: u32, clause: String, part: String, owners: Vec<usize>, owned: i32, named: Vec<(usize, String)>, place: u32, told: u32 }
 struct Word { id: u32, chars: usize, price: f64 }
 /// `groups[p]`: what may follow place p (the last entry: the start), as (event, source words), in the order they are met.
 /// `kin[p]`: the owners among them and the owned ones; `at[p][i]`: the place in groups[p] where source word i is.
@@ -88,7 +88,7 @@ struct Text {
     lexemes: Names, cats: Names, cells: Names, events: Names, words: Names, pieces: Names,
     of_word: Vec<Vec<(u32, u8)>>,
     family: Vec<String>, parts: HashSet<String>, inside: HashSet<String>, near: HashMap<String, HashMap<String, f64>>, habits: [Table; 2], alike: HashMap<String, Vec<String>>, seen: Vec<u64>,
-    owner: u32, owned: u32, none: u32, link: u32, with: u32, places: Names, holds: bool,
+    owner: u32, owned: u32, none: u32, link: u32, with: u32, places: Names, tolds: Names, holds: bool,
     verses: Vec<Verse>,
     families: Names, family_of: Vec<u32>, notes: Vec<Mutex<Notes>>,
 }
@@ -201,14 +201,14 @@ fn groups(src: &[Src], cats: &Names, events: &mut Names) -> Vec<Vec<(u32, Mask)>
 
 fn load<R: BufRead>(from: &mut Lines<R>) -> Text {
     let mut t = Text { lexemes: Names::default(), cats: Names::default(), cells: Names::default(), events: Names::default(), words: Names::default(), pieces: Names::default(),
-        of_word: vec![], family: vec![], parts: HashSet::default(), inside: HashSet::default(), near: HashMap::default(), habits: Default::default(), alike: HashMap::default(), seen: vec![], owner: 0, owned: 0, none: 0, link: 0, with: 0, places: Names::default(), holds: false, verses: vec![], families: Names::default(), family_of: vec![], notes: vec![] };
+        of_word: vec![], family: vec![], parts: HashSet::default(), inside: HashSet::default(), near: HashMap::default(), habits: Default::default(), alike: HashMap::default(), seen: vec![], owner: 0, owned: 0, none: 0, link: 0, with: 0, places: Names::default(), tolds: Names::default(), holds: false, verses: vec![], families: Names::default(), family_of: vec![], notes: vec![] };
     t.owner = t.events.id("owner"); t.owned = t.events.id("owned"); t.none = t.events.id("U"); t.link = t.events.id("K"); t.with = t.events.id("C");
     for _ in 0..from.count() {
         let size = from.fields();
         let (a, b): (usize, usize) = (size[0].parse().unwrap(), size[1].parse().unwrap());
         if a > Mask::BITS as usize { eprintln!("a verse with more than {} source words", Mask::BITS); std::process::exit(3); }
         let src: Vec<Src> = (0..a).map(|_| { let f = from.fields();
-            Src { x: t.lexemes.id(&f[0]), cat: t.cats.id(&f[1]), cell: t.cells.id(&f[2]), clause: f[3].clone(), part: f[4].clone(), owners: places(&f[5]), owned: f[6].parse().unwrap(), named: f.get(7).map_or(vec![], |s| links(s)), place: t.places.id(if f[1] == "V" { &f[2] } else { &f[1] }) } }).collect();
+            Src { x: t.lexemes.id(&f[0]), cat: t.cats.id(&f[1]), cell: t.cells.id(&f[2]), clause: f[3].clone(), part: f[4].clone(), owners: places(&f[5]), owned: f[6].parse().unwrap(), named: f.get(7).map_or(vec![], |s| links(s)), place: t.places.id(if f[1] == "V" { &f[2] } else { &f[1] }), told: t.tolds.id(f.get(8).map_or("", |s| s)) } }).collect();
         let tgt = (0..b).map(|_| { let f = from.fields(); Word { id: t.words.id(&f[0]), chars: f[0].chars().count(), price: num(&f[1]) } }).collect();
         let g = groups(&src, &t.cats, &mut t.events);
         let near = carried(&src, &t);
@@ -238,7 +238,7 @@ fn load<R: BufRead>(from: &mut Lines<R>) -> Text {
 
 /// A state as model.py has it: counts.
 #[derive(Default, Clone)]
-struct State { rows: Table, events: Table, hows: Table, edges: Table, mids: Table, linkers: BTreeMap<String, u64>, given: BTreeMap<String, u64>, company: Table, joined: Table }
+struct State { rows: Table, events: Table, hows: Table, edges: Table, mids: Table, linkers: BTreeMap<String, u64>, given: BTreeMap<String, u64>, company: Table, joined: Table, told: Table }
 const TABLES: [&str; 2] = ["events", "hows"];
 
 fn table<R: BufRead>(from: &mut Lines<R>) -> Table {
@@ -249,7 +249,7 @@ fn table<R: BufRead>(from: &mut Lines<R>) -> Table {
 
 fn state<R: BufRead>(from: &mut Lines<R>) -> State {
     let mut s = State::default();
-    for t in [&mut s.rows, &mut s.events, &mut s.hows, &mut s.edges, &mut s.mids, &mut s.company, &mut s.joined] { *t = table(from); }
+    for t in [&mut s.rows, &mut s.events, &mut s.hows, &mut s.edges, &mut s.mids, &mut s.company, &mut s.joined, &mut s.told] { *t = table(from); }
     for _ in 0..from.count() { let f = from.fields(); s.linkers.insert(f[0].clone(), f[1].parse().expect("a count")); }
     for _ in 0..from.count() { let f = from.fields(); s.given.insert(f[0].clone(), f[1].parse().expect("a weight")); }
     s
@@ -265,6 +265,7 @@ struct Prices {
     hows: Vec<[f64; 4]>, company: Vec<HashMap<u32, f64>>, joined: Vec<Option<(Vec<(usize, String, f64)>, f64)>>, joins: bool, wide: Vec<bool>, any_wide: bool,      // joined: pieces (side, letters, bits) and the bits of carrying none
     edges: HashMap<(usize, u32), Vec<(String, f64)>>,
     mids: HashMap<(usize, String), (HashMap<String, f64>, f64)>,
+    told: HashMap<(usize, String, u32), Middles>, telling: HashSet<(usize, String)>,        // the middles as each tense uses them
     linkers: HashMap<u32, f64>,
     weight: Vec<f64>, events: usize, broken: u8,
 }
@@ -290,6 +291,22 @@ fn shares(t: &BTreeMap<String, u64>, with: &[&str], weight: f64) -> Vec<(String,
     let each = 1.0 / (all.len() + 1) as f64;
     all.into_iter().map(|(k, c)| (k, -((c as f64 + weight * each) / n).log2())).collect()
 }
+const LEAN: f64 = 10.0;
+/// `leaning` of model.py: (middle, share, uses, the common share).
+fn leaning(own: &BTreeMap<String, u64>, common: &BTreeMap<String, u64>) -> Vec<(String, f64, u64, f64)> {
+    let n = uses(common) as f64 + 1.0;
+    let each = 1.0 / (common.len() + !common.contains_key("") as usize + 1) as f64;
+    let mut all: Vec<&str> = common.keys().map(|m| m.as_str()).collect();
+    if !common.contains_key("") { all.insert(0, ""); }
+    let whole = own.iter().filter(|(m, _)| m.is_empty() || common.contains_key(*m)).map(|e| e.1).sum::<u64>() as f64;
+    all.into_iter().map(|m| { let q = (common.get(m).copied().unwrap_or(0) as f64 + each) / n; let k = own.get(m).copied().unwrap_or(0); (m.to_string(), (k as f64 + LEAN * q) / (whole + LEAN), k, q) }).collect()
+}
+/// `told_cost` of model.py.
+fn told_cost(own: &BTreeMap<String, u64>, common: &BTreeMap<String, u64>) -> f64 {
+    let (mut out, mut k) = (1.0, 0u64);
+    for (_, share, n, q) in leaning(own, common) { for i in 0..n { out += (LEAN + k as f64).log2() - (LEAN * q + i as f64).log2() + share.log2(); k += 1; } }
+    out
+}
 fn way(s: &str) -> usize { WAYS.iter().position(|w| *w == s).expect("whole, front, end or both") }
 fn context(cat: u32, mode: usize, linker: bool) -> usize { 1 + cat as usize * 6 + mode * 2 + linker as usize }
 
@@ -298,7 +315,7 @@ fn split(key: &str) -> (usize, &str) { let (side, rest) = key.split_once('|').ex
 fn prices(s: &State, mode: Mode, t: &Text) -> Prices {
     let (strict, soft) = (matches!(mode, Mode::Strict | Mode::StrictRows), if let Mode::Soft(x) = mode { x } else { 0.0 });
     let mut p = Prices { soft, letter: letter(), rows: (0..t.lexemes.all.len()).map(|_| vec![]).collect(), rate: vec![1.0; t.lexemes.all.len()],
-        hows: vec![[0.0; 4]; t.cats.all.len()], edges: HashMap::default(), mids: HashMap::default(), linkers: HashMap::default(), weight: vec![], events: t.events.all.len(), company: (0..t.places.all.len()).map(|_| HashMap::default()).collect(), joined: vec![None; t.lexemes.all.len()], joins: false, wide: vec![false; t.lexemes.all.len()], any_wide: false, broken: 0 };
+        hows: vec![[0.0; 4]; t.cats.all.len()], edges: HashMap::default(), mids: HashMap::default(), told: HashMap::default(), telling: HashSet::default(), linkers: HashMap::default(), weight: vec![], events: t.events.all.len(), company: (0..t.places.all.len()).map(|_| HashMap::default()).collect(), joined: vec![None; t.lexemes.all.len()], joins: false, wide: vec![false; t.lexemes.all.len()], any_wide: false, broken: 0 };
     for (lexeme, own) in &s.rows {
         let Some(&x) = t.lexemes.ids.get(lexeme) else { continue };
         p.rate[x as usize] = ((uses(own) as f64 + 0.5) / (t.seen[x as usize] + 1) as f64).min(1.0);
@@ -323,6 +340,15 @@ fn prices(s: &State, mode: Mode, t: &Text) -> Prices {
         let (side, fam) = split(key);
         let table = shares(own, &[""], 1.0).into_iter().map(|(m, mut b)| { if strict && !m.is_empty() { b += (chars(&m) + 1.0) * p.letter / own[&m].max(1) as f64; } (m, b) }).collect();
         p.mids.insert((side, fam.to_string()), (table, ((uses(own) + 2) as f64).log2()));
+    }
+    for (key, own) in &s.told {
+        let (place, value) = key.rsplit_once('|').expect("side|family|told");
+        let Some(common) = s.mids.get(place) else { continue };
+        let (side, fam) = split(place);
+        p.telling.insert((side, fam.to_string()));
+        let Some(&value) = t.tolds.ids.get(value) else { continue };
+        let table = leaning(own, common).into_iter().map(|(m, share, _, _)| { let more = if strict && !m.is_empty() { (chars(&m) + 1.0) * p.letter / common.get(&m).copied().unwrap_or(0).max(1) as f64 } else { 0.0 }; (m, -share.log2() + more) }).collect();
+        p.told.insert((side, fam.to_string(), value), (table, ((uses(common) + 2) as f64).log2()));
     }
     if !s.linkers.is_empty() { for (w, b) in shares(&s.linkers, &[], 0.5) { p.linkers.insert(t.words.ids.get(&w).copied().unwrap_or(u32::MAX), b); } }
     for (k, own) in &s.company {
@@ -362,8 +388,8 @@ fn prices(s: &State, mode: Mode, t: &Text) -> Prices {
 
 /// What is left of a word at one side of its stem, and the cheapest way to say it: edge and middle.
 #[derive(Clone, Copy)]
-struct Mark<'a> { side: usize, rest: &'a str, edge: &'a str, mid: &'a str, bits: f64 }
-const BARE: Mark = Mark { side: 0, rest: "", edge: "", mid: "", bits: 0.0 };
+struct Mark<'a> { side: usize, rest: &'a str, edge: &'a str, mid: &'a str, cuts: u64, bits: f64 }
+const BARE: Mark = Mark { side: 0, rest: "", edge: "", mid: "", cuts: 0, bits: 0.0 };
 /// One way to say a word: which source word, which of its stems, the marks (front first), and the carried pieces of other source words (word, piece).
 #[derive(Clone, Copy)]
 struct Form<'a> { i: usize, bits: f64, stem: usize, how: usize, marks: [Mark<'a>; 2], marked: usize, got: [(usize, usize); 2], pieces: f64, sorts: usize, with: Mask }
@@ -400,35 +426,61 @@ struct Place { used: Mask, p: usize, linker: u8, bits: f64, back: usize, steps: 
 #[derive(Clone, Copy)]
 struct Cut { lo: usize, hi: usize, before: usize, after: usize, got: [(usize, usize); 2], sorts: usize, bits: f64 }
 type Middles = (HashMap<String, f64>, f64);
+/// Bits, edge, middle, and where the middle is cut into known pieces (a bit for each byte at which a piece ends; 0: no table of next pieces here).
+type Rest<'a> = (f64, &'a str, &'a str, u64);
+const CHAIN: &str = "+";        // of model.py
+/// `chained` of model.py: the cheapest way to say a middle in known pieces, without the end.
+fn chained(m: &str, first: &HashMap<String, f64>, then: &HashMap<String, f64>) -> Option<(f64, u64)> {
+    let at: Vec<usize> = m.char_indices().map(|(k, _)| k).chain([m.len()]).collect();
+    if m.is_empty() { return None; }
+    let mut best: Vec<Option<(f64, usize)>> = vec![None; at.len()];
+    best[0] = Some((0.0, 0));
+    for j in 1..at.len() { for i in 0..j {
+        if let (Some((b, _)), Some(one)) = (best[i], if i > 0 { then } else { first }.get(&m[at[i]..at[j]])) {
+            if best[j].map_or(true, |o| b + one < o.0) { best[j] = Some((b + one, i)); }
+        }
+    } }
+    let (bits, _) = best[at.len() - 1]?;
+    let (mut cuts, mut j) = (0, at.len() - 1);
+    while j > 0 { cuts |= 1 << at[j]; j = best[j].expect("a way back").1; }
+    Some((bits, cuts))
+}
 
 struct Reader<'a> {
     t: &'a Text, p: &'a Prices, beam: usize,
-    rests: HashMap<(usize, u32, &'a str), (f64, &'a str, &'a str)>,
-    ends: Vec<(Option<&'a Vec<(String, f64)>>, Option<&'a Middles>)>,       // by 2 * cell + side - 1
+    rests: HashMap<(usize, u32, u32, &'a str), Rest<'a>>,
+    ends: Vec<(Option<&'a Vec<(String, f64)>>, Option<&'a Middles>, Option<&'a Middles>)>,       // by 2 * cell + side - 1
     forms: Vec<Form<'a>>, from: Vec<usize>,                                 // the offers of a verse: those of word k are forms[from[k]..from[k + 1]]
     steps: Vec<Steps>, trail: Vec<(usize, Link)>, new: Vec<(Place, usize, Link)>, states: Vec<Place>,
 }
 
 impl<'a> Reader<'a> {
     fn new(t: &'a Text, p: &'a Prices, beam: usize) -> Self {
-        let ends = (0..2 * t.cells.all.len()).map(|n| (p.edges.get(&(n % 2 + 1, n as u32 / 2)), p.mids.get(&(n % 2 + 1, t.family[n / 2].clone())))).collect();
+        let ends = (0..2 * t.cells.all.len()).map(|n| (p.edges.get(&(n % 2 + 1, n as u32 / 2)), p.mids.get(&(n % 2 + 1, t.family[n / 2].clone())), p.mids.get(&(n % 2 + 1, format!("{}{CHAIN}", t.family[n / 2]))))).collect();
         Reader { t, p, beam, ends, rests: HashMap::default(), forms: vec![], from: vec![], steps: vec![], trail: vec![], new: vec![], states: vec![] }
     }
 
-    fn rest(&mut self, side: usize, cell: u32, rest: &'a str) -> (f64, &'a str, &'a str) {
-        if let Some(r) = self.rests.get(&(side, cell, rest)) { return *r; }
-        let (edges, table) = self.ends[2 * cell as usize + side - 1];
+    fn rest(&mut self, side: usize, cell: u32, told: u32, rest: &'a str) -> Rest<'a> {
+        if let Some(r) = self.rests.get(&(side, cell, told, rest)) { return *r; }
+        let (edges, mut table, then) = self.ends[2 * cell as usize + side - 1];
+        if !self.p.told.is_empty() && !self.t.tolds.all[told as usize].is_empty() { if let Some(own) = self.p.told.get(&(side, self.t.family[cell as usize].clone(), told)) { table = Some(own); } }
         let new = table.map_or(1.0, |m| m.1);
-        let mut best: Option<(f64, &'a str, &'a str)> = None;
+        let mut best: Option<Rest<'a>> = None;
         let mut weigh = |e: &str, bits: f64| {
             let m = match if side == 1 { rest.strip_prefix(e) } else { rest.strip_suffix(e) } { Some(m) => m, None => return };
-            let mid = match table.and_then(|x| x.0.get(m)) { Some(b) => *b, None if self.p.soft > 0.0 => 6.0 * (1.0 - self.p.soft), None => new + (m.chars().count() + 1) as f64 * self.p.letter };
+            let mut mid = match table.and_then(|x| x.0.get(m)) { Some(b) => *b, None if self.p.soft > 0.0 && then.is_none() => 6.0 * (1.0 - self.p.soft), None => new + (m.chars().count() + 1) as f64 * self.p.letter };
+            let mut cuts = 0;
+            if let (Some((then, _)), false) = (then, m.is_empty()) {
+                mid += then[""];
+                cuts = 1 << m.len();
+                if let Some((b, c)) = table.and_then(|x| chained(m, &x.0, then)) { if b + then[""] <= mid { (mid, cuts) = (b + then[""], c); } }
+            }
             let total = bits + mid;
-            if best.map_or(true, |b| total < b.0 || total == b.0 && e < b.1) { best = Some((total, if side == 1 { &rest[..e.len()] } else { &rest[rest.len() - e.len()..] }, m)); }
+            if best.map_or(true, |b| total < b.0 || total == b.0 && e < b.1) { best = Some((total, if side == 1 { &rest[..e.len()] } else { &rest[rest.len() - e.len()..] }, m, cuts)); }
         };
         match edges { Some(own) => for (e, bits) in own { weigh(e, *bits); }, None => weigh("", 0.0) }
         let best = best.expect("the empty edge is always there");
-        self.rests.insert((side, cell, rest), best);
+        self.rests.insert((side, cell, told, rest), best);
         best
     }
 
@@ -519,7 +571,7 @@ impl<'a> Reader<'a> {
                     f.how = if till == c.hi { 1 } else if at == c.lo { 2 } else { 3 };
                     f.bits = bits + hows[f.how];
                     for (side, rest) in [(1, &word[c.lo..at]), (2, &word[till..c.hi])] {
-                        if !rest.is_empty() { let (bits, edge, mid) = self.rest(side, s.cell, rest); f.bits += bits; f.marks[f.marked] = Mark { side, rest, edge, mid, bits }; f.marked += 1; }
+                        if !rest.is_empty() { let (bits, edge, mid, cuts) = self.rest(side, s.cell, s.told, rest); f.bits += bits; f.marks[f.marked] = Mark { side, rest, edge, mid, cuts, bits }; f.marked += 1; }
                     }
                 }
                 if best.as_ref().map_or(true, |b| f.bits < b.bits || f.bits == b.bits && f.before(b, &p.rows[s.x as usize])) { best = Some(f); }
@@ -624,7 +676,7 @@ impl<'a> Reader<'a> {
 #[derive(Default)]
 struct Counts<'a> {
     open: Vec<f64>, events: Vec<u64>,
-    rows: HashMap<(u32, usize), (u64, f64)>, hows: HashMap<(u32, usize), u64>, edges: HashMap<(usize, u32, &'a str), u64>, mids: HashMap<(usize, u32, &'a str), u64>, linkers: HashMap<u32, u64>,
+    rows: HashMap<(u32, usize), (u64, f64)>, hows: HashMap<(u32, usize), u64>, edges: HashMap<(usize, u32, &'a str), u64>, mids: HashMap<(usize, u32, &'a str), u64>, nexts: HashMap<(usize, u32, &'a str), u64>, told: HashMap<(usize, u32, u32, &'a str), u64>, linkers: HashMap<u32, u64>,
     bits: [f64; 3], left: Vec<(usize, Vec<usize>, Vec<usize>)>, between: HashMap<u32, u64>, forms: HashMap<(u32, u32, u32), u64>, beside: HashMap<(usize, u32, &'a str), u64>,
     company: HashMap<(u32, u32), (u64, f64)>, after: HashMap<(u32, u32), u64>,
     joined: HashMap<(u32, usize), (u64, f64)>, held: HashMap<Held<'a>, u64>,
@@ -695,7 +747,17 @@ fn pass<'a>(t: &'a Text, p: &'a Prices, beam: usize, part: usize, parts: usize, 
                     *c.hows.entry((w.cat, f.how)).or_default() += 1;
                     for m in f.marks() {
                         *c.edges.entry((m.side, w.cell, m.edge)).or_default() += 1;
-                        *c.mids.entry((m.side, t.family_of[w.cell as usize], m.mid)).or_default() += 1;
+                        let fam = t.family_of[w.cell as usize];
+                        if !p.telling.is_empty() && !t.tolds.all[w.told as usize].is_empty() && p.telling.contains(&(m.side, t.family[w.cell as usize].clone())) {
+                            let first = if m.cuts > 0 { &m.mid[..m.cuts.trailing_zeros() as usize] } else { m.mid };
+                            *c.told.entry((m.side, fam, w.told, first)).or_default() += 1;
+                        }
+                        let mut from = 0;
+                        for k in 1..if m.cuts > 0 { m.mid.len() + 1 } else { 0 } { if m.cuts >> k & 1 == 1 {
+                            *if from > 0 { &mut c.nexts } else { &mut c.mids }.entry((m.side, fam, &m.mid[from..k])).or_default() += 1;
+                            from = k;
+                        } }
+                        if m.cuts == 0 { *c.mids.entry((m.side, fam, m.mid)).or_default() += 1; } else { *c.nexts.entry((m.side, fam, "")).or_default() += 1; }
                         if detail { *c.beside.entry((m.side, w.cell, m.rest)).or_default() += 1; }
                     }
                     if detail { *c.forms.entry((w.x, word.id, w.cell)).or_default() += 1; }
@@ -794,6 +856,8 @@ fn reading(t: &Text, s: &State, mode: Mode, beam: usize, parts: usize, detail: b
         for ((a, h), n) in c.hows { put(&mut r.to.hows, t.cats.all[a as usize].clone(), WAYS[h].into(), n); }
         for ((h, a, e), n) in c.edges { put(&mut r.to.edges, format!("{}|{}", WAYS[h], t.cells.all[a as usize]), e.into(), n); }
         for ((h, f, m), n) in c.mids { put(&mut r.to.mids, format!("{}|{}", WAYS[h], t.families.all[f as usize]), m.into(), n); }
+        for ((h, f, v, m), n) in c.told { put(&mut r.to.told, format!("{}|{}|{}", WAYS[h], t.families.all[f as usize], t.tolds.all[v as usize]), m.into(), n); }
+        for ((h, f, m), n) in c.nexts { put(&mut r.to.mids, format!("{}|{}{CHAIN}", WAYS[h], t.families.all[f as usize]), m.into(), n); }
         for (w, n) in c.linkers { *r.to.linkers.entry(t.words.all[w as usize].clone()).or_default() += n; }
         for ((k, w), (n, saved)) in c.company {
             let (k, w) = (t.places.all[k as usize].clone(), t.words.all[w as usize].clone());
@@ -868,7 +932,8 @@ fn kit_bits(s: &State, t: &Text) -> [f64; 7] {
     let between: u64 = s.linkers.values().sum();
     [which + sum(s.rows.iter().flat_map(|(x, own)| own.keys().map(move |stem| 2.0 + spell(stem, t, x, &s.rows) + size(uses(own))))),
      sum(s.edges.values().flat_map(|own| own.keys().filter(move |e| own.len() > 1 || !e.is_empty()).map(move |e| if e.is_empty() { size(uses(own)) } else { cells + 1.0 + (chars(e) + 1.0) * letter() + size(uses(own)) }))),
-     sum(s.mids.values().flat_map(|own| own.keys().filter(|m| !m.is_empty()).map(move |m| (chars(m) + 1.0) * letter() + size(uses(own))))),
+     sum(s.mids.values().flat_map(|own| own.keys().filter(|m| !m.is_empty()).map(move |m| (chars(m) + 1.0) * letter() + size(uses(own)))))
+        + sum(s.told.iter().filter_map(|(key, own)| s.mids.get(key.rsplit_once('|').expect("side|family|told").0).map(|common| told_cost(own, common)))),
      sum(s.linkers.iter().map(|_| words + size(between))),
      sum(s.events.iter().map(|e| (0, e)).chain(s.hows.iter().map(|h| (1, h))).map(|(k, (c, own))| own.len() as f64 * match s.given.get(&format!("{}|{c}", TABLES[k])) {
          Some(&weight) => 0.5 * (uses(own) as f64 / weight as f64).max(1.0).log2(),
@@ -899,7 +964,7 @@ fn settle(t: &Text, mut s: State, hot: bool, beam: usize, parts: usize) -> (Stat
 }
 
 fn tell_state(s: &State, name: &str, out: &mut impl Write) -> io::Result<()> {
-    for (kind, t) in [("rows", &s.rows), ("events", &s.events), ("hows", &s.hows), ("edges", &s.edges), ("mids", &s.mids), ("company", &s.company), ("joined", &s.joined)] {
+    for (kind, t) in [("rows", &s.rows), ("events", &s.events), ("hows", &s.hows), ("edges", &s.edges), ("mids", &s.mids), ("company", &s.company), ("joined", &s.joined), ("told", &s.told)] {
         for (a, own) in t { for (b, n) in own { writeln!(out, "{name}\t{kind}\t{a}\t{b}\t{n}")?; } }
     }
     for (w, n) in &s.linkers { writeln!(out, "{name}\tlinkers\t{w}\t{n}")?; }

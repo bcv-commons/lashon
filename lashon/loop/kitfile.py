@@ -12,18 +12,26 @@ import collections
 import json
 from pathlib import Path
 
-from . import forms as F, grammar as Q, invented, model as M, page, patterns, rules as R
+from . import forms as F, grammar as Q, invented, model as M, page, patterns, rules as R, slots
 
 Counter = collections.Counter
 MARKS = ("sure", "likely", "guess")
 FORMAT = "lashon-kit-file/1"
 ROLES = {"S": "the subject", "O": "the object", "I": "the receiver", "A": "a circumstance", "N": "a noun without a verb", "G": "an owner", "J": "a describing word", "P": "a pronoun that owns", "W": "a verb form without a person", "c": "a small word", "H": "a word for a person"}
 FAMILIES = {"v": "verb", "n": "noun", "adj": "describing word", "num": "number word", "pron": "pronoun", "pers": "word for a person", "-": "small word", "": "small word", "participle": "participle", "infinitive": "infinitive"}
+SLOT_NAMES = {"who": "who does it", "when": "when or how", "whom": "to whom", "voice": "done to the subject"}
+PERSON_NAMES = {"1s": "I", "2s": "you (one)", "3s": "he, she, it", "1p": "we", "2p": "you (many)", "3p": "they"}
 MEANING = {
     "words": "sure: at least 5 uses and 15 % of the places of the source word; likely: at least 2 uses and 15 %, or 10 uses and 5 %; guess: the rest",
     "small words, marks of form": "sure: at least 30 uses; likely: at least 10; guess: the rest",
     "order": "sure: at least 100 places, 80 % on one side; likely: at least 50 places, 65 %; guess: the rest",
     "rules": "sure: at least 20 places, the form right in 70 % of them; likely: at least 8 places, 50 %; guess: the rest"}
+
+
+def slot_shown(slot: str, piece: dict) -> str:
+    v = piece["for"]
+    v = PERSON_NAMES.get(v) or (f"a noun of kind {v}" if slot == "who" else v)
+    return f"{v}: {piece['form']} ({piece['uses']}{'' if piece['mark'] == 'sure' else ', ' + piece['mark']})"
 
 
 def word_mark(uses: int, share: float) -> str:
@@ -83,6 +91,34 @@ def rules_right(found, sights) -> dict:
     return out
 
 
+def verb_tables(found, sights, unread) -> dict:
+    """The verb taken apart (slots.py), for its beginning and its ending: the slots from left to right, each piece with its uses and mark.
+    Only where the table writes clearly more verbs right, in the text read, than the one commonest form would."""
+    out = {}
+    for place in F.WHOLE:
+        rows = lambda some: [(found.features(place, h, found.own.get(h), x, near=Q._near(more)), what) for h, p, what, x, *more in some if p == place]
+        mine, other = rows(sights), rows(unread)
+        got = slots.learn(mine)
+        commonest, times = (Counter(w for _, w in mine).most_common(1) or [("", 0)])[0]
+        if not got or got["right"] < times / len(mine) + .03:
+            continue
+        share = lambda right: round(right / len(other), 3) if other else None
+        out[place.split()[1]] = {"slots": [{"slot": s, "pieces": [{"for": v, "form": p, "uses": got["uses"][s][v], "mark": uses_mark(got["uses"][s][v])} for v, p in got["tables"][s].items()]} for s in got["order"]],
+                                 "right": round(got["right"], 3), "places": got["places"], "right_in_unread_text": share(sum(slots.write(got, f) == w for f, w in other)), "commonest_form_in_unread_text": share(sum(w == commonest for _, w in other))}
+    return out
+
+
+def by_tense(told: dict) -> dict:
+    """{"front": {tense or mood: [entry]}, "end": ...}: what stands beside a verb under each tense of the source, where the kit learned it so."""
+    out: dict = {}
+    for k, t in sorted(told.items()):
+        side, family, tense = k.split("|")
+        row = [{"form": m, "uses": n, "mark": uses_mark(n)} for m, n in sorted(t.items(), key=lambda kv: (-kv[1], kv[0])) if m]
+        if row and family == "v":
+            out.setdefault(side, {})[tense] = row
+    return out
+
+
 def make(name, verses, held, state, *, about=None, kinds=None) -> dict:
     """The kit. `about`: what it was made from; `kinds`: {source word: name | noun | verb | other}."""
     seen, share = M.occurrences(verses), lambda a, b: round(a / b, 3) if b else None
@@ -116,7 +152,10 @@ def make(name, verses, held, state, *, about=None, kinds=None) -> dict:
                 last = M.place(w)
                 for side, edge, mid in M.sides(k):
                     used["edge", f"{side}|{w[M.CELL]}", edge] += 1
-                    used["mid", f"{side}|{M.family(w[M.CELL])}", mid] += 1
+                    first, more = M.pieces_of(mid)
+                    used["mid", f"{side}|{M.family(w[M.CELL])}", first] += 1
+                    for piece in more:
+                        used["mid", f"{side}|{M.family(w[M.CELL])}{M.CHAIN}", piece] += 1
                 for j, piece in (k[5] if len(k) > 5 else ()):
                     used["piece", v["src"][j][M.X], piece] += 1
     small = [("of", "", w, n) for w, n in state["linkers"].items()] + [("after", k, w, n) for k, t in state["company"].items() for w, n in t.items()]
@@ -152,11 +191,12 @@ def make(name, verses, held, state, *, about=None, kinds=None) -> dict:
         for i in (0, 1):
             kept[mark][i] += right[place, k][i]
     sure["rules"] = {m: {"entries": sum(r["mark"] == m for r in rules), "right in unread text": share(*kept[m]), "places there": kept[m][1]} for m in MARKS}
+    tables = verb_tables(found, flat(inside), flat(outside))
     nouns = {f"{k} ({'one' if s == 's' else 'many'})": sorted((found.own[h] for h, v in found.kinds.of.items() if v == k and h[-1] == s and h in found.own and found.kinds.at.get(h)))
              for s, names in sorted(found.kinds.names.items()) for k in names}
     return {"kit": name, "format": FORMAT, **(about or {}), "how_sure": {k: {"means": MEANING[k], **t} for k, t in sure.items()},
             "words": words, "person_words": persons, "form_words": inside_words, "of_words": lists["of"].get("", []), "words_after": dict(lists["after"]), "order": order,
-            "verb_and_noun_marks": {"edges": dict(lists["edge"]), "middles": dict(lists["mid"])}, "written_onto_others": dict(lists["piece"]), "rules": rules, "noun_kinds": nouns}
+            "verb_and_noun_marks": {"edges": dict(lists["edge"]), "middles": dict(lists["mid"]), **({"by_tense": tenses} if (tenses := by_tense(state.get("told") or {})) else {})}, "written_onto_others": dict(lists["piece"]), "verb_table": tables, "rules": rules, "noun_kinds": nouns}
 
 
 def readable(kit, lemma=None, gloss=None, most: int = 400) -> str:
@@ -187,6 +227,11 @@ def readable(kit, lemma=None, gloss=None, most: int = 400) -> str:
     for title, table in (("Small words that follow a kind of word", kit["words_after"]), ("Beginnings and endings by form", kit["verb_and_noun_marks"]["edges"]), ("Further beginnings and endings", kit["verb_and_noun_marks"]["middles"]), ("Written onto another word", kit["written_onto_others"])):
         if table:
             out += ["", f"## {title}", "", "| | |", "|---|---|"] + [f"| {lemma[k] if k in lemma else called(k)} | {show(r, 10)} |" for k, r in sorted(table.items())]
+    for side, t in kit["verb_and_noun_marks"].get("by_tense", {}).items():
+        out += ["", f"## The {'beginning' if side == 'front' else 'ending'} of a verb by the tense or mood of the source", "", "| | |", "|---|---|"] + [f"| {k} | {show(r, 10)} |" for k, r in t.items()]
+    for side, t in (kit.get("verb_table") or {}).items():
+        out += ["", f"## The {side} of a verb, piece by piece", "", f"From left to right: {', then '.join(SLOT_NAMES[s['slot']] for s in t['slots'])}. Written right in {pc(t['right_in_unread_text'])} of the verbs of the unread text (always the commonest form: {pc(t['commonest_form_in_unread_text'])}).", "", "| | pieces (uses) |", "|---|---|"]
+        out += [f"| {SLOT_NAMES[s['slot']]} | {', '.join(slot_shown(s['slot'], p) for p in s['pieces'])} |" for s in t["slots"]]
     if kit["rules"]:
         out += ["", "## Rules (a later one wins)", "", "| mark | places | right | rule |", "|---|---|---|---|"] + [f"| {r['mark']} | {r['places']} | {r['right']:.0%} | {r['says'].replace('|', '/')} |" for r in kit["rules"]]
     if kit["noun_kinds"]:

@@ -14,7 +14,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
-from . import persons
+from . import model as M, persons
 
 MARKS = "".join(c for c in map(chr, range(0x300, 0x10000)) if unicodedata.category(c) in ("Mn", "Mc")) + "\u200c\u200d"      # vowel signs and the like belong to their word
 WORD = re.compile(rf"[^\W\d_](?:[^\W\d_]|[{MARKS}])*(?:'[^\W\d_](?:[^\W\d_]|[{MARKS}])*)*")
@@ -326,13 +326,22 @@ def whole_forms(texts, small, most: float = .15, cover: float = .7) -> tuple:
 
 
 def load(config, program) -> tuple:
-    """(verses for the loop, verses left out). Writes the ledger line first. `silent`: what the source says inside its words as source words of their own (persons.py): any of persons, tense, voice, case."""
+    """(verses for the loop, verses left out). Writes the ledger line first. `silent`: what the source says inside its words as source words of their own (persons.py): any of persons, tense, voice, case. `told: true`: each verb with its tense noted beside it."""
     got = _load(config, program)
     kinds = tuple(config.get("silent") or (("persons",) if config.get("persons") else ()))
     if set(kinds) - set(persons.KINDS):
         raise SystemExit(f"silent words: only {', '.join(persons.KINDS)}")
     marks = marks_of(config, {v["id"]: v["src"] for part in got for v in part}) if set(kinds) - {"persons"} else None
-    return tuple(persons.with_silent(part, kinds, marks) for part in got) if kinds else got
+    got = tuple(persons.with_silent(part, kinds, marks) for part in got) if kinds else got
+    if not config.get("told"):
+        return got
+    marks = marks or marks_of(config, {v["id"]: v["src"] for part in got for v in part})
+    return tuple([with_told(v, {i: value for kind, value, i in marks.get(v["id"], ()) if kind == "tense"}) for v in part] for part in got)
+
+
+def with_told(v, tense: dict) -> dict:
+    """The verse with the tense or mood of each verb {place: its name} noted beside the word (model.TOLD)."""
+    return {**v, "src": [(*w[:M.NAMED], w[M.NAMED] if len(w) > M.NAMED else (), tense[i]) if i in tense and M.family(w[M.CELL]) == "v" else w for i, w in enumerate(v["src"])]}
 
 
 def with_forms(config, *parts) -> tuple:

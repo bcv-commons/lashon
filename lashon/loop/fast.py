@@ -28,7 +28,7 @@ class Process:
         rows = [str(len(verses))]
         for v in verses:
             rows.append(f"{len(v['src'])}\t{len(v['tgt'])}")
-            rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]), ",".join(f"{i}:{name}" for i, name in w[M.NAMED]) if len(w) > M.NAMED else "")) for w in v["src"]]
+            rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]), ",".join(f"{i}:{name}" for i, name in w[M.NAMED]) if len(w) > M.NAMED else "", M.told(w))) for w in v["src"]]
             rows += [f"{w}\t{base.price(w)!r}" for w in v["tgt"]]
         near = [f"{x}\t{w}\t{b!r}" for x, t in base.near.items() for w, b in t.items()]
         habits = [line for name in ("events", "hows") for line in self._table(base.habits[name])]
@@ -58,7 +58,7 @@ class Process:
 
     def _state(self, s: dict) -> list:
         rows = []
-        for name in ("rows", "events", "hows", "edges", "mids", "company", "joined"):
+        for name in ("rows", "events", "hows", "edges", "mids", "company", "joined", "told"):
             rows += self._table(s.get(name) or {})
         return [*rows, str(len(s["linkers"])), *(f"{w}\t{n}" for w, n in s["linkers"].items()), str(len(s["given"])), *(f"{k}\t{w}" for k, w in s["given"].items())]
 

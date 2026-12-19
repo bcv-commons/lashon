@@ -26,8 +26,9 @@ One command does it all and ends with a report to read (`report.md`) and a first
 python -m lashon analyse TEXT_FOLDER --name swahili
 ```
 
-It takes about ten minutes for a New Testament on a laptop with nothing else to do (longer on a busy one), and goes on where it stopped
-if started again. Where the analysed source
+After the first kit the command learns on in stages: words for what the source says only inside its words (person, tense, voice, case),
+and beginnings and endings made of several pieces in a row (Swahili *a-li-*). Each stage is tried for every language and kept only where the language's
+own text gets shorter by it, so nothing has to be set for a language or its family. Count on up to an hour for a New Testament on a busy laptop; started again, the command goes on where it stopped. Where the analysed source
 lies is said once, in a small source file (`python -m lashon` explains the options). That source is not yet packaged with lashon;
 until it is, the command runs only where the source has been set up. First guesses come from an outside word aligner (eflomal), if one is named there.
 
@@ -48,8 +49,8 @@ our own reading, not yet by outside reviewers.
 
 **Not done yet:**
 - the analysed source as a package that comes with lashon, so that the command runs anywhere;
-- a first run on a little-known language, which is what all of this is for;
-- most of grammar beyond agreement and order (tense, negation, how words are derived);
+- good kits for little-known languages, which is what all of this is for: a first run on one has been made, and finds clearly less than in the four above;
+- much of grammar beyond agreement, order and the marks of person and tense (negation, how words are derived);
 - turning the one-file kit the programs write now into the full **language kit** described below;
 - the small words (and, in, is, that): the programs still leave most of them unexplained.
 
@@ -59,7 +60,8 @@ The source is a fixed tree with standard numbers: every word has a class (noun 1
 link a name (owner, describing, article, ...). The table of numbers is in [`lashon/trees/numbers.py`](lashon/trees/numbers.py)
 and maps onto Universal Dependencies. The text of the language is laid against this tree; what is not yet matched is a gap, and
 the work is to close the gaps, clause by clause. The Greek New Testament is built this way from MACULA Greek; the Hebrew Bible
-is planned.
+(with its Aramaic) from the same project's trees, as a layer under its own licence (CC BY-SA 4.0). Kits are not learned from the Hebrew tree yet;
+it serves as a second way to check a kit learned from the Greek.
 
 ## The language kit
 

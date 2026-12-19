@@ -55,3 +55,19 @@ def test_both_files(made, tmp_path):
     assert "LEMMA" in page and "a help" in page and "LEMMA" not in (tmp_path / "kit.yaml").read_text()       # the source's own words stay out of the kit
     assert "qqqq" not in page or "guess" in page
     assert not re.search(r"\| (front|end)\|", page)
+
+
+def test_the_verb_table_is_in_the_kit_only_where_there_is_one():
+    from test_loop_grammar import learned
+    found, here, there, truth = learned(736, until=2500, verses=2900, person="front", told=True, inside=.5)
+    table = K.verb_tables(found, here, there)
+    assert [s["slot"] for s in table["beginning"]["slots"]] == ["who", "when", "whom"] and table["beginning"]["right_in_unread_text"] > .95
+    assert {p["for"]: p["form"] for p in table["beginning"]["slots"][0]["pieces"]}["1s"] == truth["person"]["1s"]
+    assert K.slot_shown("who", {"for": "1s", "form": "ni", "uses": 40, "mark": "sure"}) == "I: ni (40)"
+    plain, here, there, _ = learned(736, person="none", told=False)
+    assert K.verb_tables(plain, here, there) == {}
+
+
+def test_beginnings_by_tense_only_where_learned():
+    assert K.by_tense({}) == {}
+    assert K.by_tense({"front|v|future": {"ata": 12, "": 3, "uta": 2}, "front|v|aorist": {"": 4}}) == {"front": {"future": [{"form": "ata", "uses": 12, "mark": K.uses_mark(12)}, {"form": "uta", "uses": 2, "mark": K.uses_mark(2)}]}}

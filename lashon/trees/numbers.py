@@ -31,6 +31,7 @@ RELATION = {
     1: ("owner (of)", "nmod:poss nmod"), 2: ("describing", "amod det:dem nummod acl"), 3: ("article", "det"),
     4: ("joined (and)", "conj"), 5: ("apposition", "appos"), 6: ("preposition's word", "case"),
     7: ("joining word on its group", "cc mark"),            # added 2026-12-18
+    8: ("object mark on its group", "case"),                # added 2026-12-19, Hebrew and Aramaic
 }
 
 CLAUSE_KIND = {1: ("with verb", ""), 2: ("without verb", "")}
@@ -49,10 +50,15 @@ VOICE = {1: ("active", "Act"), 2: ("middle", "Mid"), 3: ("passive", "Pass"), 4: 
 MOOD = {1: ("indicative", "Ind"), 2: ("subjunctive", "Sub"), 3: ("optative", "Opt"), 4: ("imperative", "Imp"),
         5: ("infinitive", "Inf"), 6: ("participle", "Part")}
 DEGREE = {1: ("comparative", "Cmp"), 2: ("superlative", "Sup")}
+# Hebrew and Aramaic (added 2026-12-19)
+STATE = {1: ("absolute", "Abs"), 2: ("construct", "Cons"), 3: ("determined", "Def")}
+STEM = {k: (name, "") for k, name in enumerate(("qal", "niphal", "piel", "pual", "hiphil", "hophal", "hithpael", "polel", "polal", "hithpolel", "poel", "poal", "pilpel", "polpal",
+                                                "hithpalpel", "pulal", "qal passive", "hishtaphel", "nithpael", "palel", "pealal", "pilel", "tiphil", "hothpaal",
+                                                "peal", "peil", "hithpeel", "pael", "hithpaal", "haphel", "aphel", "shaphel", "ithpeel", "ithpaal", "ithpoel", "hophal (Aramaic)", "eshtaphel"), 1)}
 
 TABLES = {"language": LANGUAGE, "word class": WORD_CLASS, "group class": GROUP_CLASS, "role": ROLE, "relation": RELATION,
           "clause kind": CLAUSE_KIND, "clause type": CLAUSE_TYPE, "person": PERSON, "number": NUMBER, "gender": GENDER, "case": CASE, "tense": TENSE,
-          "voice": VOICE, "mood": MOOD, "degree": DEGREE}
+          "voice": VOICE, "mood": MOOD, "degree": DEGREE, "state": STATE, "stem": STEM}
 
 
 def number(table: dict, name) -> int:
