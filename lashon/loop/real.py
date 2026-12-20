@@ -12,9 +12,10 @@ import hashlib
 import re
 import sqlite3
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
-from . import model as M, persons
+from . import glass, model as M, persons
 
 MARKS = "".join(c for c in map(chr, range(0x300, 0x10000)) if unicodedata.category(c) in ("Mn", "Mc")) + "\u200c\u200d"      # vowel signs and the like belong to their word
 WORD = re.compile(rf"[^\W\d_](?:[^\W\d_]|[{MARKS}])*(?:'[^\W\d_](?:[^\W\d_]|[{MARKS}])*)*")
@@ -214,6 +215,8 @@ def with_links(trees, places, links) -> dict:
 
 def kinds(config) -> dict:
     """{source word: name | noun | verb | other}, from the source side alone; a source word of several classes goes with the most frequent."""
+    if config.get("glass"):
+        return glass.kinds(config)
     import pyarrow.parquet as pq
     bare = lambda i: re.sub(r"^\D*", "", i.split(":")[-1])
     of_class = {bare(r["word"]): r["class"] for r in pq.read_table(Path(config["trees"]) / "words.parquet", columns=["word", "class"]).to_pylist()}
@@ -226,6 +229,9 @@ def kinds(config) -> dict:
 
 def names(config) -> dict:
     """{source name: its dictionary form}"""
+    if config.get("glass"):
+        first = names({k: v for k, v in config.items() if k != "glass"})
+        return glass.names(config, {x.split(":")[1]: lemma for x, lemma in first.items()})
     which, db = kinds(config), sqlite3.connect(f"file:{config['spine']}?mode=ro", uri=True)
     return {x: lemma for x, lemma in db.execute("select lexeme, min(lemma) from spine_words where lexeme like 'grc:%' group by lexeme") if which.get(x) == "name" and lemma}
 
@@ -326,13 +332,13 @@ def whole_forms(texts, small, most: float = .15, cover: float = .7) -> tuple:
 
 
 def load(config, program) -> tuple:
-    """(verses for the loop, verses left out). Writes the ledger line first. `silent`: what the source says inside its words as source words of their own (persons.py): any of persons, tense, voice, case. `told: true`: each verb with its tense noted beside it."""
+    """(verses for the loop, verses left out). Writes the ledger line first. `silent`: what the source says inside its words as source words of their own (persons.py): any of persons, tense, voice, case. `told: true`: each verb with its tense noted beside it. `held: true`: a word for the tense does not take the place of its verb."""
     got = _load(config, program)
     kinds = tuple(config.get("silent") or (("persons",) if config.get("persons") else ()))
     if set(kinds) - set(persons.KINDS):
         raise SystemExit(f"silent words: only {', '.join(persons.KINDS)}")
     marks = marks_of(config, {v["id"]: v["src"] for part in got for v in part}) if set(kinds) - {"persons"} else None
-    got = tuple(persons.with_silent(part, kinds, marks) for part in got) if kinds else got
+    got = tuple(persons.with_silent(part, kinds, marks, bool(config.get("held"))) for part in got) if kinds else got
     if not config.get("told"):
         return got
     marks = marks or marks_of(config, {v["id"]: v["src"] for part in got for v in part})
@@ -366,6 +372,11 @@ def with_forms(config, *parts) -> tuple:
 def marks_of(config, verses) -> dict:
     """{verse: [(kind, value, place)]}: tense, voice and case of the source's words, from its own form marks. The mood stands for the tense where a verb
     states nothing (a command, a wish, a participle). A case counts once for each clause part that has no preposition, at its first noun or pronoun that is no owner."""
+    if config.get("glass"):
+        return glass.marks_of(config, verses)
+    if config.get("tanakh"):
+        more = _tanakh(config["tanakh"]["table"])["marks"]
+        return {**marks_of({k: v for k, v in config.items() if k != "tanakh"}, {v: ws for v, ws in verses.items() if v not in more}), **{v: more[v] for v in verses if v in more}}
     import pyarrow.parquet as pq
     db, out, at = sqlite3.connect(f"file:{config['spine']}?mode=ro", uri=True), collections.defaultdict(list), collections.Counter()
     bare, done = lambda i: re.sub(r"^\D*", "", i.split(":")[-1]), set()
@@ -395,11 +406,50 @@ def marks_of(config, verses) -> dict:
     return dict(out)
 
 
+LONG, WIDE = 60, 120        # a verse of the Tanakh with more words, or with more source words, is not read
+
+
+@lru_cache(maxsize=2)
+def _tanakh(table) -> dict:
+    import json
+    deep = lambda x: tuple(deep(y) for y in x) if isinstance(x, list) else x
+    with open(table, encoding="utf-8") as f:
+        got = json.load(f)
+    return {"verses": {v: [deep(w) for w in ws] for v, ws in got["verses"].items()}, "keys": got["keys"], "marks": {v: [tuple(m) for m in ms] for v, ms in got["marks"].items()}}
+
+
+def tanakh_chapters(config) -> list:
+    """The chapters of the Tanakh the language has and the loop may read: halves A and B of the split, without those kept for an exam (`left`: a table with book and chapter)."""
+    own = config["tanakh"]
+    with open(own["left"], encoding="utf-8") as f:
+        left = {f"{r['book']}.{r['chapter']}" for r in csv.DictReader(f, delimiter="\t")}
+    books = {v.split()[0] for v in _tanakh(own["table"])["verses"]}
+    have = {b for b in own.get("books", books) if b in books and any(Path(config["text"]).glob(f"*-{b}.json"))}
+    with open(config["split"], encoding="utf-8") as f:
+        return sorted(r["key"] for r in csv.DictReader(f, delimiter="\t") if r["deal_D"] in ("A", "B") and r["key"].split(".")[0] in have and r["key"] not in left)
+
+
+def tanakh(config, program, cut) -> list:
+    """The verses of those chapters, with the Hebrew behind them (trees/hebrew_verses.py); `cut`: what parts a verse's words as those of the first source's text are parted."""
+    from lashon.ledger.run import log_run
+    want, src = tanakh_chapters(config), _tanakh(config["tanakh"]["table"])["verses"]
+    if not want:
+        return []
+    log_run(config["ledger"], config["material"], config["tanakh"]["tag"], program, want, by="lashon.loop", plan=None, note=f"loop {config['name']}; the Tanakh beside the New Testament")
+    said = {v: cut(t) for v, t in text(config, want).items()}
+    return [{"id": v, "src": src[v], "tgt": said[v]} for v in sorted(said) if src.get(v) and said[v] and len(said[v]) < LONG and len(src[v]) < WIDE]
+
+
 def _load(config, program) -> tuple:
+    got, cut = _read(config, program)
+    return (got[0] + tanakh(config, program, cut), got[1]) if config.get("tanakh") else got
+
+
+def _read(config, program) -> tuple:
     from lashon.ledger.run import log_run
     read, out = chapters(config)
     log_run(config["ledger"], config["material"], config["tag"], program, read + out, by="lashon.loop", plan=None, note=f"loop {config['name']}; {len(out)} chapters used only to measure the finished kit")
-    trees, said = (source_numbered(config) if config.get("numbered") else source(config)), text(config, read + out)
+    trees, said = (glass.source(config) if config.get("glass") else source_numbered(config) if config.get("numbered") else source(config)), text(config, read + out)
     left = set(out)
     both = [{"id": v, "src": trees[v], "tgt": said[v]} for v in sorted(said) if trees.get(v) and said[v]]
     inside = lambda v: v["id"].rsplit(":", 1)[0].replace(" ", ".") in left
@@ -410,7 +460,7 @@ def _load(config, program) -> tuple:
         for v in both:
             v["tgt"] = parted_front(v["tgt"], pieces, alone)
         print("parted at the front:", " ".join(sorted(pieces)) or "nothing", flush=True)
-        return read, held
+        return (read, held), lambda t: parted_front(t, pieces, alone)
     if config.get("part"):              # what is written together is learned from the text read, and parted in both
         small = joined([v["tgt"] for v in read])
         for v in both:
@@ -421,4 +471,5 @@ def _load(config, program) -> tuple:
             for v in both:
                 v["tgt"] = [whole.get(w, w) for w in v["tgt"]]
             print(f"sound : {letter} => - / _ {'|'.join(sorted(before))}   # written with an apostrophe; stays {stays} times", flush=True)
-    return read, held
+        return (read, held), lambda t: [whole.get(w, w) for w in parted(t, small)]
+    return (read, held), list

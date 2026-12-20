@@ -30,6 +30,7 @@ REST = 6          # longest edge + middle, in letters
 LEAST_STEM = 2
 WAYS = ("whole", "front", "end", "both")
 X, CAT, CELL, CLAUSE, PART, OWNERS, OWNED, NAMED, TOLD = range(9)        # the last two may be missing
+HELD, ALONE = "of:", 5.0      # a form word ("will") said while its own verb, which the kit could say, is still open: so many bits, given back when the verb comes. So "is" goes to the verb "to be", and to the tense only beside another verb
 Counter = collections.Counter
 
 
@@ -188,7 +189,16 @@ def told_cost(own: dict, common: dict) -> float:
 
 
 def told(w) -> str:
-    return w[TOLD] if len(w) > TOLD else ""
+    return w[TOLD] if len(w) > TOLD and not w[TOLD].startswith(HELD) else ""
+
+
+def holding(src) -> tuple:
+    """({place of a form word (persons.py): the place of its verb}, {place of a verb: its form words}), where the source notes it: "of:3" in the place of TOLD."""
+    to = {i: int(w[TOLD][len(HELD):]) for i, w in enumerate(src) if len(w) > TOLD and w[TOLD].startswith(HELD)}
+    of: dict = {}
+    for i, verb in to.items():
+        of[verb] = of.get(verb, 0) | 1 << i
+    return to, of
 
 
 def family(cell: str) -> str:
@@ -298,7 +308,15 @@ class Prices:
                     mask ^= low
                 open_.append((w / total, here))
         self.all = all_
-        return -math.log2(u / all_), -math.log2(k / all_) if k else None, {i: math.log2(all_ / (w * r)) for w, here in open_ for i, r in here}, -math.log2(with_ / all_) if with_ else None
+        to = {i: math.log2(all_ / (w * r)) for w, here in open_ for i, r in here}
+        if any(len(w) > TOLD and w[TOLD].startswith(HELD) for w in src):
+            verb, words = holding(src)
+            for i in to:
+                if i in verb and free >> verb[i] & 1:
+                    to[i] += ALONE
+                elif i in words:
+                    to[i] -= ALONE * (words[i] & used).bit_count()
+        return -math.log2(u / all_), -math.log2(k / all_) if k else None, to, -math.log2(with_ / all_) if with_ else None
 
     def how(self, cat: str, how: str) -> float:
         bits = self.hows[cat][how] if cat in self.hows else math.log2(len(WAYS))

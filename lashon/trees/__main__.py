@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], or hebrew SOURCE_FOLDER OUT_FOLDER: build the numbered tree, write it as tables of numbers, check it.
+"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], or hebrew SOURCE_FOLDER OUT_FOLDER, or hebrew-nt SOURCE_FOLDER OUT_FOLDER, or hebrew-verses TREE_FOLDER SOURCE_FOLDER OUT.json [GREEK_CARRIED.parquet]: build the numbered tree, write it as tables of numbers, check it.
 With NODES_FOLDER (the source's fuller files) the heads are mended by them (greek_heads.py), and changes.tsv lists every cell that differs."""
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from . import check, greek, greek_heads, greek_nodes, hebrew, numbers
+from . import check, greek, greek_heads, greek_nodes, hebrew, hebrew_nt, hebrew_verses, numbers
 
 
 def write(tree, out: Path, source: Path, columns_words, columns_nodes, nodes: Path | None = None, changes=None, files="*.xml"):
@@ -39,8 +39,17 @@ if __name__ == "__main__":
         t = hebrew.build(Path(src) / "tf")
         print(json.dumps(write(t, Path(dst), Path(src), hebrew.WORD_COLUMNS, hebrew.NODE_COLUMNS, files="tf/*.tf"), indent=1))
         sys.exit()
+    if what == "hebrew-nt-index" and not more:
+        print(json.dumps(hebrew_nt.index(src, dst)))
+        sys.exit()
+    if what == "hebrew-nt" and not more:
+        print(json.dumps(hebrew_nt.write(src, dst)))
+        sys.exit()
+    if what == "hebrew-verses" and len(more) in (1, 2):
+        print(json.dumps(hebrew_verses.write(src, dst, *more)))
+        sys.exit()
     if what != "greek" or len(more) > 1:
-        sys.exit("only: greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], hebrew SOURCE_FOLDER OUT_FOLDER")
+        sys.exit("only: greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], hebrew (or hebrew-nt) SOURCE_FOLDER OUT_FOLDER")
     t = greek.build(src)
     if more:
         changed = greek_heads.mend(t, greek_nodes.sentences(more[0]))

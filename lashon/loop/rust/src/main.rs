@@ -27,6 +27,7 @@ const REST: usize = 6;
 const LEAST_STEM: usize = 2;
 const WAYS: [&str; 4] = ["whole", "front", "end", "both"];
 const NAME: f64 = 5.0;
+const ALONE: f64 = 5.0;         // of model.py
 const LINK: f64 = 2.5;
 const RIVALS: usize = 3;
 type Mask = u128;
@@ -56,11 +57,11 @@ impl Names {
     }
 }
 
-struct Src { x: u32, cat: u32, cell: u32, clause: String, part: String, owners: Vec<usize>, owned: i32, named: Vec<(usize, String)>, place: u32, told: u32 }
+struct Src { x: u32, cat: u32, cell: u32, clause: String, part: String, owners: Vec<usize>, owned: i32, named: Vec<(usize, String)>, place: u32, told: u32, of: Option<usize> }
 struct Word { id: u32, chars: usize, price: f64 }
 /// `groups[p]`: what may follow place p (the last entry: the start), as (event, source words), in the order they are met.
 /// `kin[p]`: the owners among them and the owned ones; `at[p][i]`: the place in groups[p] where source word i is.
-struct Verse { src: Vec<Src>, tgt: Vec<Word>, groups: Vec<Vec<(u32, Mask)>>, near: Vec<(Mask, Mask, Mask, Mask)>, kin: Vec<(Mask, Mask)>, at: Vec<Vec<u8>> }
+struct Verse { src: Vec<Src>, tgt: Vec<Word>, groups: Vec<Vec<(u32, Mask)>>, near: Vec<(Mask, Mask, Mask, Mask)>, kin: Vec<(Mask, Mask)>, at: Vec<Vec<u8>>, words: Vec<Mask> }
 
 /// `may_carry` of model.py
 fn may(p: &Prices, v: &Verse, i: usize, used: Mask, all: bool) -> Mask {
@@ -208,13 +209,15 @@ fn load<R: BufRead>(from: &mut Lines<R>) -> Text {
         let (a, b): (usize, usize) = (size[0].parse().unwrap(), size[1].parse().unwrap());
         if a > Mask::BITS as usize { eprintln!("a verse with more than {} source words", Mask::BITS); std::process::exit(3); }
         let src: Vec<Src> = (0..a).map(|_| { let f = from.fields();
-            Src { x: t.lexemes.id(&f[0]), cat: t.cats.id(&f[1]), cell: t.cells.id(&f[2]), clause: f[3].clone(), part: f[4].clone(), owners: places(&f[5]), owned: f[6].parse().unwrap(), named: f.get(7).map_or(vec![], |s| links(s)), place: t.places.id(if f[1] == "V" { &f[2] } else { &f[1] }), told: t.tolds.id(f.get(8).map_or("", |s| s)) } }).collect();
+            Src { x: t.lexemes.id(&f[0]), cat: t.cats.id(&f[1]), cell: t.cells.id(&f[2]), clause: f[3].clone(), part: f[4].clone(), owners: places(&f[5]), owned: f[6].parse().unwrap(), named: f.get(7).map_or(vec![], |s| links(s)), place: t.places.id(if f[1] == "V" { &f[2] } else { &f[1] }), told: t.tolds.id(f.get(8).map_or("", |s| if s.starts_with("of:") { "" } else { s })), of: f.get(8).and_then(|s| s.strip_prefix("of:")).map(|s| s.parse().expect("a place")) } }).collect();
         let tgt = (0..b).map(|_| { let f = from.fields(); Word { id: t.words.id(&f[0]), chars: f[0].chars().count(), price: num(&f[1]) } }).collect();
         let g = groups(&src, &t.cats, &mut t.events);
         let near = carried(&src, &t);
         let kin = g.iter().map(|g| { let of = |e: u32| g.iter().find(|r| r.0 == e).map_or(0, |r| r.1); (of(t.owner), of(t.owned)) }).collect();
         let at = g.iter().map(|g| (0..src.len()).map(|i| g.iter().position(|r| r.1 >> i & 1 == 1).unwrap_or(255) as u8).collect()).collect();
-        t.verses.push(Verse { src, tgt, groups: g, near, kin, at });
+        let mut words: Vec<Mask> = vec![];         // the form words of each verb (`holding` of model.py); empty: none in this verse
+        for (i, w) in src.iter().enumerate() { if let Some(verb) = w.of { words.resize(src.len(), 0); words[verb] |= 1 << i; } }
+        t.verses.push(Verse { src, tgt, groups: g, near, kin, at, words });
     }
     for _ in 0..from.count() { let f = from.fields(); t.near.entry(f[0].clone()).or_default().insert(f[1].clone(), num(&f[2])); }
     t.habits = [table(from), table(from)];
@@ -408,7 +411,7 @@ enum Link { None, Between, With, To(usize) }
 
 /// What may come next at one point of a verse. What a source word costs is worked out only for those that are offered.
 #[derive(Clone, Copy)]
-struct Steps { p: usize, row: usize, free: Mask, k: f64, with: f64, all: f64, none: f64 }
+struct Steps { p: usize, used: Mask, row: usize, free: Mask, k: f64, with: f64, all: f64, none: f64 }
 impl Steps {
     fn link(&self) -> Option<f64> { if self.k != 0.0 { Some(-(self.k / self.all).log2()) } else { None } }
     fn with(&self) -> Option<f64> { if self.with != 0.0 { Some(-(self.with / self.all).log2()) } else { None } }
@@ -416,7 +419,13 @@ impl Steps {
         let (e, mask) = v.groups[self.p][v.at[self.p][i] as usize];
         let (mut mask, mut total) = (mask & self.free, 0.0);
         while mask != 0 { total += p.rate[v.src[mask.trailing_zeros() as usize].x as usize]; mask &= mask - 1; }
-        (self.all / (p.weight[self.row + e as usize] / total * p.rate[v.src[i].x as usize])).log2()
+        let bits = (self.all / (p.weight[self.row + e as usize] / total * p.rate[v.src[i].x as usize])).log2();
+        if v.words.is_empty() { return bits; }
+        match v.src[i].of {
+            Some(verb) if self.free >> verb & 1 == 1 => bits + ALONE,
+            Some(_) => bits,
+            None => bits - ALONE * (v.words[i] & self.used).count_ones() as f64,
+        }
     }
 }
 #[derive(Clone, Copy)]
@@ -606,7 +615,7 @@ impl<'a> Reader<'a> {
         all += with;
         let free = have & !used;
         for (e, mask) in &v.groups[p] { if mask & free != 0 { all += row[*e as usize]; } }
-        Steps { p, row: start, free, k, with, all, none: -(u / all).log2() }
+        Steps { p, used, row: start, free, k, with, all, none: -(u / all).log2() }
     }
 
     fn encode(&mut self, v: &Verse, have: Mask) -> Vec<Link> {
@@ -642,7 +651,7 @@ impl<'a> Reader<'a> {
                 let mut last = (usize::MAX, 0.0);       // the forms of one source word stand together
                 for n in offer.clone() {
                     let f = &self.forms[n];
-                    if s.used >> f.i & 1 == 1 || s.bits + f.bits > limit + 1e-9 { continue; }
+                    if s.used >> f.i & 1 == 1 || s.bits + f.bits - (if v.words.is_empty() { 0.0 } else { ALONE * (v.words[f.i] & s.used).count_ones() as f64 }) > limit + 1e-9 { continue; }
                     let mut now = s.used | 1 << f.i;
                     let mut form = f.bits;
                     if self.p.joins {
@@ -782,6 +791,44 @@ fn pass<'a>(t: &'a Text, p: &'a Prices, beam: usize, part: usize, parts: usize, 
         }
     }
     c
+}
+
+/// What the kit says of every word: for each verse of this share its number and a line a word, as `encode` of model.py gives its links.
+/// "-" not explained, "K" a linker, "C" company, else the place of the source word, its stem, the way, edge and middle of each side, and the carried pieces.
+fn told(t: &Text, p: &Prices, beam: usize, part: usize, parts: usize) -> Vec<(usize, String)> {
+    let mut notes = t.notes[part].lock().expect("the notes of this share");
+    let now_at = notes.take(t, p, part, parts);
+    let mut r = Reader::new(t, p, beam);
+    let mut all = vec![];
+    for (h, n) in (part..t.verses.len()).step_by(parts).enumerate() {
+        let v = &t.verses[n];
+        let have = v.src.iter().enumerate().filter(|(_, w)| !p.rows[w.x as usize].is_empty()).fold(0, |m: Mask, (i, _)| m | 1 << i);
+        r.offers(v, &notes.hits[h], &now_at);
+        let links = r.encode(v, have);
+        let mut out = format!("verse\t{n}\n");
+        for link in &links {
+            match *link {
+                Link::None => out.push_str("-"), Link::Between => out.push_str("K"), Link::With => out.push_str("C"),
+                Link::To(o) => {
+                    let f = &r.forms[o];
+                    out.push_str(&format!("{}\t{}\t{}", f.i, p.rows[v.src[f.i].x as usize][f.stem].0, WAYS[f.how]));
+                    for m in f.marks() {
+                        let (mut mid, mut from) = (String::new(), 0);
+                        if m.cuts == 0 { mid.push_str(m.mid); }
+                        else { for k in 1..=m.mid.len() { if m.cuts >> k & 1 == 1 { mid.push_str(&m.mid[from..k]); mid.push('+'); from = k; } } }
+                        out.push_str(&format!("\tm\t{}\t{}", m.edge, mid));
+                    }
+                    for (j, q) in f.got() {
+                        let (side, letters, _) = &p.joined[v.src[*j].x as usize].as_ref().expect("a word that is carried").0[*q];
+                        out.push_str(&format!("\tg\t{}\t{}:{}", j, if *side == 1 { "front" } else { "end" }, letters));
+                    }
+                }
+            }
+            out.push('\n');
+        }
+        all.push((n, out));
+    }
+    all
 }
 
 /// `held` of run.py: the letters at the ends of linked words, for each small source word near by that is free, and for all words of their family.
@@ -1073,6 +1120,20 @@ fn main() -> io::Result<()> {
             "trial" => {
                 let mode = match job[1] { "rows" => Mode::StrictRows, "strict" => Mode::Strict, soft => Mode::Soft(num(soft)) };
                 tell_state(&trial(&t, &state(&mut from), mode, beam, parts), "state", &mut out)?;
+            }
+            "links" => {        // links, how many lines of "source word, how often it stands in the text the kit was learned from", those lines, the state: the reading of each verse
+                let s = state(&mut from);
+                let own: HashMap<String, u64> = (0..from.count()).map(|_| { let f = from.fields(); (f[0].clone(), f[1].parse().expect("a count")) }).collect();
+                let here = t.seen.clone();
+                if !own.is_empty() { for (n, x) in t.seen.iter_mut().zip(&t.lexemes.all) { *n = own.get(x).copied().unwrap_or(0); } }
+                {
+                    let (t, p) = (&t, prices(&s, Mode::True, &t));
+                    let p = &p;
+                    let mut all: Vec<_> = std::thread::scope(|on| { let jobs: Vec<_> = (0..parts).map(|k| on.spawn(move || told(t, p, beam, k, parts))).collect(); jobs.into_iter().flat_map(|j| j.join().expect("a reader")).collect() });
+                    all.sort_by_key(|v: &(usize, String)| v.0);
+                    for (_, said) in &all { out.write_all(said.as_bytes())?; }
+                }
+                t.seen = here;
             }
             "worth" => {        // what each row and piece is used for and saves, no more
                 let s = state(&mut from);

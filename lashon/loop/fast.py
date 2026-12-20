@@ -28,7 +28,7 @@ class Process:
         rows = [str(len(verses))]
         for v in verses:
             rows.append(f"{len(v['src'])}\t{len(v['tgt'])}")
-            rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]), ",".join(f"{i}:{name}" for i, name in w[M.NAMED]) if len(w) > M.NAMED else "", M.told(w))) for w in v["src"]]
+            rows += ["\t".join((w[M.X], w[M.CAT], w[M.CELL], str(w[M.CLAUSE]), str(w[M.PART]), ",".join(map(str, w[M.OWNERS])), str(w[M.OWNED]), ",".join(f"{i}:{name}" for i, name in w[M.NAMED]) if len(w) > M.NAMED else "", w[M.TOLD] if len(w) > M.TOLD else "")) for w in v["src"]]
             rows += [f"{w}\t{base.price(w)!r}" for w in v["tgt"]]
         near = [f"{x}\t{w}\t{b!r}" for x, t in base.near.items() for w, b in t.items()]
         habits = [line for name in ("events", "hows") for line in self._table(base.habits[name])]
@@ -74,6 +74,23 @@ class Process:
         """The uses and the savings of the rows, as `read` counts them."""
         self._send(["worth", *self._state(state)])
         return self._answer()["counts"]
+
+    def links(self, state: dict, seen=None) -> list:
+        """For each verse what `encode` of model.py gives as its links. `seen`: how often each source word stands in the text the kit was learned from, where that is another one."""
+        seen = [f"{x}\t{n}" for x, n in (seen or {}).items()]
+        self._send(["links", *self._state(state), str(len(seen)), *seen])
+        out = []
+        for kind, *f in self._lines():
+            if kind == "verse":
+                out.append([])
+            elif not f:
+                out[-1].append(None if kind == "-" else kind)
+            else:
+                stem, how, rest = f[0], f[1], f[2:]
+                marks, got = [tuple(rest[k + 1:k + 3]) for k in range(0, len(rest), 3) if rest[k] == "m"], tuple((int(rest[k + 1]), rest[k + 2]) for k in range(0, len(rest), 3) if rest[k] == "g")
+                edge, mid = ("", "") if not marks else marks[0] if len(marks) == 1 else tuple(zip(*marks))
+                out[-1].append((int(kind), stem, how, edge, mid, *((got,) if got else ())))
+        return out
 
     def settle(self, state: dict, hot: bool, want: str = "all", below: float | None = None) -> dict:
         """want "state": state and length only. below: where the total is not under it, the length only (the state is empty then)."""

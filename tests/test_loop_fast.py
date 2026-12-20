@@ -35,6 +35,26 @@ def test_both_readers_are_the_same(choice):
         quick.close()
 
 
+@pytest.mark.parametrize("choice", [{"order": "SOV"}, {"of": "on_owner"}, {"tails": ("a", "eni", "wa")}])
+def test_the_links_of_every_verse_are_the_same(choice):
+    """The fast engine as the aligner: also for verses the kit was not learned from."""
+    verses, _ = invented.make(77, verses=300, **choice)
+    own, others = verses[:200], verses[200:]
+    reader = R.Reader(own, {**R.SETTINGS, "workers": 1, "engine": "python"})
+    state, n = reader.trial(M.empty(), 0), 0
+    for kind in R.KINDS:
+        state = reader.trial(R.changed(state, R.propose(kind, reader, reader.read(state), random.Random(1))), .3)
+    base, seen = M.Base(own), M.occurrences(own)
+    prices = M.Prices(state, seen=seen)
+    for part in (own, others):
+        run = fast.Process([{**v, "groups": M.groups(v["src"])} for v in part], base, 6, 2)
+        got = run.links(state, seen)
+        run.close()
+        assert got == [M.encode(v, prices, base)[1] for v in part]
+        n += sum(isinstance(k, tuple) for links in got for k in links)
+    assert n > 100
+
+
 def test_the_loop_is_the_same_in_every_process(tmp_path):
     """Python orders sets differently at each start; nothing may hang on that."""
     code = "import sys, hashlib, json\nfrom lashon.loop import invented, run as R\nv, _ = invented.make(322, verses=150)\nr = R.loop(v, sys.argv[1], {'workers': 1, 'engine': sys.argv[2], 'shakes': 1})\nprint(hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest())"

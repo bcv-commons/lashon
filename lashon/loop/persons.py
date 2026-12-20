@@ -27,8 +27,9 @@ def with_persons(verses) -> list:
     return with_silent(verses, ("persons",))
 
 
-def with_silent(verses, kinds, marks=None) -> list:
-    """`marks`: {verse id: [(kind, value, place of the word)]} for all kinds but the persons, which the words themselves tell."""
+def with_silent(verses, kinds, marks=None, held=False) -> list:
+    """`marks`: {verse id: [(kind, value, place of the word)]} for all kinds but the persons, which the words themselves tell.
+    `held`: a word for a tense or a voice notes its verb (model.HELD), so that it does not take the place of that verb."""
     out = []
     for v in verses:
         src, more = v["src"], []
@@ -36,6 +37,6 @@ def with_silent(verses, kinds, marks=None) -> list:
         if "persons" in kinds:
             told = {w[M.CLAUSE] for w in src if w[M.CAT] == "S"}
             more += [of("persons", w[M.CELL], w) for w in src if w[M.CAT] == "V" and w[M.CELL][:1] in ("1", "2", "3") and w[M.CLAUSE] not in told]
-        more += [of(kind, f"{ {'tense': 't', 'voice': 'v', 'case': 'k'}[kind]}:{value}", src[i]) for kind, value, i in (marks or {}).get(v["id"], ()) if kind in kinds]
+        more += [of(kind, f"{ {'tense': 't', 'voice': 'v', 'case': 'k'}[kind]}:{value}", src[i])[:M.NAMED] + (((), f"{M.HELD}{i}") if held and kind in ("tense", "voice") else ((),) if len(src[i]) > M.NAMED else ()) for kind, value, i in (marks or {}).get(v["id"], ()) if kind in kinds]
         out.append({**v, "src": [*src, *more]} if more else v)
     return out

@@ -14,12 +14,13 @@ import re
 import shutil
 from pathlib import Path
 
-from .loop import __main__ as loop, kitfile, model as M, patterns, persons, real, why
+from .loop import __main__ as loop, glass, kitfile, model as M, patterns, persons, real, run as rounds_, wheel, why
 
 NEEDED = ("name", "trees", "spine", "pairs", "split", "ledger", "tag", "books", "unread")
 FROM_SOURCE = (*NEEDED, "aligner", "alike", "alike_native", "links", "layers")
-INSIDE, BESIDE, ROWS = "inside", "beside", "rows"         # the folders of the later stages
-LISTED, TOLD = True, False       # what the source file may say otherwise (listed: each word form pays for its letters while learning; told: the tense beside the verb)
+TANAKH, GLASS, AGAIN, WHEEL, INSIDE, BESIDE, ROWS = "tanakh", "glass", "again", "wheel", "inside", "beside", "rows"         # the folders of the later stages
+TURNS, LEAST = 6, .001         # the wheel (loop/wheel.py) turns at most so often, and stops where a turn makes the own text shorter by less than this
+LISTED, TOLD = True, True       # what the source file may say otherwise (listed: each word form pays for its letters while learning; told: the tense beside the verb)
 SETTINGS = {"starts": 1, "company": True, "joined": True, "max_rounds": 600}
 STEPS = (("learning the words", "result.json", loop.real), ("the grammar", "grammar.txt", loop.grammar), ("the account", "account.json", loop.account), ("words written onto others", "pieces.json", loop.pieces), ("the kit", "kit.yaml", kitfile.of_run))
 KINDS = {"S": "the subject", "O": "the object", "I": "the receiver", "A": "a circumstance", "N": "a noun without a verb", "G": "an owner", "J": "a describing word",
@@ -68,8 +69,14 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
         where.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
     top, silent = folder, source_says.get("silent", list(persons.KINDS))        # an empty list in the source file: none
     for step, (title, result, make) in enumerate(STEPS, 1):
+        if step == 2 and source_says.get("glasses"):
+            config, folder, where = glass_stage(config, folder, where, source_says["glasses"])
         if step == 2 and silent:
             config, folder, where = second_stage(config, folder, where, silent)
+        if step == 2 and source_says.get("tanakh"):
+            config, folder, where = tanakh_stage(config, folder, where, source_says["tanakh"])
+        if step == 2 and config.get("aligner") and source_says.get("wheel", True):
+            config, folder, where = wheel_stage(config, folder, where)
         if step == 2 and source_says.get("told", TOLD):
             config, folder, where = learn_on(config, folder, where, BESIDE, "beginnings and endings chosen by the tense of the verb", {"told": True})
         if step == 2 and source_says.get("chain", True):
@@ -91,6 +98,59 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
     return str(report)
 
 
+def tanakh_stage(config, folder: Path, where: Path, says: dict) -> tuple:
+    """The language's books of the Tanakh as more text, with the Hebrew behind them. With more text the room it takes cannot be compared, so this stage is always
+    kept where there are such books: learned beforehand on four languages (Genesis: shorter unread New Testament in 16 of 16 runs)."""
+    says = {**says, **{k: str(Path(says[k]).resolve()) for k in ("table", "left")}}
+    if not real.tanakh_chapters({**config, "tanakh": says}):
+        return config, folder, where
+    return learn_on(config, folder, where, TANAKH, "the language's own books of the Tanakh beside the New Testament", {"tanakh": says}, always=True)
+
+
+def glass_stage(config, folder: Path, where: Path, tables: dict) -> tuple:
+    """Kits of the same text learned from zero through other translations of it ({name: table}, loop/glass.py); what all of them have and this kit has not is offered to it."""
+    import yaml
+    kits, state = {}, lambda f: json.loads((f / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["state"]
+    for name, table in sorted(tables.items()):
+        at = folder / f"{GLASS}-{name}"
+        if not (at / "result.json").exists():
+            print(f"  the same text through {name}: learning from the beginning", flush=True)
+            at.mkdir(exist_ok=True)
+            own = {k: v for k, v in config.items() if k not in ("habits", "alike", "alike_native", "links", "layers", "tanakh")} | {"folder": str(at), "glass": {"table": str(Path(table).resolve())}, "settings": {**config["settings"], "twin": False}}
+            (at / "config.yaml").write_text(yaml.safe_dump(own, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            with open(at / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
+                loop.real(at / "config.yaml")
+        kits[str(Path(table).resolve())] = state(at)
+    start = folder / f"{GLASS}-start.json"
+    if not start.exists():
+        saved = json.loads((folder / "start-0" / "state.json").read_text(encoding="utf-8"))
+        offers = glass.proposals(saved["best"]["state"], kits)
+        saved["best"]["state"] = rounds_.changed(saved["best"]["state"], offers)
+        start.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+        print(f"  {len(offers)} proposals from {len(kits)} other translations", flush=True)
+    return learn_on(config, folder, where, GLASS, "what other translations of the same text propose", {}, start=start)
+
+
+def wheel_stage(config, folder: Path, where: Path) -> tuple:
+    """Kit, aligner and cutter in turn (loop/wheel.py), each turn learned on from the one before, until the language's own text gains too little."""
+    size = lambda f: json.loads((f / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["bits"]["total"]
+    for k in range(TURNS + 1):
+        name, start, old, before = f"{WHEEL}-{k}" if k else AGAIN, folder / (f"{WHEEL}-{k}-start.json" if k else f"{AGAIN}-start.json"), folder, size(folder)
+        if not start.exists():
+            with contextlib.redirect_stdout(io.StringIO()):
+                verses, _ = real.load(config, real.__file__)
+                bare, _ = real.load({a: b for a, b in config.items() if a not in ("silent", "told")}, real.__file__)
+            saved = json.loads((folder / "start-0" / "state.json").read_text(encoding="utf-8"))
+            now = saved["best"]["state"]
+            saved["best"]["state"], n = wheel.turn(verses, bare, now, config["aligner"], folder / f"{name}-aligner") if k else wheel.again(bare, now, folder / "first" / "start-0-split")
+            start.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+            print(f"  {n} pairs offered that the kit does not have", flush=True)
+        config, folder, where = learn_on(config, folder, where, name, f"turn {k} of the wheel: the aligner reads the text as the kit cuts it" if k else "the first guess once more", {}, start=start)
+        if k and (folder == old or size(folder) > before * (1 - LEAST)):
+            break
+    return config, folder, where
+
+
 def second_stage(config, folder: Path, where: Path, silent: list) -> tuple:
     """What the source says only inside its words (loop/persons.py), as words of its own."""
     return learn_on(config, folder, where, INSIDE, f"words for what the source says inside its words ({', '.join(silent)})", {"silent": list(silent)})
@@ -102,13 +162,13 @@ def third_stage(config, folder: Path, where: Path) -> tuple:
     return learn_on(config, folder, where, ROWS, "beginnings and endings made of several pieces", {}, {"chain": True}, living)
 
 
-def learn_on(config, folder: Path, where: Path, name: str, what: str, more: dict, settings=None, asked=lambda state: True) -> tuple:
+def learn_on(config, folder: Path, where: Path, name: str, what: str, more: dict, settings=None, asked=lambda state: True, start=None, always=False) -> tuple:
     """A further stage, learned on from the finished kit. It is kept where the language's own text gets shorter by it, and only there:
     (config, folder, where) of the stage to go on with. The unread chapters have no say in it."""
     import yaml
     result = lambda f: json.loads((f / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]
     then_in = folder / name
-    then = config | {"folder": str(then_in), **more, "first": [str(folder / "start-0" / "state.json")],
+    then = config | {"folder": str(then_in), **more, "first": [str(start or folder / "start-0" / "state.json")],
                      "settings": {**config["settings"], "climb": 0, "twin": False, **(settings or {})}}
     if not (then_in / "result.json").exists():
         print(f"  {what}: learning on from the finished kit", flush=True)
@@ -118,6 +178,9 @@ def learn_on(config, folder: Path, where: Path, name: str, what: str, more: dict
         (then_in / "config.yaml").write_text(yaml.safe_dump(then, allow_unicode=True, sort_keys=False), encoding="utf-8")
         with open(then_in / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
             loop.real(then_in / "config.yaml")
+    if always:
+        print("  kept: more text of the same language", flush=True)
+        return then, then_in, then_in / "config.yaml"
     before, after = result(folder)["bits"]["total"], result(then_in)["bits"]["total"]
     if not asked(result(then_in).get("state")):
         print("  not kept: none found in this language", flush=True)

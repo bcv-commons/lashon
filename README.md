@@ -26,9 +26,14 @@ One command does it all and ends with a report to read (`report.md`) and a first
 python -m lashon analyse TEXT_FOLDER --name swahili
 ```
 
-After the first kit the command learns on in stages: words for what the source says only inside its words (person, tense, voice, case),
-and beginnings and endings made of several pieces in a row (Swahili *a-li-*). Each stage is tried for every language and kept only where the language's
-own text gets shorter by it, so nothing has to be set for a language or its family. Count on up to an hour for a New Testament on a busy laptop; started again, the command goes on where it stopped. Where the analysed source
+After the first kit the command learns on in stages:
+
+- what other translations of the same text propose, and the language's own books of the Hebrew Bible as more text, where the source file names them;
+- words for what the source says only inside its words (person, tense, voice, case);
+- the wheel: the aligner reads the text again, cut as the kit now cuts it, and what it finds new is offered to the kit, turn after turn while that helps;
+- beginnings and endings chosen by the tense of the source, and beginnings and endings made of several pieces in a row (Swahili *a-li-*).
+
+A stage is kept only where the language's own text gets shorter by it (more text of the language is always kept), so nothing has to be set for a language or its family. Count on several hours for a New Testament on a laptop; started again, the command goes on where it stopped. Where the analysed source
 lies is said once, in a small source file (`python -m lashon` explains the options). That source is not yet packaged with lashon;
 until it is, the command runs only where the source has been set up. First guesses come from an outside word aligner (eflomal), if one is named there.
 
@@ -46,6 +51,10 @@ without its vowel points). It finds, for example, the noun classes of
 Swahili and Ganda with their words for "of", masculine and feminine in Hindi, the person marks on verbs, and the word order of
 each language (in Hindi the verb comes last; in Arabic the object and the owner follow). These are development results: checked by the measures above and by
 our own reading, not yet by outside reviewers.
+
+**Beside the kit, a full alignment** (`python -m lashon.loop.links`): every word of the text linked to the source, marked sure, likely or guess, or
+openly marked as the language's own grammar or as not known. It can also be kept as the kit and the exceptions
+(`python -m lashon.loop.compact`): what the kit's own reading gives is not written down, only what differs from it. Both are run on their own so far, not yet by the one command.
 
 **Not done yet:**
 - the analysed source as a package that comes with lashon, so that the command runs anywhere;
