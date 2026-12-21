@@ -39,6 +39,8 @@ One command does it all and ends with a report to read (`report.md`) and a first
 python -m lashon analyse TEXT_FOLDER --name swahili
 ```
 
+Where marks over or under letters come and go on the same letters (tone written only where it matters), the first kit is learned again with each such mark read apart, and a mark is kept apart only where the text, paying to put it back, gets shorter.
+
 After the first kit the command learns on in stages:
 
 - what other translations of the same text propose, and the language's own books of the Hebrew Bible as more text, where the source file names them;

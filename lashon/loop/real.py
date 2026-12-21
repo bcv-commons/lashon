@@ -236,12 +236,14 @@ def names(config) -> dict:
     return {x: lemma for x, lemma in db.execute("select lexeme, min(lemma) from spine_words where lexeme like 'grc:%' group by lexeme") if which.get(x) == "name" and lemma}
 
 
-def words(said: str, marks=None) -> list:
+def words(said: str, marks=None, apart=None) -> list:
     """The words of a verse, lower case. marks = "drop": without the signs written above or below a letter, for an edition that
     writes what most of its language leaves out (vowel points)."""
     said = unicodedata.normalize("NFC", said).translate(APOSTROPHES)
     if marks == "drop":
         said = unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", said) if unicodedata.category(c) != "Mn"))
+    if apart:                           # marks set apart (apart.py): read without them; the text pays for putting them back
+        said = unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", said) if c not in apart))
     return [m.group().lower() for m in WORD.finditer(said)]
 
 
@@ -258,7 +260,7 @@ def text(config, wanted) -> dict:
             verses = U.read_verses(path, warn=quiet)
         for (ch, vs), said in verses.items():
             if f"{book}.{ch}" in wanted:
-                out[f"{book} {ch}:{vs}"] = words(said, config.get("marks"))
+                out[f"{book} {ch}:{vs}"] = words(said, config.get("marks"), config.get("apart"))
     return out
 
 

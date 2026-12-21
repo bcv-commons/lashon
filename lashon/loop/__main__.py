@@ -92,6 +92,14 @@ def real(path) -> int:
     if config.get("substitutes"):
         meant = F.directed(meant or {}, config["substitutes"])
     got = twin_and_true(config["name"], verses, held, folder, config.get("settings", {}), lambda line: print(line, flush=True), start, names if config.get("names") else None, sister, guesses, F.habits(config["habits"]) if config.get("habits") else None, meant)
+    if config.get("apart"):              # marks set apart (apart.py): the text pays for putting them back, in every start's total
+        from . import apart
+        wanted = sorted({v["id"].split(":")[0].replace(" ", ".") for v in verses})
+        raw = T.text({**config, "apart": None}, wanted)
+        cost = apart.price([w for v in verses for w in raw.get(v["id"], [])], set(config["apart"]))
+        for r in got.values():
+            r["bits"] = {**r["bits"], "marks put back": cost, "total": r["bits"]["total"] + cost}
+        print(f"marks set apart: {' '.join(sorted(config['apart']))}; putting them back costs {cost:.0f} bits", flush=True)
     result = {"config": config, "version": R.VERSION, "verses": len(verses), "left out": len(held), "starts agree (same, both, either)": agreement(got), "results": got}
     R.save(folder / "result.json", result)
     print(json.dumps({k: {a: b for a, b in r.items() if a not in ("state", "wide state")} for k, r in got.items()}, ensure_ascii=False, indent=1))

@@ -67,6 +67,9 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None, phr
             raise SystemExit(f"{folder} holds an analysis with other settings: take another name")
     else:
         where.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    home = folder                       # where the report and the kit are put, whichever stage is kept
+    if source_says.get("apart", True) and not config.get("marks"):
+        config, folder, where = apart_stage(config, folder, where)
     top, silent = folder, source_says.get("silent", list(persons.KINDS))        # an empty list in the source file: none
     for step, (title, result, make) in enumerate(STEPS, 1):
         if step == 2 and source_says.get("glasses"):
@@ -92,11 +95,11 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None, phr
     print(f"step {len(STEPS) + 1} of {len(STEPS) + 1}: the report", flush=True)
     with contextlib.redirect_stdout(io.StringIO()):
         verses, _ = real.load(config, real.__file__)
-    report = top / "report.md"
+    report = home / "report.md"
     report.write_text(write(name, folder, verses, lemmas(config), json.loads((top / "result.json").read_text(encoding="utf-8"))["results"].get("mixed up")), encoding="utf-8")
-    if folder != top:
+    if folder != home:
         for part in ("kit.yaml", "kit.md"):
-            shutil.copyfile(folder / part, top / part)
+            shutil.copyfile(folder / part, home / part)
     return str(report)
 
 
@@ -162,6 +165,42 @@ def third_stage(config, folder: Path, where: Path) -> tuple:
     """Beginnings and endings as rows of known pieces (loop/chains.py): only where pieces are in use at the end."""
     living = lambda state: any(any(t) for side, t in state["mids"].items() if side.endswith(M.CHAIN))
     return learn_on(config, folder, where, ROWS, "beginnings and endings made of several pieces", {}, {"chain": True}, living)
+
+
+def apart_stage(config, folder: Path, where: Path) -> tuple:
+    """Marks set apart (loop/apart.py, the rule for tone): where marks come and go on the same letters, the first kit is learned again with each read apart in turn,
+    commonest first (the text paying to put them back); a mark is kept apart only where the text gets shorter beside those already kept."""
+    import yaml
+    from lashon.ledger.run import log_run
+    from .loop import apart
+    if not (folder / "apart.json").exists():
+        read = real.chapters(config)[0]
+        log_run(config["ledger"], config["material"], config["tag"], Path(apart.__file__), read, by="lashon.analyse", plan=None, note=f"{config['name']}: marks that come and go on the same letters")
+        found = apart.candidates([w for ws in real.text(config, read).values() for w in ws])
+        (folder / "apart.json").write_text(json.dumps({"marks": found}), encoding="utf-8")
+    found = json.loads((folder / "apart.json").read_text(encoding="utf-8"))["marks"]
+    if not found:
+        return config, folder, where
+    import unicodedata
+    print(f"  marks that come and go on the same letters: {', '.join(unicodedata.name(m, repr(m)).lower() for m in found)}; the first kit is learned with each read apart in turn", flush=True)
+    if not (folder / "result.json").exists():
+        with open(folder / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
+            loop.real(where)
+    total = lambda f: json.loads((f / "result.json").read_text(encoding="utf-8"))["results"]["start 0"]["bits"]["total"]
+    best, kept = (config, folder, where), []
+    for k, m in enumerate(found, 1):     # one mark at a time, commonest first: each is kept only where it makes the text shorter beside those kept
+        then_in = folder / f"apart-{k}"
+        then = config | {"folder": str(then_in), "apart": kept + [m]}
+        if not (then_in / "result.json").exists():
+            then_in.mkdir(exist_ok=True)
+            (then_in / "config.yaml").write_text(yaml.safe_dump(then, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            with open(then_in / "run.log", "a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
+                loop.real(then_in / "config.yaml")
+        before, after = total(best[1]), total(then_in)
+        print(f"  {unicodedata.name(m, repr(m)).lower()}: {'set apart' if after < before else 'stays a letter'}; the text takes {abs(after / before - 1):.2%} {'less' if after < before else 'more'} room (putting it back paid)", flush=True)
+        if after < before:
+            best, kept = (then, then_in, then_in / "config.yaml"), kept + [m]
+    return best
 
 
 def learn_on(config, folder: Path, where: Path, name: str, what: str, more: dict, settings=None, asked=lambda state: True, start=None, always=False) -> tuple:
