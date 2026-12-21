@@ -18,7 +18,7 @@ from .loop import __main__ as loop, glass, kitfile, model as M, patterns, person
 
 NEEDED = ("name", "trees", "spine", "pairs", "split", "ledger", "tag", "books", "unread")
 FROM_SOURCE = (*NEEDED, "aligner", "alike", "alike_native", "links", "layers")
-TANAKH, GLASS, AGAIN, WHEEL, INSIDE, BESIDE, ROWS = "tanakh", "glass", "again", "wheel", "inside", "beside", "rows"         # the folders of the later stages
+TANAKH, GLASS, AGAIN, WHEEL, INSIDE, BESIDE, ROWS, PHRASE = "tanakh", "glass", "again", "wheel", "inside", "beside", "rows", "phrase"         # the folders of the later stages
 TURNS, LEAST = 6, .001         # the wheel (loop/wheel.py) turns at most so often, and stops where a turn makes the own text shorter by less than this
 LISTED, TOLD = True, True       # what the source file may say otherwise (listed: each word form pays for its letters while learning; told: the tense beside the verb)
 SETTINGS = {"starts": 1, "company": True, "joined": True, "max_rounds": 600}
@@ -54,7 +54,7 @@ def configuration(text, name, out, source: dict, marks=None, rounds=None) -> dic
     return config
 
 
-def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> str:
+def run(text, name, *, out="analyses", source=None, marks=None, rounds=None, phrases=True) -> str:
     """Everything, in order; returns where the report is."""
     import yaml
     source_says = yaml.safe_load(source_file(source).read_text(encoding="utf-8"))
@@ -77,6 +77,8 @@ def run(text, name, *, out="analyses", source=None, marks=None, rounds=None) -> 
             config, folder, where = tanakh_stage(config, folder, where, source_says["tanakh"])
         if step == 2 and config.get("aligner") and source_says.get("wheel", True):
             config, folder, where = wheel_stage(config, folder, where)
+        if step == 2 and phrases:       # on for all seven test languages (the owner, 2026-12-21); false finds counted only in clauses where a word of the text is found
+            config, folder, where = learn_on(config, folder, where, PHRASE, "one source word said by several words of the language", {}, {"phrase": True})
         if step == 2 and source_says.get("told", TOLD):
             config, folder, where = learn_on(config, folder, where, BESIDE, "beginnings and endings chosen by the tense of the verb", {"told": True})
         if step == 2 and source_says.get("chain", True):
@@ -220,7 +222,8 @@ def write(name, folder, verses, lemma: dict, twin=None) -> str:
              f"| unread text told more shortly by | {true['unread text']['saved']:.1%} | {twin['unread text']['saved']:.1%} |" if twin else f"| unread text told more shortly by | {true['unread text']['saved']:.1%} | - |",
              f"| letters of the text explained | {1 - share(out, 'letters, shares', 'open') - share(out, 'letters, shares', 'piece'):.0%} | {1 - share(account['mixed up'], 'letters, shares', 'open') - share(account['mixed up'], 'letters, shares', 'piece'):.0%} |",
              f"| source words found in the text | {share(out, 'source words, shares', 'linked'):.0%} | {share(account['mixed up'], 'source words, shares', 'linked'):.0%} |",
-             f"| clauses with nothing left open | {out['clauses closed, share']:.1%} | {account['mixed up']['clauses closed, share']:.1%} |", "",
+             f"| clauses with nothing left open | {out['clauses closed, share']:.1%} | {account['mixed up']['clauses closed, share']:.1%} |",
+             f"| the same, with at least one word of the text found in the clause | {out.get('clauses closed with a word, share', 0):.1%} | {account['mixed up'].get('clauses closed with a word, share', 0):.1%} |", "",
              "## Order of the sentence", "", "| | stands | how often | word between |", "|---|---|---|---|"]
     for kind, c in sorted(patterns.count(verses, {}, placed(verses, state))["kinds"].items()):
         p = patterns.pattern(c)
@@ -233,9 +236,18 @@ def write(name, folder, verses, lemma: dict, twin=None) -> str:
         lines.append("Between a noun and its owner (\"of\"): " + ", ".join(f"{w} ({n})" for w, n in most(state["linkers"], 12)))
     if not state["linkers"] and not state.get("company"):
         lines.append("None found that pay for themselves.")
-    for k, t in sorted((state.get("company") or {}).items(), key=lambda kv: -sum(kv[1].values()))[:14]:
+    for k, t in sorted(((k, t) for k, t in (state.get("company") or {}).items() if k[:1] not in (M.FURTHER, M.OPENER)), key=lambda kv: -sum(kv[1].values()))[:14]:
         kind = KINDS.get(k) or f"a verb with \"{PERSONS.get(k.rstrip('!'), k)}\"" + (", as a command" if k.endswith("!") else "")
         lines += ["", f"Right after {kind}, with no source word behind it: " + ", ".join(f"{w} ({n})" for w, n in most(t, 8))]
+    phrases = {}
+    for k, t in (state.get("company") or {}).items():
+        if k[:1] in (M.FURTHER, M.OPENER):
+            phrases.setdefault(k[1:], {"=": {}, "<": {}})[k[0]] = {w: n for w, n in t.items() if w}
+    if phrases:
+        lines += ["", "## Said by several words", "", "The source word's own word stands between the two.", "", "| source word | before (uses) | own word | after (uses) |", "|---|---|---|---|"]
+        for x, t in sorted(phrases.items(), key=lambda kv: (-sum(sum(p.values()) for p in kv[1].values()), kv[0]))[:60]:
+            own = ", ".join(w for w, _ in most(state["rows"].get(x, {}), 2))
+            lines.append(f"| {lemma.get(x, x)} | " + " | ".join((", ".join(f"{w} ({n})" for w, n in most(t["<"], 6)), own, ", ".join(f"{w} ({n})" for w, n in most(t["="], 6)))) + " |")
     if state.get("joined"):
         lines += ["", "## Written onto another word", "", "| source word | piece (uses) |", "|---|---|"]
         for x, t in sorted(state["joined"].items(), key=lambda kv: (-sum(n for p, n in kv[1].items() if p), kv[0])):

@@ -141,9 +141,11 @@ def make(name, verses, held, state, *, about=None, kinds=None) -> dict:
 
     used = Counter()            # what the reading of the unread text uses again
     for v, ks in zip(held, unread):
-        last = None
-        for word, k in zip(v["tgt"], ks):
-            if k == "K":
+        last, phrase = None, M.phrase_words(ks)
+        for j, (word, k) in enumerate(zip(v["tgt"], ks)):
+            if j in phrase:
+                used["phrase", (M.FURTHER if k == "W" else M.OPENER) + v["src"][phrase[j]][M.X], word] += 1
+            elif k == "K":
                 used["of", "", word] += 1
             elif k == "C":
                 used["after", last, word] += 1
@@ -158,10 +160,10 @@ def make(name, verses, held, state, *, about=None, kinds=None) -> dict:
                         used["mid", f"{side}|{M.family(w[M.CELL])}{M.CHAIN}", piece] += 1
                 for j, piece in (k[5] if len(k) > 5 else ()):
                     used["piece", v["src"][j][M.X], piece] += 1
-    small = [("of", "", w, n) for w, n in state["linkers"].items()] + [("after", k, w, n) for k, t in state["company"].items() for w, n in t.items()]
+    small = [("of", "", w, n) for w, n in state["linkers"].items()] + [("phrase" if k[:1] in (M.FURTHER, M.OPENER) else "after", k, w, n) for k, t in state["company"].items() for w, n in t.items() if w]
     small += [(kind, k, e, n) for kind, table in (("edge", state["edges"]), ("mid", state["mids"]), ("piece", state["joined"])) for k, t in table.items() for e, n in t.items() if e]
     sure["small words, marks of form"] = {m: {"entries": len(them), "used again": share(sum(used[e[:3]] > 0 for e in them), len(them))} for m in MARKS for them in [[e for e in small if uses_mark(e[3]) == m]]}
-    lists: dict = {k: collections.defaultdict(list) for k in ("of", "after", "edge", "mid", "piece")}
+    lists: dict = {k: collections.defaultdict(list) for k in ("of", "after", "phrase", "edge", "mid", "piece")}
     for kind, k, what, n in sorted(small, key=lambda e: (e[0], e[1], -e[3], e[2])):
         lists[kind][k].append({"form": what, "uses": n, "mark": uses_mark(n)})
 
@@ -195,7 +197,7 @@ def make(name, verses, held, state, *, about=None, kinds=None) -> dict:
     nouns = {f"{k} ({'one' if s == 's' else 'many'})": sorted((found.own[h] for h, v in found.kinds.of.items() if v == k and h[-1] == s and h in found.own and found.kinds.at.get(h)))
              for s, names in sorted(found.kinds.names.items()) for k in names}
     return {"kit": name, "format": FORMAT, **(about or {}), "how_sure": {k: {"means": MEANING[k], **t} for k, t in sure.items()},
-            "words": words, "person_words": persons, "form_words": inside_words, "of_words": lists["of"].get("", []), "words_after": dict(lists["after"]), "order": order,
+            "words": words, "person_words": persons, "form_words": inside_words, "of_words": lists["of"].get("", []), "words_after": dict(lists["after"]), **({"phrase_words": {("after " if k[0] == M.FURTHER else "before ") + k[1:]: t for k, t in lists["phrase"].items()}} if lists["phrase"] else {}), "order": order,
             "verb_and_noun_marks": {"edges": dict(lists["edge"]), "middles": dict(lists["mid"]), **({"by_tense": tenses} if (tenses := by_tense(state.get("told") or {})) else {})}, "written_onto_others": dict(lists["piece"]), "verb_table": tables, "rules": rules, "noun_kinds": nouns}
 
 
@@ -219,6 +221,13 @@ def readable(kit, lemma=None, gloss=None, most: int = 400) -> str:
     out += ["## Order of the sentence", "", "| | stands | how often | mark |", "|---|---|---|---|"] + [f"| {k} | {o['side']} {o['to']} | {o['share']:.0%} of {o['places']} | {o['mark']} |" for k, o in kit["order"].items()]
     if kit["of_words"]:
         out += ["", "## Between a noun and its owner", "", show(kit["of_words"], 12)]
+    if kit.get("phrase_words"):
+        of = collections.defaultdict(dict)
+        for k, r in kit["phrase_words"].items():
+            side, _, x = k.partition(" ")
+            of[x][side] = r
+        out += ["", "## Said by several words", "", "| source word | before | own word | after |", "|---|---|---|---|"]
+        out += [f"| {lemma.get(x, x)} | {show(t.get('before', []))} | {show(kit['words'][x]['said'], 2) if x in kit['words'] else ''} | {show(t.get('after', []))} |" for x, t in sorted(of.items(), key=lambda kv: (-sum(e["uses"] for r in kv[1].values() for e in r), kv[0]))[:most]]
     if kit["person_words"]:
         out += ["", "## Words for the person of a verb", "", "| person | words |", "|---|---|"] + [f"| {called(k)} | {show(r, 8)} |" for k, r in sorted(kit["person_words"].items())]
     if kit["form_words"]:

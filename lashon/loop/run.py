@@ -18,7 +18,7 @@ from pathlib import Path
 from . import patterns as P
 from . import chains as C, fast, model as M, sounds, split
 
-SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto", "company": False, "joined": False, "chain": False, "listed": False}
+SETTINGS = {"seed": 0, "beam": 6, "batch": 3000, "max_rounds": 200, "least_gain": 1e-4, "workers": max(1, (os.cpu_count() or 2) - 1), "least_seen": 4, "shake": .15, "shakes": 2, "climb": 16, "engine": "auto", "company": False, "phrase": False, "joined": False, "chain": False, "listed": False}
 CUTS = 4            # so many pieces are tried with their stems cut in one round
 KINDS = ("rows", "common", "rows again", "edges", "longer edges", "regroup", "linkers", "drop")
 VERSION = hashlib.sha256(b"".join((Path(__file__).parent / n).read_bytes() for n in ("model.py", "run.py", "fast.py", "sounds.py", "split.py", "rust/src/main.rs"))).hexdigest()[:12]
@@ -51,14 +51,22 @@ def _pass(job):
         M.count(v, links, _w["base"], c, prices)
         if detail:
             bits.update(M.price_of(v, links, prices, _w["base"]))
+            before = of = None
             said, last, taken = 0, None, {i for k in links if isinstance(k, tuple) for i in (k[0], *(j for j, _ in (k[5] if len(k) > 5 else ())))}
             for word, k in zip(v["tgt"], links):
                 if k is None:
                     if last is not None:
                         after[last, word] += 1
+                        after[M.FURTHER + of, word] += 1
+                    last, before = None, word
+                    continue
+                if not isinstance(k, str) and before is not None:
+                    after[M.OPENER + v["src"][k if isinstance(k, int) else k[0]][M.X], before] += 1
+                before = None
+                if isinstance(k, int):
                     last = None
                 if isinstance(k, tuple):
-                    last = M.place(v["src"][k[0]])
+                    last, of = M.place(v["src"][k[0]]), v["src"][k[0]][M.X]
                     if "carried" in v:
                         fam = M.family(v["src"][k[0]][M.CELL])
                         bare = word
@@ -75,6 +83,15 @@ def _pass(job):
                     for side, e, m in M.sides(k):
                         beside[side, v["src"][k[0]][M.CELL], M.said(side, e, m)] += 1
             left.append((n, [i for i, k in enumerate(links) if k is None], sorted(taken)))
+            whose = [v["src"][k[0]][M.X] if isinstance(k, tuple) else None for k in links]
+            own = [x is not None and not x.startswith("@") for x in whose]
+            loose = [k is None or k in ("C", "W") or whose[a] is not None and not own[a] for a, k in enumerate(links)]
+            for x in range(len(links)):         # beside the word of a source word stand up to three that no other source word of the text explains
+                for step, way in ((1, M.FURTHER), (-1, M.OPENER)) if own[x] else ():
+                    for y in range(x + step, x + 4 * step, step):
+                        if not 0 <= y < len(links) or not loose[y]:
+                            break
+                        after[f"{way}~{whose[x]}", v["tgt"][y]] += 1
             for a in range(1, len(links) - 1):
                 x, y = links[a - 1], links[a + 1]
                 if links[a] is None and isinstance(x, tuple) and isinstance(y, tuple) and (y[0] in v["src"][x[0]][M.OWNERS] or v["src"][x[0]][M.OWNED] == y[0]):
@@ -133,9 +150,9 @@ class Reader:
                     del new["rows"][x]
             for k, t in list(new["company"].items()):
                 uses = sum(t.values())
-                for w in [w for w in t if c["saved"]["@" + k, w] < M.company_cost(self.base, uses)]:
+                for w in [w for w in t if w and c["saved"]["@" + k, w] < M.company_cost(self.base, uses)]:
                     del t[w]
-                if not t:
+                if not any(t) or k.startswith(M.OPENER) and sum(c["saved"]["@" + k, w] for w in sorted(t)) < 0:
                     del new["company"][k]
             for x, t in list(new["joined"].items()):
                 for piece in [k for k, n in t.items() if k and c["saved"]["+" + x, k] < M.joined_cost(k, n)]:
@@ -154,6 +171,8 @@ class Reader:
             for sum_, part in ((bits, b), (between, bt), (forms, f), (beside, r), (after, af), (held, hd)):
                 sum_.update(part)
             left += rest
+        for k in [k for k, n in after.items() if n < 3 and k[0][:1] in (M.FURTHER, M.OPENER)]:
+            del after[k]
         return {"counts": c, "state": state, "length": M.with_total({**M.kit_bits(state, self.base, self.lexemes), **bits}), "left": sorted(left), "between": between, "forms": forms, "beside": beside, "after": after, **({"held": held} if self.set.get("joined") else {})}
 
     def settle(self, state, hot=True, want="all", below=None) -> dict:
@@ -430,6 +449,33 @@ def changed(state: dict, batch) -> dict:
             for ctx in list(s["events"]):       # the kind of step opens in every context it can follow; the readings settle how often it is taken
                 if ctx != "start":
                     s["events"][ctx]["C"] = max(s["events"][ctx].get("C", 0), s["events"][ctx].get("U", 0) // 4)
+        elif kind == "turn":
+            way, held, stem, more = b
+            rows, company, whole = s["rows"].setdefault(a, {}), s.setdefault("company", {}), max(n[1], n[0])
+            if held is None:
+                return changed(s, [("phrase", way + a, stem, (n[0], 0)), *batch[batch.index((kind, a, b, n)) + 1:]])
+            rows.pop(held, None)
+            rows[stem] = rows.get(stem, 0) + n[0]
+            for w in [w for w in company.get(way + a, {}) if stem in w]:
+                del company[way + a][w]
+            if not any(company.get(way + a, {"": 0})):
+                company.pop(way + a, None)
+            if way == M.FURTHER:            # what stood as its own word opens the phrase now
+                company.setdefault(M.OPENER + a, {}).update({**dict.fromkeys(more, n[0]), held: n[0], "": whole})
+            else:
+                company.setdefault(M.FURTHER + a, {}).update(dict.fromkeys((held, *more), n[0]))
+                for ctx in s["events"]:
+                    if ctx != "start":
+                        s["events"][ctx]["W"] = max(s["events"][ctx].get("W", 0), s["events"][ctx].get("U", 0) // 4)
+        elif kind == "phrase":
+            t = s.setdefault("company", {}).setdefault(a, {})
+            t[b] = n[0]
+            if a.startswith(M.OPENER):
+                t.setdefault("", n[0] + n[1])            # its own word comes every time, opened or not
+            else:
+                for ctx in s["events"]:
+                    if ctx != "start":
+                        s["events"][ctx]["W"] = max(s["events"][ctx].get("W", 0), s["events"][ctx].get("U", 0) // 4)
         elif kind == "joined":
             s.setdefault("joined", {}).setdefault(a, {})[b] = n
             side, letters = M.piece_of(b)
@@ -463,15 +509,64 @@ def sure(both, a, b, n) -> float:
     return 2 * out
 
 
+def propose_phrase(reader, now) -> list:
+    """Open words that stand right after, or right before, the word of ONE source word far more often than by chance: one source word said by several words."""
+    uses, have, out, types = collections.Counter(), now["state"].get("company") or {}, [], math.log2(len(reader.base.count))      # "=~x": see propose_turn
+    for (x, _), n in now["counts"]["rows"].items():
+        uses[x] += n
+    words, pairs = sum(reader.base.count.values()), {k: n for k, n in now["after"].items() if k[0][:1] in (M.FURTHER, M.OPENER) and k[0][1:2] != "~"}
+    bar = 2 * math.log(max(1, len(pairs)) / .01)
+    for (k, w), n in pairs.items():
+        of = max(uses[k[1:]], n)
+        if n >= 3 and w not in have.get(k, {}) and sure(n, of, reader.base.count[w], words) >= bar:
+            rest = of if k[0] == M.OPENER else of - n          # how often the other way is taken: after an opening word comes the own word all the same
+            gain = n * reader.base.price(w) - n * math.log2((n + rest + 1) / n) - rest * math.log2((n + rest + 1) / (rest + 1)) - M.NAME - types - .5 * math.log2(n + 1)
+            if gain > 0:
+                out.append((-gain, k, w, (n, of - n)))
+    return [("phrase", k, w, n) for _, k, w, n in sorted(out)]
+
+
+def propose_turn(reader, now, rng, few: int = 6) -> list:
+    """Of a phrase the kit may have taken the wrong word for the source word's own: the one that never changes, while its neighbour carries the endings. One proposal for each such source word:
+    the two change places. Each is tried by itself; the few with most uses and as many others by lot."""
+    rows, beside, out = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter), []
+    for (x, s), n in now["counts"]["rows"].items():
+        rows[x][s] += n
+    for (k, w), n in now["after"].items():
+        if k[1:2] == "~":
+            beside[k[0], k[2:]][w] += n
+    for (way, x), t in sorted(beside.items()):
+        whole, (held, most) = sum(rows[x].values()), max(sorted(rows[x].items()), key=lambda e: e[1])
+        stems = collections.Counter()
+        for w, n in t.items():
+            for s in {w, *(w[:k] for k in range(M.LEAST_STEM, len(w))), *(w[k:] for k in range(1, len(w) - M.LEAST_STEM + 1))}:
+                stems[s] += n
+        good = [(n * len(s), s, n) for s, n in stems.items() if n >= max(4, .4 * whole) and len(s) > 2 and s != held and sum(s in w for w in t) > 1]
+        if most >= .4 * whole and good:
+            _, s, n = max(good)
+            out.append((-n, x, (way, held, s, tuple(sorted(w for w, k in t.items() if k >= .4 * whole and s not in w))), (n, whole)))
+        elif way == M.FURTHER:          # one word that never changes, held by the kit as company of a kind of word or as a person: rather this source word's
+            w, n = max(sorted(t.items()), key=lambda e: e[1])
+            if n >= max(4, .4 * whole) and w not in ((now["state"].get("company") or {}).get(way + x) or {}) and 2 * n >= reader.base.count[w]:
+                out.append((-n, x, (way, None, w, ()), (n, whole)))
+    out.sort()
+    out = out[:few] + rng.sample(out[few:], min(few, len(out[few:])))
+    return [("turn", x, what, n) for _, x, what, n in out]
+
+
 def propose_company(reader, now) -> list:
     """Open words that stand right after one kind of linked word clearly more than after the other kinds, by the bits that would save."""
     beside, whole, have, out = collections.defaultdict(collections.Counter), collections.Counter(), now["state"].get("company") or {}, []
     of_word = collections.Counter()
     for (place, w), n in now["after"].items():
+        if place[:1] in (M.FURTHER, M.OPENER):
+            continue
         beside[place][w] += n
         whole[place] += n
         of_word[w] += n
     for (place, w), n in now["counts"]["company"].items():
+        if place[:1] in (M.FURTHER, M.OPENER):
+            continue
         whole[place] += n
         of_word[w] += n
     bar = 2 * math.log(max(1, sum(map(len, beside.values()))) / .01)     # one false word in a hundred texts
@@ -711,6 +806,10 @@ def propose(kind, reader, now, rng) -> list:
         return propose_chain(reader, now)
     if kind == "cuts":
         return propose_cuts(reader, now)
+    if kind == "phrase":
+        return propose_phrase(reader, now)
+    if kind == "turn":
+        return propose_turn(reader, now, rng)
     if kind == "company":
         return propose_company(reader, now)
     if kind == "alike":
@@ -750,9 +849,11 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
     kept = {k: v for k, v in opts.items() if k not in ("workers", "max_rounds", "engine")}
     if not opts.get("company"):
         kept.pop("company", None)
+    if not opts.get("phrase"):
+        kept.pop("phrase", None)
     if not opts.get("joined"):
         kept.pop("joined", None)
-    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []), *(["told"] if reader_told(verses) else []), *(["company"] if opts.get("company") else []), *(["joined", "cuts"] if opts.get("joined") else []), *(["chain"] if opts.get("chain") else []))
+    kinds = (*(["names"] if lemmas or sister else []), *KINDS, *(["habits"] if habits else []), *(["alike"] if alike else []), *(["told"] if reader_told(verses) else []), *(["company"] if opts.get("company") else []), *(["phrase", "turn"] if opts.get("phrase") else []), *(["joined", "cuts"] if opts.get("joined") else []), *(["chain"] if opts.get("chain") else []))
     if alike:
         kept["alike"] = hashlib.sha256(json.dumps(alike, sort_keys=True).encode()).hexdigest()[:12]
     if habits:
@@ -786,10 +887,10 @@ def loop(verses, folder, settings=None, *, first=None, lemmas=None, sister=None,
             batch = propose(kind, reader, now, rng)[:at["size"][kind]]
             keep = False
             if batch:
-                free, limit = climbing and kind not in ("regroup", "chain", "told"), before - opts["least_gain"] * before
+                free, limit = climbing and kind not in ("regroup", "chain", "told", "turn"), before - opts["least_gain"] * before
                 if kind == "chain":
                     batch, new = with_pieces(reader, now["state"], batch)
-                elif kind == "told":
+                elif kind in ("told", "turn"):
                     batch, new = one_by_one(reader, now, batch, limit)
                 else:
                     new = reader.settle(changed(now["state"], batch), hot=climbing, below=None if free else limit)

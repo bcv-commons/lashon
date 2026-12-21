@@ -31,7 +31,8 @@ After the first kit the command learns on in stages:
 - what other translations of the same text propose, and the language's own books of the Hebrew Bible as more text, where the source file names them;
 - words for what the source says only inside its words (person, tense, voice, case);
 - the wheel: the aligner reads the text again, cut as the kit now cuts it, and what it finds new is offered to the kit, turn after turn while that helps;
-- beginnings and endings chosen by the tense of the source, and beginnings and endings made of several pieces in a row (Swahili *a-li-*).
+- beginnings and endings chosen by the tense of the source, and beginnings and endings made of several pieces in a row (Swahili *a-li-*);
+- one source word said by several words of the language (a phrase), unless `--no-phrases` is given.
 
 A stage is kept only where the language's own text gets shorter by it (more text of the language is always kept), so nothing has to be set for a language or its family. Count on several hours for a New Testament on a laptop; started again, the command goes on where it stopped. Where the analysed source
 lies is said once, in a small source file (`python -m lashon` explains the options). That source is not yet packaged with lashon;

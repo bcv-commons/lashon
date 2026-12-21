@@ -26,9 +26,10 @@ def main(argv) -> int:
     p.add_argument("--source")
     p.add_argument("--marks", choices=["drop"])
     p.add_argument("--rounds", type=int)
+    p.add_argument("--no-phrases", dest="phrases", action="store_false", help="do not learn words that come with a source word's own word (measured to help on all seven test languages, 2026-12-21)")
     a = p.parse_args(argv[1:])
     from . import analyse
-    print(analyse.run(a.text, a.name, out=a.out, source=a.source, marks=a.marks, rounds=a.rounds))
+    print(analyse.run(a.text, a.name, out=a.out, source=a.source, marks=a.marks, rounds=a.rounds, phrases=a.phrases))
     return 0
 
 

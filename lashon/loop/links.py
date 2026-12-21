@@ -69,8 +69,8 @@ def hosts(src, kinds, marks) -> list:
     return out
 
 
-def join(first: set, kit: set, inside: set, carried: set) -> dict:
-    """{(source place, word): (mark, path)}. `inside`: a word for the person, tense or case of a source word. `carried`: a source word said by a piece of another's word."""
+def join(first: set, kit: set, inside: set, carried: set, phrase: set = frozenset()) -> dict:
+    """{(source place, word): (mark, path)}. `inside`: a word for the person, tense or case of a source word. `carried`: a source word said by a piece of another's word. `phrase`: a further word the kit has for a source word."""
     out, sources, words = {}, {i for i, _ in first}, {j for _, j in first}
     for link in first:
         out[link] = (SURE, "both") if link in kit else (LIKELY, "first")
@@ -80,6 +80,8 @@ def join(first: set, kit: set, inside: set, carried: set) -> dict:
         out[i, j] = (GUESS if i in sources or j in words else LIKELY, "kit")
     for link in carried - set(out):
         out[link] = (LIKELY, "kit")
+    for link in phrase - set(out):
+        out[link] = (GUESS, "phrase")           # until the marks of these have been measured
     for link in inside - set(out):
         out[link] = (GUESS, "inside")
     return out
@@ -94,7 +96,10 @@ def verse(src, tgt, steady: set, read: list, host: list) -> tuple:
         if isinstance(link, tuple):
             (kit if link[0] < n else inside).add((link[0] if link[0] < n else host[link[0] - n], j))
             carried |= {(place, j) for place, _ in (link[5] if len(link) > 5 else ()) if place < n}
-    links = join(steady, kit, inside, carried)
+    phrase = set()
+    for j, i in M.phrase_words(read).items():
+        (phrase if i < n else inside).add((i if i < n else host[i - n], j))
+    links = join(steady, kit, inside, carried, phrase)
     for _, j in links:
         answer[j] = LINKED
     return links, answer, inside

@@ -32,8 +32,11 @@ def reading(v, state, prices, base, beam: int = 6) -> list:
     """One entry per word of the text: (word, clause or None, source place or None, {kind of letter: how many})."""
     src, out = v["src"], []
     links = M.encode(v, prices, base, beam)[1]
-    for word, link in zip(v["tgt"], links):
-        if link is None:
+    phrase = M.phrase_words(links)
+    for j, (word, link) in enumerate(zip(v["tgt"], links)):
+        if j in phrase:
+            out.append([word, src[phrase[j]][M.CLAUSE], phrase[j], {"stem": len(word)}])
+        elif link is None:
             out.append([word, None, None, {"open": len(word)}])
         elif link == "K":
             out.append([word, None, None, {"link": len(word)}])
@@ -125,10 +128,12 @@ def account(verses, state, base, seen, beam: int = 6, quiet=None, each=None) -> 
         here = {w[M.CLAUSE] for w in src}
         clauses["all"] += len(here)
         clauses["closed"] += len(here - bad)
+        clauses["closed with a word"] += sum(1 for k in here - bad if lines[k]["linked"])     # the measure of false finds on mixed-up text (owner, 2026-12-21)
         if each is not None:
             each += [(v["id"], k, int(k not in bad), *(c[f] for f in FIELDS)) for k, c in lines.items()]
     share = lambda c: {k: round(n / max(sum(c.values()), 1), 4) for k, n in sorted(c.items())}
     return {"letters": dict(letters), "letters, shares": share(letters), "source words": dict(words), "source words, shares": share(words),
             "clauses": clauses["all"], "clauses closed": clauses["closed"], "clauses closed, share": round(clauses["closed"] / max(clauses["all"], 1), 4),
+            "clauses closed with a word": clauses["closed with a word"], "clauses closed with a word, share": round(clauses["closed with a word"] / max(clauses["all"], 1), 4),
             "silent lexemes": sorted(quiet), "open words, commonest": open_words.most_common(30), "gaps by lexeme, commonest": gaps.most_common(30),
             "gaps by category": dict(gap_cats.most_common()), "words with a spelt piece, commonest": [(c, w, n) for (c, w), n in pieces.most_common(30)]}

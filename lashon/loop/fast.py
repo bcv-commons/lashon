@@ -84,7 +84,7 @@ class Process:
             if kind == "verse":
                 out.append([])
             elif not f:
-                out[-1].append(None if kind == "-" else kind)
+                out[-1].append(None if kind == "-" else int(kind[1:]) if kind[0] == "<" else kind)
             else:
                 stem, how, rest = f[0], f[1], f[2:]
                 marks, got = [tuple(rest[k + 1:k + 3]) for k in range(0, len(rest), 3) if rest[k] == "m"], tuple((int(rest[k + 1]), rest[k + 2]) for k in range(0, len(rest), 3) if rest[k] == "g")
