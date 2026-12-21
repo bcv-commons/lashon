@@ -2,15 +2,28 @@
 
 *lashon* (Hebrew לָשׁוֹן: tongue, language). Learning the structure of little-known languages from translated texts.
 
-**The aim: run a script on a translated text and get an analysis of the language.** No linguist has to prepare anything and
-no language model is asked. The script reads a text in the language beside the same text in a well-analysed source, and works
-out by itself which words stand for which, how words are built, what order the sentence takes and what agrees with what.
+**Analysing any language and producing for that language:**
+- **a rule kit:** how the language builds its words and sentences, as readable rules and data;
+- **a grammatical aligner,** as a replacement for an only statistical aligner: every word of a text linked to the source by the language's own grammar;
+- **a standardized grammatical tokenizer:** every word cut into its parts (stem, beginnings, endings, marks of tone), each part labelled the same way in every language.
+
+All three come from running a script on a translated text. No linguist has to prepare anything and no language model is asked.
+The script reads a text in the language beside the same text in a well-analysed source, and works out by itself which words stand
+for which, how words are built, what order the sentence takes and what agrees with what.
 
 It is meant for languages that are mostly undescribed. Large language models are weak on exactly those languages, because they
 have seen almost none of their text; a description learned from the text itself is what is missing. For most such languages the
 one large text that exists beside an analysed source is a translation of the New Testament (from Koine Greek) and often of the
 Hebrew Bible. lashon uses these translations because they are the widest parallel text there is, not because its aim is Bible
 translation.
+
+## The three products, and how far each is
+
+| product | what it is | where it stands (December 2026, development) |
+|---|---|---|
+| rule kit | stems, beginnings and endings per source word, kinds of nouns, agreement, word order, small words, each marked sure, likely or guess | made by the one command (`kit.yaml`, `kit.md`); good on four well-known test languages, clearly less on little-known ones so far |
+| grammatical aligner | every word of the text linked to the source by the kit, or openly marked as the language's own grammar or as not known; can be kept as the kit plus its exceptions | runs on its own (`python -m lashon.loop.links`, `python -m lashon.loop.compact`); an outside statistical aligner (eflomal) still gives first guesses, and the kit takes over more with every turn of the wheel |
+| grammatical tokenizer | the cut of every word into labelled parts; for verbs that carry many parts (tables of thousands of forms, as in Papuan and Bantu languages) the parts are peeled off one kind at a time, guided by what the source says (person, tense, object, ...); tone marks are cut like any part where they are grammar | the cut is in the kit; the verb part and the tone rule are tested on invented languages and first real texts, not yet in the one command |
 
 ## What it does today (December 2026, development)
 
@@ -57,11 +70,17 @@ our own reading, not yet by outside reviewers.
 openly marked as the language's own grammar or as not known. It can also be kept as the kit and the exceptions
 (`python -m lashon.loop.compact`): what the kit's own reading gives is not written down, only what differs from it. Both are run on their own so far, not yet by the one command.
 
+**Tone.** Where a spelling writes tone with marks on the vowels, the marks are first written as separate Unicode marks after their
+vowel, then cut like any other part. The text decides which marks are grammar: a mark that comes and goes on the same letters and goes
+with something in the source (future, a command, a person) is a part; a mark the writer leaves out counts as unknown, not as "no tone";
+any other mark stays part of its letter. Tone that is not written at all cannot be cut; forms that differ only by it are marked open.
+
 **Not done yet:**
 - the analysed source as a package that comes with lashon, so that the command runs anywhere;
 - good kits for little-known languages, which is what all of this is for: a first run on one has been made, and finds clearly less than in the four above;
 - much of grammar beyond agreement, order and the marks of person and tense (negation, how words are derived);
 - turning the one-file kit the programs write now into the full **language kit** described below;
+- the aligner and the tokenizer run by the one command, so that the outside statistical aligner is no longer needed;
 - the small words (and, in, is, that): the programs still leave most of them unexplained.
 
 ## How it sees a sentence
