@@ -12,7 +12,7 @@ import collections
 import json
 from pathlib import Path
 
-from . import forms as F, grammar as Q, invented, model as M, page, patterns, rules as R, slots
+from . import forms as F, grammar as Q, invented, model as M, page, patterns, rules as R, slotlearn
 
 Counter = collections.Counter
 MARKS = ("sure", "likely", "guess")
@@ -32,6 +32,11 @@ def slot_shown(slot: str, piece: dict) -> str:
     v = piece["for"]
     v = PERSON_NAMES.get(v) or (f"a noun of kind {v}" if slot == "who" else v)
     return f"{v}: {piece['form']} ({piece['uses']}{'' if piece['mark'] == 'sure' else ', ' + piece['mark']})"
+
+
+def pair_shown(p: dict) -> str:
+    named = [PERSON_NAMES.get(v) or (f"a noun of kind {v}" if slot == "who" else v) for slot, v in zip(p["slots"], p["values"])]
+    return f"{named[0]} + {named[1]}: {p['form']} ({p['uses']}{'' if p['mark'] == 'sure' else ', ' + p['mark']})"
 
 
 def word_mark(uses: int, share: float) -> str:
@@ -92,19 +97,21 @@ def rules_right(found, sights) -> dict:
 
 
 def verb_tables(found, sights, unread) -> dict:
-    """The verb taken apart (slots.py), for its beginning and its ending: the slots from left to right, each piece with its uses and mark.
+    """The verb taken apart (slotlearn.py), for its beginning and its ending: the slots from left to right, each piece with its uses and mark,
+    and the pieces that say two things at once.
     Only where the table writes clearly more verbs right, in the text read, than the one commonest form would."""
     out = {}
     for place in F.WHOLE:
         rows = lambda some: [(found.features(place, h, found.own.get(h), x, near=Q._near(more)), what) for h, p, what, x, *more in some if p == place]
         mine, other = rows(sights), rows(unread)
-        got = slots.learn(mine)
+        got = slotlearn.learn_side(mine, place.split()[1])
         commonest, times = (Counter(w for _, w in mine).most_common(1) or [("", 0)])[0]
         if not got or got["right"] < times / len(mine) + .03:
             continue
         share = lambda right: round(right / len(other), 3) if other else None
         out[place.split()[1]] = {"slots": [{"slot": s, "pieces": [{"for": v, "form": p, "uses": got["uses"][s][v], "mark": uses_mark(got["uses"][s][v])} for v, p in got["tables"][s].items()]} for s in got["order"]],
-                                 "right": round(got["right"], 3), "places": got["places"], "right_in_unread_text": share(sum(slots.write(got, f) == w for f, w in other)), "commonest_form_in_unread_text": share(sum(w == commonest for _, w in other))}
+                                 **({"said_together": [{**p, "mark": uses_mark(p["uses"])} for p in got["pairs"] if p["uses"]]} if any(p["uses"] for p in got["pairs"]) else {}), **({"sound_rule": "a piece loses its first vowel after a vowel"} if got["sound_rule"] else {}),
+                                 "right": round(got["right"], 3), "places": got["places"], "right_in_unread_text": share(sum(slotlearn.write_side(got, f) == w for f, w in other)), "commonest_form_in_unread_text": share(sum(w == commonest for _, w in other))}
     return out
 
 
@@ -241,6 +248,10 @@ def readable(kit, lemma=None, gloss=None, most: int = 400) -> str:
     for side, t in (kit.get("verb_table") or {}).items():
         out += ["", f"## The {side} of a verb, piece by piece", "", f"From left to right: {', then '.join(SLOT_NAMES[s['slot']] for s in t['slots'])}. Written right in {pc(t['right_in_unread_text'])} of the verbs of the unread text (always the commonest form: {pc(t['commonest_form_in_unread_text'])}).", "", "| | pieces (uses) |", "|---|---|"]
         out += [f"| {SLOT_NAMES[s['slot']]} | {', '.join(slot_shown(s['slot'], p) for p in s['pieces'])} |" for s in t["slots"]]
+        if t.get("said_together"):
+            out += [f"| two things in one piece | {', '.join(pair_shown(p) for p in t['said_together'])} |"]
+        if t.get("sound_rule"):
+            out += ["", f"Sound rule: {t['sound_rule']}."]
     if kit["rules"]:
         out += ["", "## Rules (a later one wins)", "", "| mark | places | right | rule |", "|---|---|---|---|"] + [f"| {r['mark']} | {r['places']} | {r['right']:.0%} | {r['says'].replace('|', '/')} |" for r in kit["rules"]]
     if kit["noun_kinds"]:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], or hebrew SOURCE_FOLDER OUT_FOLDER, or hebrew-nt SOURCE_FOLDER OUT_FOLDER, or hebrew-verses TREE_FOLDER SOURCE_FOLDER OUT.json [GREEK_CARRIED.parquet]: build the numbered tree, write it as tables of numbers, check it.
+"""python -m lashon.trees greek SOURCE_FOLDER OUT_FOLDER [NODES_FOLDER], or hebrew SOURCE_FOLDER OUT_FOLDER, or hebrew-nt SOURCE_FOLDER OUT_FOLDER, or hebrew-verses TREE_FOLDER SOURCE_FOLDER OUT.json; also names OUT.tsv LANGUAGE [FILE], numbered TABLE OUT, view TABLE LANGUAGE [FILE] (registry.py) [GREEK_CARRIED.parquet]: build the numbered tree, write it as tables of numbers, check it.
 With NODES_FOLDER (the source's fuller files) the heads are mended by them (greek_heads.py), and changes.tsv lists every cell that differs."""
 import hashlib
 import json
@@ -35,6 +35,15 @@ def write(tree, out: Path, source: Path, columns_words, columns_nodes, nodes: Pa
 
 if __name__ == "__main__":
     what, src, dst, *more = sys.argv[1:]
+    if what in ("names", "numbered", "view"):
+        from . import registry
+        if what == "names":                 # names OUT.tsv LANGUAGE [NAMES_FILE_OF_THAT_LANGUAGE]: the names file of a language, every number in it
+            registry.write_names(Path(src), dst, Path(more[0]) if more else None)
+        elif what == "numbered":            # numbered TABLE.tsv OUT.tsv: the same table with field numbers as its first row
+            registry.numbered(Path(src), Path(dst))
+        else:                               # view TABLE.tsv LANGUAGE [NAMES_FILE]: the first rows with names in that language
+            print(registry.view(Path(src), dst, Path(more[0]) if more else None))
+        sys.exit()
     if what == "hebrew" and not more:
         t = hebrew.build(Path(src) / "tf")
         print(json.dumps(write(t, Path(dst), Path(src), hebrew.WORD_COLUMNS, hebrew.NODE_COLUMNS, files="tf/*.tf"), indent=1))

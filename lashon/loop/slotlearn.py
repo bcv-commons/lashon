@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: MIT
+"""The verb taken apart, for loaded verbs too: the slot learner of slots.py (every order tried, one table entry at a time set to what
+writes most verbs right for what it costs) with what verbs that carry much need:
+
+ - any slots, not four fixed ones; with many slots the order is built up (the slots most often said first, each further one put where it
+   writes most right, then neighbours swapped while that helps);
+ - a sound rule the language may have (a piece loses its first vowel after a vowel), kept only if the tables then write more right;
+ - one piece for two slots ("we" and "later" said by one ending), kept wherever it writes more verbs right than it costs;
+ - finer values ("1p·2": we two) get a table entry of their own only where it pays, else the plain value's piece.
+
+Rows: (key {slot: value or ""}, what, ctx). `what`: all that stands after the stem; a beginning is handed over from right to left.
+`ctx`: "V" / "C", the stem's letter next to it. learn_side / write_side take the kit's verb rows (features, beginning or ending)."""
+from __future__ import annotations
+
+import collections, itertools, math
+Counter = collections.Counter
+LETTER = math.log2(27); LEAST = 3; V = set("aeiou"); FINE = "·"
+cost = lambda p: (len(p) + 1) * LETTER / 12 if p else 0
+
+def piece(tables, s, v):
+    t = tables[s]
+    return t.get(v) if v in t else t.get(v.split(FINE)[0], "") if FINE in v else ""
+
+def parts_of(order, tables, pairs, key):
+    out, gone = [], set()
+    for (s, t), tab in pairs.items():
+        if (key[s], key[t]) in tab: gone |= {s, t}
+    for s in order:
+        hit = next((tab[key[s], key[t]] for (s_, t), tab in pairs.items() if s_ == s and (key[s], key[t]) in tab), None)
+        out.append(hit if hit is not None else "" if s in gone else piece(tables, s, key[s]))
+    return out
+
+def realise(parts, ctx, drop):
+    out, vowel = "", ctx == "V"
+    for p in parts:
+        if not p: continue
+        if drop and vowel and p[0] in V: p = p[1:]
+        out += p
+        if out: vowel = out[-1] in V
+    return out
+
+def written(order, tables, pairs, key, ctx, drop): return realise(parts_of(order, tables, pairs, key), ctx, drop)
+
+def right(cells, order, tables, pairs, drop): return sum(n for key, what, ctx, n in cells if written(order, tables, pairs, key, ctx, drop) == what)
+
+def score(cells, order, tables, pairs, drop):
+    return right(cells, order, tables, pairs, drop) - sum(cost(p) for t in tables.values() for p in t.values()) - sum(cost(p) + 1 for tab in pairs.values() for p in tab.values())
+
+def candidates(some, order, tables, pairs, at, drop):
+    """What could stand at place `at` in these cells: the letters after what the slots before it write, as they stand and, under the sound rule, with a vowel before them."""
+    votes = Counter()
+    for key, what, ctx, n in some:
+        parts = parts_of(order, tables, pairs, key); before = realise(parts[:at], ctx, drop)
+        if not what.startswith(before): continue
+        vowel = (before[-1] in V) if before else ctx == "V"; rest = what[len(before):]
+        for k in range(0, min(4, len(rest)) + 1):
+            r = rest[:k]; votes[r] += n
+            if drop and vowel and (not r or r[0] not in V):
+                for a in V: votes[a + r] += n / 5
+    return [p for p, _ in votes.most_common(10)]
+
+def settle(cells, order, tables, pairs, drop, turns=10):
+    by = {s: collections.defaultdict(list) for s in order}
+    for c in cells:
+        for s in order: by[s][c[0][s]].append(c)
+    for _ in range(turns):
+        changed = False
+        for s in order:
+            at = order.index(s)
+            for value in sorted(by[s]):
+                if not value: continue
+                some = by[s][value]; now = tables[s].get(value)
+                def worth(p):
+                    t2 = {**tables, s: ({**tables[s], value: p} if p is not None else {k: x for k, x in tables[s].items() if k != value})}
+                    return right(some, order, t2, pairs, drop) - (cost(p) if p else 0)
+                opts = [None] + [p for p in candidates(some, order, tables, pairs, at, drop) if p]
+                if FINE in value: opts.append(None)
+                best = max(opts, key=lambda p: (worth(p), p is None, -len(p or "")))
+                if best is not None and worth(best) + cost(best) < LEAST: best = None
+                if best != now and (worth(best) > worth(now) + 1e-9 or now is not None and worth(now) + cost(now) < LEAST):
+                    tables[s] = {**tables[s], value: best} if best is not None else {k: x for k, x in tables[s].items() if k != value}; changed = True
+        if not changed: break
+    return tables
+
+def first(cells, order):
+    """A start, slot by slot from the outside in (the kit's own way): for each value the edge letters that speak for it more than for the others."""
+    tables, rest = {s: {} for s in order}, [(key, what, n) for key, what, ctx, n in cells]
+    for s in sorted(order, key=lambda s: -order.index(s)):          # endings: the last slot is the outermost
+        every, own, total, of = Counter(), collections.defaultdict(Counter), 0, Counter()
+        for key, what, n in rest:
+            total += n; of[key[s]] += n
+            for k in range(1, min(4, len(what)) + 1): every[what[-k:]] += n; own[key[s]][what[-k:]] += n
+        for value, t in sorted(own.items()):
+            good = {p: n * math.log2((n / of[value]) / (every[p] / total)) for p, n in t.items() if n >= max(LEAST, .3 * of[value])}
+            if value and good and max(good.values()) > 0: tables[s][value] = max(sorted(good), key=good.get)
+        rest = [(key, what[:-len(tables[s][key[s]])] if tables[s].get(key[s]) and what.endswith(tables[s][key[s]]) else what, n) for key, what, n in rest]
+    return tables
+
+def add_pairs(cells, order, tables, drop):
+    """One piece for two slots: where the tables write a pair of values mostly wrong, the letters that stand there for both."""
+    pairs = {}
+    for s, t in itertools.permutations(order, 2):
+        groups = collections.defaultdict(list)
+        for c in cells:
+            if c[0][s] and c[0][t]: groups[c[0][s], c[0][t]].append(c)
+        tab = {}
+        for vals, some in sorted(groups.items()):
+            tot = sum(c[3] for c in some)
+            if tot < LEAST or right(some, order, tables, pairs, drop) > .5 * tot: continue
+            trial = {**pairs, (s, t): {**tab, vals: ""}}; at = order.index(s); best = (right(some, order, tables, pairs, drop), None)
+            for p in candidates(some, order, tables, trial, at, drop):
+                if not p: continue
+                r = right(some, order, tables, {**pairs, (s, t): {**tab, vals: p}}, drop) - cost(p) - 1
+                if r > best[0] + 1e-9: best = (r, p)
+            if best[1] and best[0] + cost(best[1]) + 1 >= LEAST: tab[vals] = best[1]          # it pays for itself (the frame's one rule): writes more right than it costs, and at least LEAST verbs
+        if tab: pairs[s, t] = tab
+        if (s, t) in pairs and (t, s) in pairs: del pairs[t, s]
+    return pairs
+
+def learn(rows, slots, max_orders=120, drops=(False, True)):
+    seen = Counter((tuple((s, key.get(s) or "") for s in slots), what, ctx) for key, what, ctx in rows)
+    cells = [(dict(key), what, ctx, n) for (key, what, ctx), n in sorted(seen.items())]
+    used = [s for s in slots if len({c[0][s] for c in cells if c[0][s]}) >= 1]
+    if not cells or not used: return None
+    def fit(order):
+        got = None
+        for drop in drops:
+            tables = settle(cells, order, first(cells, order), {}, drop); sc = score(cells, order, tables, {}, drop)
+            if got is None or sc > got[0] + 1e-9: got = (sc, order, tables, drop)
+        return got
+    if len(used) <= 4:               # few slots: every order
+        best = max((fit(list(o)) for o in itertools.permutations(used)), key=lambda g: g[0])
+    else:                            # many: the slots most often said first, each new one put where it writes most right; then neighbours swapped while that helps
+        weight = Counter(s for c in cells for s in used if c[0][s] for _ in range(c[3])); todo = sorted(used, key=lambda s: -weight[s])
+        best = max((fit(list(o)) for o in itertools.permutations(todo[:3])), key=lambda g: g[0])
+        for s in todo[3:]:
+            best = max((fit(best[1][:k] + [s] + best[1][k:]) for k in range(len(best[1]) + 1)), key=lambda g: g[0])
+        better = True
+        while better:
+            better = False
+            for k in range(len(best[1]) - 1):
+                o = list(best[1]); o[k], o[k + 1] = o[k + 1], o[k]; g = fit(o)
+                if g[0] > best[0] + 1e-9: best, better = g, True
+    sc, order, tables, drop = best
+    pairs = add_pairs(cells, order, tables, drop)
+    if pairs:
+        t2 = settle(cells, order, {s: dict(t) for s, t in tables.items()}, pairs, drop)
+        if score(cells, order, t2, pairs, drop) > sc + 1e-9: tables, sc = t2, score(cells, order, t2, pairs, drop)
+        else: pairs = {} if score(cells, order, tables, pairs, drop) <= sc + 1e-9 else pairs
+    total = sum(c[3] for c in cells)
+    return {"order": order, "tables": tables, "pairs": pairs, "drop": drop, "slots": list(slots), "right": right(cells, order, tables, pairs, drop) / total}
+
+def write(got, key, ctx): return written(got["order"], got["tables"], got["pairs"], {s: key.get(s) or "" for s in got["slots"]}, ctx, got["drop"])
+
+
+def learn_side(rows, side: str) -> dict | None:
+    """The kit's verb rows [(features, the whole beginning or ending)] -> {"order": slots from left to right, "tables": {slot: {value: piece}},
+    "uses", "pairs": [{"slots", "values", "form", "uses"}], "right", "places"}; side: "beginning" or "ending"."""
+    from . import slots as S
+    rev = side == "beginning"
+    turn = (lambda w: w[::-1]) if rev else (lambda w: w)
+    got = learn([(S.told(f), turn(w), "C") for f, w in rows], S.SLOTS, drops=(False,) if rev else (False, True))
+    if got is None:
+        return None
+    seen = Counter((tuple(sorted(S.told(f).items())), turn(w)) for f, w in rows)
+    uses, pair_uses = {s: Counter() for s in got["order"]}, Counter()
+    for (key, what), n in seen.items():
+        key = {s: dict(key).get(s) or "" for s in got["slots"]}
+        if written(got["order"], got["tables"], got["pairs"], key, "C", got["drop"]) != what:
+            continue
+        taken = set()
+        for (s, t), tab in got["pairs"].items():
+            if (key[s], key[t]) in tab:
+                pair_uses[s, t, key[s], key[t]] += n
+                taken |= {s, t}
+        for s in got["order"]:
+            if s not in taken and key[s] and piece(got["tables"], s, key[s]):
+                uses[s][key[s]] += n
+    order = [s for s in (got["order"][::-1] if rev else got["order"]) if got["tables"][s]]
+    pairs = [{"slots": [s, t], "values": list(vals), "form": turn(p), "uses": pair_uses[s, t, vals[0], vals[1]]} for (s, t), tab in sorted(got["pairs"].items()) for vals, p in sorted(tab.items())]
+    return {"order": order, "tables": {s: {v: turn(p) for v, p in sorted(got["tables"][s].items())} for s in order}, "uses": {s: dict(uses[s]) for s in order},
+            "pairs": pairs, "sound_rule": got["drop"], "right": got["right"], "places": len(rows), "side": side, "learned": got}
+
+
+def write_side(table: dict, f: dict) -> str:
+    from . import slots as S
+    w = write(table["learned"], S.told(f), "C")
+    return w[::-1] if table["side"] == "beginning" else w
