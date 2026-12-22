@@ -80,3 +80,21 @@ def test_the_kits_rows_from_either_side():
         assert got["order"] == ["who", "when"] and got["tables"]["who"] == WHO and got["right"] == 1
         assert all(L.write_side(got, f) == w for f, w in them[:50])
     assert L.learn_side([], "ending") is None
+
+
+def test_how_firmly_the_text_decides_an_order():
+    got = L.learn([r[:3] for r in rows(900, 1)], SLOTS)
+    said = {tuple(e["slots"]): e for e in got["order_evidence"]}
+    assert said["whom", "who"]["mark"] == "sure" and said["who", "when"]["mark"] == "sure" and said["who", "when"]["other_way"] == 0
+    few = [r[:3] for r in rows(900, 1) if not r[0]["whom"]] + [r[:3] for r in rows(900, 1) if r[0]["whom"]][:3]         # three verbs only have an object
+    got = L.learn(few, SLOTS)
+    assert all(e["mark"] == "open" for e in got["order_evidence"] if "whom" in e["slots"])
+    assert [e["mark"] for e in got["order_evidence"] if "whom" not in e["slots"]] == ["sure"]
+
+
+def test_the_kits_rows_tell_the_order_from_left_to_right():
+    feats = lambda who, when: {"person": who[0], "subject.number": who[1], "tense": when}
+    r = random.Random(10)
+    them = [(feats(a, b), WHO[a] + WHEN[b]) for a, b in ((r.choice(list(WHO)), r.choice(list(WHEN))) for _ in range(400))]
+    for side in ("beginning", "ending"):
+        assert [e["slots"] for e in L.learn_side(them, side)["order_evidence"]] == [["who", "when"]]

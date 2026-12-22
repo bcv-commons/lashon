@@ -117,6 +117,27 @@ def add_pairs(cells, order, tables, drop):
         if (s, t) in pairs and (t, s) in pairs: del pairs[t, s]
     return pairs
 
+def order_evidence(cells, order, tables, pairs, drop) -> list:
+    """For every two slots: how firmly the text says which comes first. Only verbs that have a piece of their own in BOTH slots can tell; of those, how many
+    are written right in this order and how many with the two slots changed round. {"slots": [earlier, later], "both": verbs with both pieces,
+    "this_way", "other_way", "mark": "sure" (20 more this way) / "likely" (5 more) / "open"}. An order that few verbs decide is told as open, not as known."""
+    out = []
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            if not tables.get(a) or not tables.get(b):
+                continue
+            mine = []
+            for c in cells:
+                in_pair = {s for (s, t), tab in pairs.items() if (c[0][s], c[0][t]) in tab for s in (s, t)}
+                if a not in in_pair and b not in in_pair and piece(tables, a, c[0][a]) and piece(tables, b, c[0][b]):
+                    mine.append(c)
+            other = list(order); ia, ib = other.index(a), other.index(b); other[ia], other[ib] = b, a
+            this, that = right(mine, order, tables, pairs, drop), right(mine, other, tables, pairs, drop)
+            out.append({"slots": [a, b], "both": sum(c[3] for c in mine), "this_way": this, "other_way": that,
+                        "mark": "sure" if this - that >= 20 else "likely" if this - that >= 5 else "open"})
+    return out
+
+
 def learn(rows, slots, max_orders=120, drops=(False, True)):
     seen = Counter((tuple((s, key.get(s) or "") for s in slots), what, ctx) for key, what, ctx in rows)
     cells = [(dict(key), what, ctx, n) for (key, what, ctx), n in sorted(seen.items())]
@@ -148,14 +169,16 @@ def learn(rows, slots, max_orders=120, drops=(False, True)):
         if score(cells, order, t2, pairs, drop) > sc + 1e-9: tables, sc = t2, score(cells, order, t2, pairs, drop)
         else: pairs = {} if score(cells, order, tables, pairs, drop) <= sc + 1e-9 else pairs
     total = sum(c[3] for c in cells)
-    return {"order": order, "tables": tables, "pairs": pairs, "drop": drop, "slots": list(slots), "right": right(cells, order, tables, pairs, drop) / total}
+    return {"order": order, "tables": tables, "pairs": pairs, "drop": drop, "slots": list(slots), "right": right(cells, order, tables, pairs, drop) / total,
+            "order_evidence": order_evidence(cells, order, tables, pairs, drop)}
 
 def write(got, key, ctx): return written(got["order"], got["tables"], got["pairs"], {s: key.get(s) or "" for s in got["slots"]}, ctx, got["drop"])
 
 
 def learn_side(rows, side: str) -> dict | None:
     """The kit's verb rows [(features, the whole beginning or ending)] -> {"order": slots from left to right, "tables": {slot: {value: piece}},
-    "uses", "pairs": [{"slots", "values", "form", "uses"}], "right", "places"}; side: "beginning" or "ending"."""
+    "uses", "pairs": [{"slots", "values", "form", "uses"}], "right", "places", "order_evidence": order_evidence() with the slots from left to right};
+    side: "beginning" or "ending"."""
     from . import slots as S
     rev = side == "beginning"
     turn = (lambda w: w[::-1]) if rev else (lambda w: w)
@@ -179,7 +202,8 @@ def learn_side(rows, side: str) -> dict | None:
     order = [s for s in (got["order"][::-1] if rev else got["order"]) if got["tables"][s]]
     pairs = [{"slots": [s, t], "values": list(vals), "form": turn(p), "uses": pair_uses[s, t, vals[0], vals[1]]} for (s, t), tab in sorted(got["pairs"].items()) for vals, p in sorted(tab.items())]
     return {"order": order, "tables": {s: {v: turn(p) for v, p in sorted(got["tables"][s].items())} for s in order}, "uses": {s: dict(uses[s]) for s in order},
-            "pairs": pairs, "sound_rule": got["drop"], "right": got["right"], "places": len(rows), "side": side, "learned": got}
+            "pairs": pairs, "sound_rule": got["drop"], "right": got["right"], "places": len(rows), "side": side, "learned": got,
+            "order_evidence": [{**e, "slots": e["slots"][::-1] if rev else e["slots"]} for e in got["order_evidence"]]}
 
 
 def write_side(table: dict, f: dict) -> str:

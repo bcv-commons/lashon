@@ -111,6 +111,7 @@ def verb_tables(found, sights, unread) -> dict:
         share = lambda right: round(right / len(other), 3) if other else None
         out[place.split()[1]] = {"slots": [{"slot": s, "pieces": [{"for": v, "form": p, "uses": got["uses"][s][v], "mark": uses_mark(got["uses"][s][v])} for v, p in got["tables"][s].items()]} for s in got["order"]],
                                  **({"said_together": [{**p, "mark": uses_mark(p["uses"])} for p in got["pairs"] if p["uses"]]} if any(p["uses"] for p in got["pairs"]) else {}), **({"sound_rule": "a piece loses its first vowel after a vowel"} if got["sound_rule"] else {}),
+                                 "order_of_slots": [{"first": e["slots"][0], "then": e["slots"][1], "verbs_with_both": e["both"], "right_this_way": e["this_way"], "right_the_other_way": e["other_way"], "mark": e["mark"]} for e in got["order_evidence"]],
                                  "right": round(got["right"], 3), "places": got["places"], "right_in_unread_text": share(sum(slotlearn.write_side(got, f) == w for f, w in other)), "commonest_form_in_unread_text": share(sum(w == commonest for _, w in other))}
     return out
 
@@ -250,6 +251,9 @@ def readable(kit, lemma=None, gloss=None, most: int = 400) -> str:
         out += [f"| {SLOT_NAMES[s['slot']]} | {', '.join(slot_shown(s['slot'], p) for p in s['pieces'])} |" for s in t["slots"]]
         if t.get("said_together"):
             out += [f"| two things in one piece | {', '.join(pair_shown(p) for p in t['said_together'])} |"]
+        weak = [e for e in t.get("order_of_slots", []) if e["mark"] != "sure"]
+        if weak:
+            out += ["", "The order is not settled everywhere: " + "; ".join(f"{SLOT_NAMES[e['first']]} before {SLOT_NAMES[e['then']]}: {'not known' if e['mark'] == 'open' else 'likely'} ({e['verbs_with_both']} verbs have both, {e['right_this_way']} are written right this way, {e['right_the_other_way']} the other way)" for e in weak) + "."]
         if t.get("sound_rule"):
             out += ["", f"Sound rule: {t['sound_rule']}."]
     if kit["rules"]:
