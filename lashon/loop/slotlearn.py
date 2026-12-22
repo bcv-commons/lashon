@@ -105,7 +105,7 @@ def candidates(some, order, tables, pairs, at, drop):
         for k in range(0, min(4, len(rest)) + 1):
             r = rest[:k]; votes[r] += n
             if drop and vowel and (not r or r[0] not in V):
-                for a in V: votes[a + r] += n / 5
+                for a in sorted(V): votes[a + r] += n / 5
     return [p for p, _ in votes.most_common(10)]
 
 def settle(cells, order, tables, pairs, drop, turns=10):
