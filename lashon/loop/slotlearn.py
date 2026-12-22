@@ -7,6 +7,8 @@ writes most verbs right for what it costs) with what verbs that carry much need:
  - a sound rule the language may have (a piece loses its first vowel after a vowel), kept only if the tables then write more right;
  - one piece for two slots ("we" and "later" said by one ending), kept wherever it writes more verbs right than it costs;
  - finer values ("1p·2": we two) get a table entry of their own only where it pays, else the plain value's piece.
+ - the piece next to the stem may have another form for a sound of the stem there (its first letter for a beginning, its last for an ending), kept where it
+   writes more verbs right than it costs; for a sound not met with the piece, the form most of the met sounds take. Away from the stem the plain form stays.
 
 Rows: (key {slot: value or ""}, what, ctx). `what`: all that stands after the stem; a beginning is handed over from right to left.
 `ctx`: "V" / "C", the stem's letter next to it. learn_side / write_side take the kit's verb rows (features, beginning or ending)."""
@@ -39,7 +41,54 @@ def realise(parts, ctx, drop):
         if out: vowel = out[-1] in V
     return out
 
-def written(order, tables, pairs, key, ctx, drop): return realise(parts_of(order, tables, pairs, key), ctx, drop)
+ANY = "*"               # ... and for a sound of the stem not met with this piece: the form most of the met sounds take, where that is not the plain one
+ALT = "\0next"          # tables[ALT]: {(slot, value, ctx): form}: the form of the piece next to the stem where it hangs on the stem's sound there
+
+def written(order, tables, pairs, key, ctx, drop):
+    parts = parts_of(order, tables, pairs, key); alts = tables.get(ALT)
+    if alts:
+        i = next((i for i, p in enumerate(parts) if p), None)
+        if i is not None and parts[i] == piece(tables, order[i], key[order[i]]):          # the piece next to the stem, and its own (not one for two slots)
+            a = alts.get((order[i], key[order[i]], ctx), alts.get((order[i], key[order[i]], ANY)))
+            if a is not None: parts[i] = a
+    return realise(parts, ctx, drop)
+
+
+def add_alts(cells, order, tables, pairs, drop, least=3):
+    """For the piece that stands next to the stem: another form of it for a sound of the stem there (ctx), kept where it writes more verbs right than it costs."""
+    tables = {**tables, ALT: dict(tables.get(ALT, {}))}; changed = True
+    while changed:
+        changed = False; cand = {}
+        for c in cells:
+            key, what, ctx, n = c
+            parts = parts_of(order, tables, pairs, key); i = next((i for i, p in enumerate(parts) if p), None)
+            if i is None or parts[i] != piece(tables, order[i], key[order[i]]) or written(order, tables, pairs, key, ctx, drop) == what: continue
+            rest = realise(parts[i + 1:], "C" if parts[i][-1:] not in V else "V", drop)
+            if what.endswith(rest) and len(what) > len(rest):
+                cand.setdefault((order[i], key[order[i]], ctx), Counter())[what[:len(what) - len(rest)]] += n
+        best = None
+        for k, forms in cand.items():
+            form, _ = forms.most_common(1)[0]
+            t2 = {**tables, ALT: {**tables[ALT], k: form}}
+            gain = right(cells, order, t2, pairs, drop) - right(cells, order, tables, pairs, drop) - cost(form) - 1
+            if gain > 0 and gain >= least - cost(form) - 1 and (best is None or gain > best[0]): best = (gain, k, form)
+        if best: tables[ALT][best[1]] = best[2]; changed = True
+    plain, met = Counter(), {}                       # by piece: the sounds of the stem where the plain form is right next to it; the other forms by sound
+    for key, what, ctx, n in cells:
+        parts = parts_of(order, tables, pairs, key); i = next((i for i, p in enumerate(parts) if p), None)
+        if i is None or parts[i] != piece(tables, order[i], key[order[i]]): continue
+        k = (order[i], key[order[i]])
+        if (k + (ctx,)) in tables[ALT]: met.setdefault(k, Counter())[tables[ALT][k + (ctx,)]] += 0
+        elif written(order, tables, pairs, key, ctx, drop) == what: plain[k + (ctx,)] += n
+    for (s, v, ctx), form in list(tables[ALT].items()): met.setdefault((s, v), Counter())[form] += 1
+    for k, forms in met.items():
+        form, letters = forms.most_common(1)[0]
+        if letters >= 2 and letters > sum(1 for (s, v, c) in plain if (s, v) == k):
+            for (s, v, c) in plain:
+                if (s, v) == k: tables[ALT][s, v, c] = tables[s][v]         # the plain form stays where it was right
+            tables[ALT][k + (ANY,)] = form
+    return tables
+
 
 def right(cells, order, tables, pairs, drop): return sum(n for key, what, ctx, n in cells if written(order, tables, pairs, key, ctx, drop) == what)
 
@@ -138,6 +187,8 @@ def order_evidence(cells, order, tables, pairs, drop) -> list:
     return out
 
 
+ALTS = True
+
 def learn(rows, slots, max_orders=120, drops=(False, True)):
     seen = Counter((tuple((s, key.get(s) or "") for s in slots), what, ctx) for key, what, ctx in rows)
     cells = [(dict(key), what, ctx, n) for (key, what, ctx), n in sorted(seen.items())]
@@ -168,6 +219,7 @@ def learn(rows, slots, max_orders=120, drops=(False, True)):
         t2 = settle(cells, order, {s: dict(t) for s, t in tables.items()}, pairs, drop)
         if score(cells, order, t2, pairs, drop) > sc + 1e-9: tables, sc = t2, score(cells, order, t2, pairs, drop)
         else: pairs = {} if score(cells, order, tables, pairs, drop) <= sc + 1e-9 else pairs
+    if ALTS: tables = add_alts(cells, order, tables, pairs, drop)
     total = sum(c[3] for c in cells)
     return {"order": order, "tables": tables, "pairs": pairs, "drop": drop, "slots": list(slots), "right": right(cells, order, tables, pairs, drop) / total,
             "order_evidence": order_evidence(cells, order, tables, pairs, drop)}
@@ -177,19 +229,21 @@ def write(got, key, ctx): return written(got["order"], got["tables"], got["pairs
 
 def learn_side(rows, side: str) -> dict | None:
     """The kit's verb rows [(features, the whole beginning or ending)] -> {"order": slots from left to right, "tables": {slot: {value: piece}},
-    "uses", "pairs": [{"slots", "values", "form", "uses"}], "right", "places", "order_evidence": order_evidence() with the slots from left to right};
+    "uses", "pairs": [{"slots", "values", "form", "uses"}], "right", "places", "order_evidence": order_evidence() with the slots from left to right,
+    "by_stem_sound": [{"slot", "for", "stem": the stem's letter next to the piece ("" = any other), "form"}]: the piece's form next to such a stem};
     side: "beginning" or "ending"."""
     from . import slots as S
     rev = side == "beginning"
     turn = (lambda w: w[::-1]) if rev else (lambda w: w)
-    got = learn([(S.told(f), turn(w), "C") for f, w in rows], S.SLOTS, drops=(False,) if rev else (False, True))
+    near = (lambda f: "C" + (f.get("stem.begins1" if rev else "stem.ends1") or "")) if ALTS else (lambda f: "C")       # "C": as before for the sound rule; the letter for the forms by the stem's sound
+    got = learn([(S.told(f), turn(w), near(f)) for f, w in rows], S.SLOTS, drops=(False,) if rev else (False, True))
     if got is None:
         return None
-    seen = Counter((tuple(sorted(S.told(f).items())), turn(w)) for f, w in rows)
+    seen = Counter((tuple(sorted(S.told(f).items())), turn(w), near(f)) for f, w in rows)
     uses, pair_uses = {s: Counter() for s in got["order"]}, Counter()
-    for (key, what), n in seen.items():
+    for (key, what, ctx), n in seen.items():
         key = {s: dict(key).get(s) or "" for s in got["slots"]}
-        if written(got["order"], got["tables"], got["pairs"], key, "C", got["drop"]) != what:
+        if written(got["order"], got["tables"], got["pairs"], key, ctx, got["drop"]) != what:
             continue
         taken = set()
         for (s, t), tab in got["pairs"].items():
@@ -203,10 +257,11 @@ def learn_side(rows, side: str) -> dict | None:
     pairs = [{"slots": [s, t], "values": list(vals), "form": turn(p), "uses": pair_uses[s, t, vals[0], vals[1]]} for (s, t), tab in sorted(got["pairs"].items()) for vals, p in sorted(tab.items())]
     return {"order": order, "tables": {s: {v: turn(p) for v, p in sorted(got["tables"][s].items())} for s in order}, "uses": {s: dict(uses[s]) for s in order},
             "pairs": pairs, "sound_rule": got["drop"], "right": got["right"], "places": len(rows), "side": side, "learned": got,
-            "order_evidence": [{**e, "slots": e["slots"][::-1] if rev else e["slots"]} for e in got["order_evidence"]]}
+            "order_evidence": [{**e, "slots": e["slots"][::-1] if rev else e["slots"]} for e in got["order_evidence"]],
+            "by_stem_sound": [{"slot": s_, "for": v, "stem": c[1:] if c != ANY else "", "form": turn(a)} for (s_, v, c), a in sorted(got["tables"].get(ALT, {}).items())]}
 
 
 def write_side(table: dict, f: dict) -> str:
     from . import slots as S
-    w = write(table["learned"], S.told(f), "C")
+    w = write(table["learned"], S.told(f), "C" + (f.get("stem.begins1" if table["side"] == "beginning" else "stem.ends1") or "") if ALTS else "C")
     return w[::-1] if table["side"] == "beginning" else w

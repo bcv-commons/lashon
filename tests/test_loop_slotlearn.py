@@ -98,3 +98,20 @@ def test_the_kits_rows_tell_the_order_from_left_to_right():
     them = [(feats(a, b), WHO[a] + WHEN[b]) for a, b in ((r.choice(list(WHO)), r.choice(list(WHEN))) for _ in range(400))]
     for side in ("beginning", "ending"):
         assert [e["slots"] for e in L.learn_side(them, side)["order_evidence"]] == [["who", "when"]]
+
+
+def test_a_piece_takes_another_form_by_the_stems_sound():
+    r, them = random.Random(11), []
+    stems = ["kata", "soma", "gula", "tema", "bala", "pima", "bika", "pona", "laba", "lima"]
+    for _ in range(900):
+        who, when, st = r.choice(list(WHO)), r.choice(list(WHEN)), r.choice(stems)
+        first = "m" if who == "1s" and st[0] in "bp" else "nd" if who == "1s" and st[0] == "l" else "n" if who == "1s" else WHO[who]
+        key = {"who": who, "when": "", "whom": ""}
+        them.append((key, first[::-1], "C" + st[0]))          # a beginning is handed over from right to left; the stem's first letter beside it
+    got = L.learn(them, SLOTS, drops=(False,))
+    alts = got["tables"][L.ALT]
+    assert got["tables"]["who"]["1s"] in ("n", "m", "dn")
+    said = lambda c: alts.get(("who", "1s", "C" + c), alts.get(("who", "1s", L.ANY), got["tables"]["who"]["1s"]))
+    assert said("b") == said("p") == "m" and said("l") == "dn" and said("k") == said("s") == said("t") == "n"
+    assert all(L.write(got, k, c) == w for k, w, c in them)
+    assert not [k for k in alts if k[1] != "1s"]                 # the pieces that do not change get no such form
