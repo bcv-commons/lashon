@@ -145,10 +145,10 @@ def first(cells, order):
         rest = [(key, what[:-len(tables[s][key[s]])] if tables[s].get(key[s]) and what.endswith(tables[s][key[s]]) else what, n) for key, what, n in rest]
     return tables
 
-def add_pairs(cells, order, tables, drop):
+def add_pairs(cells, order, tables, drop, only=None):
     """One piece for two slots: where the tables write a pair of values mostly wrong, the letters that stand there for both."""
     pairs = {}
-    for s, t in itertools.permutations(order, 2):
+    for s, t in ([only] if only else itertools.permutations(order, 2)):
         groups = collections.defaultdict(list)
         for c in cells:
             if c[0][s] and c[0][t]: groups[c[0][s], c[0][t]].append(c)
@@ -219,6 +219,31 @@ def learn(rows, slots, max_orders=120, drops=(False, True)):
         t2 = settle(cells, order, {s: dict(t) for s, t in tables.items()}, pairs, drop)
         if score(cells, order, t2, pairs, drop) > sc + 1e-9: tables, sc = t2, score(cells, order, t2, pairs, drop)
         else: pairs = {} if score(cells, order, tables, pairs, drop) <= sc + 1e-9 else pairs
+    if pairs:                        # a piece for two slots stands where its first slot stands; the order was chosen before such pieces were known,
+        def with_pairs(o):           # so each such slot is tried at every other place (the plain pieces alone cannot say where it belongs)
+            t0 = settle(cells, o, first(cells, o), {}, drop); p0 = add_pairs(cells, o, t0, drop)
+            if not p0: return None
+            t1 = settle(cells, o, {s: dict(t) for s, t in t0.items()}, p0, drop)
+            return score(cells, o, t1, p0, drop), o, t1, p0
+        for s in sorted({s for s, _ in pairs}):
+            rest = [x for x in order if x != s]
+            for k in range(len(rest) + 1):
+                o = rest[:k] + [s] + rest[k:]
+                if o == order: continue
+                g = with_pairs(o)
+                if g and g[0] > sc + 1e-9: sc, order, tables, pairs = g
+    if pairs:                        # two slots that are fused throughout (one ending for each person and tense): neither has pieces of its own; then the
+        for (a, b) in sorted(pairs, key=lambda k: -len(pairs[k])):       # half-true plain pieces and the pairs with a third slot only stand in the way
+            if len(pairs[a, b]) < 4: continue
+            for o in [order] + [[x for x in order if x != a][:k] + [a] + [x for x in order if x != a][k:] for k in range(len(order))]:
+                t0 = {s_: ({} if s_ in (a, b) else dict(t)) for s_, t in tables.items()}
+                p0 = add_pairs(cells, o, t0, drop, only=(a, b))
+                if not p0: continue
+                keep = settle(cells, o, t0, p0, drop)                 # the other slots' pieces anew beside the fused pieces
+                p0 = add_pairs(cells, o, {s_: ({} if s_ in (a, b) else t) for s_, t in keep.items()}, drop, only=(a, b)) or p0
+                g = score(cells, o, keep, p0, drop)
+                if g > sc + 1e-9: sc, order, tables, pairs = g, o, keep, p0
+            break
     if ALTS: tables = add_alts(cells, order, tables, pairs, drop)
     total = sum(c[3] for c in cells)
     return {"order": order, "tables": tables, "pairs": pairs, "drop": drop, "slots": list(slots), "right": right(cells, order, tables, pairs, drop) / total,
