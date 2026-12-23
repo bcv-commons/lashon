@@ -110,3 +110,12 @@ def test_the_third_stage_is_kept_only_where_pieces_are_in_use_and_the_text_gets_
     config = {"folder": str(folder), "settings": {"company": True}, "silent": ["persons"]}
     then, where, _ = analyse.third_stage(config, folder, folder / "config.yaml")
     assert (where == folder / "rows") is kept and (then["settings"].get("chain") is True) is kept and then["silent"] == ["persons"]
+
+
+def test_a_cut_made_elsewhere_is_the_first_guess(tmp_path):
+    import json
+    from lashon.loop import first
+    cut = tmp_path / "cut.json"
+    cut.write_text(json.dumps({"walked": ["", "walk", "ed"], "odd": ["", "", ""]}), encoding="utf-8")
+    verses = [{"tgt": ["walked", "odd", "home"], "src": []}]
+    assert first.given(verses, cut)[0]["tgt"] == ["walk", "odd", "home"] and verses[0]["tgt"][0] == "walked"

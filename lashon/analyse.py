@@ -35,7 +35,7 @@ def source_file(given=None) -> Path:
     return path
 
 
-def configuration(text, name, out, source: dict, marks=None, rounds=None) -> dict:
+def configuration(text, name, out, source: dict, marks=None, rounds=None, cut=None) -> dict:
     if not re.fullmatch(r"[\w-]+", name):
         raise SystemExit("the name: letters, digits, - and _ only")
     missing = [k for k in NEEDED if not source.get(k)]
@@ -49,16 +49,18 @@ def configuration(text, name, out, source: dict, marks=None, rounds=None) -> dic
                "settings": {**SETTINGS, **({"listed": True} if source.get("listed", LISTED) else {}), **({"max_rounds": rounds} if rounds else {})}}
     if source.get("aligner"):
         config |= {"first": ["split"], "guess": True}
+        if cut:      # a cut made elsewhere (by a tokenizer): the aligner of the first guess sees its stems; the other starts keep the split of split.py
+            config["first"] = [f"cut:{Path(cut).resolve()}"]
     if marks:
         config["marks"] = marks
     return config
 
 
-def run(text, name, *, out="analyses", source=None, marks=None, rounds=None, phrases=True) -> str:
+def run(text, name, *, out="analyses", source=None, marks=None, rounds=None, phrases=True, cut=None) -> str:
     """Everything, in order; returns where the report is."""
     import yaml
     source_says = yaml.safe_load(source_file(source).read_text(encoding="utf-8"))
-    config = configuration(text, name, out, source_says, marks, rounds)
+    config = configuration(text, name, out, source_says, marks, rounds, cut)
     folder = Path(config["folder"])
     folder.mkdir(parents=True, exist_ok=True)
     where = folder / "config.yaml"

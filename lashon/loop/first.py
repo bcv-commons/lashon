@@ -130,8 +130,15 @@ def from_links(verses, found, lemmas=None) -> dict:
     return R.changed(s, R.propose_edges(s, beside))
 
 
+def given(verses, path) -> list:
+    """The verses with stems in place of forms, as a cut made elsewhere says: a JSON file {form: [front, stem, end]}; a form it does not know stays whole."""
+    with open(path, encoding="utf-8") as f:
+        of = json.load(f)
+    return [{**v, "tgt": [of[w][1] if w in of and of[w][1] else w for w in v["tgt"]]} for v in verses]
+
+
 def state(verses, ways, *, lemmas=None, aligner=None, folder=None):
-    """The state to start from, or None. `ways`: any of "names", "aligner" (the forms it links steadily), "links" (a whole kit from its links), "split" (the same, the aligner having seen the stems of split.py in place of the forms), or the path of an earlier loop's state.json."""
+    """The state to start from, or None. `ways`: any of "names", "aligner" (the forms it links steadily), "links" (a whole kit from its links), "split" (the same, the aligner having seen the stems of split.py in place of the forms), "cut:FILE" (the same with the stems of a cut made elsewhere, see `given`), or the path of an earlier loop's state.json."""
     rows, start = collections.defaultdict(collections.Counter), M.empty()
     for way in ways:
         if way == "names":
@@ -142,6 +149,8 @@ def state(verses, ways, *, lemmas=None, aligner=None, folder=None):
             start, got = from_links(verses, A.links(verses, aligner, f"{folder}-by-class", need=trust), lemmas), {}
         elif way == "split":
             start, got = from_links(verses, A.links(split.split(verses)[0], aligner, f"{folder}-split", need=trust), lemmas), {}
+        elif isinstance(way, str) and way.startswith("cut:"):
+            start, got = from_links(verses, A.links(given(verses, way[4:]), aligner, f"{folder}-cut", need=trust), lemmas), {}
         else:
             with open(way, encoding="utf-8") as f:
                 start, got = json.load(f)["best"]["state"], {}
