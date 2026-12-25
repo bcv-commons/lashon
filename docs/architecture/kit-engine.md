@@ -170,7 +170,7 @@ answer fills in the tree and in the kit:
 (entry switch-reference
   (asks (greek-clause 525))
   (steps same-subject-ending other-subject-ending) (feature switch-reference)
-  (fills (tree 526 (1 "the same") (2 "another")) (kit feature switch-reference)))
+  (fills (tree 68 (1 "the same") (2 "another")) (kit feature switch-reference)))
 ```
 
 A **feature** in the step file is the gate: `(feature NAME (needs (STEP N) ...))`. A step tagged `(feature NAME)` has its

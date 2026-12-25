@@ -13,14 +13,25 @@ def catalog(path):
 
 class Asker:
     def __init__(self, api):
-        self.F, self.E, self.L, self.S = api.F, api.E, api.L, getattr(api, "S", None); self._inner = {}; self._found = {}
+        self.F, self.E, self.L, self.S = api.F, api.E, api.L, getattr(api, "S", None); self._inner = {}; self._found = {}; self._ids = None
     def inner(self, w, unit):
         k = (w, unit)
         if k not in self._inner:
             up = self.L.u(w, otype=unit); self._inner[k] = min(up, key=lambda n: len(self.L.d(n, otype="word"))) if up else None
         return self._inner[k]
     def feat(self, n, name):
-        return None if n is None else n if name == "node" else getattr(self.F, name).v(n)
+        if n is None: return None
+        if name == "node": return n
+        if name == "id":                     # the unit's published id; a node number holds for one version of the data only
+            if self._ids is None:
+                from . import engine
+                self._ids = {}; p = engine.SET["paths"].get("unit_ids")
+                if p:                        # a plain table: node, id (made from the published table of unit ids)
+                    with open(p, encoding="utf-8") as f:
+                        next(f); self._ids = {int(z[0]): z[1] for z in (l.rstrip("\n").split("\t") for l in f) if len(z) > 1 and z[1]}
+                self._ver = engine.SET.get("context_fabric_version", "?").replace(" ", "_")
+            return self._ids.get(n) or f"{n}@{self._ver}"
+        return getattr(self.F, name).v(n)
     def ask(self, w, q, m):
         """The answer for word w; m = the numbers of the answers (None: any answer, as it is)."""
         op = q[0]; keep = set(m) if m else None

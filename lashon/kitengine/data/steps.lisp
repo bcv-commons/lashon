@@ -244,20 +244,21 @@
 (feature switch-reference (needs (same-subject-ending 2) (other-subject-ending 1 (seen 60))))
 
 ; an ending of verbs after which the next verb (within eight words) has the same subject; written whatever the feature's answer: a same-subject verb form exists without switch reference too
-(step same-subject-ending (judge contrast) (prefer shorter)
+(step same-subject-ending (judge contrast) (feature switch-reference) (prefer shorter)
   (holes (?P (ending 2 5)))
   (count ?a)
-  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (differs ?g ?h) (src ?h (8 20) (525 ?r)))
-  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (src ?h (8 20) (525 ?q)) (differs ?q ?r))
-  (propose (piece (block 1) (end ?P) (values (8 92) (526 1) (40 3)))))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r) (523 none)) (ends ?a ?P ?s) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (differs ?g ?h) (src ?h (8 20) (525 ?r) (523 none)) (not (src ?h (115 (in 5 6)))))
+  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r) (523 none)) (ends ?a ?P ?s) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (src ?h (8 20) (525 ?q) (523 none)) (not (src ?h (115 (in 5 6)))) (differs ?q ?r))
+  (propose (piece (block 1) (end ?P) (values (8 92) (68 1) (40 3)))))
 
+; (both steps count a pair of verbs only outside quotations, the second not in a speech or complement clause: after 'he said' the subject changes, after 'want' it stays, in any language)
 ; an ending of verbs after which the next verb (within eight words) has another subject, on stems that are also written with a same-subject ending
 (step other-subject-ending (judge contrast-piece) (feature switch-reference) (stage 2) (prefer shorter)
   (holes (?P (ending 2 5)))
   (count ?a)
-  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (also ?s ?Q) (known-ending ?Q (526 1)) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (src ?h (8 20) (525 ?q)) (differs ?q ?r))
-  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (also ?s ?Q) (known-ending ?Q (526 1)) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (differs ?g ?h) (src ?h (8 20) (525 ?r)))
-  (propose (piece (block 1) (end ?P) (values (8 92) (526 2) (40 3)))))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r) (523 none)) (ends ?a ?P ?s) (also ?s ?Q) (known-ending ?Q (68 1)) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (src ?h (8 20) (525 ?q) (523 none)) (not (src ?h (115 (in 5 6)))) (differs ?q ?r))
+  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r) (523 none)) (ends ?a ?P ?s) (also ?s ?Q) (known-ending ?Q (68 1)) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (differs ?g ?h) (src ?h (8 20) (525 ?r) (523 none)) (not (src ?h (115 (in 5 6)))))
+  (propose (piece (block 1) (end ?P) (values (8 92) (68 2) (40 3)))))
 
 ; ---- features answered from what the steps above found (no step waits for them) ----
 ; a language that marks person has endings for the first or the second person: two such lines (a third-person 'ending' alone is often just a verb form)

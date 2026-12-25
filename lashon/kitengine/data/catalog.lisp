@@ -5,7 +5,7 @@
 ;        N: the field's number (geza's, or 500-599 = our block). With (values ...) only the listed answers are kept, as their numbers.
 ;        ASK, a question to Context Fabric about one word:
 ;          (own FEATURE)                         the word's own feature
-;          (of UNIT FEATURE)                     the feature of the innermost UNIT (clause, quotation ...) the word stands in; FEATURE `node` = the unit itself
+;          (of UNIT FEATURE)                     the feature of the innermost UNIT (clause, quotation ...) the word stands in; FEATURE `id` = the unit's id in the published table of unit ids (paths: unit_ids), else its node with the data's version; `node` = the node alone
 ;          (linked EDGE FEATURE [(where F V...)]) the feature of a word this word is linked to by EDGE, only where that word's F is one of V
 ;          (agree ASK ASK)                       both give the same answer
 ;          (search "TEMPLATE" (word K) (value V)) the word is the K-th unit of a match of the search template: answer V
@@ -22,7 +22,7 @@
     (values (continuation 1) (asyndetic 2) (coordination 3) (relative 4) (speech 5) (complement 6) (causal 7) (purpose 8) (circumstantial 9) (embedded 10) (temporal 11)
             (conditional 12) (parallel 13) (vocative 14) (consequence 15) (subject 16) (comparison 17) (inquit 18) (adversative 19) (place 20) (concession 21)))
   (field 119 "subject form" (of clause cc_subj_form) (values (zero 1) (pronoun 2) (noun 3) (none 4)))
-  (field 520 "clause" (of clause node))
+  (field 520 "clause" (of clause id))
   (field 521 "person of the clause's subject" (of clause cc_person))
   (field 522 "subject compared with the clause before" (of clause cc_subj_switch) (values (same 1) (switch 2) (first 3)))
   (field 523 "depth of quoted speech" (of quotation lay_quote_level))
@@ -44,7 +44,7 @@
   (asks (greek-clause 525))
   (source grambank GB151)
   (steps same-subject-ending other-subject-ending) (feature switch-reference)
-  (fills (tree 526 (1 "the same") (2 "another")) (kit feature switch-reference)))
+  (fills (tree 68 (1 "the same") (2 "another")) (kit feature switch-reference)))
 
 ; is the person of the subject marked by an ending on the verb?
 (entry person-suffix-on-verb (source grambank GB089)

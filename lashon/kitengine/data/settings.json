@@ -43,9 +43,9 @@
   60,
   73,
   76,
-  515
+  518
  ],
- "rule_id_field": 515,
+ "rule_id_field": 518,
  "judge": {
   "piece": {
    "min": 20,
@@ -132,7 +132,7 @@
   "numbers": ""
  },
  "local_fields": [
-  515,
+  518,
   516
  ],
  "min_stem_len": 2,
@@ -192,8 +192,7 @@
   "510",
   "512",
   "514",
-  "517",
-  "526"
+  "517"
  ],
  "intake": {
   "anchor_share": 0.97,
@@ -303,5 +302,6 @@
  "specific_wins_fields": [
   "11",
   "12"
- ]
+ ],
+ "context_fabric_version": "hebrew-greek-cf v0.9 5eaf6cfe"
 }

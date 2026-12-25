@@ -4,7 +4,7 @@ value	11	502	ergative
 value	12	500	non-past
 value	14	500	realis
 value	14	501	irrealis
-field	0	515	kit rule
+field	0	518	kit rule
 field	0	516	tied to no word of the source
 value	516	1	yes
 field	0	520	clause
@@ -27,6 +27,3 @@ field	0	534	Hebrew verb form (both Hebrew translations)
 field	0	517	causative
 value	517	1	yes
 field	0	525	the clause's subject (what it refers to)
-field	0	526	the next verb's subject
-value	526	1	the same
-value	526	2	another
