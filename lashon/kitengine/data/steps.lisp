@@ -6,6 +6,7 @@
 ;   (judge NAME) (prefer shorter)
 ;   (stage N)              steps of stage N see the rows and links that the lines of the stages before them give (without it: stage 1)
 ;   (recheck ATOM...)      counted only for a line that passed, with its holes filled: what else speaks against it
+;   (feature NAME)         the step's lines are written only when the feature of that name holds: (feature NAME (needs (STEP N) ...)), each step N lines; ((STEP STEP ...) N) = those steps together; (... N (F V V ...)) = only their lines that say field F = one of V; (... N (seen M)) = only their lines that rest on M uses or more
 ;   (count ?X ...)         what is counted (without it: the pairs ?a ?g); (count verse) = the verses of ?a
 ;   (sure ?a ?g evidence)  a link sure enough to learn from (settings.json, "evidence_link_sureness")
 ;   (written ?s often)     the letters ?s are themselves a written word, often enough (settings.json, "written_often")
@@ -220,3 +221,107 @@
   (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (17 (in 1 2 3 4)) (11 ?p) (12 ?n)) (ends ?a ?P ?s) (also ?s ?Q) (differs ?P ?Q))
   (stem ?s written)
   (propose (rule (block 1) (if (ends ?a ?P ?s) (also ?s ?Q)) (then (row ?a (8 12) (11 ?p) (12 ?n) (40 3) (63 1) (97 1) (at piece))))))
+
+; an ending found from the text alone: many written words are also written with it (counted in stems, no source word asked)
+(step piece-ending (judge paradigm)
+  (holes (?P (ending 2 5)))
+  (count ?s)
+  (evidence (word ?a) (ends ?a ?P ?s) (written ?s 1))
+  (against (word ?a) (ends ?a ?P ?s) (not (written ?s 1)))
+  (propose (piece (block 1) (end ?P) (env (written ?s 1)) (values (8 92) (40 3)))))
+
+; a beginning found from the text alone: many written words are also written with it before them
+(step piece-beginning (judge paradigm)
+  (holes (?P (beginning 2 5)))
+  (count ?s)
+  (evidence (word ?a) (starts ?a ?P ?s) (written ?s 1))
+  (against (word ?a) (starts ?a ?P ?s) (not (written ?s 1)))
+  (propose (piece (block 1) (start ?P) (env (written ?s 1)) (values (8 92) (40 2)))))
+
+; ---- catalog: features of the language, asked before their lines are written ----
+
+; switch reference: the language marks on a verb whether the next verb has the same subject, with two endings for 'the same' AND one for 'another' that rests on many uses (one line on few uses may be chance)
+(feature switch-reference (needs (same-subject-ending 2) (other-subject-ending 1 (seen 60))))
+
+; an ending of verbs after which the next verb (within eight words) has the same subject; written whatever the feature's answer: a same-subject verb form exists without switch reference too
+(step same-subject-ending (judge contrast) (prefer shorter)
+  (holes (?P (ending 2 5)))
+  (count ?a)
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (differs ?g ?h) (src ?h (8 20) (525 ?r)))
+  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (src ?h (8 20) (525 ?q)) (differs ?q ?r))
+  (propose (piece (block 1) (end ?P) (values (8 92) (526 1) (40 3)))))
+
+; an ending of verbs after which the next verb (within eight words) has another subject, on stems that are also written with a same-subject ending
+(step other-subject-ending (judge contrast-piece) (feature switch-reference) (stage 2) (prefer shorter)
+  (holes (?P (ending 2 5)))
+  (count ?a)
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (also ?s ?Q) (known-ending ?Q (526 1)) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (src ?h (8 20) (525 ?q)) (differs ?q ?r))
+  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (525 ?r)) (ends ?a ?P ?s) (also ?s ?Q) (known-ending ?Q (526 1)) (within ?a ?b 8) (tie ?b ?h) (sure ?b ?h evidence) (differs ?g ?h) (src ?h (8 20) (525 ?r)))
+  (propose (piece (block 1) (end ?P) (values (8 92) (526 2) (40 3)))))
+
+; ---- features answered from what the steps above found (no step waits for them) ----
+; a language that marks person has endings for the first or the second person: two such lines (a third-person 'ending' alone is often just a verb form)
+(feature person-suffix-on-verb (needs ((person-ending person-ending-paired person-ending-on-verb person-ending-on-word) 2 (11 1 2))))
+(feature person-prefix-on-verb (needs (person-beginning 1)))
+(feature plural-on-nouns (needs ((plural-ending plural-ending-on-word) 2)))
+(feature case-on-nouns (needs ((case-ending case-ending-on-word case-ending-on-noun) 2)))
+
+; two words for 'we': a form whose links go to a 'we' that includes the one spoken to, or to one that does not
+(feature clusivity (needs (we-form 1 (109 1)) (we-form 1 (109 2))))
+(step we-form (judge form-contrast) (feature clusivity)
+  (holes (?F form) (?v (value 109)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (109 ?v)) (form ?a ?F))
+  (propose (rule (block 1) (if (form ?a ?F)) (then (row ?a (109 ?v) (97 1) (at whole))))))
+
+; a person ending that need not stand on the verb: an ending whose verses have a first- or second-person verb of one person and number (counted in verses)
+(step person-ending-anywhere (judge piece-skew) (prefer shorter)
+  (holes (?P (ending 2 5)) (?p (value 11 (not 3))) (?n (value 12)))
+  (count verse)
+  (evidence (word ?a) (ends ?a ?P ?s) (verse ?a ?g) (src ?g (8 20) (17 (in 1 2 3 4)) (11 ?p) (12 ?n)))
+  (propose (piece (block 1) (end ?P) (values (8 12) (11 ?p) (12 ?n) (40 3) (63 1)))))
+(feature person-ending-off-the-verb (needs (person-ending-anywhere 2)))
+
+; negation on the verb: an ending whose words go to the verbs of negative clauses
+(step negative-ending (judge piece-skew) (prefer shorter)
+  (holes (?P (ending 2 4)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (113 2)) (ends ?a ?P ?s))
+  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (113 1)) (ends ?a ?P ?s))
+  (propose (piece (block 1) (end ?P) (values (8 92) (113 2) (40 3)))))
+; negation by a word of its own: a form that stands up to three words before the verbs of negative clauses
+(step negative-word (judge contrast)
+  (holes (?F form))
+  (count ?b)
+  (evidence (form ?a ?F) (within ?a ?b 3) (tie ?b ?g) (sure ?b ?g evidence) (src ?g (8 20) (113 2)))
+  (against (form ?a ?F) (within ?a ?b 3) (tie ?b ?g) (sure ?b ?g evidence) (src ?g (8 20) (113 1)))
+  (propose (rule (block 1) (if (form ?a ?F)) (then (row ?a (113 2) (97 1) (at whole))))))
+(feature negation-on-the-verb (needs ((negative-ending negative-beginning negative-inside) 1)))
+(feature negation-by-a-word (needs (negative-word 1)))
+
+; negation on the verb: a beginning whose words go to the verbs of negative clauses, and what is left is itself a written word (else the stem of 'be able' passes: 'cannot' is frequent)
+(step negative-beginning (judge piece-skew) (prefer shorter)
+  (holes (?P (beginning 2 4)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (113 2)) (starts ?a ?P ?s))
+  (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (113 1)) (starts ?a ?P ?s))
+  (stem ?s written)
+  (propose (piece (block 1) (start ?P) (values (8 92) (113 2) (40 2)))))
+
+; the force of a clause said on a word: an ending whose words go to the verbs of questions (or of commands, prohibitions, exhortations) far more often than words in general
+(step force-ending (judge rare-piece) (prefer shorter)
+  (holes (?P (ending 2 4)) (?v (value 114 (not 1))))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (114 ?v)) (ends ?a ?P ?s))
+  (propose (piece (block 1) (end ?P) (values (8 92) (114 ?v) (40 3)))))
+; the force of a clause said by a word of its own: a form that stands up to three words before or after such verbs; a use where the form is itself tied to a question pronoun of the source ('who', 'what') is not counted: a question WORD is not a question marker
+(step force-word (judge rare-value)
+  (holes (?F form) (?v (value 114 (not 1))))
+  (count ?b)
+  (evidence (form ?a ?F) (not (tie ?a ?x) (src ?x (70 4))) (or (within ?a ?b 3) (within ?b ?a 3)) (tie ?b ?g) (sure ?b ?g evidence) (src ?g (8 20) (114 ?v)))
+  (propose (rule (block 1) (if (form ?a ?F)) (then (row ?a (114 ?v) (97 1) (at whole))))))
+; a marker for questions (an ending or a word of its own); a marker for commands on the word itself
+(feature question-marker (needs ((force-ending force-word) 1 (114 2))))
+(feature command-ending (needs (force-ending 1 (114 3 4))))
+
+; negation inside the word: letters after a stem that is itself written, in words that go to the verbs of negative clauses far more often than words in general
+(step negative-inside (judge rare-piece)
+  (holes (?P (inside 2 3)) (?v (value 113 (not 1))))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (113 ?v)) (inside ?a ?P ?s) (written ?s 1))
+  (propose (rule (block 1) (if (word ?a) (inside ?a ?P ?s) (written ?s 1)) (then (row ?a (113 ?v) (97 1) (at whole))))))

@@ -2,7 +2,7 @@
 ONE program for every language and every step. It reads steps.lisp (what may be tried), fills each step's holes from the text,
 counts the evidence with the engine's own solver, lets the judge of settings.json decide, and writes the kit lines.
 It reads the written words, the aligner's links and the source tree; no row made by a rule."""
-import sys, os
+import re, sys, os
 import json, zlib, collections as C
 from pathlib import Path
 from . import engine, sexp, names, build
@@ -24,7 +24,12 @@ def main(tree, kitdir, hide=None, stepfile=None):
     def F(x): return fid.setdefault(x, len(fid) + 1)
     out = []; report = {}
     stepfile = stepfile or engine.DATA / "steps.lisp"
-    steps = [x for x, _ in sexp.parse(open(stepfile, encoding="utf-8").read()) if x[0] == "step"]
+    decl = [x for x, _ in sexp.parse(open(stepfile, encoding="utf-8").read())]
+    steps = [x for x in decl if x[0] == "step"]
+    # (feature NAME (needs (STEP N) ...)): a question to the language as a whole. A step tagged (feature NAME) has its lines written only
+    # when every step named there found at least N lines; the answer and its counts go into the kit.
+    features = {x[1]: [(y[0], y[1], y[2] if len(y) > 2 else None) for y in next(z[1:] for z in x[2:] if z[0] == "needs")] for x in decl if x[0] == "feature"}
+    tagged = {}
     stage_of = lambda x: next((y[1] for y in x[2:] if y[0] == "stage"), 1)
     stage = 1
     for x in sorted(steps, key=stage_of):    # the file's order within a stage
@@ -33,9 +38,10 @@ def main(tree, kitdir, hide=None, stepfile=None):
             kit.rules = sorted((r for note_, line in out for r in engine.Kit.compile(None, line, note_)), key=lambda r: (r["block"], str(r["id"])))
             run = engine.Run(t, kit, SRC).run()
         name = x[1]; d = {y[0]: y[1:] for y in x[2:]}; jd = J[d["judge"][0]]
-        shape = [h[0] for h in d["holes"] if h[1] == "form" or (isinstance(h[1], list) and h[1][0] in ("ending", "beginning"))]
+        if "feature" in d: tagged[name] = d["feature"][0]
+        shape = [h[0] for h in d["holes"] if h[1] == "form" or (isinstance(h[1], list) and h[1][0] in ("ending", "beginning", "inside"))]
         value = [h for h in d["holes"] if isinstance(h[1], list) and h[1][0] == "value"]
-        run.hole_len = {h[0]: (h[1][1], h[1][2]) for h in d["holes"] if isinstance(h[1], list) and h[1][0] in ("ending", "beginning")}
+        run.hole_len = {h[0]: (h[1][1], h[1][2]) for h in d["holes"] if isinstance(h[1], list) and h[1][0] in ("ending", "beginning", "inside")}
         skip = {h[0]: {str(v) for v in h[1][2][1:]} for h in value if len(h[1]) > 2}
         stemvar = d["stem"][0] if "stem" in d else None
         cv = d.get("count", ["?a", "?g"])     # what is counted: these variables; (count verse) = the verses of ?a
@@ -45,18 +51,19 @@ def main(tree, kitdir, hide=None, stepfile=None):
             outs = [[]]
             for a in atoms: outs = [o + [list(alt)] for o in outs for alt in (a[1:] if a[0] == "or" else [a])]
             return outs
-        halves = C.defaultdict(lambda: [C.Counter(), C.Counter()])
-        cnt = C.defaultdict(lambda: C.defaultdict(set)); stems = C.defaultdict(set); allv = C.defaultdict(set)
+        halves = C.defaultdict(lambda: [C.defaultdict(set), C.defaultdict(set)])      # per half of the text: the instances of each value (an instance may have several values, e.g. a verse)
+        cnt = C.defaultdict(lambda: C.defaultdict(set)); stems = C.defaultdict(set); allv = C.defaultdict(set); wforms = C.defaultdict(set)
         for e in (e for b in bodies(d["evidence"]) for e in run.solve(b, {})):
             sk = tuple(e[h] for h in shape); vk = tuple(e[h[0]] for h in value)
-            if inst(e) not in cnt[sk][vk]: halves[sk][half(e)][vk] += 1
+            halves[sk][half(e)][vk].add(inst(e))
             cnt[sk][vk].add(inst(e)); allv[vk].add(inst(e))
             if stemvar and e[stemvar] in t.by_letters: stems[sk, vk].add(e[stemvar])
+            if "words" in jd: wforms[sk, vk].add(units[e["?a"]][1])
         agn = C.defaultdict(set)
         if "against" in d:
             for e in (e for b in bodies(d["against"]) for e in run.solve(b, {})):
                 sk = tuple(e[h] for h in shape)
-                if inst(e) not in agn[sk]: halves[sk][half(e)][None] += 1
+                halves[sk][half(e)][None].add(inst(e))
                 agn[sk].add(inst(e))
         nall = len(set().union(*allv.values())) if allv else 0
         found = {}; lines = []
@@ -67,8 +74,9 @@ def main(tree, kitdir, hide=None, stepfile=None):
                 if n < jd["min"] or hold < jd["hold"]: continue
                 if any(v in skip.get(h[0], ()) for h, v in zip(value, vk)): continue
                 if "stems" in jd and stemvar and len(stems[sk, vk]) < jd["stems"]: continue
+                if "words" in jd and len(wforms[sk, vk]) < jd["words"]: continue      # a piece must stand on this many different words: one frequent word is not an ending
                 if "lift" in jd and value and hold / (len(allv[vk]) / nall) < jd["lift"]: continue
-                if "split_hold" in jd and any(sum(h.values()) >= jd["min"] and h[vk] / sum(h.values()) < jd["split_hold"] for h in halves[sk]): continue      # it must hold in each half of the text that has enough
+                if "split_hold" in jd and any(len(set().union(*h.values())) >= jd["min"] and len(h[vk]) / len(set().union(*h.values())) < jd["split_hold"] for h in halves[sk]): continue      # it must hold in each half of the text that has enough
                 if "recheck" in d:           # counted only now, with the holes filled: what else speaks against this very line
                     env0 = {**dict(zip(shape, sk)), **{h[0]: v for h, v in zip(value, vk)}}
                     extra = {inst(e) for bd in bodies(d["recheck"]) for e in run.solve(bd, dict(env0))} - ins
@@ -85,6 +93,17 @@ def main(tree, kitdir, hide=None, stepfile=None):
         for k, (_, _, note_, line) in enumerate(sorted(lines, key=lambda z: (z[0], z[1])), 1):
             line[1] = f"{name}-{k}"; out.append((note_, line))
         report[name] = len(lines)
+    def has(x, pair): return x == pair or (isinstance(x, list) and any(has(y, pair) for y in x))
+    def found(st, cond):                     # (STEP N), ((STEP STEP ...) N): those steps together; (... N (F V V ...)): only their lines that say field F = one of V
+        names_ = st if isinstance(st, list) else [st]
+        if cond is None: return sum(report.get(x, 0) for x in names_)
+        mine = [line for _, line in out if re.sub(r"-\d+$", "", line[1]) in names_]
+        if cond[0] == "seen": return sum(1 for line in mine if any(isinstance(y, list) and y[:1] == ["seen"] and y[1] >= cond[1] for y in line))      # (seen N): only lines that rest on at least N uses
+        return sum(1 for line in mine if any(has(line, [cond[0], v]) for v in cond[1:]))
+    label = lambda st, cond: (" + ".join(st) if isinstance(st, list) else st) + ((f" on {cond[1]} uses or more" if cond[0] == "seen" else f" with {cond[0]} = {' or '.join(str(v) for v in cond[1:])}") if cond else "")
+    answers = {f: {"yes": all(found(st, c) >= n for st, n, c in need), "lines found": {label(st, c): found(st, c) for st, n, c in need}, "needed": {label(st, c): n for st, n, c in need}} for f, need in features.items()}
+    no = {st for st, f in tagged.items() if not answers[f]["yes"]}
+    out = [(note_, line) for note_, line in out if re.sub(r"-\d+$", "", line[1]) not in no]
     kitdir.mkdir(parents=True)
     with open(kitdir / "rules.lisp", "w", encoding="utf-8") as f:
         for note_, line in out: f.write(note_ + "\n" + sexp.dump(line) + "\n")
@@ -92,7 +111,7 @@ def main(tree, kitdir, hide=None, stepfile=None):
         f.write("form\tletters\n" + "".join(f"{b}\t{a}\n" for a, b in sorted(fid.items(), key=lambda z: z[1])))
     rel = os.path.relpath(engine.DATA / "universal", kitdir)
     json.dump({"made by": "lashon.kitengine learn with steps.lisp (text, aligner's links, source tree; no reference tree read)", "text and links": str(tree), "links kept back": hide,
-               "inherits": [rel], "lines per step": report, "judge": J}, open(kitdir / "kit.json", "w"), indent=1)
+               "inherits": [rel], "lines per step": report, "features of the language": answers, "judge": J}, open(kitdir / "kit.json", "w"), indent=1)
     print(Path(tree).name, report)
 
 if __name__ == "__main__": main(sys.argv[1], sys.argv[2], hide=int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != "-" else None, stepfile=sys.argv[4] if len(sys.argv) > 4 else None)

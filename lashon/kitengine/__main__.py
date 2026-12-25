@@ -2,9 +2,16 @@ import sys
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
+    if cmd == "layers":                      # layers OUT_FOLDER [CATALOG]: answer the catalog's layers from Context Fabric (needs its environment)
+        from . import layers
+        print(layers.main(a[0], a[1] if len(a) > 1 else None)); return 0
+    if cmd == "judge":                       # judge TREE TABLE.tsv [OTHER_TREE]: an outside table of form, field, value judges a tree's rows; nothing is learned from it
+        from . import judge
+        import json
+        print(json.dumps(judge.main(a[0], a[1], a[2] if len(a) > 2 else None), ensure_ascii=False, indent=1)); return 0
     if cmd == "weigh":                       # weigh KIT TREE OUT.tsv: what the text says of each line of a kit
         from . import weigh
         print(weigh.main(a[0], a[1], a[2])); return

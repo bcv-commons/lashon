@@ -51,6 +51,14 @@ More, with a step declaration: [docs/architecture/three-languages.md](docs/archi
 This principle is the design of the kit engine (`lashon/kitengine/`, below). The earlier engine (`lashon/loop/`), written in
 Python with its inner loop in Rust, still has much of its knowledge in the code.
 
+
+**A catalog of questions.** What is asked of the analysed Greek and Hebrew, and what each answer fills, is itself a
+declaration file: layers of facts about the source words (each field with its number, the question put to Context Fabric,
+and the numbers of the answers) and entries, each one question about a language ("does it mark on a verb whether the next
+verb has the same subject?") with the steps that ask it and the places its answer fills. An entry may point to the same
+question in a published list of grammar questions (Grambank); that list's own answer for a language is then a judge of
+ours, never an input. See [the kit engine](docs/architecture/kit-engine.md).
+
 ## Where it stands (December 2026, development)
 
 | | what it is | state |

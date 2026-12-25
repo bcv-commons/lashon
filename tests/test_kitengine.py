@@ -101,3 +101,85 @@ def test_intake_carries_the_joined_mark(tmp_path):
     intake.main(src, tmp_path / "tree"); R = [l.split("\t") for l in (tmp_path / "tree" / "words.tsv").read_text(encoding="utf-8").strip().split("\n")]
     ix = {h: i for i, h in enumerate(R[0])}; words = [r for r in R[1:] if r[ix["1"]] == r[ix["98"]]]
     assert [r[ix["110"]] for r in words][:3] == ["0", "1", "0"]
+
+def test_judge_sorts_rows_by_an_outside_table(tmp_path):
+    from lashon.kitengine import judge
+    def tree(name, rows):
+        d = tmp_path / name; d.mkdir()
+        (d / "forms.tsv").write_text("form\tletters\n1\taba\n2\tabi\n", encoding="utf-8")
+        (d / "words.tsv").write_text("1\t98\t67\t64\t11\t12\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows), encoding="utf-8")
+        return d
+    a = tree("a", [(100, 100, 1, 1, 1, 0), (200, 200, 2, 1, 3, 0)])      # aba: first person; abi: third person
+    b = tree("b", [(100, 100, 1, 1, 2, 0), (200, 200, 2, 1, 0, 0)])      # aba: second person; abi: nothing
+    (tmp_path / "t.tsv").write_text("aba\t11\t1\nabi\t11\t2\n", encoding="utf-8")
+    alone = judge.main(a, tmp_path / "t.tsv")
+    assert alone["field 11"]["the tree"] == {"right": 1, "wrong": 1}
+    both = judge.main(a, tmp_path / "t.tsv", b)
+    assert both["field 11"]["they differ"] == {"the first right": 1} and both["field 11"]["only the first"] == {"wrong": 1}
+
+def test_source_layers_add_fields_to_source_words(tmp_path, monkeypatch):
+    from lashon.kitengine import engine
+    class Con:
+        description = [("1",), ("8",)]
+        def execute(self, q): return self
+        def fetchall(self): return [(240001001001, 20), (240001001002, 10)]
+    import duckdb
+    monkeypatch.setattr(duckdb, "connect", lambda: Con())
+    lay = tmp_path / "layer.tsv"; lay.write_text("1\t119\t520\n240001001001\t1\t77\n999\t2\t5\n", encoding="utf-8")
+    monkeypatch.setitem(engine.SET["paths"], "source_layers", [str(lay)])
+    S = engine.Source("x.parquet")
+    assert S.w["240001001001"]["119"] == "1" and S.w["240001001001"]["520"] == "77" and "119" not in S.w["240001001002"]
+
+def test_a_feature_of_the_language_decides_whether_lines_are_written(tmp_path, monkeypatch):
+    import json
+    from lashon.kitengine import engine, learner
+    TOY = Path(__file__).parent / "kitengine_toy"
+    class NoSource:
+        w = {}; byverse = {}
+    monkeypatch.setattr(engine, "Source", lambda p: NoSource())
+    monkeypatch.setitem(learner.J, "any", {"min": 1, "hold": 0.0})
+    step = '(step %s (judge any)%s (holes (?P (ending 1 1))) (count ?s) (evidence (word ?a) (ends ?a ?P ?s)) (propose (piece (block 1) (end ?P) (values (8 92)))))'
+    steps = tmp_path / "steps.lisp"
+    steps.write_text("(feature shown (needs (free 1)))\n(feature hidden (needs (free 1) (kept 9999)))\n" + step % ("free", "") + "\n" + step % ("kept", " (feature shown)") + "\n" + step % ("gone", " (feature hidden)") + "\n", encoding="utf-8")
+    learner.main(TOY / "tree", tmp_path / "kit", stepfile=steps)
+    k = json.load(open(tmp_path / "kit" / "kit.json")); text = (tmp_path / "kit" / "rules.lisp").read_text(encoding="utf-8")
+    assert k["lines per step"]["gone"] > 0 and k["features of the language"]["shown"]["yes"] and not k["features of the language"]["hidden"]["yes"]
+    assert "(piece kept-1" in text and "(piece free-1" in text and "(piece gone-" not in text
+
+def test_catalog_names_what_it_asks_and_what_it_fills():
+    from lashon.kitengine import engine, layers
+    cat = layers.catalog(engine.DATA / "catalog.lisp"); decl = [x for x, _ in sexp.parse(open(engine.DATA / "steps.lisp", encoding="utf-8").read())]
+    steps = {x[1] for x in decl if x[0] == "step"}; feats = {x[1] for x in decl if x[0] == "feature"}
+    fields = {(l[1], f[1]) for l in cat if l[0] == "layer" for f in l[2:] if f[0] == "field"}
+    for l in cat:
+        if l[0] == "layer":
+            for f in [y for y in l[2:] if y[0] == "field"]:
+                assert isinstance(f[1], int) and isinstance(f[2], str) and f[3][0] in ("own", "of", "linked", "agree", "search")
+        else:
+            d = {y[0]: y[1:] for y in l[2:]}
+            assert set(d["steps"]) <= steps and d["feature"][0] in feats and all(tuple(a) in fields for a in d.get("asks", [])) and d["fills"]
+
+def test_layer_answers_agree_on_the_number():
+    from lashon.kitengine import layers
+    class Fe:
+        def __init__(s, d): s.d = d
+        def v(s, n): return s.d.get(n)
+    class Ed:
+        def __init__(s, d): s.d = d
+        def f(s, n): return s.d.get(n, ())
+    class Api: pass
+    api = Api(); api.F = Api(); api.E = Api(); api.L = None
+    api.F.stem = Fe({10: "hiphil", 20: "hophal", 30: "qal"}); api.E.a = Ed({1: (10,), 2: (10,)}); api.E.b = Ed({1: (20,), 2: (30,)})
+    A = layers.Asker(api); m = {"hiphil": 1, "hophal": 1, "qal": 4}; q = ["agree", ["linked", "a", "stem"], ["linked", "b", "stem"]]
+    assert A.ask(1, q, m) == ("#", 1) and A.ask(2, q, m) is None
+
+def test_the_specific_wins_over_a_piece(tmp_path):
+    """What a line says of the WHOLE word (person, number) holds against a piece of the same word that says another value: the piece row is written with sureness 0."""
+    import csv
+    TOY = Path(__file__).parent / "kitengine_toy"
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n1\twatorlu\n2\trlu\n", encoding="utf-8")
+    (kit / "rules.lisp").write_text('; the word as a whole is a first person\n(rule A (block 1) (if (form ?a 1)) (then (row ?a (11 1) (97 1) (at whole))) (weight 900) (sure 1) (origin 1))\n'
+                                    '; the ending alone looks like a third person\n(rule B (block 1) (if (ends ?a 2 ?s)) (then (row ?a (11 3) (97 1) (at piece))) (weight 900) (sure 1) (origin 1))\n', encoding="utf-8")
+    t = engine.Text(TOY / "tree"); out = engine.Run(t, engine.Kit(kit), None).run().write(tmp_path / "out")
+    got = {(r["11"], r["64"]) for r in csv.DictReader(open(out / "words.tsv", encoding="utf-8"), delimiter="\t", quoting=3) if r["65"] == "2" and r["11"] != "0"}
+    assert got == {("1", "1"), ("3", "0")}

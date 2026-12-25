@@ -7,3 +7,26 @@ value	14	501	irrealis
 field	0	515	kit rule
 field	0	516	tied to no word of the source
 value	516	1	yes
+field	0	520	clause
+field	0	521	person of the clause's subject
+field	0	522	subject compared with the clause before
+value	522	1	the same
+value	522	2	another
+value	522	3	the first
+field	0	523	depth of quoted speech
+field	0	524	number of the one spoken to
+field	0	530	Hebrew verb stem (both Hebrew translations)
+value	530	1	causative
+value	530	2	middle or passive
+value	530	3	intensive
+value	530	4	plain
+field	0	531	before its 'of' (both Hebrew translations)
+field	0	532	carries its owner (both Hebrew translations)
+field	0	533	gender (both Hebrew translations)
+field	0	534	Hebrew verb form (both Hebrew translations)
+field	0	517	causative
+value	517	1	yes
+field	0	525	the clause's subject (what it refers to)
+field	0	526	the next verb's subject
+value	526	1	the same
+value	526	2	another

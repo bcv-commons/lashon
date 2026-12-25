@@ -16,6 +16,7 @@ BOOK = {str(x) for x in SET["bookkeeping_fields"]}
 RID = str(SET["rule_id_field"])
 SHAPES = sexp.parse(open(DATA / "shapes.lisp", encoding="utf-8").read())
 
+SPECIFIC = set(SET.get("specific_wins_fields", ()))      # settings: the fields in which a whole-word row holds against a piece row of the same word
 def is_var(x): return isinstance(x, str) and x.startswith("?")
 
 class Text:
@@ -72,6 +73,12 @@ class Source:
         for r in d.fetchall():
             g = str(r[0]); self.w[g] = {k: str(v) for k, v in zip(cols, r) if v not in (0, None)}
             self.byverse[str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9]))].append(g)   # the id holds book, chapter, verse
+        for p in SET["paths"].get("source_layers", ()):      # more fields of the source words, each a TSV: source word id, then one column per field number
+            with open(p, encoding="utf-8") as f:
+                h = next(f).rstrip("\n").split("\t")
+                for l in f:
+                    r = l.rstrip("\n").split("\t"); w = self.w.get(r[0])
+                    if w is not None: w.update({k: v for k, v in zip(h[1:], r[1:]) if v not in ("", "0")})
 
 class Kit:
     def __init__(self, folder):
@@ -109,7 +116,7 @@ class Kit:
         self.inherits = meta.get("inherits", []); self.inherits_open = meta.get("inherits_open", [])
         def shift(x, off, poff=0, loff=0):   # the form, pattern and list numbers of another kit, moved behind ours
             if isinstance(x, list):
-                o = off if x and x[0] in ("form", "starts", "ends", "also") else poff if x and x[0] == "match" else loff if x and x[0] == "in" else None
+                o = off if x and x[0] in ("form", "starts", "ends", "also", "inside") else poff if x and x[0] == "match" else loff if x and x[0] == "in" else None
                 return [x[0], x[1], x[2] + o] + [shift(y, off, poff, loff) for y in x[3:]] if o is not None and len(x) > 2 and isinstance(x[2], int) else [shift(y, off, poff, loff) for y in x]
             return x
         top = max([r["block"] for r in self.rules] + [0])
@@ -209,11 +216,12 @@ class Run:
                 later = {x for o in atoms if o is not a for x in flat(o[1:]) if is_var(x)}
                 return 0 if not any(is_var(x) and x not in env and x in later for x in flat(a[1:])) else None
             if op == "also" and b(a[1]) and not b(a[2]): return 2      # the learner's hole: every other ending the stem is written with
-            if op in (">=", "written", "also", "in", "joined", "once", "alone", "sure", "differs"): return 0 if all(b(x) for x in flat(a[1:])) else None
+            if op in (">=", "written", "also", "in", "joined", "once", "alone", "sure", "differs", "known-ending"): return 0 if all(b(x) for x in flat(a[1:])) else None
             if op == "match": return 0 if b(a[1]) else None
             if op == "word": return 0 if b(a[1]) else 6
             if op == "form": return 0 if b(a[1]) else (2 if b(a[2]) else None)
             if op in ("starts", "ends"): return (0 if b(a[2]) else 2) if b(a[1]) else (3 if b(a[2]) else None)
+            if op == "inside": return (0 if b(a[2]) else 3) if b(a[1]) else None
             if op == "row": return 0 if b(a[1]) else (4 if all(not is_var(v[1]) for v in a[2:]) else None)
             if op in ("next", "within"): return 1 if b(a[1]) or b(a[2]) else None
             if op == "tie": return 1 if b(a[1]) or b(a[2]) else 5
@@ -287,6 +295,31 @@ class Run:
                     if a[3] in e and e[a[3]] != st: continue
                     e[a[3]] = st
                 yield from self.solve(rest, e)
+        elif op == "known-ending":           # (known-ending ?Q (F V)): the letters ?Q are an ending the kit already has a piece line for, with that value
+            if getattr(self, "_known", None) is None:
+                self._known = set()
+                for r in self.k.rules:
+                    b0 = r["body"][0] if r.get("body") else None
+                    if b0 and b0[0] == "ends" and not is_var(b0[2]):
+                        for f, v in r["vals"]: self._known.add((self.form_of(b0[2]), str(f), str(v)))
+            if (val(a[1]), str(a[2][0]), str(a[2][1])) in self._known: yield from self.solve(rest, env)
+        elif op == "inside":                 # (inside ?a F): the letters F stand in the word after its first letters and before its last one; as a hole: every such stretch
+            let = t.units[env[a[1]]][1]; m = self.min_stem
+            if is_var(a[2]) and a[2] not in env:
+                lo, hi = self.hole_len.get(a[2], (2, 4)); seen_ = set()
+                for n in range(lo, hi + 1):
+                    for k in range(m, len(let) - n):
+                        P = let[k:k + n]
+                        if len(a) > 3: yield from self.solve(rest, {**env, a[2]: P, a[3]: let[:k]})      # with the letters before it: every place
+                        elif P not in seen_: seen_.add(P); yield from self.solve(rest, {**env, a[2]: P})
+            else:
+                L = self.form_of(val(a[2])); k = let.find(L, m)
+                while 0 <= k < len(let) - len(L):
+                    e = dict(env); e.setdefault("@piece", (k + 1, k + len(L)))
+                    if len(a) > 3: e[a[3]] = let[:k]
+                    yield from self.solve(rest, e)
+                    if len(a) <= 3: break
+                    k = let.find(L, k + 1)
         elif op == "form":
             L = self.form_of(val(a[2]))
             if a[1] in env:
@@ -307,7 +340,19 @@ class Run:
                     e.setdefault("@piece", sp)
                     yield from self.solve(rest, e)
         elif op == "row":
-            pairs = [(str(v[0]), v[1] if is_var(v[1]) else str(v[1])) for v in a[2:]]
+            spv = next((v[1] for v in a[2:] if v[0] == "at"), None)      # (at ?sp): a row a line made, with its place in the word bound to ?sp
+            pairs = [(str(v[0]), v[1] if is_var(v[1]) else str(v[1])) for v in a[2:] if v[0] != "at"]
+            if spv is not None:
+                for i in ([env[a[1]]] if a[1] in env else sorted(self.rows)):
+                    for (sp, vals) in sorted(self.rows.get(i, {})):
+                        if sp == (0, 0): continue
+                        d = dict(vals); e = {**env, a[1]: i, spv: sp}; ok = True
+                        for f, v in pairs:
+                            got = d.get(f)
+                            if got is None or (not is_var(v) and got != v) or (is_var(v) and v in e and e[v] != got): ok = False; break
+                            if is_var(v): e[v] = got
+                        if ok: yield from self.solve(rest, e)
+                return
             if a[1] in env: cand = [env[a[1]]]
             else: cand = sorted(set.intersection(*[self.idx.get(p, set()) for p in pairs]))
             for i in cand:
@@ -388,7 +433,7 @@ class Run:
                     i = env[r["var"]]; let = t.units[i][1]
                     if r.get("drop"): drops.append((i, env[r["drop"]], r["id"])); continue
                     at = r["at"]
-                    sp = (0, 0) if at is None else (1, len(let)) if at == "whole" else env["@piece"] if at == "piece" else (at[1], at[2])
+                    sp = (0, 0) if at is None else (1, len(let)) if at == "whole" else env["@piece"] if at == "piece" else env[at] if isinstance(at, str) else (at[1], at[2])
                     vals = tuple(sorted((f, env[v] if is_var(v) else v) for f, v in r["vals"]))
                     key = (i, sp, vals)
                     if key in seen: continue
@@ -428,9 +473,17 @@ class Run:
                     r = pad(list(r)); rid = self.dropped.get((t.pos[u], r[t.ix["60"]]))
                     if rid and r[t.ix["64"]] != "0": r[ix["64"]] = "0"; r[ix[RID]] = str(rid)      # set aside by a kit line, named in the rule field
                     f.write("\t".join(r) + "\n"); k = max(k, int(r[0]))
-                for (sp, vals), sups in sorted(self.rows.get(i, {}).items()):
+                mine = self.rows.get(i, {}); whole = (1, len(let)); held = set()
+                said = C.defaultdict(set)      # the specific wins: what a line says of the WHOLE word in these fields holds against a piece of it that says another value
+                for (sp, vals), sups in mine.items():
+                    if sp == whole:
+                        for q, v in vals:
+                            if q in SPECIFIC and str(v) != "0": said[q].add(str(v))
+                for (sp, vals), sups in mine.items():
+                    if sp != whole and sp != (0, 0) and any(q in said and str(v) != "0" and str(v) not in said[q] for q, v in vals): held.add((sp, vals))
+                for (sp, vals), sups in sorted(mine.items()):
                     k += 1; x = ["0"] * len(head); wt = self.weight(sups)
-                    for q, v in {"1": k, "98": u, "100": sp[0], "101": sp[1], "64": max(s[3] for s in sups), "65": 2, "502": wt, RID: sorted(str(s[0]) for s in sups)[0],
+                    for q, v in {"1": k, "98": u, "100": sp[0], "101": sp[1], "64": 0 if (sp, vals) in held else max(s[3] for s in sups), "65": 2, "502": wt, RID: sorted(str(s[0]) for s in sups)[0],
                                  "510": int(any(s[2] in (2, 3) for s in sups)), **{q: w[t.ix[q]] for q in ("71", "78", "79", "80", "81")}, **dict(vals)}.items():
                         if q in ix: x[ix[q]] = str(v)
                     f.write("\t".join(x) + "\n")

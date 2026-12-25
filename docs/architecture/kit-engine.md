@@ -134,6 +134,101 @@ votes against 2 %, against 65 % and 8 to 9 % for the aligner's own steady links.
 or on the whole text with the anchor as starting knowledge) changed nothing measurable, so the gain is where the anchor is, and
 the anchor grows as the kit gains link lines.
 
+## Source layers
+
+The source tree says what a Greek or Hebrew word is. More can be said of the same word by other analyses: the clause it
+stands in and that clause's relation to the one before, how the subject is said, whether the subject changes; and what
+both Hebrew translations of the New Testament agree on where Greek does not mark it (a causative verb stem, a noun that
+carries its owner, gender). Such facts come in as layers: a table of source word id and numbered fields, named in the
+local paths file (`source_layers`). The engine merges them into the source word; a rule or a learner step asks for them
+like any other field, `(src ?g (119 1))`. A layer can be taken out by removing its line.
+
+A piece need not stand at the end of a word: `(inside ?a F ?s)` holds when the letters F stand inside the word, ?s being
+the letters before them; as a learner's hole, `(inside lo hi)`.
+
+## The catalog
+
+What is asked of the analysed source texts, and what each answer fills, is one declaration file, `data/catalog.lisp`.
+
+A **layer** lists its fields; each field has its number, its name, the question put to Context Fabric about one word, and
+the numbers of the answers:
+
+```
+(field 119 "subject form" (of clause cc_subj_form) (values (zero 1) (pronoun 2) (noun 3) (none 4)))
+(field 530 "Hebrew verb stem" (agree (linked heb_mod stem) (linked heb_scg stem)) (values (hiphil 1) (hophal 1) ...))
+```
+
+The questions: the word's own feature; the feature of the innermost clause or quotation it stands in; the feature of a word
+it is linked to in another text; two questions that must agree; a search template. One fixed tool answers them,
+`python -m lashon.kitengine layers OUT_FOLDER`, run where Context Fabric is installed (the engine never imports it). It
+writes the layer tables and `filled.json`: per field how many words were filled, by value, and which answers had no number.
+
+An **entry** is one question about a language: what it needs from the layers, the learner steps that ask it, and what its
+answer fills in the tree and in the kit:
+
+```
+(entry switch-reference
+  (asks (greek-clause 525))
+  (steps same-subject-ending other-subject-ending) (feature switch-reference)
+  (fills (tree 526 (1 "the same") (2 "another")) (kit feature switch-reference)))
+```
+
+A **feature** in the step file is the gate: `(feature NAME (needs (STEP N) ...))`. A step tagged `(feature NAME)` has its
+lines written only when every step named there found N lines; the answer with its counts stands in the kit under
+"features of the language". So an ending that only looks like a feature the language does not have is not written.
+
+A need may count several steps together and only their lines with a given value: `((STEP STEP ...) N (F V V ...))`. "Person
+on the verb" asks for two endings of the first or second person, since a third-person "ending" alone is often just a verb form.
+A need may also count only lines that rest on many uses, `(STEP N (seen M))`: switch reference asks for two endings for
+"the same subject" and one for "another" seen sixty times or more, since one line on few uses may be chance.
+
+The entries so far: switch reference; person on the verb (an ending, a beginning); plural and case on nouns; two words
+for "we" (with and without the one spoken to); negation on the verb (an ending, a beginning, letters inside the word) and
+by a word of its own; a marker for questions; an ending for commands. An entry may name the same question in a published
+list of grammar questions, `(source grambank ID ...)`; with several ids the list says yes when it says yes to one of them.
+
+**Rare values.** A question, a command or a negation is rare: most clauses are plain statements. A piece that marks one
+goes with it perhaps half the time, yet ten times as often as words in general. Such steps are judged by how far the value
+stands out (a share and a multiple of the base rate, in the settings), not by a high share alone.
+
+**What unseen languages showed.** Ten languages that no bar was set with were taken in from their text alone and their
+answers compared with the published list. Three kinds of false answer came out, each mended in the declarations, not in code:
+
+- a pair of "we" forms resting on eight uses: such forms now need twelve;
+- a question *word* ("what", "who") taken for a question *marker*: a use where the form is itself tied to a question
+  pronoun of the source is no longer counted;
+- one frequent word taken for an ending: after "he said" the subject changes in any language, so a form of "say" looked
+  like an ending for "another subject". A judge may now ask that a piece stand on a number of different words
+  (`"words"` in the settings).
+
+The last mend leaves no language with switch reference: the step does not find endings for "another subject" yet. An
+answer that was right for the wrong reason is counted here as a fault, not as a hit.
+
+## The specific wins
+
+A line that speaks of a whole written word is more specific than a line that speaks of an ending any word may have. Where
+both speak of the same word and give another value in the same field, the whole-word row holds and the piece row is
+written with sureness 0, still there to be seen. The fields this applies to are named in the settings
+("specific_wins_fields": person and number). So a pronoun whose last letters look like a verb's person ending keeps what
+the line for the pronoun itself says.
+
+## An outside judge
+
+The earlier trees are a reference, not a key: where a kit's tree and the reference differ, or one has a row the other
+lacks, neither is right by default. No single judge exists for that. What exists are witnesses kept OUT of the learning,
+each for one kind of row:
+
+- a table of written forms with the values some reading of the form has (person, number, case, tense), for the languages
+  that have one: `python -m lashon.kitengine judge TREE TABLE.tsv [OTHER_TREE]`. The table is `form, field, value` in
+  the registry's numbers. A row is judged where the table knows the form and the field; with a second tree the rows are
+  sorted into: the same, they differ, only the first, only the second. Nothing is learned from the table;
+- one of the two Hebrew New Testaments left out of the intake (`intake --without=`), to judge links;
+- chapters held back from learning, to judge whether a line holds on text it was not learned from.
+- a published list of grammar questions with its coded answers per language, to judge the kit's "features of the
+  language": the learner never reads it; a difference is a gap to look at (the kit misses a marker) or a fault (a false yes).
+
+A judge is tested before it is trusted: a table that lacks part of a language's forms calls right rows wrong.
+
 ## Given lines
 
 What a grammar book or a word table says of a language cannot be learned from the text. Such lines are a kit of their own, marked
