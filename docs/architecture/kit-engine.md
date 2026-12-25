@@ -1,7 +1,23 @@
 # The kit engine (in development, December 2026)
 
-The kit engine is the design lashon is moving to. It is not yet in this repository; this page describes it so that the direction
-is clear. The engine that is in the repository today is described in [first-engine.md](first-engine.md).
+The kit engine is the design lashon is moving to. Its programs are in `lashon/kitengine/`; the kits and trees of the test
+languages are not published. The earlier engine is described in [first-engine.md](first-engine.md).
+
+```
+python -m lashon.kitengine learn  TREE_IN KIT_FOLDER      the kit proposed from the text and the first links
+python -m lashon.kitengine build  KIT_FOLDER TREE_IN OUT  text + first links + kit -> tree
+```
+
+| file | what it is |
+|---|---|
+| `data/steps.lisp` | the steps: what the learner may try |
+| `data/shapes.lisp` | the shapes of a kit's tables: a table row is a short writing of one rule |
+| `data/settings.json` | every number of the judge, one file for all languages |
+| `data/row_kinds.tsv` | which field makes a row "about" person, tense, case ... |
+| `data/universal/` | the kit of what holds in every language so far |
+| `engine.py`, `sexp.py` | reader and solver |
+| `learner.py` | the learner and its judge |
+| `build.py`, `refs.py`, `bystep.py`, `gap.py` | the build command and the comparisons with a reference tree |
 
 ## The idea
 
@@ -47,10 +63,19 @@ programs. Those trees are not a gold standard; they are the best description we 
 
 - The earlier trees can be carried by kits: 99.4 % of their rows are reproduced, 85.9 % by kit lines and the rest as exceptions
   kept by place. A second run gives the same bytes.
-- Learned from nothing, with a first small set of steps, about a third of those rows are said. The gap is known by kind: most of
-  it is what the earlier programs learned from the text in ways that are not yet written as steps; about a seventh came from
-  grammar books and word tables and belongs in a kit as given lines.
+- Learned from nothing, with a first set of about thirty steps, half of those rows are said (53.1 %; a row counts as said when
+  a row of the new tree holds all its values, the place in the word aside). The gap is known by kind: most of it is what the
+  earlier programs learned from the text in ways that are not yet written as steps; about a seventh of the earlier rows came
+  from grammar books and word tables and belongs in a kit as given lines. Of the rest, 58 % are said.
+- What "from nothing" still leans on: the kits are learned from the aligner's links as the earlier programs had cleaned them
+  (many weak links had been set aside). Learned from the links as the aligner first gave them, six of the languages say 45 %
+  instead of 51 %; built from them as well, 43 %. A kit line can now set a link aside, and one universal line does so for the
+  aligner's weakest links; what is still taken over is how sure each link is, which the earlier programs decided with other
+  witnesses. Producing that from the aligner's files is the engine's next part.
+- A case of the language is not the case of the source: an ending such as the Turkish genitive goes with the Greek genitive
+  only about half of the time. The judge therefore has a second profile for endings that are strongly skewed without being
+  near-certain, and the weight of a row says how often it holds.
 - Forms that stand without a source word (helping words, particles) are marked as such, not left unexplained.
 
 Not done: steps that build on what earlier steps found, steps for pieces inside a word and for chains of pieces in a fixed
-order, a first set of links made without the earlier programs, and the move of the engine into this repository.
+order, and a first set of links made without the earlier programs.

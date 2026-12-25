@@ -33,7 +33,8 @@ rules in Lisp notation over a tree of numbers. What may be tried stands in step 
 counted for it, and the kit line it proposes. How sure something has to be stands in one settings file.
 
 This is not Python code translated into Lisp programs. The steps are declarations that say *what may be tried*; one small fixed
-program reads them. There is no Lisp code that could loop, or give another result on another run. When code moves from Python to
+program reads them. By design there is no Lisp code that could loop, or give another result on another run: that is a decision, kept so that
+every kit has one meaning and every run can be repeated. When code moves from Python to
 Rust, the same logic moves, for speed. Here it is the knowledge that moves, out of the code, and the code that remains shrinks
 to a reader, a solver and a judge. **New ground is covered by adding declarations, not by adding code.**
 
@@ -47,22 +48,23 @@ table of forms):
 
 More, with a step declaration: [docs/architecture/three-languages.md](docs/architecture/three-languages.md).
 
-This principle is the design lashon is moving to (the kit engine, below). The code in this repository today is an earlier
-engine, written in Python with its inner loop in Rust, in which much of the knowledge is still in the code.
+This principle is the design of the kit engine (`lashon/kitengine/`, below). The earlier engine (`lashon/loop/`), written in
+Python with its inner loop in Rust, still has much of its knowledge in the code.
 
 ## Where it stands (December 2026, development)
 
 | | what it is | state |
 |---|---|---|
 | **the first engine** (`lashon/loop/`) | starts from nothing and works in rounds; a round proposes something and keeps it only if it describes the text more shortly; ends with a report and a first kit in one file | in this repository; one command, `python -m lashon analyse TEXT_FOLDER --name NAME`; good on four well-known test languages (Swahili, Ganda, Hindi, Arabic), clearly less on little-known ones |
-| **the kit engine** | every word described by rows of a numbered tree, each with a sureness; a tree is built from the text, a first set of links and the kit alone; the learner is driven by step declarations | in development, not yet in this repository; carries the analyses of eleven test languages from seven families and gives the same bytes on every run |
+| **the kit engine** (`lashon/kitengine/`) | every word described by rows of a numbered tree, each with a sureness; a tree is built from the text, a first set of links and the kit alone; the learner is driven by step declarations | in this repository, in development; `python -m lashon.kitengine` (learn, build, and two checks); the kits and trees of the test languages are not published; carries the analyses of eleven test languages from seven families and gives the same bytes on every run |
 
 Development figures for the kit engine, measured against trees made earlier by about 180 separate programs (not a gold
 standard): kits reproduce 99.4 % of those trees' rows, 85.9 % by rules and the rest as listed exceptions; learned from nothing,
-with a first small set of steps, about a third of the rows are said.
+with a first set of about thirty steps, half of the rows are said (53.1 %; 58 % of the rows that did not come from a grammar
+book or a word table).
 
 **Not done yet:**
-- the kit engine in this repository, and one command that runs it;
+- the first set of links for the kit engine made without the earlier programs, and one command from a text to its kit;
 - good kits for little-known languages, which is what all of this is for;
 - most of what the earlier programs found, written as steps; pieces inside a word; chains of pieces in a fixed order;
 - much of grammar beyond agreement, order and the marks of person, tense and case (negation, how words are derived);
@@ -110,7 +112,8 @@ kits-draft/  example kits used to settle the format
 record/      held-back material and tables every kit refers to
 research/    survey of existing work and resources we may build on (with licences)
 kits/        one folder per language (to come; possibly a dataset of its own)
-lashon/      the code: loop/ (the first engine), trees/ (numbered source trees, for comparing), base/ (texts, verse
+lashon/      the code: kitengine/ (the kit engine: reader, solver, judge; data/ holds the steps, the table shapes, the
+             settings and the kit of universals), loop/ (the first engine), trees/ (numbered source trees, for comparing), base/ (texts, verse
              references, the source), cuts/ (word cuts), lists/ (learned word lists), profile/ (typology),
              repairs/ (per-language rules for alignments), adapters/ (the one place that reaches into anaf, only when
              it is installed)

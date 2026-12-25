@@ -18,7 +18,8 @@ lashon keeps what it knows apart from the programs that use it.
 - How sure something has to be stands in **one settings file**: one judge, the same for every language and every step.
 
 This is not Python code translated into Lisp programs. The steps are declarations that say *what may be tried*; one small fixed
-program reads them. There is no Lisp code that could loop, or give another result on another run. When code moves from Python to
+program reads them. By design there is no Lisp code that could loop, or give another result on another run: that is a decision, kept so that
+every kit has one meaning and every run can be repeated. When code moves from Python to
 Rust, the same logic moves, for speed. Here it is the knowledge that moves, out of the code, and the code that remains shrinks
 to a reader, a solver and a judge.
 

@@ -1,0 +1,9 @@
+value	11	500	allative (towards)
+value	11	501	ablative (from)
+value	11	502	ergative
+value	12	500	non-past
+value	14	500	realis
+value	14	501	irrealis
+field	0	515	kit rule
+field	0	516	tied to no word of the source
+value	516	1	yes

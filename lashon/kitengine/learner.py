@@ -1,0 +1,98 @@
+"""The learner: python -m lashon.kitengine learn TREE_IN KIT_FOLDER [HIDE] [STEPFILE]
+ONE program for every language and every step. It reads steps.lisp (what may be tried), fills each step's holes from the text,
+counts the evidence with the engine's own solver, lets the judge of settings.json decide, and writes the kit lines.
+It reads the written words, the aligner's links and the source tree; no row made by a rule."""
+import sys, os
+import json, zlib, collections as C
+from pathlib import Path
+from . import engine, sexp, names, build
+
+J = engine.SET["judge"]
+
+class Scratch:                               # an empty kit: the solver needs one
+    forms = {}; rules = []; exceptions = []; lists = C.defaultdict(set); patterns = {}
+
+def subst(x, env):
+    if isinstance(x, list): return [subst(y, env) for y in x]
+    return env.get(x, x) if isinstance(x, str) else x
+
+def main(tree, kitdir, hide=None, stepfile=None):
+    kitdir = Path(kitdir); assert not kitdir.exists(), kitdir
+    SRC = engine.Source(build.SRC); t = engine.Text(tree, hide=hide); tbl = names.load_names()
+    run = engine.Run(t, Scratch(), SRC); units = t.units
+    fid = {}
+    def F(x): return fid.setdefault(x, len(fid) + 1)
+    out = []; report = {}
+    stepfile = stepfile or engine.DATA / "steps.lisp"
+    steps = [x for x, _ in sexp.parse(open(stepfile, encoding="utf-8").read()) if x[0] == "step"]
+    stage_of = lambda x: next((y[1] for y in x[2:] if y[0] == "stage"), 1)
+    stage = 1
+    for x in sorted(steps, key=stage_of):    # the file's order within a stage
+        if stage_of(x) != stage:             # a later stage sees what the lines found so far give: build with them, then go on counting
+            stage = stage_of(x); kit = Scratch(); kit.forms = {b: a for a, b in fid.items()}
+            kit.rules = sorted((r for note_, line in out for r in engine.Kit.compile(None, line, note_)), key=lambda r: (r["block"], str(r["id"])))
+            run = engine.Run(t, kit, SRC).run()
+        name = x[1]; d = {y[0]: y[1:] for y in x[2:]}; jd = J[d["judge"][0]]
+        shape = [h[0] for h in d["holes"] if h[1] == "form" or (isinstance(h[1], list) and h[1][0] in ("ending", "beginning"))]
+        value = [h for h in d["holes"] if isinstance(h[1], list) and h[1][0] == "value"]
+        run.hole_len = {h[0]: (h[1][1], h[1][2]) for h in d["holes"] if isinstance(h[1], list) and h[1][0] in ("ending", "beginning")}
+        skip = {h[0]: {str(v) for v in h[1][2][1:]} for h in value if len(h[1]) > 2}
+        stemvar = d["stem"][0] if "stem" in d else None
+        cv = d.get("count", ["?a", "?g"])     # what is counted: these variables; (count verse) = the verses of ?a
+        inst = (lambda e: units[e["?a"]][2]) if cv == ["verse"] else (lambda e: tuple(e.get(v) for v in cv))
+        half = lambda e: zlib.crc32(repr(units[e["?a"]][2]).encode()) % 2      # two halves of the text, by verse
+        def bodies(atoms):                   # (or A B) in a body: one body per alternative
+            outs = [[]]
+            for a in atoms: outs = [o + [list(alt)] for o in outs for alt in (a[1:] if a[0] == "or" else [a])]
+            return outs
+        halves = C.defaultdict(lambda: [C.Counter(), C.Counter()])
+        cnt = C.defaultdict(lambda: C.defaultdict(set)); stems = C.defaultdict(set); allv = C.defaultdict(set)
+        for e in (e for b in bodies(d["evidence"]) for e in run.solve(b, {})):
+            sk = tuple(e[h] for h in shape); vk = tuple(e[h[0]] for h in value)
+            if inst(e) not in cnt[sk][vk]: halves[sk][half(e)][vk] += 1
+            cnt[sk][vk].add(inst(e)); allv[vk].add(inst(e))
+            if stemvar and e[stemvar] in t.by_letters: stems[sk, vk].add(e[stemvar])
+        agn = C.defaultdict(set)
+        if "against" in d:
+            for e in (e for b in bodies(d["against"]) for e in run.solve(b, {})):
+                sk = tuple(e[h] for h in shape)
+                if inst(e) not in agn[sk]: halves[sk][half(e)][None] += 1
+                agn[sk].add(inst(e))
+        nall = len(set().union(*allv.values())) if allv else 0
+        found = {}; lines = []
+        for sk in sorted(cnt, key=lambda k: (sum(len(z) for z in k), k)):
+            tot = len(set().union(*cnt[sk].values())) + len(agn.get(sk, ()))
+            for vk, ins in sorted(cnt[sk].items(), key=lambda z: (-len(z[1]), z[0])):
+                n = len(ins); hold = n / tot
+                if n < jd["min"] or hold < jd["hold"]: continue
+                if any(v in skip.get(h[0], ()) for h, v in zip(value, vk)): continue
+                if "stems" in jd and stemvar and len(stems[sk, vk]) < jd["stems"]: continue
+                if "lift" in jd and value and hold / (len(allv[vk]) / nall) < jd["lift"]: continue
+                if "split_hold" in jd and any(sum(h.values()) >= jd["min"] and h[vk] / sum(h.values()) < jd["split_hold"] for h in halves[sk]): continue      # it must hold in each half of the text that has enough
+                if "recheck" in d:           # counted only now, with the holes filled: what else speaks against this very line
+                    env0 = {**dict(zip(shape, sk)), **{h[0]: v for h, v in zip(value, vk)}}
+                    extra = {inst(e) for bd in bodies(d["recheck"]) for e in run.solve(bd, dict(env0))} - ins
+                    tot += len(extra); hold = n / tot
+                    if hold < jd["hold"]: continue
+                if "prefer" in d and len(sk) == 1 and any(found.get(sk[0][k:]) == vk or found.get(sk[0][:-k]) == vk for k in range(1, len(sk[0]))): continue
+                if "prefer" in d: found[sk[0]] = vk
+                env = {**{h: F(l) for h, l in zip(shape, sk)}, **{h[0]: int(v) for h, v in zip(value, vk)}}
+                line = subst(d["propose"][0], env); head = dict((str(a), str(b)) for a, b in ((v[0], v[1]) for v in (next(y for y in line if isinstance(y, list) and y[0] == "values")[1:] if line[0] == "piece" else next(y for y in line if isinstance(y, list) and y[0] == "then")[1][2:]) if v[0] != "at"))
+                say = names.say([(f, v) for f, v in head.items() if not v.startswith("?") and f != "60"], tbl)
+                lines.append((-n, sk, f"; {name} '{' '.join(sk)}': {say}{' + a link' if '60' in head else ''} ({n} of {tot}, holds {hold:.0%})",
+                              [line[0], None] + line[1:] + [["weight", round(1000 * hold)], ["sure", 1], ["origin", 1]]))
+        run.hole_len = {}
+        for k, (_, _, note_, line) in enumerate(sorted(lines, key=lambda z: (z[0], z[1])), 1):
+            line[1] = f"{name}-{k}"; out.append((note_, line))
+        report[name] = len(lines)
+    kitdir.mkdir(parents=True)
+    with open(kitdir / "rules.lisp", "w", encoding="utf-8") as f:
+        for note_, line in out: f.write(note_ + "\n" + sexp.dump(line) + "\n")
+    with open(kitdir / "forms.tsv", "w", encoding="utf-8") as f:
+        f.write("form\tletters\n" + "".join(f"{b}\t{a}\n" for a, b in sorted(fid.items(), key=lambda z: z[1])))
+    rel = os.path.relpath(engine.DATA / "universal", kitdir)
+    json.dump({"made by": "lashon.kitengine learn with steps.lisp (text, aligner's links, source tree; no reference tree read)", "text and links": str(tree), "links kept back": hide,
+               "inherits": [rel], "lines per step": report, "judge": J}, open(kitdir / "kit.json", "w"), indent=1)
+    print(Path(tree).name, report)
+
+if __name__ == "__main__": main(sys.argv[1], sys.argv[2], hide=int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != "-" else None, stepfile=sys.argv[4] if len(sys.argv) > 4 else None)

@@ -1,0 +1,162 @@
+{
+ "about": "ONE settings file for every language. No value of it is set per language or per finding. The two paths are given in a local file (see lashon/kitengine/__init__.py).",
+ "extract": {
+  "min_hold": 0.8,
+  "piece_min_own": 20,
+  "piece_min_stems": 5,
+  "context_min_own": 10,
+  "written_n": 3,
+  "link_min_weight": 0.5,
+  "stem_len": 5,
+  "min_support": 0.5
+ },
+ "combine": {
+  "within_origin": "max",
+  "across_origins": "noisy-or"
+ },
+ "bookkeeping_fields": [
+  1,
+  98,
+  99,
+  100,
+  101,
+  64,
+  77,
+  500,
+  501,
+  502,
+  503,
+  504,
+  505,
+  506,
+  507,
+  65,
+  67,
+  71,
+  78,
+  79,
+  80,
+  81,
+  508,
+  509,
+  510,
+  60,
+  73,
+  76,
+  515
+ ],
+ "rule_id_field": 515,
+ "judge": {
+  "piece": {
+   "min": 20,
+   "stems": 5,
+   "hold": 0.8,
+   "lift": 1.3,
+   "split_hold": 0.6
+  },
+  "form": {
+   "min": 3,
+   "hold": 0.8,
+   "lift": 1.2,
+   "split_hold": 0.6
+  },
+  "link": {
+   "min": 2,
+   "hold": 0.5,
+   "split_hold": 0.6
+  },
+  "stem-link": {
+   "min": 3,
+   "hold": 0.8,
+   "split_hold": 0.6
+  },
+  "open-form": {
+   "min": 10,
+   "hold": 0.8,
+   "split_hold": 0.6
+  },
+  "piece-skew": {
+   "min": 50,
+   "stems": 10,
+   "hold": 0.5,
+   "lift": 2.0,
+   "split_hold": 0.4
+  },
+  "raise": {
+   "min": 2,
+   "hold": 0.8,
+   "split_hold": 0.6
+  },
+  "form-skew": {
+   "min": 5,
+   "hold": 0.7,
+   "lift": 1.5,
+   "split_hold": 0.6
+  }
+ },
+ "paths": {
+  "source_tree": "",
+  "numbers": ""
+ },
+ "local_fields": [
+  515,
+  516
+ ],
+ "min_stem_len": 2,
+ "evidence_link_sureness": 2,
+ "soft_fields": [
+  97,
+  63,
+  40
+ ],
+ "written_often": 3,
+ "tree_fields": [
+  "1",
+  "98",
+  "99",
+  "100",
+  "101",
+  "97",
+  "40",
+  "8",
+  "6",
+  "11",
+  "12",
+  "15",
+  "17",
+  "63",
+  "68",
+  "60",
+  "73",
+  "76",
+  "64",
+  "77",
+  "500",
+  "501",
+  "502",
+  "503",
+  "504",
+  "505",
+  "506",
+  "507",
+  "65",
+  "67",
+  "71",
+  "78",
+  "79",
+  "80",
+  "81",
+  "508",
+  "509",
+  "109",
+  "512",
+  "110",
+  "514",
+  "510",
+  "70",
+  "113",
+  "115",
+  "14",
+  "118"
+ ]
+}

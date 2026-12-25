@@ -1,0 +1,10 @@
+order	field	kind	split_by	not_value
+1	11	person	63	-
+2	15	tense	-	-
+3	17	mood	-	-
+4	14	case	-	-
+5	118	aspect	-	-
+6	113	polarity	-	-
+7	115	clause	-	-
+8	516	no source word	-	-
+9	8	class	-	92

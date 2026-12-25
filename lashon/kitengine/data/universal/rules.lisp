@@ -1,0 +1,14 @@
+; a verb's link whose place in the word is not known: the word carries the person and number of its source verb's subject, place not known
+(rule U1 (block 0) (if (link ?a ?g (97 4)) (src ?g (8 20) (11 ?s11) (12 ?s12))) (then (row ?a (11 ?s11) (12 ?s12) (63 1) (8 12) (97 5) (60 ?g))) (weight 900) (sure 1) (origin 1))
+; the same for the tense of an indicative source verb
+(rule U2 (block 0) (if (link ?a ?g (97 4)) (src ?g (8 20) (17 1) (15 ?s15))) (then (row ?a (15 ?s15) (8 92) (97 5) (60 ?g))) (weight 900) (sure 1) (origin 1))
+; and for the mood of the source verb
+(rule U3 (block 0) (if (link ?a ?g (97 4)) (src ?g (8 20) (17 ?s17))) (then (row ?a (17 ?s17) (8 92) (97 5) (60 ?g))) (weight 900) (sure 1) (origin 1))
+; a word linked to a pronoun that has a person: the word carries that person and number, place in the word not known
+(rule U4 (block 0) (if (tie ?a ?g) (src ?g (8 12) (11 ?s11) (12 ?s12))) (then (row ?a (11 ?s11) (12 ?s12) (8 12) (97 4) (60 ?g))) (weight 900) (sure 1) (origin 1))
+; a free preposition of the source that hangs on a linked noun: the noun's word carries it, place in the word not known
+(rule U6 (block 0) (if (tie ?a ?g) (src ?g (8 (in 10 11 12 30))) (verse ?a ?q) (hangs ?q ?g) (src ?q (8 50)) (free ?q)) (then (row ?a (8 50) (40 3) (97 4) (60 ?q))) (weight 680) (sure 1) (origin 1))
+; a free subject pronoun of the source that hangs on a linked verb: the verb's word carries its person and number
+(rule U7 (block 0) (if (tie ?a ?g) (src ?g (8 20)) (verse ?a ?q) (hangs ?q ?g) (src ?q (8 12) (14 1) (11 ?s11) (12 ?s12)) (free ?q)) (then (row ?a (11 ?s11) (12 ?s12) (63 1) (8 12) (97 4) (60 ?q))) (weight 680) (sure 1) (origin 1))
+; a weak link of the aligner (seen in one pass only) is set aside; a line of a higher block may raise it again
+(rule U0 (block -1) (if (tie ?a ?g) (not (sure ?a ?g evidence))) (then (drop ?a ?g)) (origin 1))
