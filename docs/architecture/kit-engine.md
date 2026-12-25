@@ -63,11 +63,11 @@ programs. Those trees are not a gold standard; they are the best description we 
 
 - The earlier trees can be carried by kits: 99.4 % of their rows are reproduced, 85.9 % by kit lines and the rest as exceptions
   kept by place. A second run gives the same bytes.
-- Learned from nothing, with a first set of about thirty steps, half of those rows are said (53.7 %; a row counts as said when
+- Learned from nothing, with a first set of about thirty steps, half of those rows are said (54.7 %; a row counts as said when
   a row of the new tree holds all its values, the place in the word aside). The gap is known by kind: most of it is what the
   earlier programs learned from the text in ways that are not yet written as steps; about a seventh of the earlier rows came
-  from grammar books and word tables and belongs in a kit as given lines. Of the rest, 59 % are said.
-- The engine makes its own input tree. Learned and built from it, the kits say 53.7 % of the earlier trees' rows, a little more
+  from grammar books and word tables and belongs in a kit as given lines.
+- The engine makes its own input tree. Learned and built from it, the kits say 54.7 % of the earlier trees' rows, a little more
   than from the links the earlier programs had worked over.
 - A case of the language is not the case of the source: an ending such as the Turkish genitive goes with the Greek genitive
   only about half of the time. The judge therefore has a second profile for endings that are strongly skewed without being
@@ -139,10 +139,23 @@ the anchor grows as the kit gains link lines.
 What a grammar book or a word table says of a language cannot be learned from the text. Such lines are a kit of their own, marked
 by their origin; a language's kit takes them in through one line of its `kit.json` and still stands when that line is removed.
 
-**Written from the grammar, weighed by the text.** A given kit is written by hand in the kit language: the grammar's tables (the
-person pieces, the verb's endings by conjugation, the case endings and the shape each takes after which stem) become rules, not
-lists of forms. Where the grammar gives pieces and their order but not every written shape, the shapes are tried as candidate
-lines. Then the text weighs every line:
+**Formal rules written from a grammar.** A given kit is authored: someone reads the grammar's tables (the person pieces, the
+verb's endings by conjugation, the case endings and the shape each takes after which stem) and writes them as rules in the kit
+language, not as lists of forms. The first given kits were written this way by an AI model reading the grammars; a language
+expert can write them just as well. Two conditions hold for every given kit:
+
+- it is attributed: the kit says which grammar it was written from, section by section, and who or what wrote the rules;
+- it is data and nothing else: formal rules over numbers, with the language's letters only in the kit's tables. The engine reads
+  no prose and calls no model, at no point of its processing; the English line above a rule is a comment for the reader.
+
+So the authoring happens once, before any processing, and is not reproducible in the way a program is; everything after it is.
+The figures of the engine are therefore always given without given kits first, and with them beside.
+
+*Planned:* tools with a user interface that help language experts write such rules themselves, from a grammar or from their own
+knowledge, with the text's verdict on each line shown as they write.
+
+**Weighed by the text.** Where the grammar gives pieces and their order but not every written shape, the shapes are tried as
+candidate lines. Then the text weighs every line:
 
     python -m lashon.kitengine weigh KIT_FOLDER TREE OUT.tsv
 

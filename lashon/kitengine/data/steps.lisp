@@ -9,7 +9,7 @@
 ;   (count ?X ...)         what is counted (without it: the pairs ?a ?g); (count verse) = the verses of ?a
 ;   (sure ?a ?g evidence)  a link sure enough to learn from (settings.json, "evidence_link_sureness")
 ;   (written ?s often)     the letters ?s are themselves a written word, often enough (settings.json, "written_often")
-;   (also ?s F)            the letters ?s are also written with the ending F (a kit's form)
+;   (also ?s F)            the letters ?s are also written with the ending F (a kit's form; as a hole: every other ending the stem is written with)
 ;   (class N) in a piece   the piece counts only on a word that a line before gave this class
 ;   (dropped ?a ?g)        the aligner linked ?a to ?g and dropped the link (sureness 0)
 ;   (not A B ...)          no way to hold A, B ... together;   (or A B) one body per alternative
@@ -213,3 +213,10 @@
   (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 10) (14 ?v)) (ends ?a ?P ?s))
   (stem ?s written)
   (propose (piece (block 2) (end ?P) (class 10) (values (14 ?v)))))
+
+; an ending of verbs of one person and number, on stems that are also written with one other ending
+(step person-ending-paired (judge piece) (prefer shorter)
+  (holes (?P (ending 1 5)) (?Q (ending 1 5)) (?p (value 11)) (?n (value 12)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (17 (in 1 2 3 4)) (11 ?p) (12 ?n)) (ends ?a ?P ?s) (also ?s ?Q) (differs ?P ?Q))
+  (stem ?s written)
+  (propose (rule (block 1) (if (ends ?a ?P ?s) (also ?s ?Q)) (then (row ?a (8 12) (11 ?p) (12 ?n) (40 3) (63 1) (97 1) (at piece))))))

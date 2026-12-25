@@ -60,9 +60,13 @@ Python with its inner loop in Rust, still has much of its knowledge in the code.
 
 Development figures for the kit engine, measured against trees made earlier by about 180 separate programs (not a gold
 standard): kits reproduce 99.4 % of those trees' rows, 85.9 % by rules and the rest as listed exceptions; learned from nothing,
-with a first set of about thirty steps, half of the rows are said (53.7 %), and two thirds (66 %, ten languages) when the lines
+with a first set of about thirty steps, half of the rows are said (54.7 %), and two thirds (66 %, ten languages) when the lines
 from grammar books and word tables stand beside the learned kit. The engine makes its own input from the aligner's pairs and
 the votes of outside witnesses, and a kit's surest lines tie words before the aligner is asked.
+
+What a grammar says of a language can be added as formal rules written from it, in a part of the kit that is attributed and
+removable; the engine itself never reads prose and never calls a model. Tools that help language experts write such rules are
+planned.
 
 **Not done yet:**
 - the first set of links for the kit engine made without the earlier programs, and one command from a text to its kit;

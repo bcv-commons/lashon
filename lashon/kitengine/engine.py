@@ -208,6 +208,7 @@ class Run:
             if op == "not":                  # ready when every variable it shares with the atoms still to come is bound; the rest are its own
                 later = {x for o in atoms if o is not a for x in flat(o[1:]) if is_var(x)}
                 return 0 if not any(is_var(x) and x not in env and x in later for x in flat(a[1:])) else None
+            if op == "also" and b(a[1]) and not b(a[2]): return 2      # the learner's hole: every other ending the stem is written with
             if op in (">=", "written", "also", "in", "joined", "once", "alone", "sure", "differs"): return 0 if all(b(x) for x in flat(a[1:])) else None
             if op == "match": return 0 if b(a[1]) else None
             if op == "word": return 0 if b(a[1]) else 6
@@ -245,6 +246,14 @@ class Run:
             if int(val(a[1])) >= int(val(a[2])): yield from self.solve(rest, env)
         elif op == "written":
             if len(t.by_letters.get(val(a[1]), ())) >= (SET["written_often"] if a[2] == "often" else a[2]): yield from self.solve(rest, env)      # 'often': settings.json
+        elif op == "also" and is_var(a[2]) and a[2] not in env:      # the learner's hole: every other ending (within the hole's lengths) the stem is written with
+            lo, hi = self.hole_len.get(a[2], (1, 4))
+            if getattr(self, "_also", None) is None or self._also_len != (lo, hi):
+                self._also = C.defaultdict(set); self._also_len = (lo, hi)
+                for w in t.by_letters:
+                    for n in range(lo, min(hi, len(w) - self.min_stem) + 1): self._also[w[:-n]].add(w[-n:])
+            for q in sorted(self._also.get(val(a[1]), ())):
+                if env.get("@ending") != q: yield from self.solve(rest, {**env, a[2]: q})
         elif op == "also":                   # the letters ?s are also written with this ending: (also ?s F)
             if val(a[1]) + self.form_of(val(a[2])) in t.by_letters: yield from self.solve(rest, env)
         elif op == "in":
