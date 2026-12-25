@@ -63,15 +63,12 @@ programs. Those trees are not a gold standard; they are the best description we 
 
 - The earlier trees can be carried by kits: 99.4 % of their rows are reproduced, 85.9 % by kit lines and the rest as exceptions
   kept by place. A second run gives the same bytes.
-- Learned from nothing, with a first set of about thirty steps, half of those rows are said (53.1 %; a row counts as said when
+- Learned from nothing, with a first set of about thirty steps, half of those rows are said (53.7 %; a row counts as said when
   a row of the new tree holds all its values, the place in the word aside). The gap is known by kind: most of it is what the
   earlier programs learned from the text in ways that are not yet written as steps; about a seventh of the earlier rows came
-  from grammar books and word tables and belongs in a kit as given lines. Of the rest, 58 % are said.
-- What "from nothing" still leans on: the kits are learned from the aligner's links as the earlier programs had cleaned them
-  (many weak links had been set aside). Learned from the links as the aligner first gave them, six of the languages say 45 %
-  instead of 51 %; built from them as well, 43 %. A kit line can now set a link aside, and one universal line does so for the
-  aligner's weakest links; what is still taken over is how sure each link is, which the earlier programs decided with other
-  witnesses. Producing that from the aligner's files is the engine's next part.
+  from grammar books and word tables and belongs in a kit as given lines. Of the rest, 59 % are said.
+- The engine makes its own input tree. Learned and built from it, the kits say 53.7 % of the earlier trees' rows, a little more
+  than from the links the earlier programs had worked over.
 - A case of the language is not the case of the source: an ending such as the Turkish genitive goes with the Greek genitive
   only about half of the time. The judge therefore has a second profile for endings that are strongly skewed without being
   near-certain, and the weight of a row says how often it holds.
@@ -79,3 +76,83 @@ programs. Those trees are not a gold standard; they are the best description we 
 
 Not done: steps that build on what earlier steps found, steps for pieces inside a word and for chains of pieces in a fixed
 order, and a first set of links made without the earlier programs.
+
+## The intake: from the aligner's pairs to the input tree
+
+The aligner (three runs, both directions) is the given start. It is the first witness, and nothing of it is re-expressed here. The
+intake reads three plain files and writes the input tree that the learner and the engine use:
+
+| File | What it holds |
+|---|---|
+| `words.tsv` | verse, part (read or held back), place of the word, the word, its count of letters |
+| `pairs.tsv` | per proposed pair: the word, the source word, its class and dictionary word, the six passes, how steadily the short forms are tied, and one column per witness (1 confirmed, -1 against, 0 silent, empty = no answer) |
+| `witnesses.json` | the witnesses' names in column order, and how each answers a pair dealt by lot |
+
+What the intake does with them:
+
+1. It names each pair's kind from the aligner alone.
+2. It measures, inside the text, how each witness answers a right pair and a wrong pair the aligner itself proposed.
+3. It gives each kind its share of right pairs, by unmixing the first witness's confirmations.
+4. It moves a pair's chance from its kind's share by each witness's vote, and decides the sureness from the chance.
+5. It writes every proposed pair as a link row. A pair decided against is kept with sureness 0, so that a kit line can raise it.
+
+Beside the tree it writes `sureness.tsv`: per link the kind, the kind's share, each witness's vote and the chance the link would
+have without that witness. So what came from what can be read off any link, and `--without=NAME` takes a witness out in one step.
+Every number of the intake is in `settings.json` under `intake`.
+
+    python -m lashon.kitengine intake IN_FOLDER OUT_TREE [--without=WITNESS,...]
+
+On the eleven languages the intake gives the same sureness, link for link, as the earlier program did with the same witnesses, in
+nine exactly; the two others differ because their folders changed afterwards. The programs that run the aligner and the witnesses
+and write the three files are tools outside this package.
+
+## The aligner's unsteadiness, and the anchor
+
+The aligner never gives two equal runs. The same text onboarded twice, with three runs each, shares 78 % of its sure links (one
+language, measured through the whole path). Two things reduce that.
+
+**More runs.** The intake takes any number of runs and counts in how many of them a pair is tied both ways. With nine runs and a
+majority count, two independent groups of runs share 84 % of their steady pairs and keep a third more pairs than "all of three".
+Asking for all nine does not help.
+
+**The anchor: the kit ties what it is sure of, the aligner decides only the rest.** A link line of the kit (a form, or words
+beginning alike, go to one dictionary word; its weight says how often that held wherever both stood in one verse) ties a word to
+a source word when both are the only candidates in the verse. A line may anchor only when the kits of two independent onboardings
+both have it, so the anchor is the same on every run. The intake writes anchored links as the kit's, named by their line, and
+sets aside what the aligner proposed for those words.
+
+    python -m lashon.kitengine anchor KIT_FOLDER IN_FOLDER OUT_FILE [--also=OTHER_KIT,...]
+    python -m lashon.kitengine intake IN_FOLDER OUT_TREE --anchor=OUT_FILE
+
+**The witnesses are unsteady too.** Two onboardings made fully apart (their own aligner runs and their own witness runs, nine
+runs each) share 80 % of their sure links without the anchor and 83 % with it, in two languages alike. When the two share the
+witness runs, the figure is 87 to 95 %: about ten points of the unsteadiness come from the aligner runs inside the witnesses.
+
+Measured on one language: the anchor covers 14 % of the words; a witness outside the loop confirms 86 % of the anchored links and
+votes against 2 %, against 65 % and 8 to 9 % for the aligner's own steady links. Which lines anchor matters: lines that only say
+"this form renders this dictionary word" were confirmed 75 %. Running the aligner again on what is left (on the remainder alone,
+or on the whole text with the anchor as starting knowledge) changed nothing measurable, so the gain is where the anchor is, and
+the anchor grows as the kit gains link lines.
+
+## Given lines
+
+What a grammar book or a word table says of a language cannot be learned from the text. Such lines are a kit of their own, marked
+by their origin; a language's kit takes them in through one line of its `kit.json` and still stands when that line is removed.
+
+**Written from the grammar, weighed by the text.** A given kit is written by hand in the kit language: the grammar's tables (the
+person pieces, the verb's endings by conjugation, the case endings and the shape each takes after which stem) become rules, not
+lists of forms. Where the grammar gives pieces and their order but not every written shape, the shapes are tried as candidate
+lines. Then the text weighs every line:
+
+    python -m lashon.kitengine weigh KIT_FOLDER TREE OUT.tsv
+
+For each line the table says how often it fires; where its word has a sure link, how often the source word has the line's values,
+field by field; and how often the verse has a source word with these values, beside the same for a word taken by lot. The book
+says what a piece means; the text says how far that holds here. A line the text contradicts usually shows a clash the grammar
+does not warn of (a frequent word that only looks like a verb form, a topic piece that looks like a person piece), and is
+mended or left out with its reason.
+
+Three languages so far, each from one grammar: 174 lines alone say half of what the earlier programs had found for the first
+(under one row in a hundred with another value); twelve verb endings kept out of 110 candidates add two points to the second,
+which had no grammar material before; 47 lines for the third hold in the text almost without exception (the linked source word
+has the pronoun's person 99 to 100 times in a hundred) but say less than the earlier lists of single forms did.

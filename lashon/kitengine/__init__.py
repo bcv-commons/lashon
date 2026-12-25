@@ -6,6 +6,8 @@ These programs are a reader (sexp, engine.Kit, engine.Text), a solver (engine.Ru
 
     python -m lashon.kitengine learn  TREE_IN KIT_FOLDER [HIDE] [STEPFILE]   the kit proposed from the text and the first links
     python -m lashon.kitengine build  KIT_FOLDER TREE_IN OUT [--compare] [--hide=N]
+    python -m lashon.kitengine intake IN_FOLDER OUT_TREE [--without=W,...]   the input tree from the aligner's pairs and the witnesses' votes
+    python -m lashon.kitengine priors KIT_FOLDER OUT_FILE SOURCE_PREFIX       what the kit is sure of, as starting knowledge for the aligner
     python -m lashon.kitengine bystep KIT_FOLDER TREE [bands]               per step, against a reference tree
     python -m lashon.kitengine gap    KIT_FOLDER TREE                       what of a reference a kit does not say
 

@@ -80,7 +80,7 @@ def main(tree, kitdir, hide=None, stepfile=None):
                 line = subst(d["propose"][0], env); head = dict((str(a), str(b)) for a, b in ((v[0], v[1]) for v in (next(y for y in line if isinstance(y, list) and y[0] == "values")[1:] if line[0] == "piece" else next(y for y in line if isinstance(y, list) and y[0] == "then")[1][2:]) if v[0] != "at"))
                 say = names.say([(f, v) for f, v in head.items() if not v.startswith("?") and f != "60"], tbl)
                 lines.append((-n, sk, f"; {name} '{' '.join(sk)}': {say}{' + a link' if '60' in head else ''} ({n} of {tot}, holds {hold:.0%})",
-                              [line[0], None] + line[1:] + [["weight", round(1000 * hold)], ["sure", 1], ["origin", 1]]))
+                              [line[0], None] + line[1:] + [["weight", round(1000 * hold)], ["seen", n], ["sure", 1], ["origin", 1]]))      # seen: on how many uses the line rests
         run.hole_len = {}
         for k, (_, _, note_, line) in enumerate(sorted(lines, key=lambda z: (z[0], z[1])), 1):
             line[1] = f"{name}-{k}"; out.append((note_, line))

@@ -9,6 +9,8 @@
 ;   (count ?X ...)         what is counted (without it: the pairs ?a ?g); (count verse) = the verses of ?a
 ;   (sure ?a ?g evidence)  a link sure enough to learn from (settings.json, "evidence_link_sureness")
 ;   (written ?s often)     the letters ?s are themselves a written word, often enough (settings.json, "written_often")
+;   (also ?s F)            the letters ?s are also written with the ending F (a kit's form)
+;   (class N) in a piece   the piece counts only on a word that a line before gave this class
 ;   (dropped ?a ?g)        the aligner linked ?a to ?g and dropped the link (sureness 0)
 ;   (not A B ...)          no way to hold A, B ... together;   (or A B) one body per alternative
 
@@ -190,3 +192,24 @@
   (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 12) (11 none) (70 (in 1 2)) (12 ?n)) (form ?a ?F))
   (against (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 (not 12))) (form ?a ?F))
   (propose (rule (block 1) (if (form ?a ?F)) (then (row ?a (11 3) (12 ?n) (8 12) (97 1) (at whole))))))
+
+; an ending whose linked words go to source words of one class: an unlinked word that is a written word plus that ending is of that class
+(step class-ending (judge piece) (prefer shorter)
+  (holes (?P (ending 2 5)) (?c (value 8)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 ?c)) (ends ?a ?P ?s) (written ?s often))
+  (stem ?s written)
+  (propose (rule (block 1) (if (ends ?a ?P ?s) (written ?s often) (not (tie ?a ?x))) (then (row ?a (8 ?c) (97 1) (at whole))))))
+
+; an ending of VERBS that goes with one person and number, placed only on words known as verbs (by a link or by a line before)
+(step person-ending-on-verb (judge piece-skew) (stage 2) (prefer shorter)
+  (holes (?P (ending 1 5)) (?p (value 11)) (?n (value 12)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (17 (in 1 2 3 4)) (11 ?p) (12 ?n)) (ends ?a ?P ?s))
+  (stem ?s written)
+  (propose (piece (block 2) (end ?P) (class 20) (values (11 ?p) (12 ?n) (40 3) (63 1) (8 12)))))
+
+; an ending of NOUNS that goes with one case, placed only on words known as nouns
+(step case-ending-on-noun (judge piece-skew) (stage 2) (prefer shorter)
+  (holes (?P (ending 1 5)) (?v (value 14 (not 1))))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 10) (14 ?v)) (ends ?a ?P ?s))
+  (stem ?s written)
+  (propose (piece (block 2) (end ?P) (class 10) (values (14 ?v)))))

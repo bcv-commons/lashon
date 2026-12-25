@@ -107,8 +107,10 @@ class Kit:
         self.exceptions = [(r[0], (int(r[1]), int(r[2])), tuple(tuple(x.split("=")) for x in r[3].split()), int(r[4]), int(r[5])) for r in rd("exceptions.tsv")]
         meta = json.load(open(folder / "kit.json")) if (folder / "kit.json").exists() else {}
         self.inherits = meta.get("inherits", []); self.inherits_open = meta.get("inherits_open", [])
-        def shift(x, off):                   # the form numbers of another kit, moved behind ours
-            if isinstance(x, list): return [x[0], x[1], x[2] + off] + [shift(y, off) for y in x[3:]] if x and x[0] in ("form", "starts", "ends") and isinstance(x[2], int) else [shift(y, off) for y in x]
+        def shift(x, off, poff=0, loff=0):   # the form, pattern and list numbers of another kit, moved behind ours
+            if isinstance(x, list):
+                o = off if x and x[0] in ("form", "starts", "ends", "also") else poff if x and x[0] == "match" else loff if x and x[0] == "in" else None
+                return [x[0], x[1], x[2] + o] + [shift(y, off, poff, loff) for y in x[3:]] if o is not None and len(x) > 2 and isinstance(x[2], int) else [shift(y, off, poff, loff) for y in x]
             return x
         top = max([r["block"] for r in self.rules] + [0])
         only = {}                            # an entry may be [path, letters]: only the lines whose id begins with one of these letters (K, S = link lines)
@@ -116,11 +118,14 @@ class Kit:
         self.inherits, self.inherits_open = norm(self.inherits), norm(self.inherits_open)
         for p in self.inherits + self.inherits_open:      # another kit (a higher level, or a kit that fills what is still open): its rules under its name
             k = Kit((folder / p).resolve()); off = max(list(self.forms) + [0]); name = "/".join(Path(p).parts[-2:]); opn = p in self.inherits_open
+            poff = max(list(self.patterns) + [0]); loff = max(list(self.lists) + [0])
             self.forms.update({i + off: l for i, l in k.forms.items()}); self.exceptions += k.exceptions
+            self.patterns.update({i + poff: x for i, x in k.patterns.items()})
+            for i, x in k.lists.items(): self.lists[i + loff] |= x
             top = max([top] + [r["block"] for r in self.rules])
             for r in k.rules:
                 if p in only and not (str(r["id"]).startswith(tuple(only[p])) if isinstance(only[p], list) else str(r["id"])[0] in only[p]): continue
-                body = shift(r["body"], off)
+                body = shift(r["body"], off, poff, loff)
                 if opn: body = body + [["not", ["tie", r["var"], "?x_"]]]      # only on a word that has no link yet
                 self.rules.append({**r, "id": f"{name}:{r['id']}", "body": body, "block": r["block"] + (top + 1 if opn else 0)})
         self.rules.sort(key=lambda r: (r["block"], str(r["id"])))
@@ -203,7 +208,7 @@ class Run:
             if op == "not":                  # ready when every variable it shares with the atoms still to come is bound; the rest are its own
                 later = {x for o in atoms if o is not a for x in flat(o[1:]) if is_var(x)}
                 return 0 if not any(is_var(x) and x not in env and x in later for x in flat(a[1:])) else None
-            if op in (">=", "written", "in", "joined", "once", "alone", "sure", "differs"): return 0 if all(b(x) for x in flat(a[1:])) else None
+            if op in (">=", "written", "also", "in", "joined", "once", "alone", "sure", "differs"): return 0 if all(b(x) for x in flat(a[1:])) else None
             if op == "match": return 0 if b(a[1]) else None
             if op == "word": return 0 if b(a[1]) else 6
             if op == "form": return 0 if b(a[1]) else (2 if b(a[2]) else None)
@@ -240,6 +245,8 @@ class Run:
             if int(val(a[1])) >= int(val(a[2])): yield from self.solve(rest, env)
         elif op == "written":
             if len(t.by_letters.get(val(a[1]), ())) >= (SET["written_often"] if a[2] == "often" else a[2]): yield from self.solve(rest, env)      # 'often': settings.json
+        elif op == "also":                   # the letters ?s are also written with this ending: (also ?s F)
+            if val(a[1]) + self.form_of(val(a[2])) in t.by_letters: yield from self.solve(rest, env)
         elif op == "in":
             if val(a[1]) in self.k.lists[a[2]]: yield from self.solve(rest, env)
         elif op == "sure":                   # the link from ?a to ?g has at least this sureness (a link made by a rule counts as 1)
@@ -370,7 +377,7 @@ class Run:
                 seen = set()
                 for env in self.solve(r["body"], {}):
                     i = env[r["var"]]; let = t.units[i][1]
-                    if r["drop"]: drops.append((i, env[r["drop"]], r["id"])); continue
+                    if r.get("drop"): drops.append((i, env[r["drop"]], r["id"])); continue
                     at = r["at"]
                     sp = (0, 0) if at is None else (1, len(let)) if at == "whole" else env["@piece"] if at == "piece" else (at[1], at[2])
                     vals = tuple(sorted((f, env[v] if is_var(v) else v) for f, v in r["vals"]))

@@ -158,5 +158,110 @@
   "115",
   "14",
   "118"
- ]
+ ],
+ "intake": {
+  "anchor_share": 0.97,
+  "anchor_kind": {
+   "runs": 3,
+   "support_bucket_min": 2,
+   "usual": 1
+  },
+  "support_buckets": [
+   1,
+   2,
+   5,
+   20
+  ],
+  "usual_share": 0.5,
+  "other_min_uses": 5,
+  "other_share": 0.8,
+  "rare_kind_below": 60,
+  "rival_min": 100,
+  "response": {
+   "right_confirm": {
+    "3": 1.0,
+    "2": 0.79,
+    "1": 0.76,
+    "0": 0.59
+   },
+   "right_against": {
+    "3": 1.0,
+    "2": 2.2,
+    "1": 2.7,
+    "0": 3.8
+   },
+   "wrong_confirm": {
+    "0": 1.0,
+    "1": 1.5,
+    "2": 1.9,
+    "3": 3.1
+   },
+   "wrong_against": {
+    "0": 1.0,
+    "1": 0.85,
+    "2": 0.85,
+    "3": 0.75
+   }
+  },
+  "response_caps": {
+   "right_confirm": 0.98,
+   "right_against": 0.5,
+   "wrong_confirm": 0.6,
+   "wrong_confirm_of_right": 0.52,
+   "silent_floor": 0.01
+  },
+  "strength": "mean",
+  "sureness_from_chance": [
+   [
+    0.9,
+    3
+   ],
+   [
+    0.7,
+    2
+   ],
+   [
+    0.4,
+    1
+   ]
+  ],
+  "prior_from": "hebrew-nt-delitzsch",
+  "witness_fields": {
+   "hebrew-nt-delitzsch": 503,
+   "hebrew-nt-salkinson": 504,
+   "spelling-of-names": 505,
+   "related-language": 506,
+   "tanakh-books": 507
+  },
+  "text_number": 1000,
+  "place_not_known_classes": [
+   "20"
+  ],
+  "run_levels": {
+   "3": [
+    1,
+    2,
+    3
+   ],
+   "9": [
+    1,
+    3,
+    5
+   ]
+  }
+ },
+ "priors": {
+  "min_weight": 950,
+  "min_seen": 3,
+  "count": "seen"
+ },
+ "anchor": {
+  "min_weight": 500,
+  "min_seen": 3,
+  "sureness": 3,
+  "came_in_as": 4,
+  "from": [
+   "links"
+  ]
+ }
 }
