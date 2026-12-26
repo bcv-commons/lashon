@@ -12,16 +12,18 @@
 ; Which word forms are free words (mostly without a sure tie of their own)? One standing directly before or after a tied word is then asked
 ; the questions below as if it were a piece of that neighbour (sides word-before and word-after).
 (entry free-words (asks database) (min 80) (share 70) (writes free-word))
+; (unmarked V): the value a word has when nothing marks it (the subject's case, the plain finite verb, the third person). Any frequent piece goes
+; with it by chance, so an answer that names it needs a higher share and is never more than a likely answer.
 ; Does a piece go with one case of the source words? Then the pieces of its slot that do so form the language's case.
-(entry case (asks source 14) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 14)))
+(entry case (asks source 14) (unmarked 1) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 14)))
 ; The same for person.
-(entry person (asks source 11) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 11)))
+(entry person (asks source 11) (unmarked 3) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 11)))
 ; The same for number.
 (entry number (asks source 12) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 12)))
 ; The same for tense.
 (entry tense (asks source 15) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 15)))
 ; The same for mood.
-(entry mood (asks source 17) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 17)))
+(entry mood (asks source 17) (unmarked 1) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 17)))
 ; Does a piece render a source word of its own class (a conjunction, a preposition, an adverb, a pronoun)?
 (entry renders-class (asks source 8) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (only 12 31 50 51 52) (writes (renders 8)))
 ; Which words of the language form a phrase or a clause? The words surely tied to the words under one group of the source, when they
@@ -68,7 +70,7 @@
 ; ... or the middle or passive one?
 (entry hebrew-passive (asks layer 530) (looks after before word-before word-after) (only 2) (min 40) (share 25) (lift 40) (writes (category 530)))
 ; Does a piece go with the gender the Hebrew translations give the word?
-(entry gender (asks layer 533) (looks after before word-before word-after) (min 100) (share 70) (lift 15) (writes (category 533)))
+(entry gender (asks layer 533) (unmarked 1) (looks after before word-before word-after) (min 100) (share 70) (lift 15) (writes (category 533)))
 ; Does a piece go with the number of the ones spoken to (a 'you' that is one or many)?
 (entry spoken-to-number (asks layer 524) (looks after before word-before word-after) (min 60) (share 40) (lift 20) (writes (category 524)))
 ; Does a piece go with a 'we' that includes or leaves out the ones spoken to?

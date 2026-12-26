@@ -2,7 +2,7 @@ import sys
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "answerwitness", "given", "run", "onboard", "language", "database", "ask", "answer", "questions"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "answerwitness", "wholetext", "given", "run", "onboard", "language", "database", "ask", "answer", "questions"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
     if cmd in ("onboard", "language"):       # onboard EDITION OUT [--sister=INTAKE_TREE]: the text to the intake's plain files; language EDITION OUT: that and the whole path
@@ -42,6 +42,10 @@ def main(argv):
         import json
         p = [x for x in a if not x.startswith("--")]; sf = [x[7:] for x in a if x.startswith("--sure=")]
         print(json.dumps(answerwitness.main(*p[:4], sure=sf[0] if sf else None), ensure_ascii=False)); return 0
+    if cmd == "wholetext":                   # wholetext RUN OUT [--into-database]: more ties, sought by one number for the whole text; the sure ties stay fixed
+        from . import wholetext
+        import json
+        p = [x for x in a if not x.startswith("--")]; print(json.dumps(wholetext.main(*p[:2], into="--into-database" in a), ensure_ascii=False)); return 0
     if cmd == "partwitness":                 # partwitness INTAKE_IN VIEW OUT_INTAKE_IN [--flat]: the part runs as one more witness of the intake
         from . import partwitness
         import json

@@ -304,6 +304,31 @@ The kit is the same, byte for byte, as when everything is learned again; an earl
 settings is refused. Since the run makes the intake again with the part witness, its second kit is learned on other links
 and in full; `--after` serves where the links stay the same.
 
+## More ties from the whole text at once
+
+The intake judges each pair by itself, from counts of how often a witness is right. The last step of the one command (`wholetext.py`)
+asks another kind of question: with which ties is the whole text shortest to describe? The sure ties stay fixed. Every other word is
+either unexplained or tied to a source word of its verse, and its price follows from what the rest of the text already says: how often
+that dictionary word is said at all, how far it stands from where its neighbours' sure ties point, whether another word holds it, which
+stems and ends that dictionary word and its class have had. A search draws every open word again and again from these prices.
+
+One search locks frequent words together by luck: on invented languages whose verses were mixed up, where nothing is to be found, a
+single one was sure of hundreds of ties. The mean of six that start apart was sure of two at most, and still found three quarters of the
+true ones. So six are averaged.
+
+Alone that mean is no better than the intake's own chance; the two together know more than either. They are joined by fixed weights
+(settings `wholetext`), for words without a sure tie only, so nothing sure changes. The weights were set on seventeen languages a model
+knows well, each scored with the weights of the other sixteen: of 7,190 open words 352 reach 85 in 100, and 88 % of those are right;
+the intake's chance joined the same way without the whole text gives 100 words, 79 % right. From 85 in 100 a tie is sure, from 50
+likely (about two in three right). The model stands outside: it set and measured, it takes no part in a run.
+
+What did not work: saying that a word has no counterpart (right one time in four), a second round from the raised ties (nothing more),
+and a yes-or-no vote inside the intake (it took sure ties down that were right).
+
+The rows stand in `whole/ties.tsv` and in the table `tie_whole` of the run's database, apart from the ties of the tree. The
+second command reads both. With the added ties the catalog gave 67 answers it had not given and dropped 32; the model called 42 in 100 of
+the new ones right and 22 in 100 of the dropped ones.
+
 ## Translation families: where the stem starts
 
 The forms of the text that are surely tied to one dictionary word of the source (a noun, a verb, an adjective) are a family, and
@@ -405,10 +430,34 @@ ties to the source are a layer of their own; `forms.tsv` is the only file with l
 | `groups.tsv` | the language's phrases and clauses: the words surely tied under one group of the source, when they stand together in the language; first and last word of the span (542, 543), words in it (544), tied words (545), the group it stands in |
 | `group_ties.tsv` | group to source group: the tie, apart from the tree |
 | `apart.tsv` | the source's groups whose words the language does not keep together |
-| `pieces.tsv`, `parts.tsv`, `answers.tsv`, `report.json` | every piece in its place, each answer with its held figures, the figures per entry |
+| `pieces.tsv`, `parts.tsv`, `answers.tsv`, `report.json` | every piece in its place, each answer with its held figures and its sureness, the figures per entry |
 
 Open, and said in the files: a group's class is still the class of the source's group; a group needs two surely tied
 words, so its reach is that of the sure ties; a word without a piece that answers has no class.
+
+### How sure an answer is
+
+An answer that holds on the held part comes again in text never learned from; that does not make it right. On seventeen languages
+a language model knows well, a model was asked as a linguist of each language, outside the engine and without any text of a
+translation, whether each answer is right ("the ending -x goes with the third person"): right 46 in 100, partly right 21, wrong 32,
+and the answers that hold fare no better than those that do not. What does tell them apart is the answer's own share, the part of
+the piece's tied words that have the value: below one half an answer is more often wrong than right, from seven tenths on it is
+right about two times in three and wrong one time in five. So every answer carries a sureness: 2 from that share on
+(`answers.sure_share`), else 1. A field's unmarked value, the one a word has when nothing marks it (the subject's case, the plain finite
+verb, the third person), is declared in the catalog (`(unmarked V)`): any frequent piece goes with it by chance, so an answer that
+names it is admitted only from a higher share on (`answers.unmarked_share`) and never passes sureness 1. Of the answers this rule
+drops, the model called one half wrong; of the answers of sureness 2 that stay, seven in ten right and one in five wrong. Answers about number, commands, questions and the passive are the most often right; answers about
+gender and case, about pieces before the stem and about pieces of one letter the least.
+
+### Is the piece itself worth cutting?
+
+An answer about a piece that is no piece is nearly always wrong, and how often a piece is cut does not tell. The whole text does
+(`pieceworth.py`): over the surely tied content words that carry a piece outermost, writing down stem and piece is compared with writing
+down the form as it stands, in bits. A real ending leaves stems its dictionary word has elsewhere too, and saves bits; the last letters
+of a stem leave nothing that comes again. Asked piece by piece on seventeen languages, a real one scores above a false one 89 times in
+100 (the count of words cut: 61). Two rules follow. A piece with fewer than five such words behind it (`answers.piece_min_words`) gives
+no answer: of the answers this drops, 13 in 100 were right. A piece whose cutting costs bits gives no sure one. The sure answers were
+right 68 times in 100 before and 83 after; on three languages that had no part in setting this, 69 and 86 (42 and 29 answers).
 
 ### What the answers say of each pair: two more witnesses
 

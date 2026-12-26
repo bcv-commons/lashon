@@ -223,7 +223,7 @@ def test_part_ties_are_read_by_kind(tmp_path):
 
 
 def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
-    """One command for a language: six steps and the database, each a process of its own, in a new folder; a failing step stops it."""
+    """One command for a language: eight steps, the database and the whole text's ties, each a process of its own, in a new folder; a failing step stops it."""
     import pytest, json
     from lashon.kitengine import run
     seen = []
@@ -232,17 +232,18 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     monkeypatch.setattr(run.subprocess, "run", lambda cmd, **k: (seen.append(cmd[3:]), Done(1 if cmd[3] == "view" and len(seen) > 6 else 0))[1])
     monkeypatch.setitem(run.engine.SET, "paths", {k: v for k, v in run.engine.SET["paths"].items() if k != "database"})      # a machine without the source sets: no database, and the run says so
     rep = run.main("IN", tmp_path / "a", options=["--without=x"])
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "intake-2", "kit", "tree", "database"] and all(s["ok"] for s in rep["steps"][:8]) and "skipped" in rep["steps"][8]
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "intake-2", "kit", "tree", "database", "whole"] and all(s["ok"] for s in rep["steps"][:8]) and "skipped" in rep["steps"][8] and "skipped" in rep["steps"][9]
     assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[6][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv" and seen[4] == ["partwitness", "IN", str(tmp_path / "a" / "view"), str(tmp_path / "a" / "in-2")]
     assert seen[7] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake-2"), str(tmp_path / "a" / "tree")] and seen[5][:1] + seen[5][-1:] == ["intake", "--without=x"]
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "a")                       # an existing folder is refused
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "b")                       # the view fails: the run stops there
     assert [s["step"] for s in json.load(open(tmp_path / "b" / "run.json"))["steps"]] == ["intake", "kit-1", "tree-1", "view"]
     seen.clear(); rep = run.main("IN", tmp_path / "c", options=["--view=/old/view"])     # an earlier view: no aligner, the same part ties
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "intake-2", "kit", "tree", "database"] and seen[5][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
-    monkeypatch.setitem(run.engine.SET, "paths", dict(run.engine.SET["paths"], database={"trees": {}}))                          # with the source sets named: the database is the last step
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "intake-2", "kit", "tree", "database", "whole"] and seen[5][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
+    monkeypatch.setitem(run.engine.SET, "paths", dict(run.engine.SET["paths"], database={"trees": {}}))                          # with the source sets named: the database is made
     seen.clear(); rep = run.main("IN", tmp_path / "d", options=["--view=/old/view"])
-    assert seen[-1] == ["database", str(tmp_path / "d")] and rep["steps"][-1] == {"step": "database", "seconds": 0, "ok": True}
+    assert seen[-2] == ["database", str(tmp_path / "d")] and rep["steps"][-2] == {"step": "database", "seconds": 0, "ok": True}
+    assert seen[-1] == ["wholetext", str(tmp_path / "d"), str(tmp_path / "d" / "whole"), "--into-database"] and rep["steps"][-1]["ok"]      # ... and after it more ties from the whole text
 
 
 def _tiny_tree(folder, words, rows=()):
@@ -518,7 +519,7 @@ def test_answers_are_judged_on_the_held_part_and_written_as_the_languages_own_tr
     run = tmp_path / "x" / "run"; run.mkdir(parents=True); (tmp_path / "x" / "in").mkdir()
     con = duckdb.connect(str(run / "language.duckdb"))
     con.execute('create table word (word_id bigint, book int, chapter int, verse int, n int, letters varchar)'); con.execute('create table part (part_id bigint, word_id bigint, k int, "of" int, "from" int, "to" int, letters varchar, kind varchar)')
-    con.execute('create table tie (word_id bigint, source_id bigint, level varchar, sure int)'); con.execute('create table s_word (ed varchar, f1 bigint, f3 bigint, f8 bigint, f12 bigint)'); con.execute('create table s_group (ed varchar, f1 bigint, f3 bigint, f8 bigint)')
+    con.execute('create table tie (word_id bigint, source_id bigint, level varchar, sure int)'); con.execute('create table s_word (ed varchar, f1 bigint, f3 bigint, f8 bigint, f12 bigint, f6 bigint)'); con.execute('create table s_group (ed varchar, f1 bigint, f3 bigint, f8 bigint)')
     con.execute('create table s_layer (layer varchar, id bigint, field varchar, value varchar)')
     con.execute("insert into s_group values ('grc_nt', 900, 0, 200)"); n = 0
     def word(verse, pieces, number, group=0):
@@ -528,7 +529,7 @@ def test_answers_are_judged_on_the_held_part_and_written_as_the_languages_own_tr
         at = 1
         for k, (l, kind) in enumerate([(f"s{n}", "stem")] + [(p, "after the stem") for p in pieces], 1):
             con.execute("insert into part values (?,?,?,?,?,?,?,?)", (w + k, w, k, len(pieces) + 1, at, at + len(l) - 1, l, kind)); at += len(l)
-        con.execute("insert into tie values (?,?,'word',3)", (w, s)); con.execute("insert into s_word values ('grc_nt',?,?,10,?)", (s, group, number))
+        con.execute("insert into tie values (?,?,'word',3)", (w, s)); con.execute("insert into s_word values ('grc_nt',?,?,10,?,?)", (s, group, number, n))
         if pieces == ["ka"]: con.execute("insert into s_layer values ('a-layer',?,'532','1')", (s,))                              # a layer says of these source words: carries its owner
     for i in range(15): word(1, ["la"], 1, 900 if i < 2 else 0)       # learned: 'la' on words the source calls singular; the first two under one clause
     for i in range(15): word(1, ["ka"], 2)                             #          'ka' on plural ones
@@ -560,6 +561,8 @@ def test_answers_are_judged_on_the_held_part_and_written_as_the_languages_own_tr
     fr = [l.split("\t") for l in open(out / "free.tsv", encoding="utf-8").read().splitlines()]       # the free word as rows that hang on the word beside it
     assert fr[0][:6] == ["1", "78", "79", "80", "76", "67"] and E["free-words"]["rows written"] == len(fr) - 1 > 0 and all(r[fr[0].index("12")] == "2" for r in fr[1:])                                              # 'la' = singular does not hold on the held part
     ans = {(a[1], a[8]) for a in (l.split("\t") for l in (out / "answers.tsv").read_text(encoding="utf-8").strip().split("\n")[1:]) if a[2] == "number"}; assert ans == {("la", "0"), ("ka", "1"), ("na", "1")}       # the free word 'na' stands before plural words, also on the held part
+    head, *rows = [l.split("\t") for l in (out / "answers.tsv").read_text(encoding="utf-8").strip().split("\n")]
+    assert head[-1] == "sureness" and all(r[-1] == ("2" if int(r[4]) >= 70 else "1") for r in rows)      # an answer's sureness comes from its share
     assert E["owner"]["pieces that answer"] == 1 and ("ka", "owner") in {(a[1], a[2]) for a in (l.split("\t") for l in (out / "answers.tsv").read_text(encoding="utf-8").split("\n")[1:-1])}
     assert "not asked" in E["negative-verb"]                                                                                      # no cache: the question is not asked, and says so
     g = (out / "groups.tsv").read_text(encoding="utf-8").strip().split("\n"); assert len(g) == 2 and g[1].split("\t")[:3] == ["1", "0", "200"] and E["groups"]["groups written"] == 1
@@ -595,3 +598,69 @@ def test_the_answers_vote_on_pairs_as_two_more_witnesses(tmp_path):
     assert got[2, 103] == ("", "-1")                                       # an article is no content word: never a left-over
     meta = json.load(open(tmp_path / "out" / "witnesses.json")); assert meta["witnesses"] == ["x", "class-fits", "left-over-in-clause"] and "class-fits" in meta["dependent"]
     assert rep["words with left-overs in their clause"] == 3
+
+
+def test_the_whole_text_finds_more_ties_and_none_in_a_mixed_up_text():
+    """Sure ties are fixed, the rest is sought by one number: on an invented language what is said at 90 % is right; with every verse beside the wrong source, almost nothing is said."""
+    import random
+    from lashon.kitengine import wholetext
+    rng = random.Random(5); lex = {x: f"s{x}" for x in range(60)}; said = {}
+    for lab in ("true", "twin"):
+        r = random.Random(7); srcs = [[min(int(r.paretovariate(.7)) - 1, 59) for _ in range(5)] for _ in range(400)]; other = list(range(400)); r.shuffle(other); runs = []
+        for seed in range(4):
+            V = []
+            for k, xs in enumerate(srcs):
+                words = [(lex[x], "", j if lab == "true" and x % 3 == 0 else None) for j, x in enumerate(xs)]
+                V.append({"src": [(x, 10) for x in (xs if lab == "true" else srcs[other[k]])], "words": words, "held": k % 10 == 0})
+            T = wholetext.Text(V, seed); at = {id(v): n for n, v in enumerate(V)}; runs.append({(at[id(v)], i): p for v, i, p in T.run(6, 8)})
+            assert all(v["at"][i] == w[2] for v in V for i, w in enumerate(v["words"]) if w[2] is not None)      # a sure tie is never moved
+        n = ok = 0
+        for (k, i), p0 in runs[0].items():
+            p = [sum(g[k, i][j] for g in runs) / 4 for j in range(len(p0))]; b = max(range(len(p)), key=p.__getitem__)
+            if b and p[b] >= .9: n += 1; ok += lab == "true" and srcs[k][b - 1] == srcs[k][i]
+        said[lab] = (n, ok, len(runs[0]))
+    assert said["true"][0] >= .5 * said["true"][2] and said["true"][1] >= .98 * said["true"][0] and said["twin"][0] <= .02 * said["twin"][2], said
+
+
+def test_the_whole_texts_ties_are_written_for_open_words_only(tmp_path, monkeypatch):
+    """A word with a sure tie gets no row; the rows stand in ties.tsv and, if asked, in the run's own database."""
+    import duckdb
+    from lashon.kitengine import wholetext
+    run = tmp_path / "run"; (run / "intake-2").mkdir(parents=True); con = duckdb.connect(str(run / "language.duckdb")); ed = wholetext.SET["answers"]["source_edition"]
+    con.execute("create table s_word (ed varchar, f1 bigint, f6 bigint, f8 bigint, f78 int, f79 int, f80 int, f81 int)"); con.execute("create table word (word_id bigint, letters varchar, book int, chapter int, verse int, n int)")
+    con.execute("create table part (word_id bigint, k int, letters varchar, kind varchar)"); sure = ["row\tword\tsource\tchance\tsureness"]
+    for v in range(1, 41):
+        for i in (1, 2): con.execute("insert into s_word values (?, ?, ?, 10, 40, 1, ?, ?)", (ed, 1000 * v + i, i if i == 1 else 2 + v % 2, v, i)); con.execute("insert into word values (?, ?, 40, 1, ?, ?)", (100 * v + i, "aa" if i == 1 else "bb" if v % 2 else "cc", v, i))
+        sure += [f"1\t{100 * v + 1}\t{1000 * v + 1}\t950\t3", f"1\t{100 * v + 2}\t{1000 * v + 2}\t600\t1"]
+    con.close(); (run / "intake-2" / "sureness.tsv").write_text("\n".join(sure) + "\n"); monkeypatch.setitem(wholetext.W, "chains", 2)
+    rep = wholetext.main(run, tmp_path / "out", into=True); rows = [l.split("\t") for l in (tmp_path / "out" / "ties.tsv").read_text().strip().split("\n")[1:]]
+    assert rep["words"] == 80 and rep["with a sure tie before"] == 40 and rows and all(int(r[0]) % 100 == 2 and int(r[1]) == 10 * int(r[0]) - 18 for r in rows)
+    assert duckdb.connect(str(run / "language.duckdb"), read_only=True).execute("select count(*) from tie_whole").fetchone()[0] == len(rows)
+
+
+def test_the_questions_are_asked_with_the_added_ties_too():
+    """The second command reads the tree's ties, and those of the whole text where the run has them."""
+    import duckdb
+    from lashon.kitengine import answer
+    con = duckdb.connect(); con.execute("create table tie (word_id bigint, source_id bigint, via varchar, sure integer)"); con.execute("insert into tie values (1, 11, 'x', 3)")
+    ask = lambda: con.execute(f"select word_id, source_id from {answer.ties(con)} where sure >= 2 order by 1").fetchall()
+    assert ask() == [(1, 11)]
+    con.execute("create table tie_whole (word_id bigint, source_id bigint, intake integer, whole integer, chance integer, sure integer, held integer)"); con.execute("insert into tie_whole values (2, 12, 1, 1, 900, 2, 0), (3, 13, 1, 1, 600, 1, 0)")
+    assert ask() == [(1, 11), (2, 12)]
+
+
+def test_a_real_ending_saves_bits_and_the_last_letters_of_stems_do_not():
+    """pieceworth: an ending that leaves a stem its dictionary word has elsewhere is worth cutting; letters that belong to the stem are not; held words are not looked at."""
+    import duckdb
+    from lashon.kitengine import pieceworth
+    con = duckdb.connect(); con.execute("create table part (word_id bigint, k int, letters varchar, kind varchar)"); con.execute("create table tie (word_id bigint, source_id bigint, sure int)"); con.execute("create table s_word (f1 bigint, f6 bigint, f8 bigint)"); n = 0
+    def word(lex, stem, end=None):
+        nonlocal n
+        n += 1; con.execute("insert into part values (?, 1, ?, 'stem')", (n, stem)); con.execute("insert into tie values (?, ?, 3)", (n, n)); con.execute("insert into s_word values (?, ?, 10)", (n, lex))
+        if end: con.execute("insert into part values (?, 2, ?, 'after the stem')", (n, end))
+    for x in range(30):
+        stem = "".join("bdfgklmnprstvz"[(x * k + k) % 14] + "aeiou"[(x + k) % 5] for k in (1, 3, 5))
+        word(x, stem); word(x, stem); word(x, stem, "ler")                                    # the bare stem and the stem with a real ending
+        if x < 6: word(100 + x, stem[::-1], "t"); word(100 + x, stem[::-1], "t")              # always written with its last letter: 't' is no ending
+    got = pieceworth.worth(con, [10]); assert got["after", "ler"][0] == 30 and got["after", "ler"][1] > 3 and got["after", "t"][0] == 12 and got["after", "t"][1] < 0
+    assert ("after", "t") not in pieceworth.worth(con, [10], held=lambda w: w in {r[0] for r in con.execute("select word_id from part where letters = 't'").fetchall()})

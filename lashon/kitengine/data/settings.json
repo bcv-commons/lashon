@@ -453,6 +453,10 @@
   "source_edition": "grc_nt",
   "held_min": 12,
   "held_part": 75,
+  "sure_share": 70,
+  "piece_min_words": 5,
+  "content": [10, 11, 20, 30, 31],
+  "unmarked_share": 50,
   "witnesses": {
    "class": "class-fits",
    "clause": "left-over-in-clause",
@@ -467,6 +471,19 @@
   "min_stem": 2,
   "known_stem": 20.0,
   "unknown_stem_per_letter": 2.0
+ },
+ "wholetext": {
+  "about": "more ties from one number for the whole text (wholetext.py); set 2026-12-27 on 17 languages a model knows, each scored with the weights of the other 16",
+  "chains": 6,
+  "at_once": 6,
+  "warm": 10,
+  "sweeps": 15,
+  "back_stem": 1.0,
+  "back_unexplained": 20.0,
+  "back_end": 5.0,
+  "join": {"all": 1.59, "intake": 1.66, "whole": 0.86, "held already": 0.12, "grammar": -0.87},
+  "content": [10, 11, 20, 30, 31],
+  "sureness": [[0.85, 2], [0.5, 1]]
  },
  "solver": "rust"
 }

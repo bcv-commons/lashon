@@ -19,6 +19,8 @@ from . import sexp, engine
 BOOKS = "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split()
 SIDE = {"after": "after the stem", "before": "before the stem"}
 
+from .pieceworth import ties, worth
+
 def load(run):
     import duckdb
     con = duckdb.connect(str(run / "language.duckdb"), read_only=True); held = set()
@@ -88,7 +90,7 @@ def groups(con, e, out, held):
     wpar = dict(con.execute(f"select f1, f3 from s_word where ed = '{ED}'").fetchall())
     pos = {w: (b, c, v, n) for w, b, c, v, n in con.execute("select word_id, book, chapter, verse, n from word").fetchall()}
     tie = C.defaultdict(set)
-    for w, s_ in con.execute(f"select distinct word_id, source_id from tie where sure >= {e['tie-sure'][0]}").fetchall(): tie[w].add(s_)
+    for w, s_ in con.execute(f"select distinct word_id, source_id from {ties(con)} where sure >= {e['tie-sure'][0]}").fetchall(): tie[w].add(s_)
     under = C.defaultdict(set); owner = C.defaultdict(set)
     for w, ss in tie.items():
         for s_ in ss:
@@ -149,7 +151,7 @@ def word_class(con, e, out, held, near=None):
         if k == "stem": W[w]["stem"] = l
         else: W[w]["p"].append((k, l))
     src = C.defaultdict(set)
-    for w, f8 in con.execute("select distinct t.word_id, s.f8 from tie t join s_word s on s.f1 = t.source_id where t.sure = 3").fetchall(): src[w].add(1 if f8 in NOM else 2 if f8 in VERB else 0)
+    for w, f8 in con.execute(f"select distinct t.word_id, s.f8 from {ties(con)} t join s_word s on s.f1 = t.source_id where t.sure = 3").fetchall(): src[w].add(1 if f8 in NOM else 2 if f8 in VERB else 0)
     one = {w: next(iter(s_)) for w, s_ in src.items() if len(s_) == 1}; cnt = C.defaultdict(C.Counter)
     for w, d in W.items():
         if not d["held"] and w in one:
@@ -239,7 +241,7 @@ def main(run, out, cat=None, cache=None):
             if f and f.exists(): CFE[name] = {int(l) for l in open(f, encoding="utf-8") if not l.startswith("#")}
             else: rep["entries"][name] = {"asks": "Context Fabric: " + " | ".join(e["asks"][1:]), "not asked": "the query is not in the cache (the command 'questions' fills it)", "note": note}
     cfb = C.Counter(); cfp = C.defaultdict(C.Counter)
-    for r in con.execute(f"select distinct t.word_id, s.f1, {', '.join(['s.f1'] + ['s.f' + str(f) for f in SF])} from tie t join s_word s on s.f1 = t.source_id where t.sure >= 2 order by 1, 2").fetchall(): src[r[0]].append(fields(r[:2] + r[3:])); sid[r[0]].append(r[1])
+    for r in con.execute(f"select distinct t.word_id, s.f1, {', '.join(['s.f1'] + ['s.f' + str(f) for f in SF])} from {ties(con)} t join s_word s on s.f1 = t.source_id where t.sure >= 2 order by 1, 2").fetchall(): src[r[0]].append(fields(r[:2] + r[3:])); sid[r[0]].append(r[1])
     # free words: a word form that mostly has no sure tie of its own, standing directly before or after a tied word, is asked the same questions
     # as if it were a piece of that neighbour (sides word-before, word-after): the grammar of a language that puts it in words of their own
     SIDES = ("after", "before"); hv = held_verses(run); FREE = []; NEAR = C.defaultdict(list)
@@ -316,13 +318,26 @@ def main(run, out, cat=None, cache=None):
             best = max(((per[side, p][i][v], -v) for v in per[side, p][i] if not only or v in only), default=None)
             if not best: continue
             k, v = best[0], -best[1]; sh = 100 * k / c; bs = 100 * base[i][v] / nb
+            if v in e.get("unmarked", ()) and sh < engine.SET["answers"]["unmarked_share"]: continue      # the unmarked value: only from a higher share on
             if sh >= e["share"][0] and sh * 10 >= e["lift"][0] * bs: says[side, p][name] = (v, round(sh), round(bs)); found += 1
         rep["entries"][name] = {"asks": f"{'source' if e['asks'][0] == 'source' else 'source layer'} field {e['asks'][1]}", "pieces that answer": found, "note": note}
+    # is the piece itself borne out? By the whole text (pieceworth.py): a piece with too few surely tied content words behind it gives no answer,
+    # and one whose cutting off costs the text bits gives no sure one.
+    WO = worth(con, engine.SET["answers"]["content"], lambda w: w in W and W[w]["held"]); WMIN = engine.SET["answers"]["piece_min_words"]; bad = C.Counter()
+    borne = lambda side, p: side not in ("after", "before") or WO.get((side, p.rstrip("#")), (0, 0))[0] >= WMIN
+    pays = lambda side, p: side not in ("after", "before") or WO.get((side, p.rstrip("#")), (0, 0))[1] >= 0
+    for side, p in says:
+        if not borne(side, p):
+            for nm in says[side, p]: bad[nm] += 1
+            says[side, p] = {}
+    for nm, c in bad.items(): rep["entries"][nm]["pieces that answer"] -= c; rep["entries"][nm]["piece not borne out"] = c
     # the judge of every answer: does the piece go with the same value on the held chapters (never learned from)? Judged from HELD_MIN held
     # cases on; it holds when the held share reaches HELD_PART of the entry's bar. An answer that does not hold is taken back.
-    HELD_MIN, HELD_PART = engine.SET["answers"]["held_min"], engine.SET["answers"]["held_part"] / 100; hj = C.defaultdict(lambda: [0, 0, 0])
+    # Holding says the answer comes again, not that it is right: what tells a right answer is its SHARE (how much of the piece's tied words
+    # have the value), so each answer carries a sureness of its own: 2 from SURE_SHARE on, else 1; an answer naming a field's unmarked value stays at 1.
+    HELD_MIN, HELD_PART = engine.SET["answers"]["held_min"], engine.SET["answers"]["held_part"] / 100; SURE_SHARE = engine.SET["answers"]["sure_share"]; hs_ = C.Counter(); hj = C.defaultdict(lambda: [0, 0, 0])
     with open(out / "answers.tsv", "w", encoding="utf-8") as f:
-        f.write("side\tpiece\tentry\tvalue\tshare\tgeneral\theld cases\theld share\tholds\n")
+        f.write("side\tpiece\tentry\tvalue\tshare\tgeneral\theld cases\theld share\tholds\tsureness\n")
         for (side, p) in sorted(says):
             for name in sorted(says[side, p]):
                 e = E[name][0]; v, sh, bs = says[side, p][name]
@@ -331,10 +346,10 @@ def main(run, out, cat=None, cache=None):
                 else:
                     i = F.index((e["asks"][0], e["asks"][1])); k = hper.get((side, p), [C.Counter() for _ in F])[i][v]; m = hn[side, p]
                 ok = "" if m < HELD_MIN else int(100 * k / m >= HELD_PART * e["share"][0]); hj[name][0] += 1; hj[name][1] += ok != ""; hj[name][2] += ok == 1
-                f.write("\t".join(map(str, [side, p.rstrip("#"), name, v, sh, bs, m, round(100 * k / m) if m else "", ok])) + "\n")
+                f.write("\t".join(map(str, [side, p.rstrip("#"), name, v, sh, bs, m, round(100 * k / m) if m else "", ok, 2 if sh >= SURE_SHARE and v not in e.get("unmarked", ()) and pays(side, p) else 1])) + "\n"); hs_[name] += ok != 0 and sh >= SURE_SHARE and v not in e.get("unmarked", ()) and pays(side, p)
                 if ok == 0: says[side, p][name] = None
     for (side, p) in says: says[side, p] = {k: v for k, v in says[side, p].items() if v}
-    for name, (a_, j_, h_) in hj.items(): rep["entries"][name].update({"judge": "held-share", "answers judged on the held part": j_, "held": h_, "taken back": j_ - h_, "pieces that answer": a_ - (j_ - h_)})
+    for name, (a_, j_, h_) in hj.items(): rep["entries"][name].update({"judge": "held-share", "answers judged on the held part": j_, "held": h_, "taken back": j_ - h_, "pieces that answer": a_ - (j_ - h_), "of them sure (by their share)": hs_[name]})
     names = [k for k, (e, _) in E.items() if e["asks"][0] in SRC] + list(CFE)
     with open(out / "pieces.tsv", "w", encoding="utf-8") as f:
         f.write("side\tpiece\toutermost\tslot\twords\ttied words\t" + "\t".join(names) + "\n")
