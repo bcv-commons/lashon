@@ -6,6 +6,9 @@
                                OUT/view     the cut as a view of that tree, and the aligner on parts
                                OUT/kit      the kit learned again, with the part ties
                                OUT/tree     the tree built by it: the result
+                               OUT/language.duckdb   one local database of this run: every word and every part of a word with its
+                                            place, its ties and who cut it, beside all the source data (only where the local
+                                            paths file names the source sets; made fresh by every run, not kept, never published)
                                OUT/run.json the steps, their seconds, and the report of each
 
 The aligner has no seed: the part runs of the view differ a little from one run to the next, and the second kit with them. Everything
@@ -15,6 +18,7 @@ else gives the same bytes. To repeat a run exactly, give the view of an earlier 
 Each step is the same program for every language, run as a process of its own (so that the memory of one step is given back before the
 next); its output goes to OUT/<step>.log. OUT must be new. A step that fails stops the run; what was made stays for looking at."""
 import sys, json, time, subprocess
+from . import engine
 from pathlib import Path
 
 STEPS = (("intake", ["intake", "{in}", "{out}/intake"]),
@@ -22,7 +26,8 @@ STEPS = (("intake", ["intake", "{in}", "{out}/intake"]),
          ("tree-1", ["build", "{out}/kit-1", "{out}/intake", "{out}/tree-1"]),
          ("view", ["view", "{out}/tree-1", "{out}/view"]),
          ("kit", ["learn", "{out}/intake", "{out}/kit", "--parts={out}/view/parts.tsv"]),
-         ("tree", ["build", "{out}/kit", "{out}/intake", "{out}/tree"]))
+         ("tree", ["build", "{out}/kit", "{out}/intake", "{out}/tree"]),
+         ("database", ["database", "{out}"]))
 
 def main(intake_in, out, options=()):
     out = Path(out)
@@ -32,6 +37,7 @@ def main(intake_in, out, options=()):
     if view: rep["view taken from"] = view
     for name, args in STEPS:
         if view and name == "view": continue
+        if name == "database" and not engine.SET["paths"].get("database"): rep["steps"].append({"step": name, "skipped": "the local paths file names no source sets"}); continue
         if view: args = [a.replace("{out}/view/", view.rstrip("/") + "/") for a in args]
         cmd = [sys.executable, "-m", "lashon.kitengine"] + [a.replace("{in}", str(intake_in)).replace("{out}", str(out)) for a in args] + (options if name == "intake" else [])
         t = time.time()

@@ -64,8 +64,31 @@ that tree with the aligner on parts, the kit learned again with the part ties, a
 the steps and their seconds. For one language this takes a few minutes. The aligner has no seed, so the part runs of the view
 differ a little from one run to the next, and the second kit with them (two runs of one language shared 98.5 % of the second
 kit's lines); every other step gives the same bytes. With `--view=` the part ties of an earlier run are read and the run is
-repeated exactly, byte for byte. The onboarding before it (the aligner's runs on the text and the witnesses, written as three
-plain files) is done by tools outside this package.
+repeated exactly, byte for byte.
+
+**From the text.** The onboarding before it is a command of the package too, and one command does both:
+
+    python -m lashon.kitengine onboard EDITION OUT [--sister=INTAKE_TREE]     the text to the intake's plain files
+    python -m lashon.kitengine language EDITION OUT [--sister=INTAKE_TREE]    that (OUT/in) and the whole path (OUT/run)
+
+The onboarding loads the text verse by verse beside the source, runs the aligner, and writes every pair any run proposes with
+what each run and each witness says of it; it decides nothing. Its runs: the text against the source's dictionary words (nine
+runs); the text against each translation of the source into a third language that is tied to the source word by word (nine
+runs each; a pair is confirmed when a word of that translation tied to the source word is tied to the word of the text); the
+text cut to its first four and its first six letters (three runs each); and the language's own books of the second source,
+where it has enough of them. Names are compared by their spelling, without the aligner; the finished input tree of a related
+language may be given as one more witness. The runs go a few side by side and their files are kept in `OUT/aligner`.
+
+What it needs on the machine, all named in the local paths file and none in the package: the aligner's binary; the texts; the
+tables of the loader (the source verse by verse, the split of the chapters, the ledger folder); the published parts and
+bridges of the translations to go through; and the list of closed languages. Three rules are part of the command: the loader
+writes its ledger line before a text is opened and never opens a chapter that must stay unread; a fifth of the chapters is
+kept apart as `held` (scored on, never learned from); and an edition of a closed language is refused, as is everything when
+the list of closed languages is missing. Every number of the onboarding is in `settings.json` under `onboard`.
+
+Tried on one language from its text: 4,453 verses read and 1,078 held, 33 aligner runs, 256,972 pairs written; the whole
+command, text to tree, took 280 seconds (the six steps after the onboarding 191 of them). The aligner has no seed, so a second
+onboarding of the same text is another draw: against an earlier one, 82.5 % of the sure ties of either are in both.
 
 ## Where it stands
 
@@ -96,7 +119,7 @@ intake reads three plain files and writes the input tree that the learner and th
 
 | File | What it holds |
 |---|---|
-| `words.tsv` | verse, part (read or held back), place of the word, the word, its count of letters |
+| `words.tsv` | verse, part (read or held back), place of the word, the word, its count of letters, and whether it is written with a hyphen onto the word before |
 | `pairs.tsv` | per proposed pair: the word, the source word, its class and dictionary word, the six passes, how steadily the short forms are tied, and one column per witness (1 confirmed, -1 against, 0 silent, empty = no answer) |
 | `witnesses.json` | the witnesses' names in column order, and how each answers a pair dealt by lot |
 
@@ -127,8 +150,10 @@ languages this raised the ties to articles, conjunctions and pronouns (in the la
 kind unfit as a judge for those classes.
 
 On the eleven languages the intake gives the same sureness, link for link, as the earlier program did with the same witnesses, in
-nine exactly; the two others differ because their folders changed afterwards. The programs that run the aligner and the witnesses
-and write the three files are tools outside this package.
+nine exactly; the two others differ because their folders changed afterwards. The three files are written by the onboarding
+(above). It replaced earlier programs outside the package; run on the same aligner files of one language, it writes the same
+words and source words byte for byte and the same pairs line for line (in another order), and the intake gives every one of
+255,658 pairs the same chance and sureness.
 
 ## The aligner's unsteadiness, and the anchor
 
@@ -214,6 +239,27 @@ whole form (`intake.support_by_stem`).
   mark 'not' or a person before the stem).
 - The view cuts better than the dedicated cutter of an earlier stage did: against a small key of known cuts for Turkish, half of its
   cut points are right and it finds 63 % of the key's (before: 32 % and 32 %).
+
+## One local database per run
+
+The last step of a run writes one database file for the language (`language.duckdb`, DuckDB). It is made fresh by every run,
+is not kept from run to run, and is a local tool only: the files stay the truth, and the file is never published (it holds
+the language's words and puts source sets of different licences side by side).
+
+    python -m lashon.kitengine database RUN_FOLDER
+    python -m lashon.kitengine ask RUN_FOLDER/language.duckdb "SQL"
+
+- `part`: every part of every word, one line each: its letters and the word, where the word stands (book, chapter, verse, place
+  in the verse), where the part stands in the word (its number, of how many, from letter, to letter), what kind of part it is,
+  and who cut it (a line of the kit with its name and step, a guessed ending, an inward cut, what is left, not cut), with the
+  cutter's name and a checksum of its settings.
+- `part_source`: every tie of a part to a source word (through a row of the tree or through the aligner on parts), with sureness
+  and the kit line; `part_value`: every value the tree says of a part, with the kit line that said it.
+- `row`, `form`, `tie_why` (the intake's attribution of each tie), `part_tie`, `kit_line` (each line with its English comment).
+- The source side, whole: words and groups of every source text, the ties between the texts, and every other data file of the
+  source sets as a table of its own, with the names of the numbers.
+
+Where the source sets are on the machine is said by the local paths file; without it the step is left out and the run says so.
 
 ## Source layers
 

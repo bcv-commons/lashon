@@ -223,19 +223,103 @@ def test_part_ties_are_read_by_kind(tmp_path):
 
 
 def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
-    """One command for a language: six steps, each a process of its own, in a new folder; a failing step stops it."""
+    """One command for a language: six steps and the database, each a process of its own, in a new folder; a failing step stops it."""
     import pytest, json
     from lashon.kitengine import run
     seen = []
     class Done:
         def __init__(self, code): self.returncode = code
     monkeypatch.setattr(run.subprocess, "run", lambda cmd, **k: (seen.append(cmd[3:]), Done(1 if cmd[3] == "view" and len(seen) > 6 else 0))[1])
+    monkeypatch.setitem(run.engine.SET, "paths", {k: v for k, v in run.engine.SET["paths"].items() if k != "database"})      # a machine without the source sets: no database, and the run says so
     rep = run.main("IN", tmp_path / "a", options=["--without=x"])
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "kit", "tree"] and all(s["ok"] for s in rep["steps"])
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "kit", "tree", "database"] and all(s["ok"] for s in rep["steps"][:6]) and "skipped" in rep["steps"][6]
     assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[4][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv"
     assert seen[5] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake"), str(tmp_path / "a" / "tree")]
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "a")                       # an existing folder is refused
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "b")                       # the view fails: the run stops there
     assert [s["step"] for s in json.load(open(tmp_path / "b" / "run.json"))["steps"]] == ["intake", "kit-1", "tree-1", "view"]
     seen.clear(); rep = run.main("IN", tmp_path / "c", options=["--view=/old/view"])     # an earlier view: no aligner, the same part ties
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "kit", "tree"] and seen[3][-1] == "--parts=/old/view/parts.tsv"
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "kit", "tree", "database"] and seen[3][-1] == "--parts=/old/view/parts.tsv"
+    monkeypatch.setitem(run.engine.SET, "paths", dict(run.engine.SET["paths"], database={"trees": {}}))                          # with the source sets named: the database is the last step
+    seen.clear(); rep = run.main("IN", tmp_path / "d", options=["--view=/old/view"])
+    assert seen[-1] == ["database", str(tmp_path / "d")] and rep["steps"][-1] == {"step": "database", "seconds": 0, "ok": True}
+
+
+def test_who_made_each_cut_is_recorded(tmp_path):
+    """The cutter says of every cut who made it: a line of the kit, a guessed ending, an inward cut."""
+    from lashon.kitengine import view
+    h = ["1", "98", "67", "78", "79", "80", "81", "8", "40", "64", "100", "101", "502"]; t = tmp_path / "tree"; t.mkdir()
+    words = ["evde", "ev", "evlerde", "evler", "yol", "yolda"]                     # 'de' is located by a kit row on the first word only
+    with open(t / "forms.tsv", "w", encoding="utf-8") as f: f.write("form\tletters\n" + "".join(f"{i + 1}\t{w}\n" for i, w in enumerate(words)))
+    with open(t / "words.tsv", "w", encoding="utf-8") as f:
+        f.write("\t".join(h) + "\n")
+        for i, w in enumerate(words):
+            u = 4000100100000 + (i + 1) * 100; f.write("\t".join(map(str, (u, u, i + 1, 40, 1, 1, i + 1, 0, 0, 0, 0, 0, 0))) + "\n")
+            if i == 0: f.write("\t".join(map(str, (u + 1, u, 0, 40, 1, 1, 1, 92, 3, 1, 3, 4, 0))) + "\n")
+    why = {}; byv, n = view.tokens(t, True, why=why)
+    cuts = {(u, a) for ws in byv.values() for u, let, segs in ws for a, b, k in segs if k != "0"}
+    assert cuts == set(why) and why["4000100100100", 3] == "a line of the kit" and set(why.values()) <= {"a line of the kit", "a guessed ending", "an inward cut"}
+
+
+def _toy_onboarding(monkeypatch):
+    """A text of two verses, a third text to go through, and an aligner that ties word to word in every run."""
+    from lashon.kitengine import onboard as ob
+    V = [{"n": n, "id": f"MAT 1:{n + 1}", "part": "read" if n == 0 else "held", "tgt": ["ab", "cd"], "src": ["grc:1", "grc:2"], "pairs": {}} for n in range(2)]
+    class Run:
+        def __init__(self, folder, k):
+            n = len((folder / "s").read_text().split("\n")) - 1
+            for side in ("forward", "reverse"): (folder / f"{k}.{side}").write_text("0-0 1-1\n" * n)
+        def wait(self): return 0
+    monkeypatch.setattr(ob, "local", lambda: {"closed": ["zzz"], "through": [{"name": "third-text", "parts": "-", "bridge": "-"}]})
+    monkeypatch.setattr(ob, "load", lambda edition: (ob.refuse(edition), (V, {(0, 1): 1}))[1])
+    monkeypatch.setattr(ob, "third", lambda parts: ({v["id"]: ["x", "y"] for v in V}, {v["id"]: [1, 2] for v in V}))
+    monkeypatch.setattr(ob, "bridge_of", lambda path, places: {(0, v["id"]): {0} for v in V})      # every source word is said to be the third text's first word
+    monkeypatch.setattr(ob, "names_witness", lambda bridges: ob.Names({}, {}))
+    monkeypatch.setattr(ob, "greek_ids", lambda: {})
+    monkeypatch.setattr(ob, "tanakh_verses", lambda edition, nt: (None, "none"))
+    monkeypatch.setattr(ob, "one_run", Run)
+    return ob
+
+
+def test_onboarding_writes_the_plain_files(tmp_path, monkeypatch):
+    """From the verses to words.tsv, pairs.tsv, source.tsv and witnesses.json: every pair with its passes and each witness's vote."""
+    import pytest, json
+    ob = _toy_onboarding(monkeypatch); runs = ob.O()["runs"]
+    rep = ob.main("abc_x", tmp_path / "in")
+    assert rep["witnesses"] == ["third-text", "spelling-of-names"] and rep["flat"] == ["spelling-of-names"] and rep["counts"] == {"words": 4, "pairs": 4} and rep["aligner runs"] == runs
+    words = [l.rstrip("\n").split("\t") for l in open(tmp_path / "in" / "words.tsv")]
+    assert words[0] == ["n", "verse", "part", "j", "word", "letters", "joined"] and words[2] == ["0", "MAT 1:1", "read", "1", "cd", "2", "1"] and words[3][2] == "held"
+    pairs = [l.rstrip("\n").split("\t") for l in open(tmp_path / "in" / "pairs.tsv")]
+    assert pairs[0][-2:] == ["third-text", "spelling-of-names"]
+    assert pairs[1] == ["0", "0", "0", "0", "0", "grc:1", "1" * (2 * runs), "3", "1", ""]          # tied in every pass and at both short lengths; confirmed through the third text; no name
+    assert pairs[2][:3] == ["0", "1", "1"] and pairs[2][-2] == "-1"                                # the third text's word is steadily tied to another word: against
+    assert sorted(p.name for p in (tmp_path / "in" / "aligner").iterdir()) == ["short-4", "short-6", "text", "third-text"]
+    with pytest.raises(SystemExit): ob.main("abc_x", tmp_path / "in")                               # an existing folder is refused
+    with pytest.raises(SystemExit): ob.main("zzz_x", tmp_path / "other")                            # a closed language is refused
+    assert not (tmp_path / "other").exists()
+    monkeypatch.undo(); monkeypatch.setitem(engine.SET["paths"], "onboard", {"loader": {}})
+    with pytest.raises(SystemExit): ob.local()                                                      # without the list of closed languages nothing is onboarded
+
+
+def test_onboarding_feeds_the_intake(tmp_path, monkeypatch):
+    """The plain files are what the intake reads."""
+    import csv
+    from lashon.kitengine import intake
+    ob = _toy_onboarding(monkeypatch); ob.main("abc_x", tmp_path / "in"); intake.main(tmp_path / "in", tmp_path / "tree")
+    rows = list(csv.DictReader(open(tmp_path / "tree" / "words.tsv", encoding="utf-8"), delimiter="\t", quoting=3))
+    assert sum(r["1"] == r["98"] for r in rows) == 4 and any(r["110"] == "1" for r in rows if r["1"] == r["98"])
+
+
+def test_witnesses_without_the_aligner():
+    """Names by their spelling, the second source's books, a related language: each answers 1, -1, 0 or nothing."""
+    from lashon.kitengine import onboard as ob
+    v = {"n": 0, "id": "MAT 1:1", "tgt": ["petero", "ana", "ab"]}; name = ob.O()["name_class"]
+    assert ob.skeleton("Petros", source=True) == ob.skeleton("petero") == "PTr" and ob.like("PTr", "PT") == 2 / 3 and ob.letters("a\u0301b") == 2
+    N = ob.Names({5: (7, name), 6: (8, 20)}, {7: ob.skeleton("Petros", source=True)})
+    assert [N.vote(v, 5, j) for j in range(3)] == [1, -1, -1] and N.vote(v, 6, 0) is None
+    T = ob.Tanakh({"ab": {"grc:9": 2, "grc:4": 1}, "ana": {"grc:1": 1}}, {5: 9, 6: 3})
+    assert T.vote(v, 5, 2) == 1 and T.vote(v, 6, 2) == 0 and T.vote(v, 5, 1) is None
+    F = ob.Family({5: "peteru"})
+    assert [F.vote(v, 5, j) for j in range(3)] == [1, -1, -1] and F.vote(v, 6, 0) is None
+    W = ob.Through({0: {0: {0: 3}}}, {(5, "MAT 1:1"): {0}}, 9)                                       # tied in 3 of 9 runs: enough to confirm, not enough to speak against another
+    assert [W.vote(v, 5, j) for j in range(2)] == [1, 0] and W.vote(v, 6, 0) == 0

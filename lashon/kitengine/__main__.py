@@ -2,9 +2,23 @@ import sys
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "run"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "run", "onboard", "language", "database", "ask"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
+    if cmd in ("onboard", "language"):       # onboard EDITION OUT [--sister=INTAKE_TREE]: the text to the intake's plain files; language EDITION OUT: that and the whole path
+        from . import onboard, run
+        import json
+        from pathlib import Path
+        p = [x for x in a if not x.startswith("--")]; sis = next((x[9:] for x in a if x.startswith("--sister=")), None)
+        if cmd == "onboard": print(json.dumps(onboard.main(p[0], p[1], sister=sis), ensure_ascii=False)); return 0
+        if Path(p[1]).exists(): raise SystemExit(f"exists: {p[1]}")
+        rep = {"onboarding": onboard.main(p[0], Path(p[1]) / "in", sister=sis)}; rep["run"] = run.main(Path(p[1]) / "in", Path(p[1]) / "run", options=[x for x in a if x.startswith("--") and not x.startswith("--sister=")])
+        print(json.dumps(rep, ensure_ascii=False)); return 0
+    if cmd in ("database", "ask"):           # database RUN_FOLDER [OUT.duckdb]: one local database for one language; ask DB "SQL" [rows]
+        from . import database
+        if cmd == "database": database.build(a[0], a[1] if len(a) > 1 else None)
+        else: database.ask(a[0], a[1], int(a[2]) if len(a) > 2 else 60)
+        return 0
     if cmd == "run":                         # run INTAKE_IN OUT [--without=...] [--anchor=...] [--view=EARLIER/view]: the whole path for one language, each step a process of its own
         from . import run
         import json

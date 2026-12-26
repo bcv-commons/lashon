@@ -28,8 +28,9 @@ def cut(let, ps):
         out.append((lo + 1, hi, ("3" if "3" in cov else "2" if "2" in cov else cov[0]) if cov else "0"))
     return out
 
-def tokens(tree, guess=True):
-    """Per verse: [(word id, letters, [(from, to, part of word)])], from the tree's live piece rows (and the guess)."""
+def tokens(tree, guess=True, why=None):
+    """Per verse: [(word id, letters, [(from, to, part of word)])], from the tree's live piece rows (and the guess).
+    why: a dictionary that is filled with (word id, from) -> who made that cut: a line of the kit, a guessed ending, an inward cut."""
     V = engine.SET["view"]; T = Path(tree)
     F = dict(l.rstrip("\n").split("\t")[:2] for l in open(T / "forms.tsv", encoding="utf-8"))
     r = csv.reader(open(T / "words.tsv", encoding="utf-8"), delimiter="\t"); h = next(r); ix = {x: i for i, x in enumerate(h)}
@@ -63,14 +64,19 @@ def tokens(tree, guess=True):
         ps = pieces.get(u, ())
         if V["bare_needs_stem"]:             # a piece that says nothing (a cut point only) cuts where what is left is itself a written word
             ps = [p for p in ps if p[5] or p[4] != "3" or p[3] != len(let) or let[:p[2] - 1] in cnt]
-        if good and not any(1 <= p[2] <= p[3] <= len(let) and not (p[2] == 1 and p[3] == len(let)) for p in ps): ps = [p for p in guessed(let) if p[2] not in nocut.get(u, ())]
+        by = "a line of the kit"
+        if good and not any(1 <= p[2] <= p[3] <= len(let) and not (p[2] == 1 and p[3] == len(let)) for p in ps): ps = [p for p in guessed(let) if p[2] not in nocut.get(u, ())]; by = "a guessed ending"
         segs = cut(let, ps)
+        if why is not None:
+            for a_, b_, k_ in segs:
+                if k_ != "0": why[u, a_] = by
         for _ in range(V["inward"]):         # the next cut inward: the stem that is left ends in an ending known from other words, and what is before it is a written word
             a0, b0, k0 = segs[0]
             if k0 != "0" or len(segs) == 1 and not V["inward_alone"]: break
             st = let[:b0]; k = next((k for k in range(min(V["guess_max"], len(st) - engine.SET["min_stem_len"]), 0, -1) if st[-k:] in known and st[:-k] in cnt and (u, b0 - k + 1) not in nocut_at), 0)
             if not k: break
             segs = [(1, b0 - k, "0"), (b0 - k + 1, b0, "3")] + segs[1:]
+            if why is not None: why[u, b0 - k + 1] = "an inward cut"
         byv[v].append((n, u, let, segs))
     return {v: [x[1:] for x in sorted(ws)] for v, ws in byv.items()}, len(good)
 
