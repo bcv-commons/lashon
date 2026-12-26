@@ -375,6 +375,10 @@ once, and the ties whenever it builds them anew.
 
     cargo build --release --manifest-path lashon/kitengine/rust/Cargo.toml
 
+This builds both programs, the solver and the search of the whole text (`lashon-wholetext`, see "More ties from the whole text at once").
+They are not in the repository: build them once on every machine, and again after a pull that changed `rust/`. Without them everything
+still runs, in Python, only slowly.
+
 `settings.json` says `"solver": "rust"` (used where the program is built, Python otherwise) or `"python"`. A test learns
 the toy text with both and asks for the same kit, byte for byte. Measured on six learnings (four languages without the part
 ties, two with them): the same kit every time; a learning takes about two thirds of the time (51 to 35 s, 96 to 63 s).
@@ -448,6 +452,10 @@ verb, the third person), is declared in the catalog (`(unmarked V)`): any freque
 names it is admitted only from a higher share on (`answers.unmarked_share`) and never passes sureness 1. Of the answers this rule
 drops, the model called one half wrong; of the answers of sureness 2 that stay, seven in ten right and one in five wrong. Answers about number, commands, questions and the passive are the most often right; answers about
 gender and case, about pieces before the stem and about pieces of one letter the least.
+
+The search runs in a small Rust program (`rust/src/bin/lashon-wholetext.rs`, built with the solver). `wholetext.py` holds the same search
+in Python as the reference; both draw the same lots, and a test holds their shares equal to the last bit. Longer searches were tried on
+eight languages (four times as many, or four times as long): no more ties and none more often right, so the settings stayed.
 
 ### Is the piece itself worth cutting?
 

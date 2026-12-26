@@ -664,3 +664,18 @@ def test_a_real_ending_saves_bits_and_the_last_letters_of_stems_do_not():
         if x < 6: word(100 + x, stem[::-1], "t"); word(100 + x, stem[::-1], "t")              # always written with its last letter: 't' is no ending
     got = pieceworth.worth(con, [10]); assert got["after", "ler"][0] == 30 and got["after", "ler"][1] > 3 and got["after", "t"][0] == 12 and got["after", "t"][1] < 0
     assert ("after", "t") not in pieceworth.worth(con, [10], held=lambda w: w in {r[0] for r in con.execute("select word_id from part where letters = 't'").fetchall()})
+
+
+def test_the_fast_search_of_the_whole_text_gives_the_same_shares_as_python():
+    import random, copy, pytest
+    from collections import Counter
+    from lashon.kitengine import wholetext as T
+    exe = T.program()
+    if exe is None: pytest.skip("the Rust program is not built")
+    r = random.Random(3); V = []
+    for n in range(60):
+        k = r.randint(2, 9); x = [r.randrange(25) for _ in range(k)]; ws = [(f"s{a}" if r.random() < .8 else f"q{r.randrange(9)}", r.choice(["", "+a", "+b"]), j if r.random() < .3 else None) for j, a in enumerate(x)]; r.shuffle(ws)
+        V.append({"src": [(f"L{a}", 10 + a % 3) for a in x], "words": ws + [("u", "", None)], "more": Counter({0: n % 3}), "held": n % 10 == 0})
+    got = T.fast(copy.deepcopy(V), exe, 3, 2); G = [[p for _, _, p in T.fixed_uses(T.Text(copy.deepcopy(V), c)).run(T.W["warm"], T.W["sweeps"])] for c in range(3)]
+    assert len(got) == len(G[0]) == len(T.spots(V)) > 200
+    assert [list(p) for p in got] == [[sum(g[k][j] for g in G) / 3 for j in range(len(G[0][k]))] for k in range(len(G[0]))]      # to the last bit

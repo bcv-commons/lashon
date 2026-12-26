@@ -133,6 +133,13 @@ lashon/      the code: kitengine/ (the kit engine: reader, solver, judge; data/ 
 tests/       the tests, on invented languages whose answer is known
 ```
 
+## Building the fast programs
+
+The kit engine runs in Python alone. Two small Rust programs make it fast; they are not in the repository, so build them once on every
+machine, and again after a pull that changed them (no packages are fetched):
+
+    cargo build --release --manifest-path lashon/kitengine/rust/Cargo.toml
+
 ## Licence
 
 - Code: MIT (`LICENSE`; `NOTICE` says where it came from).

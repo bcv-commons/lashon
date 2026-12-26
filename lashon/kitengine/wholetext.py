@@ -13,12 +13,26 @@ That mean is then JOINED with the intake's own chance by fixed weights (settings
 OUT/ties.tsv      word, source, the intake's chance, the whole text's chance, the joined chance (per mille), sureness 2 / 1, held
 OUT/report.json   counts
 With --into-database (the one command's last step) the same rows also become the table `tie_whole` of the run's own database."""
-import json, math, random, os, collections as C
+import array, json, math, os, subprocess, tempfile, collections as C
 from multiprocessing import Pool
 from pathlib import Path
 from .engine import SET
 W = SET["wholetext"]
+M64 = (1 << 64) - 1
 
+class Lots:
+    """The drawing of lots (SplitMix64), the same here and in the Rust program (rust/src/bin/lashon-wholetext.rs): both give the same shares to the last bit."""
+    def __init__(self, seed): self.s = seed
+    def next(self):
+        self.s = (self.s + 0x9E3779B97F4A7C15) & M64; z = self.s
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & M64; z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & M64; return z ^ (z >> 31)
+    def random(self): return (self.next() >> 11) * (1.0 / 9007199254740992.0)
+    def shuffle(self, x):
+        for i in range(len(x) - 1, 0, -1): j = self.next() % (i + 1); x[i], x[j] = x[j], x[i]
+
+def program():
+    p = Path(os.environ.get("LASHON_WHOLETEXT") or Path(__file__).parent / "rust/target/release/lashon-wholetext")
+    return p if SET.get("solver", "rust") == "rust" and p.exists() else None
 
 def bucket(d):
     a = abs(d); return (0 if a == 0 else 1 if a == 1 else 2 if a == 2 else 3 if a <= 4 else 4 if a <= 8 else 5) * (1 if d >= 0 else -1)
@@ -33,7 +47,7 @@ def expected(v):
 
 class Text:
     def __init__(self, verses, seed=0):
-        self.V, self.rng = verses, random.Random(f"on top {seed}"); live = [v for v in verses if not v["held"]]
+        self.V, self.rng = verses, Lots(seed); live = [v for v in verses if not v["held"]]
         self.bare = C.Counter(w[0] for v in live for w in v["words"]); self.nb = sum(self.bare.values()); self.types = len(self.bare) + 1
         self.ends = C.Counter(w[1] for v in live for w in v["words"])
         self.occ = C.Counter(x for v in live for x, _ in v["src"])
@@ -114,15 +128,43 @@ def load(run):
         for j in t[1:]: d["more"][j] += 1
     return list(V.values()), chance, ties
 
+def fixed_uses(T):
+    """A source word that several sure words hold counts as held once more for each of the others."""
+    for v in T.V: v["use"].update(v["more"])
+    return T
+
 def chain(job):
-    V = load(job[0])[0]; T = Text(V, job[1])
-    for v in V: v["use"].update(v["more"])
-    return {v["wid"][i]: p for v, i, p in T.run(W["warm"], W["sweeps"])}
+    """One search in Python: the reference."""
+    T = fixed_uses(Text(load(job[0])[0], job[1])); return [p for _, _, p in T.run(W["warm"], W["sweeps"])]
+
+def fast(V, exe, chains, threads):
+    """All searches in the Rust program: the shares of every open word, already averaged, in the order Text.run gives them."""
+    L, S, E, K = {}, {}, {}, {}; n = lambda d, x: d.setdefault(x, len(d))
+    with tempfile.TemporaryDirectory(prefix="lashon-wholetext-") as d:
+        with open(d + "/in", "w", encoding="utf-8") as f:
+            f.write(f"P {W['back_stem']} {W['back_unexplained']} {W['back_end']} {W['warm']} {W['sweeps']} {chains} 0 {threads}\n")
+            for v in V:
+                f.write(f"V {int(v['held'])}\n"); f.writelines(f"S {n(L, x)} {n(K, c)} {v['more'][j]}\n" for j, (x, c) in enumerate(v["src"]))
+                f.writelines(f"W {n(S, s)} {n(E, e)} {-1 if t is None else t}\n" for s, e, t in v["words"])
+        subprocess.run([str(exe), d + "/in", d + "/out"], check=True); a = array.array("d"); a.frombytes(open(d + "/out", "rb").read())
+    out, k = [], 0
+    for v, _ in spots(V): out.append(a[k:k + len(v["src"]) + 1]); k += len(v["src"]) + 1
+    assert k == len(a); return out
+
+def spots(V):
+    """The open words in the order of the search's answer: the read verses, then the held ones."""
+    return [(v, i) for h in (False, True) for v in V if bool(v["held"]) == h for i, w in enumerate(v["words"]) if w[2] is None]
+
+def search(V, run):
+    n, exe = W["chains"], program(); threads = min(n, W["at_once"], os.cpu_count() or 1)
+    if exe: got = fast(V, exe, n, threads)
+    else:
+        with Pool(threads) as pool: G = pool.map(chain, [(str(run), c) for c in range(n)], chunksize=1)
+        got = [[sum(g[k][j] for g in G) / n for j in range(len(G[0][k]))] for k in range(len(G[0]))]
+    return {v["wid"][i]: p for (v, i), p in zip(spots(V), got)}
 
 def main(run, out, into=False):
-    out = Path(out); out.mkdir(parents=True); n = W["chains"]
-    with Pool(min(n, W["at_once"], os.cpu_count() or 1)) as pool: got = pool.map(chain, [(str(run), c) for c in range(n)], chunksize=1)
-    V, chance, ties = load(run); taken = {s for t in ties.values() for s in t}; lo = lambda x: math.log((x + 5) / (1010 - x)) / 3; J = W["join"]; CO = set(W["content"]); rep = C.Counter()
+    out = Path(out); out.mkdir(parents=True); V, chance, ties = load(run); got = search(V, run); taken = {s for t in ties.values() for s in t}; lo = lambda x: math.log((x + 5) / (1010 - x)) / 3; J = W["join"]; CO = set(W["content"]); rep = C.Counter()
     with open(out / "ties.tsv", "w", encoding="utf-8") as f:
         f.write("word\tsource\tthe intake\tthe whole text\tchance\tsureness\theld\n")
         for v in V:
@@ -131,7 +173,7 @@ def main(run, out, into=False):
                 if v["words"][i][2] is not None: rep["with a sure tie before"] += 1; continue
                 best = None
                 for j, s in enumerate(v["ids"]):
-                    a, b = chance.get((w, s), 0), round(1000 * sum(g[w][j + 1] for g in got) / n)
+                    a, b = chance.get((w, s), 0), round(1000 * got[w][j + 1])
                     z = J["all"] + J["intake"] * lo(a) + J["whole"] * lo(b) + J["held already"] * (s in taken) + J["grammar"] * (v["src"][j][1] not in CO); c = 1 / (1 + math.exp(-z))
                     if best is None or c > best[0]: best = (c, s, a, b)
                 k = next((g for lim, g in W["sureness"] if best and best[0] >= lim), 0)
