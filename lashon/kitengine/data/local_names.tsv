@@ -39,3 +39,11 @@ value	540	8	before the verb's pieces
 value	540	9	after the verb's pieces
 value	540	10	concord
 value	540	11	particle
+field	0	541	slot of a piece in the word's template
+field	0	542	first word of a group
+field	0	543	last word of a group
+field	0	544	words in the group's span
+field	0	545	words of the span surely tied under the source's group
+field	0	546	broad class of the word
+value	546	1	a word of names
+value	546	2	a word of verbs

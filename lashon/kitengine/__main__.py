@@ -2,7 +2,7 @@ import sys
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "given", "run", "onboard", "language", "database", "ask"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "given", "run", "onboard", "language", "database", "ask", "answer", "questions"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
     if cmd in ("onboard", "language"):       # onboard EDITION OUT [--sister=INTAKE_TREE]: the text to the intake's plain files; language EDITION OUT: that and the whole path
@@ -19,6 +19,15 @@ def main(argv):
         if cmd == "database": database.build(a[0], a[1] if len(a) > 1 else None)
         else: database.ask(a[0], a[1], int(a[2]) if len(a) > 2 else 60)
         return 0
+    if cmd in ("answer", "questions"):       # answer RUN_FOLDER OUT [--questions=FILE] [--cache=FOLDER]: the questions asked of a language's database, the first layers of its own tree
+        import json                          # questions CACHE_FOLDER [QUESTIONS]: the Context Fabric queries of the questions, once for all languages (needs its environment)
+        o = {x.split("=", 1)[0]: x.split("=", 1)[1] for x in a if x.startswith("--") and "=" in x}; p = [x for x in a if not x.startswith("--")]
+        if cmd == "questions":
+            from . import questions
+            print(json.dumps(questions.main(p[0], p[1] if len(p) > 1 else None), ensure_ascii=False)); return 0
+        from . import answer
+        r = answer.main(p[0], p[1], cat=o.get("--questions"), cache=o.get("--cache"))
+        print(json.dumps({k: {x: y for x, y in v.items() if x != "note"} for k, v in r["entries"].items()}, ensure_ascii=False)); return 0
     if cmd == "run":                         # run INTAKE_IN OUT [--without=...] [--anchor=...] [--view=EARLIER/view]: the whole path for one language, each step a process of its own
         from . import run
         import json

@@ -7,6 +7,8 @@ These programs are a reader (sexp, engine.Kit, engine.Text), a solver (engine.Ru
     python -m lashon.kitengine language EDITION OUT [--sister=TREE]          ONE command: a language from its text to its kit and tree
     python -m lashon.kitengine onboard  EDITION OUT [--sister=TREE]          the text to the intake's plain files (the aligner's runs, the witnesses)
     python -m lashon.kitengine run      IN_FOLDER OUT [--view=EARLIER/view]  the whole path from those files: intake, kit, tree, view, kit, tree
+    python -m lashon.kitengine answer   RUN_FOLDER OUT [--questions=FILE]    the SECOND command: the questions asked of the run's database, the first layers of the language's own tree
+    python -m lashon.kitengine questions CACHE [QUESTIONS]                   the Context Fabric queries of the questions, once for all languages (needs its environment)
     python -m lashon.kitengine learn  TREE_IN KIT_FOLDER [HIDE] [STEPFILE]   the kit proposed from the text and the first links
     python -m lashon.kitengine build  KIT_FOLDER TREE_IN OUT [--compare] [--hide=N]
     python -m lashon.kitengine intake IN_FOLDER OUT_TREE [--without=W,...]   the input tree from the aligner's pairs and the witnesses' votes

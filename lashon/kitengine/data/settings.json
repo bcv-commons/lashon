@@ -448,6 +448,12 @@
   "max_root": 10,
   "share": 0.4
  },
+ "answers": {
+  "source_text": "greek_nt",
+  "source_edition": "grc_nt",
+  "held_min": 12,
+  "held_part": 75
+ },
  "template": {
   "min_count": 3,
   "min_stem": 2,

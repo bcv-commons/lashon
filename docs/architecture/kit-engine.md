@@ -348,6 +348,61 @@ the toy text with both and asks for the same kit, byte for byte. Measured on six
 ties, two with them): the same kit every time; a learning takes about two thirds of the time (51 to 35 s, 96 to 63 s).
 What is still Python: the building of the tree, the second look a step takes at its candidate lines, and seven relations.
 
+## The second command: questions asked of a language, and its own tree
+
+The first command ends with a database. The second reads it and never writes it:
+
+    python -m lashon.kitengine answer RUN_FOLDER OUT [--questions=FILE] [--cache=FOLDER]
+
+`data/questions.lisp` holds the questions, one entry each, with its bars and its judge. An entry asks one of three things:
+
+- **the database alone** (`asks database`): in which order the pieces before and after the stem stand. The answer is a slot
+  number for every piece; the judge is the share of words of the held chapters whose pieces stand in that order.
+- **the source through the sure ties** (`asks source FIELD`): does a piece go with one value of the source words its words
+  are tied to (a case, a person, a number, a tense, a mood; a source word of its own class)?
+- **the source layers** (`asks layer FIELD`): the same, for a field that another text adds to the source words: whether
+  the Hebrew translations give the word its owner as a piece, a causative stem, a gender; the number of the ones spoken to;
+  an inclusive 'we'; the relation of the clause to its neighbour.
+- **the source texts through Context Fabric** (`asks context-fabric "LINE" "LINE" ...`): a query at clause level, its lines
+  nested one under the other; `"raw"` as the first line gives the lines as they stand, for a relation between two clauses
+  ("the verb of a clause that is directly followed by a clause with the same subject"). The answer of a query is a set of
+  source words. `(against OTHER)` counts the share among the words of this answer and its opposite only.
+
+The same questions are asked of **free words**: a word form that mostly has no sure tie of its own, standing directly before
+or after a tied word, is treated as if it were a piece of that neighbour (sides `word-before` and `word-after` in an
+entry's `looks`). That is where a language keeps its grammar when it puts it in words of their own: a word for 'not', for
+a tense, for 'of', for the one who acts. A name that often stands before a verb passes this test too: the test does not
+yet tell a word of grammar from a frequent word of content. A free word that answers is written as a row of its own
+(`free.tsv`): its id, the word it stands with (field 76, the word a word hangs on) and the values its neighbours go with.
+
+A piece answers when the share of its words reaches the entry's bar and stands far enough above the general rate. Every
+such answer is then counted again on the held chapters, which nothing was learned from: an answer that does not reach
+three quarters of its bar there is taken back (`answers.tsv` keeps both figures). This judge tells a steady answer from a
+chance one. It does not tell a piece that marks a feature from one that only goes along with it.
+
+Context Fabric is never imported by the engine. Its side is a command of its own, run in an environment that has it:
+
+    python -m lashon.kitengine questions CACHE_FOLDER [QUESTIONS]
+
+It runs each query once and keeps the numbered ids of the words in the answer, one file per query, named by the query's
+checksum. The source texts do not change, so every language reads the same files, and the second command stays a matter of
+seconds per language. A question whose query is not in the cache is reported as not asked.
+
+What the second command writes is the beginning of the language's own numbered tree. No file of it holds a source id; the
+ties to the source are a layer of their own; `forms.tsv` is the only file with letters.
+
+| File | What it holds |
+|---|---|
+| `tree.tsv` | every part of every word as a row: its place in the word, its slot (field 541), the categories its piece goes with (the source's field numbers and values), a sureness, the entries that wrote it |
+| `words.tsv` | every word with its broad class (field 546: a word of names or of verbs), by its own pieces (sureness 2), by its stem or by the free word beside it (1); 0 is an open gap. The stem route checks itself on the learned chapters and is switched off for a language where it falls below its bar (`stem-check`) |
+| `groups.tsv` | the language's phrases and clauses: the words surely tied under one group of the source, when they stand together in the language; first and last word of the span (542, 543), words in it (544), tied words (545), the group it stands in |
+| `group_ties.tsv` | group to source group: the tie, apart from the tree |
+| `apart.tsv` | the source's groups whose words the language does not keep together |
+| `pieces.tsv`, `parts.tsv`, `answers.tsv`, `report.json` | every piece in its place, each answer with its held figures, the figures per entry |
+
+Open, and said in the files: a group's class is still the class of the source's group; a group needs two surely tied
+words, so its reach is that of the sure ties; a word without a piece that answers has no class.
+
 ## Source layers
 
 The source tree says what a Greek or Hebrew word is. More can be said of the same word by other analyses: the clause it

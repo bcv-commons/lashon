@@ -506,3 +506,64 @@ def test_the_rust_solver_gives_the_same_kit_as_the_python_one(tmp_path, monkeypa
             known += 1; py = list(run.solve(b, {})); assert [{k: e[k] for k in g} for g, e in zip(got, py)] == got and len(got) == len(py), x[1]
     f.close(); assert known >= 30
 
+
+
+def test_answers_are_judged_on_the_held_part_and_written_as_the_languages_own_tree(tmp_path):
+    """The second command: the questions asked of a language's database. The order of the pieces gives slots; a piece that goes with one value
+    of the source answers a question; an answer that does not hold on the held chapters is taken back; the words tied under one group of the
+    source that stand together are a group of the language; and no tree file holds a source id or a letter (forms.tsv alone has letters)."""
+    import pytest, json
+    duckdb = pytest.importorskip("duckdb")
+    from lashon.kitengine import answer
+    run = tmp_path / "x" / "run"; run.mkdir(parents=True); (tmp_path / "x" / "in").mkdir()
+    con = duckdb.connect(str(run / "language.duckdb"))
+    con.execute('create table word (word_id bigint, book int, chapter int, verse int, n int, letters varchar)'); con.execute('create table part (part_id bigint, word_id bigint, k int, "of" int, "from" int, "to" int, letters varchar, kind varchar)')
+    con.execute('create table tie (word_id bigint, source_id bigint, level varchar, sure int)'); con.execute('create table s_word (ed varchar, f1 bigint, f3 bigint, f8 bigint, f12 bigint)'); con.execute('create table s_group (ed varchar, f1 bigint, f3 bigint, f8 bigint)')
+    con.execute('create table s_layer (layer varchar, id bigint, field varchar, value varchar)')
+    con.execute("insert into s_group values ('grc_nt', 900, 0, 200)"); n = 0
+    def word(verse, pieces, number, group=0):
+        nonlocal n
+        if pieces == ["ka"]: n += 1; con.execute("insert into word values (?,40,1,?,?,'na')", (4000100000000 + n * 100, verse, n))  # a free word without a tie before every 'ka' word
+        n += 1; w = 4000100000000 + n * 100; s = 240001001000 + n; con.execute("insert into word values (?,40,1,?,?,?)", (w, verse, n, f"s{n}" + "".join(pieces)))
+        at = 1
+        for k, (l, kind) in enumerate([(f"s{n}", "stem")] + [(p, "after the stem") for p in pieces], 1):
+            con.execute("insert into part values (?,?,?,?,?,?,?,?)", (w + k, w, k, len(pieces) + 1, at, at + len(l) - 1, l, kind)); at += len(l)
+        con.execute("insert into tie values (?,?,'word',3)", (w, s)); con.execute("insert into s_word values ('grc_nt',?,?,10,?)", (s, group, number))
+        if pieces == ["ka"]: con.execute("insert into s_layer values ('a-layer',?,'532','1')", (s,))                              # a layer says of these source words: carries its owner
+    for i in range(15): word(1, ["la"], 1, 900 if i < 2 else 0)       # learned: 'la' on words the source calls singular; the first two under one clause
+    for i in range(15): word(1, ["ka"], 2)                             #          'ka' on plural ones
+    for i in range(5): word(1, ["la", "ka"], 2)                        #          and 'la' before 'ka'
+    for i in range(13): word(2, ["la"], 2)                             # held: 'la' does not keep to the singular
+    for i in range(13): word(2, ["ka"], 2)                             #       'ka' keeps to the plural
+    con.close(); (tmp_path / "x" / "in" / "words.tsv").write_text("".join(f"w\tMAT 1:{v}\t{'held' if v == 2 else 'learned'}\t-\n" for v in (1, 2)), encoding="utf-8")
+    q = tmp_path / "q.lisp"; q.write_text('''; the order of the pieces after the stem
+(entry order-after (asks database) (looks after) (min 2) (ratio 90) (writes slot) (judge held-admitted))
+; the order before the stem
+(entry order-before (asks database) (looks before) (min 2) (ratio 90) (writes slot) (judge held-admitted))
+; a piece written alike in two places
+(entry split-outermost (asks database) (looks after before) (candidates 2) (min 50) (gain 20) (writes piece-in-place))
+; which word forms are free words?
+(entry free-words (asks database) (min 10) (share 70) (writes free-word))
+; does a piece, or a free word beside the word, go with one number?
+(entry number (asks source 12) (looks after before word-before word-after) (min 5) (share 60) (lift 10) (writes (category 12)))
+; does a piece go with a field of a source layer?
+(entry owner (asks layer 532) (looks after before) (min 5) (share 60) (lift 10) (writes (category 532)))
+; a question whose query is not in the cache
+(entry negative-verb (asks context-fabric "clause cx_polarity=negative" "word role=v") (looks after) (min 5) (share 40) (lift 30) (writes (category 113 2)))
+; phrases and clauses
+(entry groups (asks source-groups 200) (min-words 2) (tie-sure 2) (writes group) (judge together-against-chance))
+''', encoding="utf-8")
+    rep = answer.main(run, tmp_path / "out", cat=q, cache=tmp_path / "no-cache"); E = rep["entries"]; out = tmp_path / "out"
+    rows = [l.split("\t") for l in (out / "pieces.tsv").read_text(encoding="utf-8").strip().split("\n")]
+    assert [(r[0], r[1], r[3]) for r in rows[1:]] == [("after", "la", "1"), ("after", "ka", "2"), ("word-before", "na", "0"), ("word-after", "na", "0")] and E["order-after"]["slots"] == 2                    # 'la' stands before 'ka'
+    assert E["number"]["pieces that answer"] == 3 and E["number"]["taken back"] == 1 and E["free-words"]["forms"] == 1
+    fr = [l.split("\t") for l in open(out / "free.tsv", encoding="utf-8").read().splitlines()]       # the free word as rows that hang on the word beside it
+    assert fr[0][:6] == ["1", "78", "79", "80", "76", "67"] and E["free-words"]["rows written"] == len(fr) - 1 > 0 and all(r[fr[0].index("12")] == "2" for r in fr[1:])                                              # 'la' = singular does not hold on the held part
+    ans = {(a[1], a[8]) for a in (l.split("\t") for l in (out / "answers.tsv").read_text(encoding="utf-8").strip().split("\n")[1:]) if a[2] == "number"}; assert ans == {("la", "0"), ("ka", "1"), ("na", "1")}       # the free word 'na' stands before plural words, also on the held part
+    assert E["owner"]["pieces that answer"] == 1 and ("ka", "owner") in {(a[1], a[2]) for a in (l.split("\t") for l in (out / "answers.tsv").read_text(encoding="utf-8").split("\n")[1:-1])}
+    assert "not asked" in E["negative-verb"]                                                                                      # no cache: the question is not asked, and says so
+    g = (out / "groups.tsv").read_text(encoding="utf-8").strip().split("\n"); assert len(g) == 2 and g[1].split("\t")[:3] == ["1", "0", "200"] and E["groups"]["groups written"] == 1
+    tree = (out / "tree.tsv").read_text(encoding="utf-8"); assert tree.split("\n")[0].split("\t")[:10] == ["1", "98", "78", "79", "80", "100", "101", "40", "67", "541"]
+    for f in ("tree.tsv", "groups.tsv"): assert "24000100" not in (out / f).read_text(encoding="utf-8") and "la" not in (out / f).read_text(encoding="utf-8").replace("slack", "")
+    assert "900" in (out / "group_ties.tsv").read_text(encoding="utf-8") and "\tla\n" in (out / "forms.tsv").read_text(encoding="utf-8")   # the tie to the source is a layer of its own
+    with pytest.raises(FileExistsError): answer.main(run, tmp_path / "out", cat=q)                                               # an existing folder is refused
