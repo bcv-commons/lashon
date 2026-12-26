@@ -27,11 +27,11 @@ def main(argv):
         from . import partwitness
         import json
         p = [x for x in a if not x.startswith("--")]; print(json.dumps(partwitness.main(p[0], p[1], p[2], flat="--flat" in a, kind="--kind" in a), ensure_ascii=False)); return 0
-    if cmd == "view":                        # view TREE OUT [--runs=N] [--no-guess]: the cut as a view of the tree, the aligner on parts
+    if cmd == "view":                        # view TREE OUT [--runs=N]: the cut as a view of the tree (the cutter reads the kit's rows only), the aligner on parts
         from . import view
         import json
         rn = [x for x in a if x.startswith("--runs=")]; p = [x for x in a if not x.startswith("--")]
-        print(json.dumps(view.main(p[0], p[1], runs=int(rn[0][7:]) if rn else None, guess="--no-guess" not in a, source=next((x[9:] for x in a if x.startswith("--source=")), None)), ensure_ascii=False)); return 0
+        print(json.dumps(view.main(p[0], p[1], runs=int(rn[0][7:]) if rn else None, source=next((x[9:] for x in a if x.startswith("--source=")), None)), ensure_ascii=False)); return 0
     if cmd == "layers":                      # layers OUT_FOLDER [CATALOG]: answer the catalog's layers from Context Fabric (needs its environment)
         from . import layers
         print(layers.main(a[0], a[1] if len(a) > 1 else None)); return 0

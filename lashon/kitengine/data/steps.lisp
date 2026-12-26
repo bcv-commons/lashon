@@ -230,6 +230,15 @@
   (against (word ?a) (ends ?a ?P ?s) (not (written ?s 1)))
   (propose (piece (block 1) (end ?P) (env (written ?s 1)) (values (8 92) (40 3)))))
 
+; where the cutter cuts when no other line speaks: an ending the text writes on many stems that are words themselves is cut wherever
+; what is left is a written word (one letter and more; counted in stems; the line's weight is the share of the rests that are written)
+(step cut-ending (judge cut-stems)
+  (holes (?P (ending 1 5)))
+  (count ?s)
+  (evidence (word ?a) (ends ?a ?P ?s) (written ?s 1))
+  (against (word ?a) (ends ?a ?P ?s) (not (written ?s 1)))
+  (propose (piece (block 1) (end ?P) (env (written ?s 1)) (values (8 92) (40 3)))))
+
 ; a beginning found from the text alone: many written words are also written with it before them
 (step piece-beginning (judge paradigm)
   (holes (?P (beginning 2 5)))

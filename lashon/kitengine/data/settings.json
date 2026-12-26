@@ -126,6 +126,10 @@
    "split_hold": 0.55,
    "words": 8
   },
+  "cut-stems": {
+   "min": 30,
+   "hold": 0.2
+  },
   "cut": {
    "min": 20,
    "hold": 0.7,
@@ -158,6 +162,7 @@
   516
  ],
  "min_stem_len": 2,
+ "left_ending_max_len": 8,
  "evidence_link_sureness": 2,
  "soft_fields": [
   97,
@@ -361,12 +366,7 @@
   "runs": 3,
   "min_runs": 1,
   "one_runs": 3,
-  "inward": 3,
-  "inward_alone": false,
-  "bare_needs_stem": true,
   "closed_classes": ["12", "31", "40", "50", "51", "52"],
-  "guess_stems": 30,
-  "guess_max": 5,
   "says_fields": [
    11,
    12,

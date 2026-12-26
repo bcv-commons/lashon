@@ -185,7 +185,7 @@ the anchor grows as the kit gains link lines.
 
 ## The cut as a view, and the aligner on parts
 
-The word stays whole in the tree. What the kit has located inside it (and, where the kit knows nothing, a guessed ending) gives a
+The word stays whole in the tree. What the kit has located inside it gives a
 VIEW of the text in which each word stands as its stem and its pieces; the aligner then runs on that view. Nothing of the view is kept
 in the tree: it is made from the tree and feeds the next round.
 
@@ -195,8 +195,22 @@ python -m lashon.kitengine learn TREE KIT --parts=OUT/parts.tsv
 python -m lashon.kitengine partwitness INTAKE_IN OUT INTAKE_IN_2
 ```
 
-- **The target side.** Pieces the tree has located, the surest first; a piece that says nothing cuts only where what is left is itself a
-  written word; then the cut goes inward: a stem that ends in an ending known from other words, before a written word, is cut again.
+- **The target side: one cutter, guided by the kit alone.** The cutter is the same program for every language and reads three things:
+  the tree's piece rows (each made by a named line of a kit), the kit's rows "these letters belong to the stem", and nothing of its
+  own. It guesses nothing; a word the kit says nothing about stays whole; every cut names the kit line that made it. Three things
+  that the view once did by itself are lines of a kit now:
+  - *Endings the text writes on many stems.* The step `cut-ending` proposes an ending that stands on enough stems that are written
+    words themselves (judge `cut-stems`: 30 stems, and the rest is a written word for a fifth of the words that end so); its line
+    cuts the ending wherever what is left is a written word, and that condition stands in the line.
+  - *An ending cut again before another ending.* Three lines of the universal kit (blocks 3 to 5): what is left of a word before
+    the endings already cut (relation `ends-left`) ends in an ending the kit cuts at the end of other words (`cut-ending`), and
+    what is before it is a written word. The rows are in the tree like any other.
+  - *Where a cut needs a written word before it,* the kit line says so itself; the cutter has no such filter.
+
+  Measured over twenty-one languages against the cutter that guessed: the same answers about the languages' features (123 of 152),
+  source words tied 1,028,803 against 1,028,383, pieces tied to a source word of their own 90,975 against 90,630, 3.6 % fewer cuts;
+  against a key of known cuts for one language, cut points right 51.9 % to 54.9 %, the key's cut points found 62.2 % to 60.7 %.
+  Languages that write few endings are cut less than before (what was guessed there did not pass the judge).
 - **The source side.** Each source word as its dictionary word, followed by one token per MARKED value: a finite verb's person and
   number unless third singular, a plural (settings `view.field_tokens`). A written ending of the source fuses several things and has
   several shapes; a field has one name. The published parts of the source words can be used instead (`--source=parts`).
@@ -208,6 +222,8 @@ What the learner reads from it, as relations of the step language:
 |---|---|
 | `(part ?a ?P ?g KIND)` | the last piece of word `?a`, letters `?P`, is tied to source word `?g`; KIND is the token's name, or `mark` (any token of a marked field), `closed` / `open` (a dictionary word of a closed / an open class) |
 | `(inner-part ?a ?P ?g KIND)`, `(front-part ...)` | the same for a piece after the stem that is not the last, and for a piece before the stem; `?P` is the piece's own letters |
+| `(ends-left ?a ?P ?s)` | what is left of word `?a` before the endings already cut (rows of lower blocks, one after the other up to the end of the word) ends in the letters `?P`; `?s` = the letters before them |
+| `(cut-ending ?P)` | the kit cuts the letters `?P` off the end of some word (a row of a lower block) |
 | `(stem-part ?a ?F ?g)` | what the view leaves of `?a` before its pieces, letters `?F`, is tied to the dictionary word of `?g` |
 
 and the steps that use them:
@@ -249,15 +265,25 @@ the language's words and puts source sets of different licences side by side).
     python -m lashon.kitengine database RUN_FOLDER
     python -m lashon.kitengine ask RUN_FOLDER/language.duckdb "SQL"
 
-- `part`: every part of every word, one line each: its letters and the word, where the word stands (book, chapter, verse, place
-  in the verse), where the part stands in the word (its number, of how many, from letter, to letter), what kind of part it is,
-  and who cut it (a line of the kit with its name and step, a guessed ending, an inward cut, what is left, not cut), with the
-  cutter's name and a checksum of its settings.
-- `part_source`: every tie of a part to a source word (through a row of the tree or through the aligner on parts), with sureness
-  and the kit line; `part_value`: every value the tree says of a part, with the kit line that said it.
-- `row`, `form`, `tie_why` (the intake's attribution of each tie), `part_tie`, `kit_line` (each line with its English comment).
-- The source side, whole: words and groups of every source text, the ties between the texts, and every other data file of the
-  source sets as a table of its own, with the names of the numbers.
+The language is kept in three levels, because the cut is only a view of the tree and the tree must stay whole beside it:
+
+- `word`: the root of each word's mini tree, one line per word: its place (book, chapter, verse, place in the verse), its letters,
+  how many rows it has, how many of them are live, how many have no place in the word, how many parts.
+- `row`: the mini tree as the tree file has it: one line per word and per row of a word, a column per numbered field.
+- `part`: the pieces of one cut of the word, in order, not overlapping, together the word's letters: the number of the part in
+  the word and of how many, from letter, to letter, its kind (stem, before, after), and who cut it: the name and step of the kit
+  line. `cut` names the cutter and a checksum of its settings; each part names its cut, so another cut can stand beside it.
+- `row_place` says where a row stands in its word: nowhere (built into the word, place unknown), the whole word, or a stretch.
+  `part_row` says how a row with a stretch stands to each part it touches: exactly this part, inside it, spanning this and
+  other parts, overlapping a boundary. A row of the whole word or without a place belongs to the word, never to a part.
+- Views `tie` and `value` give every tie to a source word and every value said, at the level where it stands (of a part or of
+  the word). `tree(word id)` returns a word's whole mini tree in order: the word, each part with the rows that touch it, then
+  the rows of the word.
+- `form`, `tie_why` (the intake's attribution of each tie), `part_tie` (the aligner on parts), `kit_line` (each line with its
+  English comment; `line_use` counts the rows a line made).
+- The source side, whole: words and groups of every source text, the ties between the texts, every other data file of the
+  source sets as a table of its own, the names of the numbers, and `cf_node`: every Context Fabric node that has a numbered id,
+  so that the answer of a Context Fabric query can be joined to the words and parts of the language.
 
 Where the source sets are on the machine is said by the local paths file; without it the step is left out and the run says so.
 

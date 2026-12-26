@@ -12,3 +12,9 @@
 (rule U7 (block 0) (if (tie ?a ?g) (src ?g (8 20)) (verse ?a ?q) (hangs ?q ?g) (src ?q (8 12) (14 1) (11 ?s11) (12 ?s12)) (free ?q)) (then (row ?a (11 ?s11) (12 ?s12) (63 1) (8 12) (97 4) (60 ?q))) (weight 680) (sure 1) (origin 1))
 ; a weak link of the aligner (seen in one pass only) is set aside; a line of a higher block may raise it again
 (rule U0 (block -1) (if (tie ?a ?g) (not (sure ?a ?g evidence))) (then (drop ?a ?g)) (origin 1))
+; an ending cut again before another ending: what is left of a word before the endings already cut ends in an ending the kit cuts at the end of other words, and what is before it is a written word
+(rule U8 (block 3) (if (word ?a) (ends-left ?a ?P ?s) (cut-ending ?P) (written ?s 1)) (then (row ?a (8 92) (40 3) (at piece))) (weight 500) (sure 1) (origin 1))
+; the same once more inward
+(rule U9 (block 4) (if (word ?a) (ends-left ?a ?P ?s) (cut-ending ?P) (written ?s 1)) (then (row ?a (8 92) (40 3) (at piece))) (weight 500) (sure 1) (origin 1))
+; the same once more inward
+(rule U10 (block 5) (if (word ?a) (ends-left ?a ?P ?s) (cut-ending ?P) (written ?s 1)) (then (row ?a (8 92) (40 3) (at piece))) (weight 500) (sure 1) (origin 1))

@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""The cut as a VIEW of the tree, and the aligner on parts:  python -m lashon.kitengine view TREE OUT [--runs=N] [--no-guess]
+"""The cut as a VIEW of the tree, and the aligner on parts:  python -m lashon.kitengine view TREE OUT [--runs=N]
 
 The word stays whole in the tree. From the live piece rows (their place in the word, fields 100 / 101) each written word is given out as
-tokens: what no piece covers stays plain, a piece after it is '+letters', before it 'letters+'. A word without a located piece may be cut
-at a GUESS (the longest ending seen on enough stems that are written words themselves): the aligner judges it. The source side is the
+tokens: what no piece covers stays plain, a piece after it is '+letters', before it 'letters+'. The cutter is guided by the kit alone:
+every cut is a row that a named line of the kit made (also the endings the text writes on many stems, and an ending cut again before
+another ending: both are lines of a kit); a word the kit says nothing about stays whole. The source side is the
 published cut of the source words into parts (stem -> its dictionary word, ending -> its features, the rest as their kind). The aligner
 then ties part to part; a tie counts by the number of runs in which it stands both ways.
 
@@ -28,57 +29,34 @@ def cut(let, ps):
         out.append((lo + 1, hi, ("3" if "3" in cov else "2" if "2" in cov else cov[0]) if cov else "0"))
     return out
 
-def tokens(tree, guess=True, why=None):
-    """Per verse: [(word id, letters, [(from, to, part of word)])], from the tree's live piece rows (and the guess).
-    why: a dictionary that is filled with (word id, from) -> who made that cut: a line of the kit, a guessed ending, an inward cut."""
+def tokens(tree, why=None):
+    """Per verse: [(word id, letters, [(from, to, part of word)])]. THE CUTTER: it reads the live piece rows of the tree, each made by a
+    named line of the kit, and the kit's rows 'these letters belong to the stem'; it cuts where they say and nowhere else, and guesses
+    nothing. why: a dictionary that is filled with (word id, from) -> the name of the kit line that made that cut."""
     V = engine.SET["view"]; T = Path(tree)
     F = dict(l.rstrip("\n").split("\t")[:2] for l in open(T / "forms.tsv", encoding="utf-8"))
     r = csv.reader(open(T / "words.tsv", encoding="utf-8"), delimiter="\t"); h = next(r); ix = {x: i for i, x in enumerate(h)}
-    says_f = [str(f) for f in V["says_fields"] if str(f) in ix]; words = {}; pieces = C.defaultdict(list); nocut = C.defaultdict(set)
+    says_f = [str(f) for f in V["says_fields"] if str(f) in ix]; words = {}; pieces = C.defaultdict(list); stem_at = C.defaultdict(set); line = {}
     for x in r:
         u = x[ix["98"]]
         if x[ix["1"]] == u: words[u] = (F.get(x[ix["67"]], ""), (int(x[ix["78"]]), int(x[ix["79"]]), int(x[ix["80"]])), int(x[ix["81"]]))
-        elif x[ix["40"]] == "1" and x[ix["8"]] == "92" and x[ix["64"]] not in ("", "0") and x[ix["100"]] not in ("", "0"): nocut[u].add(int(x[ix["100"]]))      # the kit says: these letters belong to the stem
+        elif x[ix["40"]] == "1" and x[ix["8"]] == "92" and x[ix["64"]] not in ("", "0") and x[ix["100"]] not in ("", "0"): stem_at[u].add(int(x[ix["100"]]))      # the kit says: these letters belong to the stem
         elif (x[ix["40"]] in ("2", "3", "4") or x[ix["8"]] == "92") and x[ix["64"]] not in ("", "0") and x[ix["100"]] not in ("", "0"):
-            says = tuple((f, x[ix[f]]) for f in says_f if x[ix[f]] not in ("", "0"))
-            pieces[u].append((int(x[ix["64"]]), int(x[ix["502"]] or 0) if "502" in ix else 0, int(x[ix["100"]]), int(x[ix["101"]]), x[ix["40"]], says))
-    good = set(); cnt = C.Counter(let for let, v, n in words.values() if let)
-    if guess:
-        stems = C.defaultdict(set)
-        for let in cnt:
-            for k in range(1, V["guess_max"] + 1):
-                if len(let) - k >= engine.SET["min_stem_len"] and let[:-k] in cnt: stems[let[-k:]].add(let[:-k])
-        good = {e for e, s in stems.items() if len(s) >= V["guess_stems"]}
-    def guessed(let):
-        for k in range(V["guess_max"], 0, -1):
-            if len(let) - k >= engine.SET["min_stem_len"] and let[-k:] in good and let[:-k] in cnt: return [(0, 0, len(let) - k + 1, len(let), "3", ("guess",))]
-        return []
-    known = set(good); nocut_at = {(u, a) for u, s_ in nocut.items() for a in s_}      # endings known: the guessed ones and the last pieces the kit located
-    for u, ps in pieces.items():
-        let = words.get(u, ("",))[0]
-        for p in ps:
-            if p[4] == "3" and p[3] == len(let) and p[2] > 1: known.add(let[p[2] - 1:])
+            says = tuple((f, x[ix[f]]) for f in says_f if x[ix[f]] not in ("", "0")); wt = int(x[ix["502"]] or 0) if "502" in ix else 0
+            pieces[u].append((int(x[ix["64"]]), wt, int(x[ix["100"]]), int(x[ix["101"]]), x[ix["40"]], says))
+            if why is not None and "518" in ix:
+                k = (u, int(x[ix["100"]]))
+                if k not in line or (int(x[ix["64"]]), wt) > line[k][0]: line[k] = ((int(x[ix["64"]]), wt), x[ix["518"]])
     byv = C.defaultdict(list)
     for u, (let, v, n) in words.items():
         if not let: continue
-        ps = pieces.get(u, ())
-        if V["bare_needs_stem"]:             # a piece that says nothing (a cut point only) cuts where what is left is itself a written word
-            ps = [p for p in ps if p[5] or p[4] != "3" or p[3] != len(let) or let[:p[2] - 1] in cnt]
-        by = "a line of the kit"
-        if good and not any(1 <= p[2] <= p[3] <= len(let) and not (p[2] == 1 and p[3] == len(let)) for p in ps): ps = [p for p in guessed(let) if p[2] not in nocut.get(u, ())]; by = "a guessed ending"
+        ps = [p for p in pieces.get(u, ()) if p[5] or p[2] not in stem_at.get(u, ())]      # a cut that says nothing gives way where the kit says the letters belong to the stem
         segs = cut(let, ps)
         if why is not None:
             for a_, b_, k_ in segs:
-                if k_ != "0": why[u, a_] = by
-        for _ in range(V["inward"]):         # the next cut inward: the stem that is left ends in an ending known from other words, and what is before it is a written word
-            a0, b0, k0 = segs[0]
-            if k0 != "0" or len(segs) == 1 and not V["inward_alone"]: break
-            st = let[:b0]; k = next((k for k in range(min(V["guess_max"], len(st) - engine.SET["min_stem_len"]), 0, -1) if st[-k:] in known and st[:-k] in cnt and (u, b0 - k + 1) not in nocut_at), 0)
-            if not k: break
-            segs = [(1, b0 - k, "0"), (b0 - k + 1, b0, "3")] + segs[1:]
-            if why is not None: why[u, b0 - k + 1] = "an inward cut"
+                if k_ != "0": why[u, a_] = line.get((u, a_), (None, ""))[1]
         byv[v].append((n, u, let, segs))
-    return {v: [x[1:] for x in sorted(ws)] for v, ws in byv.items()}, len(good)
+    return {v: [x[1:] for x in sorted(ws)] for v, ws in byv.items()}
 
 def source_parts():
     """Per verse the parts of the source words: (source word id as the tree has it, token, kind)."""
@@ -107,9 +85,9 @@ def source_fields():
                 lst.append((g, ft["name"] + ":" + ".".join(vals), ft["name"]))
     return out
 
-def main(tree, out, runs=None, guess=True, source=None):
+def main(tree, out, runs=None, source=None):
     V = engine.SET["view"]; O = Path(out); O.mkdir(parents=True); runs = runs or V["runs"]; source = source or V["source"]
-    byv, ng = tokens(tree, guess); gparts = source_fields() if source == "fields" else source_parts(); shape = C.Counter(); TI = []; SI = []
+    byv = tokens(tree); gparts = source_fields() if source == "fields" else source_parts(); shape = C.Counter(); TI = []; SI = []
     with open(O / "t", "w", encoding="utf-8") as ft, open(O / "s", "w", encoding="utf-8") as fs:
         for v in sorted(byv):
             if v not in gparts: continue
@@ -138,5 +116,5 @@ def main(tree, out, runs=None, guess=True, source=None):
             i, j = map(int, p.split("-")); u, a, b, k = TI[li][j]; gid, gk = SI[li][i]
             g.write(f"{u}\t{a}\t{b}\t{k}\t{gid}\t{gk}\t{n}\t{n1}\n")
     tot = sum(shape.values())
-    return {"verses": len(TI), "words": tot, "guessed endings": ng, "tokens per word": {k: round(n / tot, 3) for k, n in sorted(shape.items())},
+    return {"verses": len(TI), "words": tot, "tokens per word": {k: round(n / tot, 3) for k, n in sorted(shape.items())},
             "ties both ways in every run": sum(1 for n in both.values() if n == runs), "in some run": len(both), "runs": runs, "source": source}

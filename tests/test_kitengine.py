@@ -245,20 +245,60 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     assert seen[-1] == ["database", str(tmp_path / "d")] and rep["steps"][-1] == {"step": "database", "seconds": 0, "ok": True}
 
 
-def test_who_made_each_cut_is_recorded(tmp_path):
-    """The cutter says of every cut who made it: a line of the kit, a guessed ending, an inward cut."""
-    from lashon.kitengine import view
-    h = ["1", "98", "67", "78", "79", "80", "81", "8", "40", "64", "100", "101", "502"]; t = tmp_path / "tree"; t.mkdir()
-    words = ["evde", "ev", "evlerde", "evler", "yol", "yolda"]                     # 'de' is located by a kit row on the first word only
-    with open(t / "forms.tsv", "w", encoding="utf-8") as f: f.write("form\tletters\n" + "".join(f"{i + 1}\t{w}\n" for i, w in enumerate(words)))
-    with open(t / "words.tsv", "w", encoding="utf-8") as f:
+def _tiny_tree(folder, words, rows=()):
+    """An invented tree: one verse, the words in order; rows = (word number, class, part of word, from, to, kit line)."""
+    h = ["1", "98", "67", "78", "79", "80", "81", "8", "40", "64", "65", "60", "100", "101", "502", "518"]; folder.mkdir()
+    forms = sorted(set(words))
+    with open(folder / "forms.tsv", "w", encoding="utf-8") as f: f.write("form\tletters\n" + "".join(f"{i + 1}\t{w}\n" for i, w in enumerate(forms)))
+    with open(folder / "words.tsv", "w", encoding="utf-8") as f:
         f.write("\t".join(h) + "\n")
         for i, w in enumerate(words):
-            u = 4000100100000 + (i + 1) * 100; f.write("\t".join(map(str, (u, u, i + 1, 40, 1, 1, i + 1, 0, 0, 0, 0, 0, 0))) + "\n")
-            if i == 0: f.write("\t".join(map(str, (u + 1, u, 0, 40, 1, 1, 1, 92, 3, 1, 3, 4, 0))) + "\n")
-    why = {}; byv, n = view.tokens(t, True, why=why)
-    cuts = {(u, a) for ws in byv.values() for u, let, segs in ws for a, b, k in segs if k != "0"}
-    assert cuts == set(why) and why["4000100100100", 3] == "a line of the kit" and set(why.values()) <= {"a line of the kit", "a guessed ending", "an inward cut"}
+            u = 4000100100000 + (i + 1) * 100; f.write("\t".join(map(str, (u, u, forms.index(w) + 1, 40, 1, 1, i + 1, 0, 0, 0, 0, 0, 0, 0, 0, 0))) + "\n")
+            for k, (n, cl, part, a, b, line) in enumerate((r for r in rows if r[0] == i), 1): f.write("\t".join(map(str, (u + k, u, 0, 40, 1, 1, i + 1, cl, part, 1, 3, 0, a, b, 500, line))) + "\n")
+    return [str(4000100100000 + (i + 1) * 100) for i in range(len(words))]
+
+
+def test_the_cutter_cuts_by_the_kit_alone(tmp_path):
+    """Every cut is a row that a named line of the kit made; a word the kit says nothing about stays whole; where the kit says the
+    letters belong to the stem, a cut that says nothing gives way."""
+    from lashon.kitengine import view
+    words = ["evde", "ev", "evlerde", "evler", "yolda", "yol", "kalem"]
+    ids = _tiny_tree(tmp_path / "tree", words, [(0, 92, 3, 3, 4, "cut-ending-1"), (2, 92, 3, 6, 7, "cut-ending-1"), (2, 92, 3, 3, 5, "universal:U8"),
+                                                 (3, 92, 3, 3, 5, "cut-ending-2"), (3, 92, 1, 3, 5, "ending-is-stem-1")])
+    why = {}; byv = view.tokens(tmp_path / "tree", why=why); segs = {u: s for ws in byv.values() for u, let, s in ws}
+    assert segs[ids[0]] == [(1, 2, "0"), (3, 4, "3")] and segs[ids[2]] == [(1, 2, "0"), (3, 5, "3"), (6, 7, "3")]
+    assert segs[ids[3]] == [(1, 5, "0")]                           # 'ler' belongs to the stem here, the kit says
+    assert segs[ids[4]] == [(1, 5, "0")] and segs[ids[6]] == [(1, 5, "0")]      # 'yolda' ends as 'evde' does, but no line of the kit cut it: nothing is guessed
+    assert why == {(ids[0], 3): "cut-ending-1", (ids[2], 6): "cut-ending-1", (ids[2], 3): "universal:U8"}
+
+
+def test_an_ending_is_cut_again_before_another_ending(tmp_path):
+    """Stacked endings: the kit's own lines cut 'de' and 'ler' at the end of words; the general line of the universal kit cuts 'ler' again
+    in what is left of 'evlerde', because what is before it is a written word. The rows are in the tree, with the line's name."""
+    import json
+    words = ["ev", "evde", "evler", "evlerde", "yol", "yollar", "kalemlerde"]; _tiny_tree(tmp_path / "tree", words)
+    kit = tmp_path / "kit"; kit.mkdir(); uni = os.path.relpath(engine.DATA / "universal", kit)
+    (kit / "forms.tsv").write_text("form\tletters\n1\tde\n2\tler\n", encoding="utf-8"); json.dump({"inherits": [uni]}, open(kit / "kit.json", "w"))
+    (kit / "rules.lisp").write_text("\n".join(f"(piece cut-ending-{k} (block 1) (end {k}) (env (written ?s 1)) (values (8 92) (40 3)))" for k in (1, 2)) + "\n", encoding="utf-8")
+    t = engine.Text(tmp_path / "tree"); r = engine.Run(t, engine.Kit(kit)).run()
+    got = {(t.units[i][1], sp): sorted(str(s[0]) for s in sups) for i, d in r.rows.items() for (sp, vals), sups in d.items() if dict(vals).get("8") == "92"}
+    assert got[("evde", (3, 4))] == ["cut-ending-1"] and got[("evler", (3, 5))] == ["cut-ending-2"] and got[("evlerde", (6, 7))] == ["cut-ending-1"]
+    assert got[("evlerde", (3, 5))] and all(":U" in x for x in got[("evlerde", (3, 5))])            # cut again, by the universal line (and the lines that repeat it further inward)
+    assert ("kalemlerde", (6, 8)) not in got and ("kalemlerde", (9, 10)) not in got                 # 'kalemler' and 'kalem' are not written: no line cuts
+
+
+def test_endings_on_many_stems_become_lines_of_the_kit(tmp_path, monkeypatch):
+    """What the cutter needs is learned as kit lines by a step: an ending written on enough stems that are words themselves."""
+    from lashon.kitengine import engine, learner
+    class NoSource:
+        w = {}; byverse = {}
+    monkeypatch.setattr(engine, "Source", lambda p: NoSource()); monkeypatch.setitem(learner.J, "cut-stems", {"min": 3, "hold": 0.0})
+    stems = ["ev", "yol", "kalem", "deniz"]; _tiny_tree(tmp_path / "tree", stems + [s + "de" for s in stems] + ["sade", "evx"])
+    step = next(x for x in open(engine.DATA / "steps.lisp", encoding="utf-8").read().split("\n\n") if "(step cut-ending " in x)
+    (tmp_path / "steps.lisp").write_text(step + "\n", encoding="utf-8")
+    learner.main(tmp_path / "tree", tmp_path / "kit", stepfile=tmp_path / "steps.lisp")
+    text = (tmp_path / "kit" / "rules.lisp").read_text(encoding="utf-8"); forms = dict(l.split("\t") for l in (tmp_path / "kit" / "forms.tsv").read_text(encoding="utf-8").split("\n")[1:] if l)
+    assert text.count("(piece cut-ending-") == 1 and "'de'" in text and "(env (written ?s 1))" in text and "(4 of 5, holds 80%)" in text and "de" in forms.values()
 
 
 def _toy_onboarding(monkeypatch):
@@ -323,3 +363,34 @@ def test_witnesses_without_the_aligner():
     assert [F.vote(v, 5, j) for j in range(3)] == [1, -1, -1] and F.vote(v, 6, 0) is None
     W = ob.Through({0: {0: {0: 3}}}, {(5, "MAT 1:1"): {0}}, 9)                                       # tied in 3 of 9 runs: enough to confirm, not enough to speak against another
     assert [W.vote(v, 5, j) for j in range(2)] == [1, 0] and W.vote(v, 6, 0) == 0
+
+
+def test_database_keeps_the_word_its_rows_and_its_parts(tmp_path, monkeypatch):
+    """One local database per run: the word (root), its rows (the mini tree) and its parts (one cut) are three levels; a row with a stretch
+    is linked to the parts it touches, a row of the whole word or without a place belongs to the word; a part is in order and names its kit line."""
+    import pytest, shutil
+    duckdb = pytest.importorskip("duckdb")
+    from lashon.kitengine import database, engine
+    run = tmp_path / "run"; (run / "tree").mkdir(parents=True); (run / "intake").mkdir(); (run / "kit").mkdir()
+    h = ["1", "98", "67", "78", "79", "80", "81", "8", "40", "60", "64", "65", "100", "101", "502", "518"]; words = ["evlerde", "ev"]
+    with open(run / "tree" / "forms.tsv", "w", encoding="utf-8") as f: f.write("form\tletters\n1\tevlerde\n2\tev\n")
+    rows = [(4000100100100, 4000100100100, 1, 40, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+            (4000100100101, 4000100100100, 0, 40, 1, 1, 1, 92, 3, 0, 1, 3, 6, 7, 500, "case-ending-1"),          # 'de', a stretch
+            (4000100100102, 4000100100100, 0, 40, 1, 1, 1, 92, 3, 0, 1, 3, 3, 5, 500, "plural-ending-1"),        # 'ler', a stretch
+            (4000100100103, 4000100100100, 0, 40, 1, 1, 1, 10, 0, 240001001001, 3, 1, 0, 0, 900, 0),             # a tie without a place
+            (4000100100104, 4000100100100, 0, 40, 1, 1, 1, 10, 0, 0, 1, 3, 1, 7, 300, "form-class-1"),           # of the whole word
+            (4000100100200, 4000100100200, 2, 40, 1, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0)]
+    with open(run / "tree" / "words.tsv", "w", encoding="utf-8") as f: f.write("\t".join(h) + "\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
+    with open(run / "intake" / "sureness.tsv", "w", encoding="utf-8") as f:
+        f.write("row\tword\tsource\tkind\tshare of the kind\twitness-a: vote\twitness-a: chance without it\tchance\tsureness\n4000100100103\t4000100100100\t240001001001\t3,1\t900\t1\t800\t950\t3\n")
+    with open(run / "kit" / "rules.lisp", "w", encoding="utf-8") as f: f.write("; case ending 'de'\n(piece case-ending-1 (block 1) (end 1) (values (14 3)) (weight 500) (seen 40))\n")
+    monkeypatch.setitem(engine.SET, "paths", {k: v for k, v in engine.SET["paths"].items() if k not in ("numbers", "source_layers", "context_fabric_nodes")} | {"database": {"trees": {}}})
+    database.build(run)
+    con = duckdb.connect(str(run / "language.duckdb"), read_only=True); q = lambda s: con.execute(s).fetchall()
+    assert q("select letters, parts, rows, live_rows_without_a_place from word order by word_id") == [("evlerde", 3, 4, 1), ("ev", 1, 0, 0)]
+    assert q("select k, letters, kind, cut_by, cut_line from part where word_id = 4000100100100 order by k") == [(1, "ev", "stem", "what is left", None), (2, "ler", "after the stem", "a line of the kit", "plural-ending-1"), (3, "de", "after the stem", "a line of the kit", "case-ending-1")]
+    assert q("select p.letters, pr.stands from part_row pr join part p on p.part_id = pr.part_id order by 1") == [("de", "exactly this part"), ("ler", "exactly this part")]
+    assert sorted(q("select level, stands from tie")) == [("word", "no place in the word")] and q("select place, count(*) from row_place group by 1 order by 1") == [("a stretch of the word", 2), ("no place in the word", 1), ("the whole word", 1)]
+    assert [r[2] for r in q("select * from tree(4000100100100)")] == ["word", "part", "part", "row", "part", "row", "row", "row"]
+    assert q("select name, rows_made from line_use") == [("case-ending-1", 1)] and q("select count(*) from cf_node") == [(0,)]
+    with pytest.raises(SystemExit): database.build(run)                                  # an existing file is refused

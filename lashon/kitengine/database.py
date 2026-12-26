@@ -8,18 +8,19 @@ file is not kept from run to run and is never published (it holds the language's
 Where the source sets are on the machine is said by the local paths file under "database" (trees, ties, places, sets); without it
 there is no database and the run says so.
 
-THE LANGUAGE
-  part       EVERY PART OF EVERY WORD, ONE LINE EACH: its letters, the word it is in, where the word stands (book, chapter, verse, place of the
-             word in the verse), where the part stands in the word (its number in the word, of how many, from letter, to letter), what kind of
-             part (stem, before, after), and WHO CUT IT (cut_by: a line of the kit, with its name and step; a guess from endings known on
-             other words; not cut), with the cutter's name and the checksum of its settings
-  part_source  every tie of a part to a source word: through a row of the tree (scope: this part, or the whole word) or through the
-             aligner on parts; with sureness, basis, kit line, runs; the source id leads into all tables of the source side
-  part_value   every value the tree says of a part (field, value, sureness, the kit line that said it; scope: this part or the whole word)
-  row        the tree: one line per word (f1 = f98) and per row of a word; a column f<field> per numbered field
+THE LANGUAGE, IN THREE LEVELS
+  word       the root of each word's mini tree: one line per word (place in the Bible, place in the verse, letters, how many rows, how
+             many of them live, how many without a place in the word, how many parts)
+  row        the mini tree: one line per word (f1 = f98) and per row of a word; a column f<field> per numbered field
+  part       the pieces of ONE cut of the word (cut_id; the cut is a view of the tree): in order (k of how many), from letter, to letter,
+             letters, kind (stem, before, after), and who cut it: the name and step of the kit line (the cutter is guided by the kit alone)
+  cut        the cuts in the database: the cutter and the checksum of its settings
+  row_place  where a row stands in its word: no place in the word, the whole word, a stretch of the word
+  part_row   how a row with a stretch stands to each part it touches: exactly this part, inside this part, spans this and other parts,
+             overlaps a boundary; live or held at sureness 0. A row without a place, or of the whole word, belongs to the word only
   form       form id -> letters (the only place with letters of the language)
   tie_why    per tie of the intake: its kind, each witness's vote and the chance the tie would have without that witness, the chance, the sureness
-  part_tie   the aligner on parts: a piece of a word (from, to, letters) tied to a source word or one of its marks, with the runs
+  part_tie   the aligner on parts: a piece of a word (from, to) tied to a source word or one of its marks, with the runs
   kit_line   every line of the kit: its name, kind, the English comment above it, the line itself
   step       the steps of the run and their seconds
 THE SOURCE SIDE (every text and set as the paths file names it; table `text` lists them)
@@ -31,9 +32,13 @@ THE SOURCE SIDE (every text and set as the paths file names it; table `text` lis
                     table g_table lists them with their set, pin, file and number of rows
   s_layer           further layers on source words (clause facts, the Hebrew behind a Greek word), one line per word, layer, field, value
   name              the English names of the numbers (the registry's, and the engine's own inside its block)
-VIEWS   word (a word with its letters and place), leaf (a row with its word, its piece, and the source word it leans on with what the source tree says of it),
-        piece (a part tie with the source word's dictionary word and class), line_use (a kit line with the number of rows it made)
-MACROS  label(table, number) = the English name; up(source id) = the groups above a Greek word up to the sentence"""
+  cf_node    every Context Fabric node that has a numbered id (node, kind, numbered id, text), where the paths file names that table
+VIEWS   tie (every tie to a source word at the LEVEL where it stands: of a part or of the word), value (every value said, at its level),
+        leaf (a row with its word, its piece, and the source word it leans on with what the source tree says of it),
+        part_all (a part with its word, place, sources and values), line_use (a kit line with the number of rows it made)
+MACROS  label(table, number) = the English name; up(source id) = the groups above a source word up to the sentence;
+        tree(word id) = the whole mini tree of a word in order: the word, each part with the rows that touch it, then the rows of the word
+"""
 import sys, json, re, hashlib, tempfile, collections as C
 from pathlib import Path
 from . import engine, view
@@ -47,46 +52,69 @@ def cols(con, src): return [r[0] for r in con.execute(f"describe select * from {
 def tsv(p): return f"read_csv('{p}', delim='\t', header=true, quote='', all_varchar=true)"
 def fsel(con, src, text=("71",)): return ", ".join(f'"{c}" as f{c}' for c in cols(con, src))
 
+NEEDED = ("1", "8", "11", "12", "14", "15", "17", "40", "60", "64", "65", "67", "78", "79", "80", "81", "98", "100", "101", "500", "502", "518")
 STRUCT = {"1", "2", "3", "40", "60", "64", "65", "67", "77", "78", "79", "80", "81", "97", "98", "99", "100", "101", "110", "500", "501", "502", "518"}
 
 def parts(con, run):
-    """One line per part of a word, by the same cutter as the view (the cut as a view of the FINAL tree), with who cut it; its ties; its values."""
-    why = {}; byv, ngood = view.tokens(run / "tree", True, why=why); V = engine.SET["view"]
-    cutter = "lashon.kitengine view"; digest = hashlib.sha256(json.dumps(V, sort_keys=True).encode()).hexdigest()[:12]
-    cols_ = [r[0] for r in con.execute("describe row").fetchall()]; vf = [c for c in cols_ if c[0] == "f" and c[1:].isdigit() and c[1:] not in STRUCT]
-    rows = C.defaultdict(list)
-    for r in con.execute("select f98, f100, f101, f40, f60, f64, f65, f518, f502, " + ", ".join(vf) + " from row where f1 <> f98 and f64 > 0").fetchall(): rows[r[0]].append(r)
+    """The three levels of a word and what holds them together.
+    word      the root of the mini tree: one line per word (place, letters, how many rows, how many parts)
+    row       every row of the mini tree, as the tree has it (with or without a place in the word, live or held at sureness 0)
+    part      the pieces of ONE cut of the word (a view of the tree): in order, not overlapping, together the word's letters
+    part_row  how each row that has a place stands to each part it touches; a row without a place belongs to the word only"""
+    why = {}; byv = view.tokens(run / "tree", why=why)                 # why: (word id, from) -> the name of the kit line that made the cut
+    V = engine.SET["view"]; cutter = "lashon.kitengine view"; digest = hashlib.sha256(json.dumps(V, sort_keys=True).encode()).hexdigest()[:12]
+    line = C.defaultdict(list)
+    for u, a, e, k, wt in con.execute("select f98, f100, f101, f518, f502 from row where f1 <> f98 and f64 > 0 and f100 > 0 and f518 is not null and f518 not in ('', '0')").fetchall(): line[u, a, e].append((-(wt or 0), k))
+    inw = C.defaultdict(list)                # a part that is what an ending leaves after a cut inside it: the line of the smallest row around it
+    for (u, a, e), ks in line.items(): inw[u].append((e - a, a, e, sorted(ks)[0][1]))
     tmp = Path(tempfile.mkdtemp()); KIND = {"0": "stem", "2": "before the stem", "3": "after the stem", "4": "inside"}
-    with open(tmp / "part.tsv", "w", encoding="utf-8") as fp, open(tmp / "src.tsv", "w", encoding="utf-8") as fs, open(tmp / "val.tsv", "w", encoding="utf-8") as fv:
+    with open(tmp / "part.tsv", "w", encoding="utf-8") as fp:
         for (b, ch, vs), ws in byv.items():
             for n, (u, let, segs) in enumerate(ws, 1):
-                u = int(u); pid = {}; stem_k = next((k for k, sg in enumerate(segs, 1) if sg[2] == "0"), 1)
-                for k, (a, e, kd) in enumerate(segs, 1):
-                    pid[a, e] = u * 10 + k; mk = [r for r in rows.get(u, ()) if r[1] == a and r[2] == e and r[7] not in (None, "", "0")]
-                    mk.sort(key=lambda r: -(r[8] or 0))
-                    by = "not cut" if len(segs) == 1 else "what is left" if kd == "0" else why.get((str(u), a), "a line of the kit")
-                    line = mk[0][7] if mk and by == "a line of the kit" else ""
-                    fp.write("\t".join(map(str, (u * 10 + k, u, k, len(segs), a, e, let[a - 1:e], let, KIND.get(kd, kd), b, ch, vs, n, by, line, line.rsplit("-", 1)[0] if line else "", cutter, digest))) + "\n")
-                for r in rows.get(u, ()):
-                    here = pid.get((r[1], r[2])); scope = "this part" if here else "the whole word" if not r[1] or (r[1] == 1 and r[2] == len(let)) else "another span"
-                    target = here or (next((p for (a, e), p in pid.items() if a <= r[1] <= e), u * 10 + stem_k) if scope == "another span" else u * 10 + stem_k)
-                    if r[4]: fs.write("\t".join(map(str, (target, r[4], "a row of the tree", scope, r[5], r[6] or 0, r[7] or "", "", ""))) + "\n")
-                    for f, v in zip(vf, r[9:]):
-                        if v: fv.write("\t".join(map(str, (target, f[1:], v, scope, r[5], r[7] or ""))) + "\n")
-    rd = lambda f, names: f"read_csv('{tmp / f}', delim='\t', header=false, quote='', names={names})"
-    con.execute(f"""create table part as select part_id::bigint as part_id, word_id::bigint as word_id, k::integer as k, of::integer as of, "from"::integer as "from", "to"::integer as "to", letters, word, kind,
-        book::integer as book, chapter::integer as chapter, verse::integer as verse, word_n::integer as word_n, cut_by, cut_line, cut_step, cutter, cutter_settings
-        from {rd('part.tsv', ['part_id','word_id','k','of','from','to','letters','word','kind','book','chapter','verse','word_n','cut_by','cut_line','cut_step','cutter','cutter_settings'])}""")
-    con.execute(f"""create table part_source as select part_id::bigint as part_id, source_id::bigint as source_id, via, scope, sure::integer as sure, basis::integer as basis, kit_line, try_cast(runs as integer) as runs, kind
-        from {rd('src.tsv', ['part_id','source_id','via','scope','sure','basis','kit_line','runs','kind'])}""")
-    con.execute(f"""create table part_value as select part_id::bigint as part_id, field::integer as field, value::bigint as value, scope, sure::integer as sure, kit_line
-        from {rd('val.tsv', ['part_id','field','value','scope','sure','kit_line'])}""")
-    # the aligner on parts: its ties were made on the cut of the first tree; they are attached where the span is a part here too
-    n0 = con.execute("select count(*) from part_tie").fetchone()[0]
-    con.execute("""insert into part_source select p.part_id, t.source_id, 'the aligner on parts', 'this part', null, null, '', t.runs, t.kind from part_tie t join part p on p.word_id = t.word_id and p."from" = t."from" and p."to" = t."to" """)
-    n1 = con.execute("select count(*) from part_source where via = 'the aligner on parts'").fetchone()[0]
-    con.execute("create table cutter (name varchar, settings varchar, endings_guessed integer, part_ties integer, part_ties_on_a_part_here integer)"); con.execute("insert into cutter values (?,?,?,?,?)", (cutter, digest, ngood, n0, n1))
-    for ix in ("part(part_id)", "part(word_id)", "part(letters)", "part_source(part_id)", "part_source(source_id)", "part_value(part_id)"): con.execute(f"create index j{abs(hash(ix)) % 10**8} on {ix}")
+                u = int(u)
+                for k, sg in enumerate(segs, 1):
+                    a, e, kd = sg[0], sg[1], sg[2]; mk = sorted(line.get((u, a, e), ()))
+                    by = "not cut" if len(segs) == 1 else "what is left" if kd == "0" else "a line of the kit"
+                    ln = (why.get((str(u), a)) or (mk[0][1] if mk else "") or next((x[3] for x in sorted(inw.get(u, ())) if x[1] <= a and x[2] >= e), "")) if by == "a line of the kit" else ""
+                    fp.write("\t".join(map(str, (1, u * 10 + k, u, k, len(segs), a, e, let[a - 1:e], KIND.get(kd, kd), by, ln, re.sub(r"-\d+$", "", ln) if ln else ""))) + "\n")
+    con.execute("create table cut (cut_id integer, cutter varchar, settings varchar, note varchar)"); con.execute("insert into cut values (1, ?, ?, 'the cut as a view of the final tree')", (cutter, digest))
+    con.execute(f"""create table part as select cut_id::integer as cut_id, part_id::bigint as part_id, word_id::bigint as word_id, k::integer as k, of::integer as of, "from"::integer as "from", "to"::integer as "to",
+        letters, kind, cut_by, cut_line, cut_step from read_csv('{tmp / 'part.tsv'}', delim='\t', header=false, quote='', names=['cut_id','part_id','word_id','k','of','from','to','letters','kind','cut_by','cut_line','cut_step'])""")
+    con.execute("""create table word as select w.f1 as word_id, f.letters, w.f78 as book, w.f79 as chapter, w.f80 as verse, w.f81 as n,
+        (select count(*) from row r where r.f98 = w.f1 and r.f1 <> r.f98) as rows, (select count(*) from row r where r.f98 = w.f1 and r.f1 <> r.f98 and r.f64 > 0) as live_rows,
+        (select count(*) from row r where r.f98 = w.f1 and r.f1 <> r.f98 and r.f64 > 0 and coalesce(r.f100, 0) = 0) as live_rows_without_a_place,
+        (select count(*) from part p where p.word_id = w.f1 and p.cut_id = 1) as parts from row w left join form f on f.form = w.f67 where w.f1 = w.f98""")
+    # where a row stands in its word: nowhere (built into the word, place unknown), the whole word, or a stretch of it
+    con.execute("""create table row_place as select r.f1 as row_id, r.f98 as word_id, case when coalesce(r.f100, 0) = 0 then 'no place in the word'
+        when r.f100 = 1 and r.f101 = length(w.letters) then 'the whole word' else 'a stretch of the word' end as place from row r join word w on w.word_id = r.f98 where r.f1 <> r.f98""")
+    con.execute("create index rp1 on row_place(row_id)")
+    con.execute("""create table part_row as select p.cut_id, p.part_id, r.f1 as row_id, r.f98 as word_id,
+        case when r.f100 = p."from" and r.f101 = p."to" then 'exactly this part' when r.f100 >= p."from" and r.f101 <= p."to" then 'inside this part'
+             when r.f100 <= p."from" and r.f101 >= p."to" then 'spans this and other parts' else 'overlaps a boundary' end as stands, r.f64 > 0 as live
+        from row r join row_place rp on rp.row_id = r.f1 join part p on p.word_id = r.f98 and r.f100 <= p."to" and r.f101 >= p."from"
+        where rp.place = 'a stretch of the word' or (rp.place = 'the whole word' and p.of = 1)""")
+    vf = [c[0] for c in con.execute("describe row").fetchall() if c[0][0] == "f" and c[0][1:].isdigit() and c[0][1:] not in STRUCT]
+    # every tie to a source word, at the level where it stands: of a part (a row with a place, or the aligner on parts) or of the word (a row without a place)
+    con.execute("""create view tie as
+        select 'part' as level, pr.word_id, pr.part_id, pr.row_id, r.f60 as source_id, 'a row of the tree' as via, pr.stands, r.f64 as sure, r.f65 as basis, r.f518 as kit_line, null::integer as runs, null::varchar as tie_kind
+            from part_row pr join row r on r.f1 = pr.row_id where r.f60 > 0
+        union all select 'word', r.f98, null, r.f1, r.f60, 'a row of the tree', rp.place, r.f64, r.f65, r.f518, null, null from row r join row_place rp on rp.row_id = r.f1
+            where r.f60 > 0 and not exists (select 1 from part_row pr where pr.row_id = r.f1)
+        union all select 'part', t.word_id, p.part_id, null, t.source_id, 'the aligner on parts', 'exactly this part', null, null, null, t.runs, t.kind
+            from part_tie t join part p on p.word_id = t.word_id and p."from" = t."from" and p."to" = t."to" """)
+    con.execute("create view value as " + " union all ".join(f"""select case when pr.part_id is null then 'word' else 'part' end as level, r.f98 as word_id, pr.part_id, r.f1 as row_id, {f[1:]} as field, r.{f} as value,
+        coalesce(pr.stands, rp.place) as stands, r.f64 as sure, r.f518 as kit_line from row r join row_place rp on rp.row_id = r.f1 left join part_row pr on pr.row_id = r.f1 where r.{f} is not null and r.{f} <> 0""" for f in vf))
+    # the whole mini tree of one word, in order: the word, each part with the rows that touch it, then the rows without a place
+    con.execute("""create macro tree(w) as table
+        select 0 as k, 0 as o, 'word' as level, letters as letters, null::integer as "from", null::integer as "to", null::varchar as what, null::varchar as stands, null::bigint as class, null::bigint as source_id, null::bigint as sure, null::varchar as kit_line from word where word_id = w
+        union all select p.k, 0, 'part', p.letters, p."from", p."to", p.kind || ' (' || p.cut_by || ')', null, null, null, null, p.cut_line from part p where p.word_id = w
+        union all select p.k, 1, 'row', substr(wd.letters, r.f100, r.f101 - r.f100 + 1), r.f100, r.f101, null, pr.stands, r.f8, r.f60, r.f64, r.f518 from part_row pr join part p on p.part_id = pr.part_id join row r on r.f1 = pr.row_id join word wd on wd.word_id = pr.word_id where pr.word_id = w
+        union all select 99, 1, 'row', null, null, null, null, rp.place, r.f8, r.f60, r.f64, r.f518 from row r join row_place rp on rp.row_id = r.f1
+            where r.f98 = w and not exists (select 1 from part_row pr where pr.row_id = r.f1)
+        order by 1, 2, 5""")
+    n0 = con.execute("select count(*) from part_tie").fetchone()[0]; n1 = con.execute("select count(*) from tie where via = 'the aligner on parts'").fetchone()[0]
+    con.execute("create table cut_count (cut_id integer, what varchar, n bigint)"); con.executemany("insert into cut_count values (1, ?, ?)", [("ties of the aligner on parts", n0), ("of them on a part of this cut", n1)])
+    for ix in ("part(part_id)", "part(word_id)", "part(letters)", "part_row(part_id)", "part_row(row_id)", "part_row(word_id)", "word(word_id)"): con.execute(f"create index j{abs(hash(ix)) % 10**8} on {ix}")
 
 def build(run, out=None):
     import duckdb
@@ -97,6 +125,8 @@ def build(run, out=None):
     src = tsv(run / "tree/words.tsv"); c = cols(con, src)
     con.execute(f"create temp table raw as select * from {src}")              # all text first; field 518 is the NAME of the kit line that made a row
     con.execute("create table row as select " + ", ".join(f'"{x}" as f{x}' if x == "518" else f'try_cast("{x}" as bigint) as f{x}' if x.isdigit() else f'"{x}" as "{x}"' for x in c) + " from raw"); con.execute("drop table raw")
+    for f in NEEDED:                         # a tree without one of the fields the views read: the field is empty
+        con.execute(f"alter table row add column if not exists f{f} " + ("varchar" if f == "518" else "bigint"))
     con.execute(f"create table form as select form::bigint as form, letters from {tsv(run / 'tree/forms.tsv')}")
     s = tsv(run / "intake/sureness.tsv"); sc = cols(con, s); wit = sorted({x.split(": ")[0] for x in sc if ": vote" in x})
     con.execute("create table tie_why as select row::bigint as id, word::bigint as word_id, source::bigint as source_id, kind, \"share of the kind\"::integer as kind_share, chance::integer as chance, sureness::integer as sureness, "
@@ -120,6 +150,9 @@ def build(run, out=None):
     texts.append(("language", "target", run.name, "", "not published"))
     # the source side
     first = {"s_word": True, "s_group": True}
+    if not D.get("trees"):                   # no source tree on the machine: the tables are there and empty
+        con.execute("create table s_word (ed varchar, " + ", ".join(f"f{f} bigint" for f in ("1", "3", "6", "8", "11", "12", "14", "15", "17", "76", "84")) + ")")
+        con.execute("create table s_group (ed varchar, f1 bigint, f3 bigint, f8 bigint, f9 bigint)")
     for ed, d in D["trees"].items():
         d = Path(d); pin = next((x.split("@")[1] for x in d.parts if "@" in x), "")
         for tb, f in (("s_word", "words"), ("s_group", "groups")):
@@ -161,7 +194,7 @@ def build(run, out=None):
         for x in c[1:]: con.execute(f"""insert into s_layer select '{p.stem}', try_cast("{idc}" as bigint), '{x}', "{x}" from {tsv(p)} where "{x}" is not null and "{x}" not in ('', '0')""")
         texts.append((p.stem, "source layer", p.name, "", ""))
     con.execute("create table name (kind varchar, tbl integer, number integer, name varchar, origin varchar)")
-    for p in [Path(engine.SET["paths"]["numbers"]) / "names.en.tsv", Path(__file__).parent / "data" / "local_names.tsv"]:
+    for p in ([Path(engine.SET["paths"]["numbers"]) / "names.en.tsv"] if engine.SET["paths"].get("numbers") else []) + [Path(__file__).parent / "data" / "local_names.tsv"]:
         if p.exists():
             c = cols(con, tsv(p)) if "kind" in open(p).readline() else None
             if c: con.execute(f"insert into name select kind, try_cast(\"{c[1]}\" as integer), try_cast(number as integer), name, 'registry' from {tsv(p)}")
@@ -172,21 +205,21 @@ def build(run, out=None):
     con.execute(f"""create macro up(x) as table with recursive a(id, parent, class, role, depth) as (
         select f1, f3, f8, f9, 0 from s_group where ed = '{MAIN}' and f1 = (select f3 from s_word where ed = '{MAIN}' and f1 = x union all select x limit 1)
         union all select g.f1, g.f3, g.f8, g.f9, a.depth + 1 from s_group g join a on g.f1 = a.parent where g.ed = '{MAIN}') select * from a""")
-    con.execute("create view word as select w.f1 as id, f.letters, w.f78 as book, w.f79 as chapter, w.f80 as verse, w.f81 as n from row w left join form f on f.form = w.f67 where w.f1 = w.f98")
-    con.execute(f"""create view leaf as select r.f1 as id, r.f98 as word_id, w.letters as word, case when r.f100 > 0 then substr(w.letters, r.f100, r.f101 - r.f100 + 1) end as piece, r.f40 as part_of_word,
-        r.f8 as class, r.f11 as person, r.f12 as number, r.f14 as "case", r.f15 as tense, r.f17 as mood, r.f64 as sure, r.f65 as basis, r.f502 as weight, r.f500 as came_in, r.f518 as kit_line,
+    P = engine.SET["paths"].get("context_fabric_nodes")                 # every Context Fabric node with its numbered id (made once per edition of the Context Fabric data)
+    if P and Path(P).exists():
+        con.execute(f"create table cf_node as select node::bigint as node, kind, nid::bigint as nid, text from {tsv(P)}"); texts_late = ("context fabric nodes", "source data", Path(P).name, "", "")
+        con.execute("insert into text values (?,?,?,?,?)", texts_late)
+    else: con.execute("create table cf_node (node bigint, kind varchar, nid bigint, text varchar)")
+    con.execute(f"""create view leaf as select r.f1 as row_id, r.f98 as word_id, w.letters as word, case when r.f100 > 0 then substr(w.letters, r.f100, r.f101 - r.f100 + 1) end as piece, r.f100 as "from", r.f101 as "to",
+        r.f40 as part_of_word, r.f8 as class, r.f11 as person, r.f12 as number, r.f14 as "case", r.f15 as tense, r.f17 as mood, r.f64 as sure, r.f65 as basis, r.f502 as weight, r.f500 as came_in, r.f518 as kit_line,
         r.f60 as source_id, g.f6 as lexeme, g.f8 as source_class, g.f11 as source_person, g.f12 as source_number, g.f14 as source_case, g.f15 as source_tense, g.f17 as source_mood,
         g.f3 as source_parent, g.f76 as source_hangs_on, g.f84 as role_there, w.book, w.chapter, w.verse, w.n
-        from row r join word w on w.id = r.f98 left join s_word g on g.ed = '{MAIN}' and g.f1 = r.f60 where r.f1 <> r.f98""")
+        from row r join word w on w.word_id = r.f98 left join s_word g on g.ed = '{MAIN}' and g.f1 = r.f60 where r.f1 <> r.f98""")
     con.execute("create view line_use as select k.n, k.name, k.kind, k.block, k.weight, k.seen, k.comment, (select count(*) from row r where r.f518 = k.name) as rows_made, (select count(*) from row r where r.f518 = k.name and r.f64 > 0) as live from kit_line k")
-    con.execute("""create view part_all as select p.*,
-        (select list(distinct s.source_id) from part_source s where s.part_id = p.part_id) as sources,
-        (select list(distinct g.ed || ':' || g.f6) from part_source s join s_word g on g.f1 = s.source_id where s.part_id = p.part_id) as source_words,
-        (select list(distinct v.field || '=' || v.value) from part_value v where v.part_id = p.part_id) as "values" from part p""")
-    con.execute(f"""create view piece as select p.word_id, w.letters as word, substr(w.letters, p."from", p."to" - p."from" + 1) as letters, p.part, p.kind, p.runs, p.one,
-        p.source_id, g.f6 as lexeme, g.f8 as source_class, g.f11 as source_person, g.f12 as source_number, g.f14 as source_case, w.book, w.chapter, w.verse
-        from part_tie p join word w on w.id = p.word_id left join s_word g on g.ed = '{MAIN}' and g.f1 = p.source_id""")
-    for ix in ("row(f1)", "row(f98)", "row(f60)", "s_word(f1)", "s_group(f1)", "form(form)", "tie_why(word_id)", "tie_why(source_id)", "part_tie(word_id)", "part_tie(source_id)", "s_layer(id)"):
+    con.execute("""create view part_all as select p.*, w.letters as word, w.book, w.chapter, w.verse, w.n as word_n,
+        (select list(distinct t.source_id) from tie t where t.part_id = p.part_id) as sources,
+        (select list(distinct v.field || '=' || v.value) from value v where v.part_id = p.part_id) as "values" from part p join word w on w.word_id = p.word_id""")
+    for ix in ("row(f1)", "row(f98)", "row(f60)", "s_word(f1)", "s_group(f1)", "form(form)", "tie_why(word_id)", "tie_why(source_id)", "part_tie(word_id)", "part_tie(source_id)", "s_layer(id)", "cf_node(nid)", "cf_node(node)"):
         con.execute(f"create index i{abs(hash(ix)) % 10**8} on {ix}")
     for t in [r[0] for r in con.execute("select table_name from duckdb_tables() order by 1").fetchall()]: print(f"{t:10}", con.execute(f"select count(*) from {t}").fetchone()[0])
     con.close()
@@ -197,3 +230,4 @@ def ask(db, sql, n=60):
     w = [max(len(str(x)) for x in [h[i]] + [row[i] for row in rows]) for i in range(len(h))]
     print("  ".join(str(h[i]).ljust(w[i]) for i in range(len(h))))
     for row in rows: print("  ".join(str(row[i]).ljust(w[i]) for i in range(len(h))))
+

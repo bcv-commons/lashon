@@ -205,6 +205,21 @@ class Run:
             self._piece_cache[key] = sorted(out)
         return self._piece_cache[key]
 
+    @staticmethod
+    def ending_row(vals):
+        """A row that cuts letters off after the stem: part of word 'after', or a piece of a word that is not said to belong to the stem."""
+        d = dict(vals); k = d.get("40")
+        return k == "3" or (d.get("8") == "92" and k in (None, "0"))
+
+    def fronts(self, i, n):
+        """Where the endings already cut of word i begin: the starts of rows that cut after the stem and reach the end of the word, one after the other."""
+        sp = [s for (s, vals) in self.rows.get(i, {}) if s[0] > 1 and self.ending_row(vals)]; F = {n + 1}; more = True
+        while more:
+            more = False
+            for f, e in sp:
+                if e + 1 in F and f not in F: F.add(f); more = True
+        return sorted(F - {n + 1}, reverse=True)
+
     def has_row(self, i, pairs, env):
         """Does unit i have ONE live row with all the pairs? Variables bind. Yields the extended bindings."""
         for fs in self.fields.get(i, ()):
@@ -233,6 +248,8 @@ class Run:
             if op == "word": return 0 if b(a[1]) else 6
             if op == "form": return 0 if b(a[1]) else (2 if b(a[2]) else None)
             if op in ("starts", "ends"): return (0 if b(a[2]) else 2) if b(a[1]) else (3 if b(a[2]) else None)
+            if op == "ends-left": return (0 if b(a[2]) else 2) if b(a[1]) else None
+            if op == "cut-ending": return 0 if b(a[1]) else None
             if op == "inside": return (0 if b(a[2]) else 3) if b(a[1]) else None
             if op in ("part", "stem-part", "inner-part", "front-part"): return 1 if b(a[1]) else 6
             if op == "row": return 0 if b(a[1]) else (4 if all(not is_var(v[1]) for v in a[2:]) else None)
@@ -356,6 +373,27 @@ class Run:
                     if b0 and b0[0] == "ends" and not is_var(b0[2]):
                         for f, v in r["vals"]: self._known.add((self.form_of(b0[2]), str(f), str(v)))
             if (val(a[1]), str(a[2][0]), str(a[2][1])) in self._known: yield from self.solve(rest, env)
+        elif op == "ends-left":              # (ends-left ?a ?P ?s): what is LEFT of word ?a before the endings already cut (rows of lower blocks, one after the other up to the
+            i = env[a[1]]; let = t.units[i][1]    # end of the word) ends in the letters ?P; ?s = the letters before them. The row's place is that of ?P.
+            for f in self.fronts(i, len(let)):
+                left = let[:f - 1]
+                if is_var(a[2]) and a[2] not in env: ns = range(1, min(SET["left_ending_max_len"], len(left) - self.min_stem) + 1)
+                else: L = self.form_of(val(a[2])); ns = [len(L)] if left.endswith(L) and len(left) - len(L) >= self.min_stem else []
+                for n in ns:
+                    e = {**env, "@piece": (f - n, f - 1)}
+                    if is_var(a[2]) and a[2] not in env: e[a[2]] = left[-n:]
+                    if len(a) > 3:
+                        if a[3] in e and e[a[3]] != left[:-n]: continue
+                        e[a[3]] = left[:-n]
+                    yield from self.solve(rest, e)
+        elif op == "cut-ending":             # (cut-ending ?P): the kit cuts the letters ?P off the end of some word (a row of a lower block)
+            if getattr(self, "_cut_key", "-") != getattr(self, "_block", None):
+                self._cut_key = getattr(self, "_block", None); self._cut = set()
+                for i, d in self.rows.items():
+                    let = t.units[i][1]
+                    for (sp, vals) in d:
+                        if sp[0] > 1 and sp[1] == len(let) and self.ending_row(vals): self._cut.add(let[sp[0] - 1:])
+            if self.form_of(val(a[1])) in self._cut: yield from self.solve(rest, env)
         elif op == "inside":                 # (inside ?a F): the letters F stand in the word after its first letters and before its last one; as a hole: every such stretch
             let = t.units[env[a[1]]][1]; m = self.min_stem
             if is_var(a[2]) and a[2] not in env:
@@ -479,7 +517,7 @@ class Run:
                 self.linkrows[i].append((g, d))
                 if g not in self.ties[i]: self.ties[i].append(g); self.trev[g].append(i)
         for b in sorted(blocks):
-            made = []; drops = []
+            made = []; drops = []; self._block = b
             for r in blocks[b]:
                 seen = set()
                 for env in self.solve(r["body"], {}):
@@ -503,6 +541,7 @@ class Run:
                     self.ties[i].remove(g); self.trev[g].remove(i); self.dropped[i, g] = rid
                     if g not in self.drops[i]: self.drops[i].append(g)      # a rule above may raise it again (relation `dropped`)
                     self.linkrows[i] = [x for x in self.linkrows[i] if x[0] != g]
+        self._block = "end"
         return self
 
     def weight(self, sups):
