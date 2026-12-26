@@ -340,6 +340,7 @@
   "12"
  ],
  "context_fabric_version": "hebrew-greek-cf v0.9 5eaf6cfe",
+ "merged_verses": 0,
  "onboard": {
   "about": "the onboarding of a language from its text: the aligner's runs and the witnesses, written as plain files for the intake",
   "name": "tokenizer",

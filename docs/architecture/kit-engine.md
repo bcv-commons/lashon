@@ -457,7 +457,14 @@ The search runs in a small Rust program (`rust/src/bin/lashon-wholetext.rs`, bui
 in Python as the reference; both draw the same lots, and a test holds their shares equal to the last bit. Longer searches were tried on
 eight languages (four times as many, or four times as long): no more ties and none more often right, so the settings stayed.
 
-### Is the piece itself worth cutting?
+### Merged verses (built, switched off)
+
+A translation may print two or three verses as one block ("26-27"); the text then holds the block under its first number, and all of it would
+be set beside the source of that verse alone. `engine.merged` finds such blocks from the lengths (a verse followed by verses the text lacks,
+whose length fits the source of them all better than its own), and the onboarding, the engine's verse table, the cutter's view and the search of
+the whole text then give the block the source words of all its verses. In four of the texts tried, 6 to 9 in 100 words stand in such blocks
+and are surely tied half as often as the rest. The setting `merged_verses` is 0 until a run from scratch has been compared: with 0 nothing changes.
+
 
 An answer about a piece that is no piece is nearly always wrong, and how often a piece is cut does not tell. The whole text does
 (`pieceworth.py`): over the surely tied content words that carry a piece outermost, writing down stem and piece is compared with writing

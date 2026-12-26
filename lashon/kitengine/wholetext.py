@@ -16,7 +16,7 @@ With --into-database (the one command's last step) the same rows also become the
 import array, json, math, os, subprocess, tempfile, collections as C
 from multiprocessing import Pool
 from pathlib import Path
-from .engine import SET
+from .engine import SET, merged
 W = SET["wholetext"]
 M64 = (1 << 64) - 1
 
@@ -120,6 +120,9 @@ def load(run):
             x = l.rstrip("\n").split("\t"); k = (int(x[1]), int(x[2])); c = int(x[-2]); chance[k] = max(c, chance.get(k, 0))
             if int(x[-1]) >= 2: r.append((-c, *k))
     for _, w, s in sorted(r): ties[w].append(s)
+    n = {tuple(k): c for *k, c in con.execute("select book, chapter, verse, count(*) from word group by 1, 2, 3").fetchall()}
+    for k, more in merged(n, {k: len(x) for k, x in S.items()}).items():
+        for m in more: S[k] += S.pop(m)
     V = {}
     for w, l, b, ch, v in con.execute("select word_id, letters, book, chapter, verse from word order by book, chapter, verse, n").fetchall():
         if (b, ch, v) not in S: continue

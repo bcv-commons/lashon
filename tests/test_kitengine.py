@@ -679,3 +679,12 @@ def test_the_fast_search_of_the_whole_text_gives_the_same_shares_as_python():
     got = T.fast(copy.deepcopy(V), exe, 3, 2); G = [[p for _, _, p in T.fixed_uses(T.Text(copy.deepcopy(V), c)).run(T.W["warm"], T.W["sweeps"])] for c in range(3)]
     assert len(got) == len(G[0]) == len(T.spots(V)) > 200
     assert [list(p) for p in got] == [[sum(g[k][j] for g in G) / 3 for j in range(len(G[0][k]))] for k in range(len(G[0]))]      # to the last bit
+
+
+def test_a_merged_block_gets_the_source_of_all_its_verses(monkeypatch):
+    from lashon.kitengine import engine
+    words = {(1, 1, 1): 10, (1, 1, 2): 31, (1, 1, 5): 9, (1, 1, 6): 11, (1, 2, 1): 10}; source = {(1, 1, v): 10 for v in range(1, 8)} | {(1, 2, 1): 10, (2, 1, 1): 10}
+    assert engine.merged(words, source) == {}                                    # switched off: nothing is joined
+    monkeypatch.setitem(engine.SET, "merged_verses", 1)
+    assert engine.merged(words, source) == {(1, 1, 2): [(1, 1, 3), (1, 1, 4)]}   # verse 2 holds 3 and 4; verse 6 is no longer than its own source, so 7 is lacking; a book the text has not is left alone
+

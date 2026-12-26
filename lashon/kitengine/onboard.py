@@ -25,7 +25,7 @@ tables, where the texts are, the translations to go through, and the list of CLO
 edition of a closed language is refused. The aligner's binary is `paths.aligner`."""
 import os, json, random, subprocess, unicodedata, collections as C
 from pathlib import Path
-from .engine import SET, DATA
+from .engine import SET, DATA, merged
 
 BOOKS = [l.split("\t")[1].strip() for l in list(open(DATA / "books.tsv"))[1:]]
 LETTERS = {chr(int(l.split("\t")[0], 16)): l.rstrip("\n").split("\t")[1] for l in list(open(DATA / "sound_letters.tsv", encoding="utf-8"))[1:]}      # letters of other scripts as Latin letters
@@ -136,10 +136,42 @@ def greek_ids():
     for gid, pos, lx, cl in sorted(zip(g["1"], g["4"], g["6"], g["8"]), key=lambda x: x[1]): got[gid // 1000, lx].append((gid, cl))
     return got
 
+def number(vid):
+    """The verse's number in the tree's word ids: 'ACT 15:26' -> 205015026."""
+    bk, cv = vid.split(); ch, vs = map(int, cv.split(":")); return (200000 + (BOOKS.index(bk) + 1) * 1000 + ch) * 1000 + vs
+
+def join_merged(V, ids):
+    """Merged verses (engine.merged): the source words of the verses the text lacks go to the verse that holds their words. v["more"] = [(verse
+    id, where its source words start)]. Returns how many verses were joined."""
+    size = C.Counter(); words = C.defaultdict(list); split = lambda n: (n // 1000000, n // 1000 % 1000, n % 1000); at = {split(number(v["id"])): v for v in V}; n = 0
+    for (k, lx), have in ids.items():
+        size[split(k)] += len(have)
+        for g, _ in have: words[split(k)].append((g, lx))
+    token = {w.split(":")[1]: w for v in V for w in v["src"]}; prefix = next((w.split(":")[0] for v in V for w in v["src"]), "")
+    for k, more in merged({k: len(v["tgt"]) for k, v in at.items()}, size).items():
+        v = at[k]; v["more"] = []
+        for m in more:
+            v["more"].append((v["id"].split(":")[0] + f":{m[2]}", len(v["src"]))); n += 1
+            v["src"] = v["src"] + [token.get(str(lx), f"{prefix}:{lx}") for _, lx in sorted(words[m])]
+    return n
+
+def join_third(V, words):
+    """The third text of merged verses, its verses one after the other: {verse id: [(joined to, where it starts)]}."""
+    moved = {}
+    for v in V:
+        for vid, _ in v.get("more", ()): have = words.get(v["id"], []); moved[vid] = (v["id"], len(have)); words[v["id"]] = have + words.get(vid, [])
+    return moved
+
+def move_bridge(bridge, moved):
+    """The bridge's places of the joined verses, moved along."""
+    for (g, vid) in [k for k in bridge if k[1] in moved]: to, start = moved[vid]; bridge[g, to] = {x + start for x in bridge.pop((g, vid))}
+    return bridge
+
 def gids(v, ids):
     """{source place: (word id, class)} of a verse: the n-th word with a dictionary word is the n-th word of the tree with it."""
-    bk, cv = v["id"].split(); ch, vs = map(int, cv.split(":")); key = (200000 + (BOOKS.index(bk) + 1) * 1000 + ch) * 1000 + vs; taken = C.Counter(); got = {}
+    taken = C.Counter(); got = {}; starts = [(0, v["id"])] + [(s, vid) for vid, s in v.get("more", ())]; keys = {s: number(vid) for s, vid in starts}; key = None
     for i, w in enumerate(v["src"]):
+        if i in keys: key = keys[i]; taken.clear()
         d = w.split(":")[1]; lx = int(d) if d.isdigit() else -1; have = ids.get((key, lx), []); k = taken[lx]; taken[lx] += 1; got[i] = have[k] if k < len(have) else (0, 0)
     return got
 
@@ -292,11 +324,11 @@ def export(V, J, W, names, stem, ids, out, more=None):
 def main(edition, out, sister=None):
     out = Path(out); o = O()
     if out.exists(): raise SystemExit(f"exists: {out}")
-    refuse(edition); P = local(); V, J = load(edition)
+    refuse(edition); P = local(); V, J = load(edition); ids = greek_ids(); joined = join_merged(V, ids)
     out.mkdir(parents=True); A = out / "aligner"; src = [" ".join(v["src"]) for v in V]; tgt = [" ".join(v["tgt"]) for v in V]
     jobs = [(A / "text", src, tgt, o["runs"])]; thirds = []
     for w in P["through"]:
-        words, places = third(w["parts"]); at = [v["n"] for v in V if words.get(v["id"])]; thirds.append((w, places, at))
+        words, places = third(w["parts"]); moved = join_third(V, words); at = [v["n"] for v in V if words.get(v["id"])]; thirds.append((w, places, at, moved))
         jobs.append((A / w["name"], [" ".join(words[V[n]["id"]]) for n in at], [tgt[n] for n in at], o["witness_runs"]))
     for L in o["short_lengths"]: jobs.append((A / f"short-{L}", src, [" ".join(t[:L] for t in v["tgt"]) for v in V], o["short_runs"]))
     tk, said = tanakh_verses(edition, {v["id"] for v in V})
@@ -304,15 +336,14 @@ def main(edition, out, sister=None):
     align(jobs)
     passes(V, A / "text", o["runs"]); stem = short(V, [A / f"short-{L}" for L in o["short_lengths"]], o["short_runs"], o["runs"])
     W, names = [], []
-    for w, places, at in thirds:
+    for w, places, at, moved in thirds:
         (A / w["name"] / "lines.json").write_text(json.dumps(at)); tie = {}
         for n, c in zip(at, both_ways(A / w["name"], o["witness_runs"], len(at))):
             t = tie[n] = C.defaultdict(C.Counter)
             for (h, j), k in c.items(): t[h][j] = k
-        W.append(Through(tie, bridge_of(w["bridge"], places), o["witness_runs"])); names.append(w["name"])
+        W.append(Through(tie, move_bridge(bridge_of(w["bridge"], places), moved), o["witness_runs"])); names.append(w["name"])
     W.append(names_witness([w["bridge"] for w in P["through"]])); names.append("spelling-of-names")
     if sister: W.append(family_witness(sister)); names.append("related-language")
-    ids = greek_ids()
     if tk:
         ties = C.defaultdict(C.Counter)
         for (s, t), c in zip(tk, both_ways(A / "tanakh", o["tanakh_runs"], len(tk))):
@@ -320,4 +351,4 @@ def main(edition, out, sister=None):
                 if k == o["tanakh_runs"] and i < len(s) and j < len(t): ties[t[j]][s[i]] += 1
         json.dump({w: dict(c) for w, c in ties.items()}, open(A / "tanakh" / "ties.json", "w", encoding="utf-8"), ensure_ascii=False)
         W.append(Tanakh(ties, {g: lx for (_, lx), have in ids.items() for g, _ in have})); names.append("tanakh-books")
-    return export(V, J, W, names, stem, ids, out, more={"edition": edition, "verses": {"read": sum(v["part"] == "read" for v in V), "held": sum(v["part"] == "held" for v in V)}, "the second source's books": said})
+    return export(V, J, W, names, stem, ids, out, more={"edition": edition, "verses": {"read": sum(v["part"] == "read" for v in V), "held": sum(v["part"] == "held" for v in V)}, "merged verses joined": joined, "the second source's books": said})

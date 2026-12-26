@@ -77,7 +77,30 @@ class Text:
         ix = self.ix
         return [{h: r[ix[h]] for h in self.value_fields if r[ix[h]] not in ("0", "")} for r in self.links.get(self.units[i][0], [])]
 
+def merged(words, source):
+    """Merged verses: {a verse of the text: [the verses after it that the text lacks]}. A translation may print '26-27' as one block, and the text
+    then holds it under the first number alone. words, source: {(book, chapter, verse): how many words}. A verse followed by lacking ones is taken
+    for a block when its length fits the source of them all better than that of its own verse (else the text itself is lacking)."""
+    if not SET.get("merged_verses"): return {}
+    both = [k for k in words if k in source]; rate = sum(words[k] for k in both) / max(1, sum(source[k] for k in both)); got = {}
+    chapters = {k[:2] for k in words}; first = None
+    for k in sorted(source):
+        if k in words: first = k
+        elif k[:2] in chapters and first and first[:2] == k[:2]: got.setdefault(first, []).append(k)
+    off = lambda n, s: abs(math.log(n / (rate * s)))
+    return {k: more for k, more in got.items() if k in source and words[k] and off(words[k], source[k] + sum(source[m] for m in more)) < off(words[k], source[k])}
+
 class Source:
+    def join(self, units):
+        """The source words of merged verses go with the verse the text has them under. units: the text's words as Text holds them."""
+        num = lambda k: tuple(int(x) for x in k); n = C.Counter(num(u[2]) for u in units); key = {num(k): k for k in self.own_verse}
+        self.byverse = C.defaultdict(list, {k: list(v) for k, v in self.own_verse.items()}); self.verse_of = {}
+        for k, more in merged(n, {num(k): len(v) for k, v in self.own_verse.items()}).items():
+            for m in more:
+                gs = self.byverse.pop(key[m]); self.byverse[key[k]] += gs
+                for g in gs: self.verse_of[g] = key[k]
+        return self
+    def verse(self, g): return self.verse_of.get(g) or (str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9])))
     def __init__(self, parquet):
         import duckdb
         c = duckdb.connect(); d = c.execute(f"select * from '{parquet}'")
@@ -86,6 +109,7 @@ class Source:
         for r in d.fetchall():
             g = str(r[0]); self.w[g] = {k: sys.intern(str(v)) for k, v in zip(cols, r) if v not in (0, None)}
             self.byverse[str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9]))].append(g)   # the id holds book, chapter, verse
+        self.own_verse, self.verse_of = self.byverse, {}
         for p in SET["paths"].get("source_layers", ()):      # more fields of the source words, each a TSV: source word id, then one column per field number
             with open(p, encoding="utf-8") as f:
                 h = next(f).rstrip("\n").split("\t")
@@ -172,6 +196,7 @@ class Kit:
 class Run:
     def __init__(self, text, kit, source=None):
         self.t, self.k, self.s = text, kit, source
+        if source is not None and hasattr(source, "join"): source.join(text.units)
         self.rows = C.defaultdict(dict)      # unit index -> {(a, b, values): [(rule, weight, origin)]}
         self.idx = C.defaultdict(set)        # (field, value) -> unit indexes with a live row (links and derived of lower blocks)
         self.fields = C.defaultdict(list)    # unit index -> list of {field: value} of its live rows
@@ -438,7 +463,7 @@ class Run:
             u = t.units[val(a[1])]
             if self.formcount[u[2], u[1]] == 1: yield from self.solve(rest, env)
         elif op == "alone":                  # the only source word of its dictionary word in the verse that has no link
-            g = val(a[1]); d = self.s.w.get(g, {}).get("6"); key = (str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9])))
+            g = val(a[1]); d = self.s.w.get(g, {}).get("6"); key = self.s.verse(g)
             if sum(1 for x in self.s.byverse.get(key, ()) if self.s.w[x].get("6") == d and not self.trev.get(x)) == 1 and not self.trev.get(g): yield from self.solve(rest, env)
         elif op == "joined":
             if t.units[val(a[1])][3]: yield from self.solve(rest, env)
