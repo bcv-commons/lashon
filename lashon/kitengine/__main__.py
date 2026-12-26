@@ -2,9 +2,22 @@ import sys
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "run"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
+    if cmd == "run":                         # run INTAKE_IN OUT [--without=...] [--anchor=...] [--view=EARLIER/view]: the whole path for one language, each step a process of its own
+        from . import run
+        import json
+        p = [x for x in a if not x.startswith("--")]; print(json.dumps(run.main(p[0], p[1], options=[x for x in a if x.startswith("--")]), ensure_ascii=False)); return 0
+    if cmd == "partwitness":                 # partwitness INTAKE_IN VIEW OUT_INTAKE_IN [--flat]: the part runs as one more witness of the intake
+        from . import partwitness
+        import json
+        p = [x for x in a if not x.startswith("--")]; print(json.dumps(partwitness.main(p[0], p[1], p[2], flat="--flat" in a, kind="--kind" in a), ensure_ascii=False)); return 0
+    if cmd == "view":                        # view TREE OUT [--runs=N] [--no-guess]: the cut as a view of the tree, the aligner on parts
+        from . import view
+        import json
+        rn = [x for x in a if x.startswith("--runs=")]; p = [x for x in a if not x.startswith("--")]
+        print(json.dumps(view.main(p[0], p[1], runs=int(rn[0][7:]) if rn else None, guess="--no-guess" not in a, source=next((x[9:] for x in a if x.startswith("--source=")), None)), ensure_ascii=False)); return 0
     if cmd == "layers":                      # layers OUT_FOLDER [CATALOG]: answer the catalog's layers from Context Fabric (needs its environment)
         from . import layers
         print(layers.main(a[0], a[1] if len(a) > 1 else None)); return 0
@@ -29,7 +42,9 @@ def main(argv):
         mw = [x for x in a if x.startswith("--min-weight=")]; p = [x for x in a if not x.startswith("--")]
         al = [x for x in a if x.startswith("--also=")]
         anchor.main(p[0], p[1], p[2], min_weight=int(mw[0][13:]) if mw else None, also=tuple(al[0][7:].split(",")) if al else ()); return 0
-    if cmd == "learn": learner.main(a[0], a[1], hide=int(a[2]) if len(a) > 2 and a[2] != "-" else None, stepfile=a[3] if len(a) > 3 else None)
+    if cmd == "learn":
+        pt = [x for x in a if x.startswith("--parts=")]; a = [x for x in a if not x.startswith("--")]
+        learner.main(a[0], a[1], hide=int(a[2]) if len(a) > 2 and a[2] != "-" else None, stepfile=a[3] if len(a) > 3 else None, parts=pt[0][8:] if pt else None)
     elif cmd == "build":
         p = [x for x in a if not x.startswith("--")]; h = [x for x in a if x.startswith("--hide=")]
         rf = [x for x in a if x.startswith("--ref=")]

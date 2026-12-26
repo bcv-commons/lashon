@@ -326,3 +326,53 @@
   (holes (?P (inside 2 3)) (?v (value 113 (not 1))))
   (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (113 ?v)) (inside ?a ?P ?s) (written ?s 1))
   (propose (rule (block 1) (if (word ?a) (inside ?a ?P ?s) (written ?s 1)) (then (row ?a (113 ?v) (97 1) (at whole))))))
+
+; (each line is placed only on words the kit knows as nouns, or as verbs: the count sees only tied pieces, so a short ending like -n would else be written on every word that ends so)
+; ---- by the part view: the last piece of a word, tied by the aligner on parts to an ENDING of a source word (learn ... --parts=FILE; without it no line) ----
+; an ending that the part view ties to a source word of its own: 'in' said by an ending, 'your' by another, 'if', 'not', 'is'
+; (the tie is new knowledge: no whole-word tie can give it, the word's own tie goes to another source word; counted against it: words of that
+; ending in a verse where such a source word is free and the part view does not tie the ending to it; the ending must stand on several
+; different words: a frequent word cut wrongly is no ending)
+(step ending-renders-word (judge piece-word) (stage 2)
+  (holes (?P (ending 1 8)) (?d (value 6)))
+  (evidence (part ?a ?P ?g word) (src ?g (6 ?d)))
+  (recheck (ends ?a ?P ?s) (verse ?a ?g) (src ?g (6 ?d)) (free ?g) (not (part ?a ?P ?g word)))
+  (propose (rule (block 2) (if (ends ?a ?P ?s) (verse ?a ?g) (src ?g (6 ?d) (8 ?c)) (free ?g) (alone ?g))
+                 (then (row ?a (8 ?c) (40 3) (60 ?g) (at piece))))))
+; the same for a piece INSIDE the word (after a stem that is itself written, before the last piece) and for a piece BEFORE the stem: 'not'
+; said inside the verb, 'my' before the case ending. Only closed-class source words: inside the word a wrong cut of a stem is common, and it
+; is tied to the noun or verb the stem renders
+(step inner-piece-renders-word (judge piece-word) (stage 2)
+  (holes (?P (inside 1 6)) (?d (value 6)))
+  (evidence (inner-part ?a ?P ?g closed) (src ?g (6 ?d)))
+  (recheck (word ?a) (inside ?a ?P ?s) (written ?s 1) (verse ?a ?g) (src ?g (6 ?d)) (free ?g) (not (inner-part ?a ?P ?g closed)))
+  (propose (rule (block 2) (if (word ?a) (inside ?a ?P ?s) (written ?s 1) (verse ?a ?g) (src ?g (6 ?d) (8 ?c)) (free ?g) (alone ?g))
+                 (then (row ?a (8 ?c) (40 4) (60 ?g) (at piece))))))
+(step beginning-renders-word (judge piece-word) (stage 2)
+  (holes (?P (beginning 1 6)) (?d (value 6)))
+  (evidence (front-part ?a ?P ?g closed) (src ?g (6 ?d)))
+  (recheck (starts ?a ?P ?s) (verse ?a ?g) (src ?g (6 ?d)) (free ?g) (not (front-part ?a ?P ?g closed)))
+  (propose (rule (block 2) (if (starts ?a ?P ?s) (verse ?a ?g) (src ?g (6 ?d) (8 ?c)) (free ?g) (alone ?g))
+                 (then (row ?a (8 ?c) (40 2) (60 ?g) (at piece))))))
+; WHERE TO CUT, judged by the aligner on parts. An ending it ties to a mark of the source (a person, a plural) or to a closed-class word of
+; its own is a real piece of the word, whatever it says (written as a cut only where what is left is itself a written word)
+(step ending-is-a-piece (judge cut) (stage 2)
+  (holes (?P (ending 1 8)))
+  (evidence (or (part ?a ?P ?g mark) (part ?a ?P ?g closed)))
+  (against (part ?a ?P ?g open))
+  (propose (rule (block 2) (if (ends ?a ?P ?s) (written ?s 1)) (then (row ?a (8 92) (40 3) (at piece))))))
+; an ending it ties to nouns, verbs or describing words of the source, and that stands on a few words only: part of the stem, not to be cut
+(step ending-is-stem (judge cut-stem) (stage 2)
+  (holes (?P (ending 1 8)))
+  (evidence (part ?a ?P ?g open))
+  (against (or (part ?a ?P ?g mark) (part ?a ?P ?g closed)))
+  (propose (piece (block 2) (end ?P) (values (8 92) (40 1)))))
+
+; a stem (what the part view leaves before the pieces) tied by the aligner on parts to the stem of one dictionary word: words that begin so render it
+; (the tie is new knowledge: it needs no sure tie of the whole word; counted against it: such words in a verse with that dictionary word and no tie to it)
+(step stem-link-by-part (judge stem-link-part)
+  (holes (?F (beginning 2 12)) (?d (value 6)))
+  (evidence (stem-part ?a ?F ?g) (src ?g (6 ?d)))
+  (recheck (starts ?a ?F ?s) (verse ?a ?g) (src ?g (6 ?d)) (not (tie ?a ?g)) (not (stem-part ?a ?F ?g)))
+  (propose (rule (block 0) (if (starts ?a ?F ?s) (once ?a) (not (tie ?a ?x)) (verse ?a ?g) (src ?g (6 ?d) (8 ?c)) (free ?g) (alone ?g))
+                 (then (row ?a (8 ?c) (97 4) (60 ?g))))))

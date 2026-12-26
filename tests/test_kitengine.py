@@ -181,5 +181,61 @@ def test_the_specific_wins_over_a_piece(tmp_path):
     (kit / "rules.lisp").write_text('; the word as a whole is a first person\n(rule A (block 1) (if (form ?a 1)) (then (row ?a (11 1) (97 1) (at whole))) (weight 900) (sure 1) (origin 1))\n'
                                     '; the ending alone looks like a third person\n(rule B (block 1) (if (ends ?a 2 ?s)) (then (row ?a (11 3) (97 1) (at piece))) (weight 900) (sure 1) (origin 1))\n', encoding="utf-8")
     t = engine.Text(TOY / "tree"); out = engine.Run(t, engine.Kit(kit), None).run().write(tmp_path / "out")
-    got = {(r["11"], r["64"]) for r in csv.DictReader(open(out / "words.tsv", encoding="utf-8"), delimiter="\t", quoting=3) if r["65"] == "2" and r["11"] != "0"}
+    got = {(r["11"], r["64"]) for r in csv.DictReader(open(out / "words.tsv", encoding="utf-8"), delimiter="\t", quoting=3) if r["65"] == "3" and r["11"] != "0"}
     assert got == {("1", "1"), ("3", "0")}
+
+def test_view_cuts_by_the_tree_and_inward():
+    from lashon.kitengine import view
+    # a span is (sureness, weight, from, to, part of word, what it says); the whole word is never a piece
+    assert view.cut("evlerde", [(1, 0, 6, 7, "3", ()), (1, 0, 3, 5, "3", (("12", "2"),)), (1, 0, 1, 7, "3", ())]) == [(1, 2, "0"), (3, 5, "3"), (6, 7, "3")]
+    assert view.cut("ev", []) == [(1, 2, "0")]
+
+def test_part_witness_votes_on_the_pairs_of_the_word_runs(tmp_path):
+    import json
+    from lashon.kitengine import partwitness, intake
+    TOY = Path(__file__).parent / "kitengine_toy"; src = TOY / "intake"
+    W = [l.split("\t") for l in (src / "words.tsv").read_text(encoding="utf-8").strip().split("\n")[1:]]
+    P = [l.split("\t") for l in (src / "pairs.tsv").read_text(encoding="utf-8").rstrip("\n").split("\n")[1:]]
+    books = {l.split("\t")[1].strip(): int(l.split("\t")[0]) for l in list(open(engine.DATA / "books.tsv"))[1:]}
+    def uid(n, j):
+        w = next(x for x in W if x[0] == n and x[3] == j); b, cv = w[1].split(" "); ch, vs = cv.split(":")
+        return str((((books[b] * 1000 + int(ch)) * 1000 + int(vs)) * 1000 + int(j) + 1) * 100)
+    p0 = P[0]; v = tmp_path / "view"; v.mkdir()      # the part runs tie the stem of the first pair's word to its source word, in all three runs
+    (v / "parts.tsv").write_text("word\tfrom\tto\tpart\tsource\tkind\truns\tone\n" + f"{uid(p0[0], p0[1])}\t1\t2\t0\t{p0[3]}\tword\t3\t3\n", encoding="utf-8")
+    (v / "t.ids").write_text(f"{uid(p0[0], p0[1])}:1:2:0\n", encoding="utf-8")
+    rep = partwitness.main(src, v, tmp_path / "in2")
+    assert rep["pairs confirmed"] == 1
+    meta = json.load(open(tmp_path / "in2" / "witnesses.json")); name = engine.SET["view"]["witness"]["name"]
+    assert meta["witnesses"][-1] == name and name in meta["dependent"]
+    rows = [l.rstrip("\n").split("\t") for l in open(tmp_path / "in2" / "pairs.tsv", encoding="utf-8")]
+    assert rows[0][-1] == name and rows[1][-1] == "1"
+    assert all(r[-1] in ("", "-1") for r in rows[2:])      # the other pairs of that word or source word: against; the rest: silent
+    intake.main(tmp_path / "in2", tmp_path / "tree")       # the intake takes the folder as any other
+    assert name in (tmp_path / "tree" / "sureness.tsv").read_text(encoding="utf-8").split("\n")[0]
+
+def test_part_ties_are_read_by_kind(tmp_path):
+    TOY = Path(__file__).parent / "kitengine_toy"; t0 = engine.Text(TOY / "tree"); u, let = next((x[0], x[1]) for x in t0.units if len(x[1]) >= 4)
+    p = tmp_path / "parts.tsv"; p.write_text("word\tfrom\tto\tpart\tsource\tkind\truns\tone\n" + f"{u}\t{len(let)}\t{len(let)}\t3\t9\twho\t0\t3\n{u}\t1\t{len(let) - 1}\t0\t8\tword\t3\t3\n", encoding="utf-8")
+    t = engine.Text(TOY / "tree", parts=str(p)); run = engine.Run(t, engine.Kit(TOY / "kit"), None)
+    got = list(run.solve([["part", "?a", "?P", "?g", "mark"]], {}))
+    assert len(got) == 1 and got[0]["?P"] == let[-1] and got[0]["?g"] == "9"      # a piece the source token chooses in every run counts, as a mark
+    assert [e["?F"] for e in run.solve([["stem-part", "?a", "?F", "?g"]], {})] == [let[:-1]]
+
+
+def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
+    """One command for a language: six steps, each a process of its own, in a new folder; a failing step stops it."""
+    import pytest, json
+    from lashon.kitengine import run
+    seen = []
+    class Done:
+        def __init__(self, code): self.returncode = code
+    monkeypatch.setattr(run.subprocess, "run", lambda cmd, **k: (seen.append(cmd[3:]), Done(1 if cmd[3] == "view" and len(seen) > 6 else 0))[1])
+    rep = run.main("IN", tmp_path / "a", options=["--without=x"])
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "kit", "tree"] and all(s["ok"] for s in rep["steps"])
+    assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[4][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv"
+    assert seen[5] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake"), str(tmp_path / "a" / "tree")]
+    with pytest.raises(SystemExit): run.main("IN", tmp_path / "a")                       # an existing folder is refused
+    with pytest.raises(SystemExit): run.main("IN", tmp_path / "b")                       # the view fails: the run stops there
+    assert [s["step"] for s in json.load(open(tmp_path / "b" / "run.json"))["steps"]] == ["intake", "kit-1", "tree-1", "view"]
+    seen.clear(); rep = run.main("IN", tmp_path / "c", options=["--view=/old/view"])     # an earlier view: no aligner, the same part ties
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "kit", "tree"] and seen[3][-1] == "--parts=/old/view/parts.tsv"

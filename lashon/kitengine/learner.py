@@ -2,7 +2,7 @@
 ONE program for every language and every step. It reads steps.lisp (what may be tried), fills each step's holes from the text,
 counts the evidence with the engine's own solver, lets the judge of settings.json decide, and writes the kit lines.
 It reads the written words, the aligner's links and the source tree; no row made by a rule."""
-import re, sys, os
+import re, sys, os, time
 import json, zlib, collections as C
 from pathlib import Path
 from . import engine, sexp, names, build
@@ -16,13 +16,13 @@ def subst(x, env):
     if isinstance(x, list): return [subst(y, env) for y in x]
     return env.get(x, x) if isinstance(x, str) else x
 
-def main(tree, kitdir, hide=None, stepfile=None):
+def main(tree, kitdir, hide=None, stepfile=None, parts=None):
     kitdir = Path(kitdir); assert not kitdir.exists(), kitdir
-    SRC = engine.Source(build.SRC); t = engine.Text(tree, hide=hide); tbl = names.load_names()
+    SRC = engine.Source(build.SRC); t = engine.Text(tree, hide=hide, parts=parts); tbl = names.load_names()
     run = engine.Run(t, Scratch(), SRC); units = t.units
     fid = {}
     def F(x): return fid.setdefault(x, len(fid) + 1)
-    out = []; report = {}
+    out = []; report = {}; took = {}
     stepfile = stepfile or engine.DATA / "steps.lisp"
     decl = [x for x, _ in sexp.parse(open(stepfile, encoding="utf-8").read())]
     steps = [x for x in decl if x[0] == "step"]
@@ -37,7 +37,7 @@ def main(tree, kitdir, hide=None, stepfile=None):
             stage = stage_of(x); kit = Scratch(); kit.forms = {b: a for a, b in fid.items()}
             kit.rules = sorted((r for note_, line in out for r in engine.Kit.compile(None, line, note_)), key=lambda r: (r["block"], str(r["id"])))
             run = engine.Run(t, kit, SRC).run()
-        name = x[1]; d = {y[0]: y[1:] for y in x[2:]}; jd = J[d["judge"][0]]
+        name = x[1]; d = {y[0]: y[1:] for y in x[2:]}; jd = J[d["judge"][0]]; took[name] = -time.time()
         if "feature" in d: tagged[name] = d["feature"][0]
         shape = [h[0] for h in d["holes"] if h[1] == "form" or (isinstance(h[1], list) and h[1][0] in ("ending", "beginning", "inside"))]
         value = [h for h in d["holes"] if isinstance(h[1], list) and h[1][0] == "value"]
@@ -58,7 +58,7 @@ def main(tree, kitdir, hide=None, stepfile=None):
             halves[sk][half(e)][vk].add(inst(e))
             cnt[sk][vk].add(inst(e)); allv[vk].add(inst(e))
             if stemvar and e[stemvar] in t.by_letters: stems[sk, vk].add(e[stemvar])
-            if "words" in jd: wforms[sk, vk].add(units[e["?a"]][1])
+            if "words" in jd or "max_words" in jd: wforms[sk, vk].add(units[e["?a"]][1])
         agn = C.defaultdict(set)
         if "against" in d:
             for e in (e for b in bodies(d["against"]) for e in run.solve(b, {})):
@@ -74,7 +74,8 @@ def main(tree, kitdir, hide=None, stepfile=None):
                 if n < jd["min"] or hold < jd["hold"]: continue
                 if any(v in skip.get(h[0], ()) for h, v in zip(value, vk)): continue
                 if "stems" in jd and stemvar and len(stems[sk, vk]) < jd["stems"]: continue
-                if "words" in jd and len(wforms[sk, vk]) < jd["words"]: continue      # a piece must stand on this many different words: one frequent word is not an ending
+                if "words" in jd and len(wforms[sk, vk]) < jd["words"]: continue
+                if "max_words" in jd and len(wforms[sk, vk]) > jd["max_words"]: continue      # the opposite: it stands on a few words only (a frequent word cut wrongly)      # a piece must stand on this many different words: one frequent word is not an ending
                 if "lift" in jd and value and hold / (len(allv[vk]) / nall) < jd["lift"]: continue
                 if "split_hold" in jd and any(len(set().union(*h.values())) >= jd["min"] and len(h[vk]) / len(set().union(*h.values())) < jd["split_hold"] for h in halves[sk]): continue      # it must hold in each half of the text that has enough
                 if "recheck" in d:           # counted only now, with the holes filled: what else speaks against this very line
@@ -92,7 +93,7 @@ def main(tree, kitdir, hide=None, stepfile=None):
         run.hole_len = {}
         for k, (_, _, note_, line) in enumerate(sorted(lines, key=lambda z: (z[0], z[1])), 1):
             line[1] = f"{name}-{k}"; out.append((note_, line))
-        report[name] = len(lines)
+        report[name] = len(lines); took[name] += time.time()
     def has(x, pair): return x == pair or (isinstance(x, list) and any(has(y, pair) for y in x))
     def found(st, cond):                     # (STEP N), ((STEP STEP ...) N): those steps together; (... N (F V V ...)): only their lines that say field F = one of V
         names_ = st if isinstance(st, list) else [st]
@@ -113,5 +114,6 @@ def main(tree, kitdir, hide=None, stepfile=None):
     json.dump({"made by": "lashon.kitengine learn with steps.lisp (text, aligner's links, source tree; no reference tree read)", "text and links": str(tree), "links kept back": hide,
                "inherits": [rel], "lines per step": report, "features of the language": answers, "judge": J}, open(kitdir / "kit.json", "w"), indent=1)
     print(Path(tree).name, report)
+    print("seconds, the slowest steps:", {k: round(v) for k, v in sorted(took.items(), key=lambda z: -z[1])[:8]}, file=sys.stderr)
 
 if __name__ == "__main__": main(sys.argv[1], sys.argv[2], hide=int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != "-" else None, stepfile=sys.argv[4] if len(sys.argv) > 4 else None)

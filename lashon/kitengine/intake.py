@@ -19,6 +19,7 @@ def main(folder, out, without=(), anchor=None):
     I = SET["intake"]; folder, out = Path(folder), Path(out); assert not out.exists(), out
     meta = json.load(open(folder / "witnesses.json")); names = [w for w in meta["witnesses"] if w not in without]; col = {w: 8 + k for k, w in enumerate(meta["witnesses"])}
     assert names, "the intake needs one witness beside the aligner: a kind's share of right pairs is unmixed from a witness's confirmations"
+    dependent = set(meta.get("dependent", ()))
     flat = set(meta.get("flat", ())); books = {l.split("\t")[1].strip(): int(l.split("\t")[0]) for l in list(open(DATA / "books.tsv"))[1:]}
     runs = 0
     V = {}                                   # verse n -> {id, part, words [(word, letters)], pairs {(i, j): row}}
@@ -46,21 +47,28 @@ def main(folder, out, without=(), anchor=None):
     has_short = any(x["short"] is not None for v in V.values() for x in v["pairs"].values())
     # 1. the kind of each pair
     sup, form = C.Counter(), C.defaultdict(C.Counter)
-    for v in V.values():
+    stem = {}; ssup = C.Counter()            # stems.tsv, if the folder has it (partwitness.py): the stem a view leaves of a word; forms differ, the stem comes again
+    if (folder / "stems.tsv").exists() and I["support_by_stem"]:
+        for l in list(open(folder / "stems.tsv", encoding="utf-8"))[1:]: n_, j_, L_ = l.split("\t"); stem[int(n_), int(j_)] = V[int(n_)]["words"][int(j_)][0][:int(L_)]
+    for n_, v in V.items():
         if v["part"] != "read": continue
         for (i, j), x in v["pairs"].items():
-            if x["both"] == 3: sup[v["words"][j][0], x["lex"]] += 1; form[v["words"][j][0]][x["lex"]] += 1
+            if x["both"] == 3:
+                sup[v["words"][j][0], x["lex"]] += 1; form[v["words"][j][0]][x["lex"]] += 1
+                if (n_, j) in stem: ssup[stem[n_, j], x["lex"]] += 1
     edges = I["support_buckets"]; bucket = lambda s: sum(1 for e in edges if s >= e)
-    for v in V.values():
+    for n_, v in V.items():
         bi, bj = C.Counter(), C.Counter()
         for (i, j), x in v["pairs"].items(): bi[i] = max(bi[i], x["passes"]); bj[j] = max(bj[j], x["passes"])
         for (i, j), x in v["pairs"].items():
             w = v["words"][j][0]; own = 1 if (x["both"] == 3 and v["part"] == "read") else 0; s = sup[w, x["lex"]] - own; all_ = sum(form[w].values()) - own; other = 0
+            if (n_, j) in stem: s = max(s, ssup[stem[n_, j], x["lex"]] - own)
             if s == 0 and all_ >= I["other_min_uses"]:
                 top, c = form[w].most_common(1)[0]; other = int(top != x["lex"] and c >= I["other_share"] * all_)
             x["kind"] = (x["both"], bucket(s), int(all_ > 0 and s >= I["usual_share"] * all_), int(x["passes"] == bi[i] == bj[j]), other) + ((x["short"] or 0,) if has_short else ())
     # 2. how each witness answers a right and a wrong pair, measured in this text
     A = I["anchor_kind"]; is_anchor = lambda k: k[0] == A["runs"] and k[1] >= A["support_bucket_min"] and k[2] == A["usual"]
+    ac = [C.Counter() for _ in names]; rc = [C.Counter() for _ in names]      # the same per class of the source word
     nk = C.Counter(); vk = [C.Counter() for _ in names]; va = [C.Counter() for _ in names]; rival = [C.Counter() for _ in names]
     for v in V.values():
         won = {i for (i, j), x in v["pairs"].items() if is_anchor(x["kind"])}
@@ -69,22 +77,35 @@ def main(folder, out, without=(), anchor=None):
             for a, y in enumerate(x["votes"]):
                 if y is not None:
                     vk[a][k, y] += 1; va[a][k] += 1
+                    if is_anchor(k): ac[a][x["cls"], y] += 1
+                    if k[0] == 0 and i in won: rc[a][x["cls"], y] += 1
                     if k[0] == 0 and i in won: rival[a][y] += 1      # a wrong pair the aligner itself proposed: a weak pair of a source word whose anchor pair goes to another word
-    anchor = [k for k in nk if is_anchor(k)]; pT, pF, measured = [], [], {}
+    anchor = [k for k in nk if is_anchor(k)]; pT, pF, measured = [], [], {}; pTc, pFc = [], []; unable = {}
     for a, w in enumerate(names):
         lot = meta.get("by lot", {}).get(w, {}); tot = max(1, sum(lot.values())); pL = {y: lot.get(str(y), 0) / tot for y in (1, -1, 0)}
         tot = sum(rival[a].values()); f = {y: max(1e-3, rival[a][y] / tot) for y in (1, -1, 0)} if tot >= I["rival_min"] else {y: max(1e-3, pL[y]) for y in (1, -1, 0)}
         na = max(1, sum(va[a][k] for k in anchor)); obs = {y: sum(vk[a][k, y] for k in anchor) / na for y in (1, -1, 0)}
         t = {y: max(1e-4, (obs[y] - (1 - I["anchor_share"]) * f[y]) / I["anchor_share"]) for y in (1, -1, 0)}
+        # per class of the source word, where the text gives enough: a witness may be unable to answer for a class (a language that writes 'and' or
+        # 'the' as part of the next word cannot confirm a pair with them; its 'against' then says nothing)
+        tc, fc = {}, {}
+        for cl in {c for c, y in ac[a]}:
+            n1 = sum(ac[a][cl, y] for y in (1, -1, 0)); n0 = sum(rc[a][cl, y] for y in (1, -1, 0))
+            if n1 < I["class_min"]: continue
+            fq = {y: max(1e-3, rc[a][cl, y] / n0) for y in (1, -1, 0)} if n0 >= I["class_min"] else f
+            tq = {y: max(1e-4, (ac[a][cl, y] / n1 - (1 - I["anchor_share"]) * fq[y]) / I["anchor_share"]) for y in (1, -1, 0)}
+            if tq[-1] >= I["class_unable"] * t[-1]: tc[cl] = tq; fc[cl] = fq; unable.setdefault(w, {})[cl] = round(tq[-1], 3)      # only where the witness speaks against RIGHT pairs of the class far more than against right pairs in general: there it cannot answer; elsewhere one measure for all classes
+        pTc.append(tc); pFc.append(fc)
         pT.append(t); pF.append(f); measured[w] = {"right pair": {"confirmed": round(t[1], 4), "against": round(t[-1], 4)}, "wrong pair": {"confirmed": round(f[1], 4), "against": round(f[-1], 4)}, "anchor pairs": na, "rival pairs": tot}
     R, CAP = I["response"], I["response_caps"]
     def strength(k):
         if len(k) < 6 or I["strength"] == "whole": return k[0]
         return max(k[0], k[5]) if I["strength"] == "max" else (k[0] + k[5] + 1) // 2
-    def answers(a, k):                       # a witness's answers to a right / a wrong pair of this strength
-        if names[a] in flat: return pT[a], pF[a]
-        b = str(strength(k)); t = {1: min(CAP["right_confirm"], pT[a][1] * R["right_confirm"][b]), -1: min(CAP["right_against"], pT[a][-1] * R["right_against"][b])}
-        f = {1: min(CAP["wrong_confirm"], pF[a][1] * R["wrong_confirm"][b], max(pF[a][1], CAP["wrong_confirm_of_right"] * t[1])), -1: pF[a][-1] * R["wrong_against"][b]}
+    def answers(a, k, cl=None):              # a witness's answers to a right / a wrong pair of this strength (and of this class of source word)
+        T, F_ = (pTc[a][cl], pFc[a][cl]) if I["by_class"] and cl in pTc[a] else (pT[a], pF[a])
+        if names[a] in flat: return T, F_
+        b = str(strength(k)); t = {1: min(CAP["right_confirm"], T[1] * R["right_confirm"][b]), -1: min(CAP["right_against"], T[-1] * R["right_against"][b])}
+        f = {1: min(CAP["wrong_confirm"], F_[1] * R["wrong_confirm"][b], max(F_[1], CAP["wrong_confirm_of_right"] * t[1])), -1: F_[-1] * R["wrong_against"][b]}
         t[0] = max(CAP["silent_floor"], 1 - t[1] - t[-1]); f[0] = max(CAP["silent_floor"], 1 - f[1] - f[-1]); return t, f
     # 3. the share of right pairs of each kind, by unmixing the first witness's confirmations
     a0 = names.index(I["prior_from"]) if I["prior_from"] in names else 0; share = {}; short = lambda q: (q[0], q[3]) + q[5:]
@@ -95,10 +116,12 @@ def main(folder, out, without=(), anchor=None):
             t, f = answers(a0, k); share[kk] = min(.995, max(.005, (conf - f[1]) / (t[1] - f[1])))
         share[k] = share[kk]
     # 4. the chance of each pair; 5. the tree and what came from what
-    def chance(k, votes, leave=None):
+    def chance(k, votes, leave=None, cl=None):
         p, q = share[k], 1 - share[k]
         for a, y in enumerate(votes):
-            if y is not None and a != leave: t, f = answers(a, k); p *= t[y]; q *= f[y]
+            if y is not None and a != leave:
+                t, f = answers(a, k, cl); e = I["dependent_power"] if names[a] in dependent else 1      # a witness made with the aligner itself is no independent voice: its vote moves the chance less
+                p *= t[y] ** e; q *= f[y] ** e
         return p / (p + q)
     decide = lambda ch: next((s for lim, s in I["sureness_from_chance"] if ch >= lim), 0)
     AN = SET["anchor"]; SRC_CLASS = {}
@@ -115,7 +138,7 @@ def main(folder, out, without=(), anchor=None):
         for n in sorted(V):
             v = V[n]; bk, cv = v["id"].split(); ch, vs = map(int, cv.split(":")); b = books[bk]; per = C.defaultdict(list)
             for (i, j), x in v["pairs"].items():
-                grade = 3 if x["both"] == 3 else 2 if x["both"] else 1 if x["passes"] else 0; c = chance(x["kind"], x["votes"]); d = decide(c); x["anchor"] = ""
+                grade = 3 if x["both"] == 3 else 2 if x["both"] else 1 if x["passes"] else 0; c = chance(x["kind"], x["votes"], cl=x["cls"]); d = decide(c); x["anchor"] = ""
                 if (n, j) in anch or (n, i) in anch_src:
                     if anch.get((n, j), (None,))[0] == i: continue      # the anchored pair itself: written below as the kit's
                     d = 0; x["anchor"] = "set aside: its word or its source word is anchored"
@@ -136,10 +159,10 @@ def main(folder, out, without=(), anchor=None):
                         if wn in WF and str(WF[wn]) in ix: kw["f" + str(WF[wn])] = {1: 1, -1: 2}.get(x["votes"][a], 0)
                     row(**kw)
                     fs.write(f"{base + r_}\t{base}\t{x['g']}\t{x['anchor'] + ': ' if x['anchor'] else ''}{','.join(map(str, x['kind']))}\t{round(1000 * share[x['kind']])}\t" +
-                             "\t".join(f"{'' if y is None else y}\t{round(1000 * chance(x['kind'], x['votes'], leave=a))}" for a, y in enumerate(x["votes"])) + f"\t{round(1000 * c)}\t{d}\n")
+                             "\t".join(f"{'' if y is None else y}\t{round(1000 * chance(x['kind'], x['votes'], leave=a, cl=x['cls']))}" for a, y in enumerate(x["votes"])) + f"\t{round(1000 * c)}\t{d}\n")
     with open(out / "forms.tsv", "w", encoding="utf-8") as f:
         f.write("form\tletters\n"); f.write("".join(f"{k}\t{s}\n" for s, k in sorted(forms.items(), key=lambda kv: kv[1])))
-    rep = {"what": "input tree by the kit engine's intake", "from": str(folder), "witnesses": names, "left out": list(without), "anchored by the kit": len(anch), "aligner runs": runs, "runs that must tie a pair both ways for level 1 / 2 / 3": lv, "measured in this text": measured,
+    rep = {"what": "input tree by the kit engine's intake", "from": str(folder), "witnesses": names, "cannot answer for the classes (share of right pairs it speaks against)": unable, "left out": list(without), "anchored by the kit": len(anch), "aligner runs": runs, "runs that must tie a pair both ways for level 1 / 2 / 3": lv, "measured in this text": measured,
            "kinds": {",".join(map(str, k)): [nk[k], round(share[k], 3)] for k in sorted(nk) if nk[k] >= 300},
            "links by sureness (as the aligner gave it -> decided)": {f"{g} -> {d}": c for (g, d), c in sorted(moved.items())}, "not published": True}
     json.dump(rep, open(out / "build.json", "w"), indent=1)

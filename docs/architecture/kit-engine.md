@@ -55,6 +55,18 @@ Why it is split this way: [three-languages.md](three-languages.md).
 A kit may inherit kits of a higher level (what holds in all languages, what holds in a family), so that a language starts from
 what is already known above it.
 
+**One command for a language.** From the plain files of an onboarding to the tree and the kit:
+
+    python -m lashon.kitengine run IN_FOLDER OUT [--view=EARLIER_OUT/view]
+
+It runs six steps, each a process of its own, into a new folder: the intake, a kit, the tree built by it, the cut as a view of
+that tree with the aligner on parts, the kit learned again with the part ties, and the tree built by that kit. `run.json` names
+the steps and their seconds. For one language this takes a few minutes. The aligner has no seed, so the part runs of the view
+differ a little from one run to the next, and the second kit with them (two runs of one language shared 98.5 % of the second
+kit's lines); every other step gives the same bytes. With `--view=` the part ties of an earlier run are read and the run is
+repeated exactly, byte for byte. The onboarding before it (the aligner's runs on the text and the witnesses, written as three
+plain files) is done by tools outside this package.
+
 ## Where it stands
 
 Figures of December 2026, on eleven test languages from seven families (Turkic, Uralic, Quechuan, Nakh-Daghestanian,
@@ -102,6 +114,18 @@ Every number of the intake is in `settings.json` under `intake`.
 
     python -m lashon.kitengine intake IN_FOLDER OUT_TREE [--without=WITNESS,...]
 
+**A witness that cannot answer for a class.** A witness's answers to a right and to a wrong pair are measured on the text. A
+witness that goes through another language may be unable to confirm pairs of some class of source word: a language that writes
+'and' or 'the' as part of the next word has no word of its own to carry the tie, and the witness then counts as speaking
+against a right pair. Measured on one language, a Hebrew witness spoke against 43 % of the aligner's steady pairs with the
+article and 29 % of those with a conjunction, against 3 % of those with a noun. So where the text gives enough pairs of a class
+(`class_min`), and the witness speaks against right pairs of that class at least `class_unable` times as often as against right
+pairs in general, its answers are measured for that class by itself; elsewhere one measure serves all classes. The intake's
+report names the classes this applies to. Nothing about any language is written down: the text decides. Over twenty-one
+languages this raised the ties to articles, conjunctions and pronouns (in the language of the example, sure ties to the article
+989 to 3,617) and left the answers about the languages' features as they were. The same fact makes a held-out witness of this
+kind unfit as a judge for those classes.
+
 On the eleven languages the intake gives the same sureness, link for link, as the earlier program did with the same witnesses, in
 nine exactly; the two others differ because their folders changed afterwards. The programs that run the aligner and the witnesses
 and write the three files are tools outside this package.
@@ -133,6 +157,63 @@ votes against 2 %, against 65 % and 8 to 9 % for the aligner's own steady links.
 "this form renders this dictionary word" were confirmed 75 %. Running the aligner again on what is left (on the remainder alone,
 or on the whole text with the anchor as starting knowledge) changed nothing measurable, so the gain is where the anchor is, and
 the anchor grows as the kit gains link lines.
+
+## The cut as a view, and the aligner on parts
+
+The word stays whole in the tree. What the kit has located inside it (and, where the kit knows nothing, a guessed ending) gives a
+VIEW of the text in which each word stands as its stem and its pieces; the aligner then runs on that view. Nothing of the view is kept
+in the tree: it is made from the tree and feeds the next round.
+
+```
+python -m lashon.kitengine view TREE OUT              # the view, the aligner on it (runs side by side), parts.tsv
+python -m lashon.kitengine learn TREE KIT --parts=OUT/parts.tsv
+python -m lashon.kitengine partwitness INTAKE_IN OUT INTAKE_IN_2
+```
+
+- **The target side.** Pieces the tree has located, the surest first; a piece that says nothing cuts only where what is left is itself a
+  written word; then the cut goes inward: a stem that ends in an ending known from other words, before a written word, is cut again.
+- **The source side.** Each source word as its dictionary word, followed by one token per MARKED value: a finite verb's person and
+  number unless third singular, a plural (settings `view.field_tokens`). A written ending of the source fuses several things and has
+  several shapes; a field has one name. The published parts of the source words can be used instead (`--source=parts`).
+- **A tie** counts by the runs in which it stands both ways; for a piece also when the source token chooses it in every run.
+
+What the learner reads from it, as relations of the step language:
+
+| relation | what it says |
+|---|---|
+| `(part ?a ?P ?g KIND)` | the last piece of word `?a`, letters `?P`, is tied to source word `?g`; KIND is the token's name, or `mark` (any token of a marked field), `closed` / `open` (a dictionary word of a closed / an open class) |
+| `(inner-part ?a ?P ?g KIND)`, `(front-part ...)` | the same for a piece after the stem that is not the last, and for a piece before the stem; `?P` is the piece's own letters |
+| `(stem-part ?a ?F ?g)` | what the view leaves of `?a` before its pieces, letters `?F`, is tied to the dictionary word of `?g` |
+
+and the steps that use them:
+
+- **An ending that renders a source word of its own**: 'in' said by an ending, 'your' by another, 'if', 'not', 'is'. No whole-word tie
+  can give this: the word's own tie goes to another source word. The line ties the piece to that source word.
+- **The same for a piece inside the word or before the stem**: 'not' said inside the verb or before it, 'my' before a case
+  ending. Only closed-class source words are taken there: inside a word a wrong cut of the stem is common, and it is tied to the
+  noun or verb the stem renders.
+- **Where to cut, judged by the aligner.** An ending tied to marks or to closed-class words is a real piece; an ending tied to nouns
+  and verbs, standing on a few words only, belongs to the stem, and the view no longer cuts there.
+- **A stem tied to one dictionary word**: words that begin so render it, also where the whole word has no tie.
+
+The part runs can also vote in the intake (`partwitness`): a word whose stem they tie to a source word in every run confirms that
+pair and speaks against the pair's rivals. A witness made with the aligner itself is no independent voice, so its vote moves a
+pair's chance less (`intake.dependent_power`); the intake can also count a pair's support by the word's stem and not only by its
+whole form (`intake.support_by_stem`).
+
+**What was measured** (Turkish, one Hebrew witness held out as the judge; the word tables for Turkish, Finnish and Cusco Quechua):
+
+- In the intake the part runs lift about 3,000 ties to the top rung at the same share confirmed (95 %); they do not tie the words
+  that were open. The intake's short forms (a word cut off after four or six letters) already do most of what a cut does there.
+- Reading person, number or case off a piece adds no row that the whole word's tie does not give; without a count against it writes
+  wrong rows where an ending has two uses. These steps were taken out.
+- New, and only from part ties: pieces tied to a source word of their own (1,500 in Turkish, 2,800 in Cusco Quechua, 1,000 in
+  Hungarian; few in languages that write such words apart), and with them 1 to 2 points more source words tied.
+- A second round changes little by repetition (lines at the bar come and go; one language lost 700 ties, others gained);
+  what it adds comes from the steps for inner and front pieces (500 to 750 more source words tied in three languages that
+  mark 'not' or a person before the stem).
+- The view cuts better than the dedicated cutter of an earlier stage did: against a small key of known cuts for Turkish, half of its
+  cut points are right and it finds 63 % of the key's (before: 32 % and 32 %).
 
 ## Source layers
 

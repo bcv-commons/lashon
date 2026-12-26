@@ -125,6 +125,28 @@
    "hold": 0.7,
    "split_hold": 0.55,
    "words": 8
+  },
+  "cut": {
+   "min": 20,
+   "hold": 0.7,
+   "split_hold": 0.5
+  },
+  "cut-stem": {
+   "min": 20,
+   "hold": 0.7,
+   "split_hold": 0.5,
+   "max_words": 7
+  },
+  "piece-word": {
+   "words": 8,
+   "min": 10,
+   "hold": 0.25,
+   "split_hold": 0.15
+  },
+  "stem-link-part": {
+   "min": 5,
+   "hold": 0.8,
+   "split_hold": 0.6
   }
  },
  "paths": {
@@ -195,6 +217,11 @@
   "517"
  ],
  "intake": {
+  "dependent_power": 0.3,
+  "by_class": true,
+  "class_min": 300,
+  "class_unable": 2.0,
+  "support_by_stem": true,
   "anchor_share": 0.97,
   "anchor_kind": {
    "runs": 3,
@@ -303,5 +330,29 @@
   "11",
   "12"
  ],
- "context_fabric_version": "hebrew-greek-cf v0.9 5eaf6cfe"
+ "context_fabric_version": "hebrew-greek-cf v0.9 5eaf6cfe",
+ "view": {
+  "source": "fields",
+  "field_tokens": [{"name": "who", "fields": ["11", "12"], "class": ["20"], "skip": [["3", "1"]]}, {"name": "many", "fields": ["12"], "class_not": ["20"], "skip": [["1"]]}],
+  "witness": {"name": "aligner-on-parts", "need": 3},
+  "runs": 3,
+  "min_runs": 1,
+  "one_runs": 3,
+  "inward": 3,
+  "inward_alone": false,
+  "bare_needs_stem": true,
+  "closed_classes": ["12", "31", "40", "50", "51", "52"],
+  "guess_stems": 30,
+  "guess_max": 5,
+  "says_fields": [
+   11,
+   12,
+   14,
+   15,
+   17,
+   113,
+   114
+  ],
+  "source_id_prefix": "2"
+ }
 }

@@ -17,11 +17,12 @@ RID = str(SET["rule_id_field"])
 SHAPES = sexp.parse(open(DATA / "shapes.lisp", encoding="utf-8").read())
 
 SPECIFIC = set(SET.get("specific_wins_fields", ()))      # settings: the fields in which a whole-word row holds against a piece row of the same word
+MARKS = {f["name"] for f in SET.get("view", {}).get("field_tokens", ())}; CLOSED = set(SET.get("view", {}).get("closed_classes", ()))
 def is_var(x): return isinstance(x, str) and x.startswith("?")
 
 class Text:
     """A tree folder read as INPUT: the written words in order and the frozen links (rows with field 60)."""
-    def __init__(self, folder, own=False, input_links="aligner", hide=None):
+    def __init__(self, folder, own=False, input_links="aligner", hide=None, parts=None):
         """input_links: "aligner" = only the aligner's links (field 65 = 1) are input, rule-made links are reference; "all" = every live link is input."""
         folder = Path(folder); self.hidden = C.defaultdict(list)      # hide = n: the links of a tenth of the words (by a checksum of the word's id) are kept back (for the self-check)
         self.forms = {}
@@ -35,16 +36,16 @@ class Text:
             self.head += [h for h in SET["tree_fields"] if h not in self.head]; pad = ["0"] * (len(self.head) - had)      # a tree without a field: the field is empty
             ix = {h: i for i, h in enumerate(self.head)}; self.ix = ix
             self.units, self.word_line, self.links, self.own, self.dead, self.rlinks = [], {}, C.defaultdict(list), C.defaultdict(list), C.defaultdict(list), C.defaultdict(list)
-            vf = [h for h in self.head if h not in BOOK]; self.value_fields = vf
+            vf = [h for h in self.head if h not in BOOK]; self.value_fields = vf; share = sys.intern; self.pad = pad
             for l in f:
-                r = l.rstrip("\n").split("\t") + pad
+                r = [share(c) for c in l.rstrip("\n").split("\t")] + pad      # equal cells are one string: a tree is mostly "0", and memory is what limits runs side by side
                 if not r[0]: continue
                 u = r[ix["98"]]
                 if r[0] == u:
                     self.units.append((u, self.forms.get(r[ix["67"]], ""), (r[ix["78"]], r[ix["79"]], r[ix["80"]]), r[ix["110"]] not in ("0", "") if "110" in ix else False))
                     self.word_line[u] = r
                 elif r[ix["60"]] not in ("0", ""):
-                    if r[ix["64"]] in ("0", ""): self.dead[u].append(r)
+                    if r[ix["64"]] in ("0", ""): self.dead[u].append(l)      # kept as the line it came in: most links of an intake are set aside, and a row of cells is four times the line
                     elif (r[ix["65"]] == "1" or input_links == "all") and hide is not None and zlib.crc32(u.encode()) % 10 == hide: self.hidden[u].append(r)
                     elif r[ix["65"]] == "1" or input_links == "all": self.links[u].append(r)
                     elif own: self.rlinks[u].append(r)
@@ -53,11 +54,22 @@ class Text:
                 elif own and r[ix["64"]] not in ("0", ""):
                     self.own[u].append(r)
         self.pos = {u[0]: i for i, u in enumerate(self.units)}
+        self.parts = C.defaultdict(list)     # the ties of the part view (view.py): per word (from, to, part of word, source word, kind, runs)
+        if parts:
+            with open(parts, encoding="utf-8") as f:
+                next(f)
+                for l in f:
+                    z = l.rstrip("\n").split("\t")
+                    if z[0] in self.pos and (int(z[6]) >= SET["view"]["min_runs"] or (len(z) > 7 and int(z[7]) >= SET["view"]["one_runs"] and z[3] != "0")): self.parts[self.pos[z[0]]].append((int(z[1]), int(z[2]), z[3], z[4], z[5], int(z[6])))
         self.by_letters = C.defaultdict(list)
         for i, u in enumerate(self.units): self.by_letters[u[1]].append(i)
         self.rev = C.defaultdict(list)
         for u, rs in self.links.items():
             for r in rs: self.rev[r[ix["60"]]].append(self.pos[u])
+
+    def cells(self, r):
+        """A row kept as its line, as cells."""
+        return r.rstrip("\n").split("\t") + self.pad if isinstance(r, str) else r
 
     def link_fields(self, i):
         """Per live link row of unit i: {field: value} of the value fields that are set."""
@@ -71,7 +83,7 @@ class Source:
         cols = [x[0] for x in d.description]; self.w = {}
         self.byverse = C.defaultdict(list)
         for r in d.fetchall():
-            g = str(r[0]); self.w[g] = {k: str(v) for k, v in zip(cols, r) if v not in (0, None)}
+            g = str(r[0]); self.w[g] = {k: sys.intern(str(v)) for k, v in zip(cols, r) if v not in (0, None)}
             self.byverse[str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9]))].append(g)   # the id holds book, chapter, verse
         for p in SET["paths"].get("source_layers", ()):      # more fields of the source words, each a TSV: source word id, then one column per field number
             with open(p, encoding="utf-8") as f:
@@ -166,14 +178,14 @@ class Run:
             for fs in text.link_fields(i): self._index(i, fs)
         self._piece_cache = {}
         self.ties = C.defaultdict(list); self.trev = C.defaultdict(list)     # links: the input's and those of lower blocks
-        self.tsure = {}; self.linkrows = C.defaultdict(list)      # per word: (source word, fields of that link row)
+        self.order = {}; self.tsure = {}; self.linkrows = C.defaultdict(list)      # per word: (source word, fields of that link row)
         for u, rs in text.links.items():
             for r, fs in zip(rs, text.link_fields(text.pos[u])):
                 i, g = text.pos[u], r[text.ix["60"]]; self.tsure[i, g] = max(self.tsure.get((i, g), 0), int(r[text.ix["64"]] or 0)); self.linkrows[i].append((g, fs))
                 if g not in self.ties[i]: self.ties[i].append(g); self.trev[g].append(i)
         self.formcount = C.Counter((u[2], u[1]) for u in text.units); self.dropped = {}
         self.drops = C.defaultdict(list)     # links the aligner made and then dropped (sureness 0): never rows, only what a rule may raise
-        for u, rs in text.dead.items():
+        for u, rs in ((u, [text.cells(r) for r in rs]) for u, rs in text.dead.items()):
             for r in rs:
                 if r[text.ix["65"]] == "1" and r[text.ix["60"]] not in ("0", "") and r[text.ix["60"]] not in self.drops[text.pos[u]]: self.drops[text.pos[u]].append(r[text.ix["60"]])
 
@@ -222,6 +234,7 @@ class Run:
             if op == "form": return 0 if b(a[1]) else (2 if b(a[2]) else None)
             if op in ("starts", "ends"): return (0 if b(a[2]) else 2) if b(a[1]) else (3 if b(a[2]) else None)
             if op == "inside": return (0 if b(a[2]) else 3) if b(a[1]) else None
+            if op in ("part", "stem-part", "inner-part", "front-part"): return 1 if b(a[1]) else 6
             if op == "row": return 0 if b(a[1]) else (4 if all(not is_var(v[1]) for v in a[2:]) else None)
             if op in ("next", "within"): return 1 if b(a[1]) or b(a[2]) else None
             if op == "tie": return 1 if b(a[1]) or b(a[2]) else 5
@@ -235,12 +248,22 @@ class Run:
                 if isinstance(x, list): yield from flat(x)
                 else: yield x
         def free_needed(a): return [a[1]] if a[0] in ("row", "tie", "link", "dropped", "joined", "form", "starts", "ends", "verse") else list(flat(a[1:]))
-        best = min(((ready(a), n) for n, a in enumerate(atoms) if ready(a) is not None), default=None)
-        assert best is not None, f"cannot order {atoms}"
-        a = atoms[best[1]]; rest = atoms[:best[1]] + atoms[best[1] + 1:]; op = a[0]
+        # which atom comes next depends only on the atoms and on WHICH variables are bound: remembered (the atoms are kept with the answer, so that
+        # an identity stands for the same atom as long as it is remembered)
+        key = (tuple(map(id, atoms)), frozenset(env)); hit = self.order.get(key)
+        if hit is None:
+            best = None
+            for n, a in enumerate(atoms):
+                c = ready(a)
+                if c is not None and (best is None or c < best[0]): best = (c, n)
+            assert best is not None, f"cannot order {atoms}"
+            if len(self.order) > 30000: self.order.clear()      # kept small: the answers are cheap to find again, memory is not
+            hit = self.order[key] = (best[1], atoms)
+        bn = hit[0]
+        a = atoms[bn]; rest = atoms[:bn] + atoms[bn + 1:]; op = a[0]
         val = lambda x: env[x] if is_var(x) else x
         if op == "not":
-            if next(self.solve([list(x) for x in a[1:]], env), None) is None: yield from self.solve(rest, env)      # (not A B ...): no way to hold them all
+            if next(self.solve(a[1:], env), None) is None: yield from self.solve(rest, env)      # (not A B ...): no way to hold them all
         elif op == "differs":
             if val(a[1]) != val(a[2]): yield from self.solve(rest, env)
         elif op == "sameverse":              # ?b is a word of the verse of ?a (also ?a itself)
@@ -295,6 +318,36 @@ class Run:
                     if a[3] in e and e[a[3]] != st: continue
                     e[a[3]] = st
                 yield from self.solve(rest, e)
+        # inner-part: a piece after the stem that is not the last; front-part: a piece before the stem; both with the piece's own letters
+        elif op in ("part", "inner-part", "front-part"):                   # (part ?a ?P ?g KIND): the LAST piece of word ?a, letters ?P, is tied by the part view to a part of that kind of source word ?g
+            for i in ([env[a[1]]] if a[1] in env else list(t.parts)):
+                let = t.units[i][1]
+                for fr, to, k, g, gk, n in t.parts.get(i, ()):
+                    if op == "part" and (k != "3" or to != len(let) or fr < 2): continue
+                    if op == "inner-part" and (k != "3" or to >= len(let) or fr < 2): continue
+                    if op == "front-part" and (k != "2" or fr != 1 or to >= len(let)): continue
+                    e = {**env, a[1]: i}; ok = True
+                    if not is_var(a[4]) and a[4] in ("mark", "closed", "open"):      # kinds read off the tie: a token of a marked field; a dictionary word of a closed class, of an open one
+                        cl = self.s.w.get(g, {}).get("8") if gk in ("word", "stem") else None
+                        gk = a[4] if (gk in MARKS if a[4] == "mark" else cl is not None and (a[4] == "closed") == (cl in CLOSED)) else None
+                    for var, val in ((a[2], let[fr - 1:to]), (a[3], g), (a[4], gk)):
+                        if is_var(var):
+                            if var in e and e[var] != val: ok = False; break
+                            e[var] = val
+                        elif var != val: ok = False; break
+                    if ok: yield from self.solve(rest, e)
+        elif op == "stem-part":              # (stem-part ?a ?F ?g): what the part view left of word ?a before its pieces, letters ?F, is tied to the stem (or the whole) of source word ?g
+            for i in ([env[a[1]]] if a[1] in env else list(t.parts)):
+                let = t.units[i][1]
+                for fr, to, k, g, gk, n in t.parts.get(i, ()):
+                    if k != "0" or fr != 1 or to >= len(let) or to < self.min_stem or gk not in ("stem", "word"): continue
+                    e = {**env, a[1]: i}; ok = True
+                    for var, val in ((a[2], let[:to]), (a[3], g)):
+                        if is_var(var):
+                            if var in e and e[var] != val: ok = False; break
+                            e[var] = val
+                        elif var != val: ok = False; break
+                    if ok: yield from self.solve(rest, e)
         elif op == "known-ending":           # (known-ending ?Q (F V)): the letters ?Q are an ending the kit already has a piece line for, with that value
             if getattr(self, "_known", None) is None:
                 self._known = set()
@@ -469,7 +522,7 @@ class Run:
             f.write("\t".join(head) + "\n")
             for i, (u, let, verse, joined) in enumerate(t.units):
                 w = t.word_line[u]; f.write("\t".join(pad(w)) + "\n"); k = int(u)
-                for r in list(t.links.get(u, ())) + list(t.dead.get(u, ())):
+                for r in list(t.links.get(u, ())) + [t.cells(r) for r in t.dead.get(u, ())]:
                     r = pad(list(r)); rid = self.dropped.get((t.pos[u], r[t.ix["60"]]))
                     if rid and r[t.ix["64"]] != "0": r[ix["64"]] = "0"; r[ix[RID]] = str(rid)      # set aside by a kit line, named in the rule field
                     f.write("\t".join(r) + "\n"); k = max(k, int(r[0]))
@@ -483,7 +536,7 @@ class Run:
                     if sp != whole and sp != (0, 0) and any(q in said and str(v) != "0" and str(v) not in said[q] for q, v in vals): held.add((sp, vals))
                 for (sp, vals), sups in sorted(mine.items()):
                     k += 1; x = ["0"] * len(head); wt = self.weight(sups)
-                    for q, v in {"1": k, "98": u, "100": sp[0], "101": sp[1], "64": 0 if (sp, vals) in held else max(s[3] for s in sups), "65": 2, "502": wt, RID: sorted(str(s[0]) for s in sups)[0],
+                    for q, v in {"1": k, "98": u, "100": sp[0], "101": sp[1], "64": 0 if (sp, vals) in held else max(s[3] for s in sups), "65": 3, "502": wt, RID: sorted(str(s[0]) for s in sups)[0],
                                  "510": int(any(s[2] in (2, 3) for s in sups)), **{q: w[t.ix[q]] for q in ("71", "78", "79", "80", "81")}, **dict(vals)}.items():
                         if q in ix: x[ix[q]] = str(v)
                     f.write("\t".join(x) + "\n")
