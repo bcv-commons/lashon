@@ -567,3 +567,31 @@ def test_answers_are_judged_on_the_held_part_and_written_as_the_languages_own_tr
     for f in ("tree.tsv", "groups.tsv"): assert "24000100" not in (out / f).read_text(encoding="utf-8") and "la" not in (out / f).read_text(encoding="utf-8").replace("slack", "")
     assert "900" in (out / "group_ties.tsv").read_text(encoding="utf-8") and "\tla\n" in (out / "forms.tsv").read_text(encoding="utf-8")   # the tie to the source is a layer of its own
     with pytest.raises(FileExistsError): answer.main(run, tmp_path / "out", cat=q)                                               # an existing folder is refused
+
+
+def test_the_answers_vote_on_pairs_as_two_more_witnesses(tmp_path):
+    """answerwitness: the word's class against the source word's, and the pairs left over in a clause; a sure word is asked as if its tie were not there."""
+    import duckdb, json
+    from lashon.kitengine import answerwitness
+    run = tmp_path / "run"; run.mkdir(); con = duckdb.connect(str(run / "language.duckdb")); w = [4000100100100, 4000100100200, 4000100100300]
+    con.execute("create table word (word_id bigint, book int, chapter int, verse int, n int)"); con.executemany("insert into word values (?,40,1,1,?)", [(x, k + 1) for k, x in enumerate(w)])
+    con.execute("create table tie (word_id bigint, source_id bigint, sure int)"); con.execute("insert into tie values (?, 100, 3)", (w[0],))
+    con.execute("create table s_word (ed varchar, f1 bigint, f3 bigint, f8 bigint)"); con.executemany("insert into s_word values ('grc_nt', ?, 900, ?)", [(100, 10), (101, 20), (102, 10), (103, 40)])
+    con.execute("create table s_group (ed varchar, f1 bigint, f3 bigint)"); con.execute("insert into s_group values ('grc_nt', 900, 0)"); con.close()
+    a = tmp_path / "answers"; a.mkdir()
+    (a / "words.tsv").write_text("1\t78\t79\t80\t81\t546\t64\t518\n" + "".join(f"{x}\t40\t1\t1\t{k + 1}\t{c}\t1\t\n" for k, (x, c) in enumerate(zip(w, (0, 2, 1)))), encoding="utf-8")
+    (a / "groups.tsv").write_text(f"1\t3\t8\t78\t79\t80\t542\t543\t544\t545\t64\t518\n1\t0\t200\t40\t1\t1\t{w[0]}\t{w[2]}\t3\t1\t2\tgroups\n", encoding="utf-8")
+    (a / "group_ties.tsv").write_text("group\tsource group\n1\t900\n", encoding="utf-8")
+    i = tmp_path / "in"; i.mkdir(); (i / "words.tsv").write_text("n\tverse\tpart\tj\tword\tletters\n" + "".join(f"0\tMAT 1:1\tread\t{j}\tw{j}\t2\n" for j in range(3)), encoding="utf-8")
+    pairs = [(0, 100, 10), (1, 101, 20), (1, 102, 10), (1, 100, 10), (2, 103, 40)]
+    (i / "pairs.tsv").write_text("n\tj\ti\tsource\tclass\tword6\tpasses\tshort\tx\n" + "".join(f"0\t{j}\t0\t{s}\t{c}\tgrc:1\t111\t0\t1\n" for j, s, c in pairs), encoding="utf-8")
+    (i / "witnesses.json").write_text(json.dumps({"witnesses": ["x"]}), encoding="utf-8")
+    rep = answerwitness.main(i, a, run, tmp_path / "out"); rows = [l.rstrip("\n").split("\t") for l in open(tmp_path / "out" / "pairs.tsv", encoding="utf-8")]
+    assert rows[0][-2:] == ["class-fits", "left-over-in-clause"]
+    got = {(int(r[1]), int(r[3])): (r[-2], r[-1]) for r in rows[1:]}
+    assert got[1, 101] == ("1", "1") and got[1, 102] == ("-1", "1")       # a word of verbs: for the verb, against the noun; both source words are left over in its clause
+    assert got[1, 100] == ("-1", "-1")                                     # the noun another word is surely tied to: not among the left-overs
+    assert got[0, 100] == ("", "1")                                        # the sure word, asked as if its own tie were not there
+    assert got[2, 103] == ("", "-1")                                       # an article is no content word: never a left-over
+    meta = json.load(open(tmp_path / "out" / "witnesses.json")); assert meta["witnesses"] == ["x", "class-fits", "left-over-in-clause"] and "class-fits" in meta["dependent"]
+    assert rep["words with left-overs in their clause"] == 3

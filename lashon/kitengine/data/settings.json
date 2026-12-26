@@ -452,7 +452,15 @@
   "source_text": "greek_nt",
   "source_edition": "grc_nt",
   "held_min": 12,
-  "held_part": 75
+  "held_part": 75,
+  "witnesses": {
+   "class": "class-fits",
+   "clause": "left-over-in-clause",
+   "names": [10, 11, 12, 30],
+   "verbs": [20],
+   "content": [10, 11, 12, 20, 30, 31],
+   "max_left": 3
+  }
  },
  "template": {
   "min_count": 3,

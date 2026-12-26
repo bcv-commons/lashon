@@ -403,6 +403,26 @@ ties to the source are a layer of their own; `forms.tsv` is the only file with l
 Open, and said in the files: a group's class is still the class of the source's group; a group needs two surely tied
 words, so its reach is that of the sure ties; a word without a piece that answers has no class.
 
+### What the answers say of each pair: two more witnesses
+
+```
+python -m lashon.kitengine answerwitness INTAKE_IN ANSWERS RUN OUT_INTAKE_IN
+```
+
+The answers can vote in the intake, like the aligner on parts. The command writes the intake's input again with two more witness
+columns:
+
+- **class-fits**: the word's broad class against the class of the pair's source word: for, against, or silent.
+- **left-over-in-clause**: in a clause of the language with its source clause, when only a few words and a few content words of
+  the source are left without a sure tie, a proposed pair between two of them is confirmed, and a pair from such a word to a source
+  word outside these left-overs is spoken against. A surely tied word is asked as if its own tie were not there, so that the intake
+  can measure how the witness answers a right pair.
+
+Both are made from the run's own sure ties, so they are entered as dependent witnesses. Measured with one Hebrew translation held
+out as the judge: a left-over pair that the aligner itself gives a chance of a fifth or more is right nine times in ten; such
+pairs alone are right five or six times in ten. The gain in surely tied words is small (a few points at most): most words without a
+sure tie have no usable candidate at all.
+
 ## Source layers
 
 The source tree says what a Greek or Hebrew word is. More can be said of the same word by other analyses: the clause it
