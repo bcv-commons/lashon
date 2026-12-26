@@ -232,14 +232,14 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     monkeypatch.setattr(run.subprocess, "run", lambda cmd, **k: (seen.append(cmd[3:]), Done(1 if cmd[3] == "view" and len(seen) > 6 else 0))[1])
     monkeypatch.setitem(run.engine.SET, "paths", {k: v for k, v in run.engine.SET["paths"].items() if k != "database"})      # a machine without the source sets: no database, and the run says so
     rep = run.main("IN", tmp_path / "a", options=["--without=x"])
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "kit", "tree", "database"] and all(s["ok"] for s in rep["steps"][:6]) and "skipped" in rep["steps"][6]
-    assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[4][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv"
-    assert seen[5] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake"), str(tmp_path / "a" / "tree")]
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "intake-2", "kit", "tree", "database"] and all(s["ok"] for s in rep["steps"][:8]) and "skipped" in rep["steps"][8]
+    assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[6][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv" and seen[4] == ["partwitness", "IN", str(tmp_path / "a" / "view"), str(tmp_path / "a" / "in-2")]
+    assert seen[7] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake-2"), str(tmp_path / "a" / "tree")] and seen[5][:1] + seen[5][-1:] == ["intake", "--without=x"]
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "a")                       # an existing folder is refused
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "b")                       # the view fails: the run stops there
     assert [s["step"] for s in json.load(open(tmp_path / "b" / "run.json"))["steps"]] == ["intake", "kit-1", "tree-1", "view"]
     seen.clear(); rep = run.main("IN", tmp_path / "c", options=["--view=/old/view"])     # an earlier view: no aligner, the same part ties
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "kit", "tree", "database"] and seen[3][-1] == "--parts=/old/view/parts.tsv"
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "intake-2", "kit", "tree", "database"] and seen[5][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
     monkeypatch.setitem(run.engine.SET, "paths", dict(run.engine.SET["paths"], database={"trees": {}}))                          # with the source sets named: the database is the last step
     seen.clear(); rep = run.main("IN", tmp_path / "d", options=["--view=/old/view"])
     assert seen[-1] == ["database", str(tmp_path / "d")] and rep["steps"][-1] == {"step": "database", "seconds": 0, "ok": True}
@@ -394,3 +394,115 @@ def test_database_keeps_the_word_its_rows_and_its_parts(tmp_path, monkeypatch):
     assert [r[2] for r in q("select * from tree(4000100100100)")] == ["word", "part", "part", "row", "part", "row", "row", "row"]
     assert q("select name, rows_made from line_use") == [("case-ending-1", 1)] and q("select count(*) from cf_node") == [(0,)]
     with pytest.raises(SystemExit): database.build(run)                                  # an existing file is refused
+
+
+def test_learning_again_takes_what_does_not_read_the_part_ties(tmp_path):
+    """Learn once: a learning that names an earlier kit of the same text takes the lines of every step that does not read the part ties,
+    and gives the same kit, byte for byte, as learning everything again; an earlier kit of another text is refused."""
+    import pytest, shutil
+    from lashon.kitengine import learner
+    from pathlib import Path
+    TOY = Path(__file__).parent / "kitengine_toy"
+    learner.main(TOY / "tree", tmp_path / "k1")
+    learner.main(TOY / "tree", tmp_path / "full"); learner.main(TOY / "tree", tmp_path / "again", after=tmp_path / "k1")
+    for f in ("rules.lisp", "forms.tsv"): assert (tmp_path / "again" / f).read_bytes() == (tmp_path / "full" / f).read_bytes() == (tmp_path / "k1" / f).read_bytes()
+    assert learner.reads_parts(["step", "x", ["evidence", ["front-part", "?a", "?P", "?g", "closed"]]]) and not learner.reads_parts(["step", "x", ["evidence", ["tie", "?a", "?g"]]])
+    shutil.copytree(TOY / "tree", tmp_path / "other")
+    with pytest.raises(AssertionError): learner.main(tmp_path / "other", tmp_path / "no", after=tmp_path / "k1")
+
+
+def test_translation_families_give_the_root_and_what_stands_before_it():
+    """The forms surely tied to one dictionary word of the source share a root; the root is the string most specific to that family,
+    and what stands before it in a form is a candidate for a piece before the stem. Words of a closed class make no family."""
+    from types import SimpleNamespace as NS
+    from lashon.kitengine import engine
+    forms = ["nipenda", "upenda", "apenda", "tupenda", "nisoma", "usoma", "asoma", "tusoma", "nilala", "ulala", "alala", "tulala", "nina", "una", "ana", "tuna"]
+    src = {str(100 + k): {"6": 7 + k // 4, "8": "20" if k < 12 else "51"} for k in range(16)}
+    me = NS(_family=None, tsure={(k, str(100 + k)): 3 for k in range(16)}, s=NS(w=src), t=NS(units=[(k, f, 0, 1) for k, f in enumerate(forms)]))
+    at, roots = engine.Run.family(me)
+    assert roots == {"penda", "soma", "lala"}                                  # the fourth family is of a conjunction: none
+    assert at["nipenda"] == [(2, "penda")] and at["apenda"] == [(1, "penda")] and at["tusoma"] == [(2, "soma")] and "nina" not in at
+    assert sorted({f[:k] for f, ps in at.items() for k, _ in ps}) == ["a", "ni", "tu", "u"]
+
+
+def test_a_beginning_is_cut_again_before_another_beginning(tmp_path):
+    """Stacked beginnings: the kit places 'ni' + 'soma' and 'na' + 'lala' in two forms (given cuts). The general lines of the universal kit
+    then cut 'ni' and, inward, 'na' off 'ninasoma', because what follows is a stem the kit places; the longest known beginning only; a
+    word whose rest is no known stem stays whole, and a word whose stem the kit already places is left alone."""
+    import json
+    words = ["nisoma", "nalala", "ninasoma", "nibado", "nanilala", "soma"]; _tiny_tree(tmp_path / "tree", words)
+    kit = tmp_path / "kit"; kit.mkdir(); uni = os.path.relpath(engine.DATA / "universal", kit)
+    (kit / "forms.tsv").write_text("form\tletters\n1\tnisoma\n2\tnalala\n", encoding="utf-8"); json.dump({"inherits": [uni]}, open(kit / "kit.json", "w"))
+    (kit / "rules.lisp").write_text("".join(f"(rule g{k}a (block 1) (if (form ?a {k})) (then (row ?a (8 92) (40 2) (at span 1 2))) (weight 800) (origin 4))\n"
+                                            f"(rule g{k}b (block 1) (if (form ?a {k})) (then (row ?a (40 1) (at span 3 6))) (weight 800) (origin 4))\n" for k in (1, 2)), encoding="utf-8")
+    t = engine.Text(tmp_path / "tree"); r = engine.Run(t, engine.Kit(kit)).run()
+    got = {(t.units[i][1], sp): sorted(str(s[0]) for s in sups) for i, d in r.rows.items() for (sp, vals), sups in d.items() if dict(vals).get("40") == "2"}
+    assert got[("nisoma", (1, 2))] == ["g1a"] and set(k for k in got if k[0] == "nisoma") == {("nisoma", (1, 2))}      # given, and not cut again
+    assert all(":U" in x for x in got[("ninasoma", (1, 2))]) and all(":U" in x for x in got[("ninasoma", (3, 4))])  # ni, then na, before the stem 'soma'
+    assert all(":U" in x for x in got[("nanilala", (1, 2))]) and ("nanilala", (3, 4)) in got
+    assert not [k for k in got if k[0] in ("nibado", "soma")]                                                      # 'bado' is no stem the kit knows
+
+
+def test_cuts_given_per_form_become_a_kit_of_their_own(tmp_path):
+    """A table of cut forms becomes a kit of given lines (origin 4, the role of each piece in field 540); a part of the forms is kept back
+    as the judge; a kit that takes the given kit in cuts the given forms as the table says, and stands without it."""
+    import json, zlib
+    from lashon.kitengine import given
+    forms = {"nisoma": "ni=1 som=4 a=6", "analala": "a=1 na=2 lal=4 a=6", "kitabu": "ki=7 tabu=4", "wrong": "wr=1 on=4", "na": "na=11"}
+    (tmp_path / "cuts.tsv").write_text("form\tpieces\n" + "".join(f"{w}\t{p}\n" for w, p in forms.items()), encoding="utf-8")
+    rep = given.main(tmp_path / "cuts.tsv", tmp_path / "g", source="an invented table")
+    assert rep["forms given"] == 3 and rep["forms left out (pieces do not spell the form)"] == 1 and rep["lines"]["rules"] == 9 and rep["from"] == "an invented table"
+    back = given.main(tmp_path / "cuts.tsv", tmp_path / "g2", back=2)
+    assert back["forms given"] + back["forms kept back as the judge"] == 3 and back["forms kept back as the judge"] == sum(zlib.crc32(w.encode()) % 2 == 0 for w in ("nisoma", "analala", "kitabu"))
+    _tiny_tree(tmp_path / "tree", ["nisoma", "analala", "kitabu", "na"])
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n", encoding="utf-8"); (kit / "rules.lisp").write_text("", encoding="utf-8")
+    json.dump({"inherits": ["../g"]}, open(kit / "kit.json", "w"))
+    t = engine.Text(tmp_path / "tree"); r = engine.Run(t, engine.Kit(kit)).run()
+    got = {(t.units[i][1], sp): dict(vals) for i, d in r.rows.items() for (sp, vals) in d if "540" in dict(vals)}
+    assert got[("analala", (1, 1))] == {"8": "92", "40": "2", "540": "1"} and got[("analala", (4, 6))] == {"40": "1", "540": "4"} and got[("analala", (7, 7))]["40"] == "3"
+    assert got[("kitabu", (1, 2))]["540"] == "7" and len(got) == 9
+    json.dump({"inherits": []}, open(kit / "kit.json", "w")); assert not engine.Run(t, engine.Kit(kit)).run().rows
+
+
+def test_the_word_template_is_learned_from_rows_with_a_role(tmp_path):
+    """Given cuts name the role of each piece. From them the engine takes the pieces per role, their order and the stems, and which roles stand
+    in words tied to which class of the source. A word surely tied to a verb is then split by the verb's pieces; a word tied to a noun is not
+    split by them; a word with no sure tie stays whole; a given form is not split again."""
+    import json
+    from lashon.kitengine import given
+    verbs = {f"{a}{b}{r}a": f"{a}=1 {b}=2 {r}=4 a=6" for a in ("ni", "tu", "wa") for b in ("na", "li") for r in ("som", "lal")}
+    del verbs["tulisoma"], verbs["walilala"]
+    (tmp_path / "cuts.tsv").write_text("".join(f"{w}\t{p}\n" for w, p in verbs.items()), encoding="utf-8"); given.main(tmp_path / "cuts.tsv", tmp_path / "g")
+    words = list(verbs) + ["tulisoma", "walilala", "tunapika", "nilisoma"]; _tiny_tree(tmp_path / "tree", words)      # the last four: tied to a verb, to a noun, to a verb, to nothing
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n", encoding="utf-8"); (kit / "rules.lisp").write_text("", encoding="utf-8")
+    json.dump({"inherits": ["../g", os.path.relpath(engine.DATA / "universal", kit)]}, open(kit / "kit.json", "w"))
+    t = engine.Text(tmp_path / "tree"); r = engine.Run(t, engine.Kit(kit)); n = len(verbs)
+    r.word_classes = lambda i: {"20"} if i < n or i in (n, n + 2) else {"10"} if i == n + 1 else set()      # the classes of the source words a word is surely tied to
+    r.run()
+    got = {(t.units[i][1], sp): (dict(v).get("40"), dict(v)["540"]) for i, d in r.rows.items() for (sp, v), sups in d.items() if "540" in dict(v) and any(":U1" in str(x[0]) for x in sups)}
+    assert {k[1]: v for k, v in got.items() if k[0] == "tulisoma"} == {(1, 2): ("2", "1"), (3, 4): ("2", "2"), (5, 7): ("1", "4"), (8, 8): ("3", "6")}
+    assert {k[1]: v for k, v in got.items() if k[0] == "tunapika"} == {(1, 2): ("2", "1"), (3, 4): ("2", "2"), (5, 7): ("1", "4"), (8, 8): ("3", "6")}      # an unseen stem after seen pieces
+    assert not [k for k in got if k[0] in ("walilala", "nilisoma")] and len({k[0] for k in got}) == 2
+
+
+def test_the_rust_solver_gives_the_same_kit_as_the_python_one(tmp_path, monkeypatch):
+    """The Rust program is for speed only: the kit learned with it is the same, byte for byte, as with the Python solver, and each body it
+    knows gets the same bindings in the same order. Left out where the program is not built."""
+    import pytest
+    from lashon.kitengine import fast, sexp, build, learner
+    TOY = Path(__file__).parent / "kitengine_toy"
+    if not fast.program(): pytest.skip("the solver program is not built (cargo build --release --manifest-path lashon/kitengine/rust/Cargo.toml)")
+    learner.main(TOY / "tree", tmp_path / "rust")
+    monkeypatch.setitem(engine.SET, "solver", "python"); learner.main(TOY / "tree", tmp_path / "python"); monkeypatch.setitem(engine.SET, "solver", "rust")
+    for f in ("rules.lisp", "forms.tsv"): assert (tmp_path / "rust" / f).read_bytes() == (tmp_path / "python" / f).read_bytes()
+    t = engine.Text(TOY / "tree"); src = engine.Source(build.SRC); run = engine.Run(t, learner.Scratch(), src); f = fast.Fast(t, src, run); known = 0
+    for x, _ in sexp.parse(open(engine.DATA / "steps.lisp", encoding="utf-8").read()):
+        if x[0] != "step": continue
+        d = {y[0]: y[1:] for y in x[2:]}
+        run.hole_len = {h[0]: (h[1][1], h[1][2]) for h in d["holes"] if isinstance(h[1], list) and h[1][0] in ("ending", "beginning", "inside")}
+        bs = [b for k in ("evidence", "against") if k in d for b in ([[list(a) for a in d[k]]] if not any(a[0] == "or" for a in d[k]) else [])]
+        for b, got in zip(bs, f.solve(bs)):
+            if got is None: continue
+            known += 1; py = list(run.solve(b, {})); assert [{k: e[k] for k in g} for g, e in zip(got, py)] == got and len(got) == len(py), x[1]
+    f.close(); assert known >= 30
+

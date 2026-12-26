@@ -2,6 +2,7 @@
 ONE program for every language and every step. It reads steps.lisp (what may be tried), fills each step's holes from the text,
 counts the evidence with the engine's own solver, lets the judge of settings.json decide, and writes the kit lines.
 It reads the written words, the aligner's links and the source tree; no row made by a rule."""
+import hashlib
 import re, sys, os, time
 import json, zlib, collections as C
 from pathlib import Path
@@ -16,13 +17,27 @@ def subst(x, env):
     if isinstance(x, list): return [subst(y, env) for y in x]
     return env.get(x, x) if isinstance(x, str) else x
 
-def main(tree, kitdir, hide=None, stepfile=None, parts=None):
+PART_OPS = ("part", "stem-part", "inner-part", "front-part")       # the relations that read the ties of the part view
+def reads_parts(x): return isinstance(x, list) and (x[:1] and x[0] in PART_OPS or any(reads_parts(y) for y in x))
+
+def main(tree, kitdir, hide=None, stepfile=None, parts=None, after=None, given=()):
+    """after: the folder of a kit learned from the same text and links WITHOUT the part ties. A step that does not read the part ties
+    finds the same lines again, so its lines are taken from there (learned.json) and only the steps that read the part ties are run."""
     kitdir = Path(kitdir); assert not kitdir.exists(), kitdir
+    before = json.load(open(Path(after) / "learned.json", encoding="utf-8")) if after else None
+    if before: assert before["text and links"] == str(Path(tree).resolve()) and before["steps file"] == hashlib.sha256(open(stepfile or engine.DATA / "steps.lisp", "rb").read()).hexdigest() and before["settings"] == hashlib.sha256(json.dumps(engine.SET, sort_keys=True, default=str).encode()).hexdigest(), "the earlier kit was learned from another text, steps file or settings"
     SRC = engine.Source(build.SRC); t = engine.Text(tree, hide=hide, parts=parts); tbl = names.load_names()
     run = engine.Run(t, Scratch(), SRC); units = t.units
-    fid = {}
-    def F(x): return fid.setdefault(x, len(fid) + 1)
-    out = []; report = {}; took = {}
+    from . import fast as fast_
+    fast = fast_.Fast(t, SRC, run) if fast_.program() else None       # the same answers, faster; Python where the program does not know a body
+    def solve_all(bs):                       # every binding of every body, in order
+        got = fast.solve(bs) if fast and bs else [None] * len(bs)
+        for b, g in zip(bs, got): yield from (g if g is not None else run.solve(b, {}))
+    fid = {}; learned = {}; newf = []
+    def F(x):
+        if x not in fid: fid[x] = len(fid) + 1; newf.append(x)
+        return fid[x]
+    out = []; report = {}; took = {}; pending = None
     stepfile = stepfile or engine.DATA / "steps.lisp"
     decl = [x for x, _ in sexp.parse(open(stepfile, encoding="utf-8").read())]
     steps = [x for x in decl if x[0] == "step"]
@@ -34,11 +49,19 @@ def main(tree, kitdir, hide=None, stepfile=None, parts=None):
     stage = 1
     for x in sorted(steps, key=stage_of):    # the file's order within a stage
         if stage_of(x) != stage:             # a later stage sees what the lines found so far give: build with them, then go on counting
-            stage = stage_of(x); kit = Scratch(); kit.forms = {b: a for a, b in fid.items()}
-            kit.rules = sorted((r for note_, line in out for r in engine.Kit.compile(None, line, note_)), key=lambda r: (r["block"], str(r["id"])))
-            run = engine.Run(t, kit, SRC).run()
+            stage = stage_of(x); pending = (dict(fid), list(out))            # built only when a step of this stage is really run
         name = x[1]; d = {y[0]: y[1:] for y in x[2:]}; jd = J[d["judge"][0]]; took[name] = -time.time()
         if "feature" in d: tagged[name] = d["feature"][0]
+        if before and name in before["steps"] and not reads_parts(x):         # the same lines as without the part ties: taken, not found again
+            b = before["steps"][name]
+            for l in b["forms"]: F(l)
+            out.extend((note_, line) for note_, line in b["lines"]); report[name] = b["n"]; learned[name] = b; newf.clear(); took[name] = 0; continue
+        if pending:
+            kit = Scratch(); kit.forms = {b: a for a, b in pending[0].items()}
+            kit.rules = sorted((r for note_, line in pending[1] for r in engine.Kit.compile(None, line, note_)), key=lambda r: (r["block"], str(r["id"])))
+            run = engine.Run(t, kit, SRC).run(); pending = None
+            if fast: fast.state(run)
+        newf.clear(); n_out = len(out)
         shape = [h[0] for h in d["holes"] if h[1] == "form" or (isinstance(h[1], list) and h[1][0] in ("ending", "beginning", "inside"))]
         value = [h for h in d["holes"] if isinstance(h[1], list) and h[1][0] == "value"]
         run.hole_len = {h[0]: (h[1][1], h[1][2]) for h in d["holes"] if isinstance(h[1], list) and h[1][0] in ("ending", "beginning", "inside")}
@@ -53,7 +76,8 @@ def main(tree, kitdir, hide=None, stepfile=None, parts=None):
             return outs
         halves = C.defaultdict(lambda: [C.defaultdict(set), C.defaultdict(set)])      # per half of the text: the instances of each value (an instance may have several values, e.g. a verse)
         cnt = C.defaultdict(lambda: C.defaultdict(set)); stems = C.defaultdict(set); allv = C.defaultdict(set); wforms = C.defaultdict(set)
-        for e in (e for b in bodies(d["evidence"]) for e in run.solve(b, {})):
+        if fast: fast.run = run
+        for e in solve_all(bodies(d["evidence"])):
             sk = tuple(e[h] for h in shape); vk = tuple(e[h[0]] for h in value)
             halves[sk][half(e)][vk].add(inst(e))
             cnt[sk][vk].add(inst(e)); allv[vk].add(inst(e))
@@ -61,7 +85,7 @@ def main(tree, kitdir, hide=None, stepfile=None, parts=None):
             if "words" in jd or "max_words" in jd: wforms[sk, vk].add(units[e["?a"]][1])
         agn = C.defaultdict(set)
         if "against" in d:
-            for e in (e for b in bodies(d["against"]) for e in run.solve(b, {})):
+            for e in solve_all(bodies(d["against"])):
                 sk = tuple(e[h] for h in shape)
                 halves[sk][half(e)][None].add(inst(e))
                 agn[sk].add(inst(e))
@@ -94,6 +118,7 @@ def main(tree, kitdir, hide=None, stepfile=None, parts=None):
         for k, (_, _, note_, line) in enumerate(sorted(lines, key=lambda z: (z[0], z[1])), 1):
             line[1] = f"{name}-{k}"; out.append((note_, line))
         report[name] = len(lines); took[name] += time.time()
+        learned[name] = {"forms": list(newf), "lines": [[note_, line] for note_, line in out[n_out:]], "n": len(lines)}
     def has(x, pair): return x == pair or (isinstance(x, list) and any(has(y, pair) for y in x))
     def found(st, cond):                     # (STEP N), ((STEP STEP ...) N): those steps together; (... N (F V V ...)): only their lines that say field F = one of V
         names_ = st if isinstance(st, list) else [st]
@@ -108,11 +133,15 @@ def main(tree, kitdir, hide=None, stepfile=None, parts=None):
     kitdir.mkdir(parents=True)
     with open(kitdir / "rules.lisp", "w", encoding="utf-8") as f:
         for note_, line in out: f.write(note_ + "\n" + sexp.dump(line) + "\n")
+    json.dump({"what": "what each step found, in the order found: lets a later learning with the part ties take the lines of the steps that do not read them",
+               "text and links": str(Path(tree).resolve()), "steps file": hashlib.sha256(open(stepfile, "rb").read()).hexdigest(),
+               "settings": hashlib.sha256(json.dumps(engine.SET, sort_keys=True, default=str).encode()).hexdigest(), "steps": learned}, open(kitdir / "learned.json", "w", encoding="utf-8"), ensure_ascii=False)
     with open(kitdir / "forms.tsv", "w", encoding="utf-8") as f:
         f.write("form\tletters\n" + "".join(f"{b}\t{a}\n" for a, b in sorted(fid.items(), key=lambda z: z[1])))
     rel = os.path.relpath(engine.DATA / "universal", kitdir)
     json.dump({"made by": "lashon.kitengine learn with steps.lisp (text, aligner's links, source tree; no reference tree read)", "text and links": str(tree), "links kept back": hide,
-               "inherits": [rel], "lines per step": report, "features of the language": answers, "judge": J}, open(kitdir / "kit.json", "w"), indent=1)
+               "inherits": [rel] + [os.path.relpath(Path(g).resolve(), Path(kitdir).resolve()) for g in given], "lines per step": report, "features of the language": answers, "judge": J}, open(kitdir / "kit.json", "w"), indent=1)
+    if fast: fast.close()
     print(Path(tree).name, report)
     print("seconds, the slowest steps:", {k: round(v) for k, v in sorted(took.items(), key=lambda z: -z[1])[:8]}, file=sys.stderr)
 

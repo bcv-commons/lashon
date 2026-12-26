@@ -18,3 +18,13 @@
 (rule U9 (block 4) (if (word ?a) (ends-left ?a ?P ?s) (cut-ending ?P) (written ?s 1)) (then (row ?a (8 92) (40 3) (at piece))) (weight 500) (sure 1) (origin 1))
 ; the same once more inward
 (rule U10 (block 5) (if (word ?a) (ends-left ?a ?P ?s) (cut-ending ?P) (written ?s 1)) (then (row ?a (8 92) (40 3) (at piece))) (weight 500) (sure 1) (origin 1))
+; a beginning cut where more beginnings follow: the word begins with a beginning the kit cuts off other words, and what follows begins with a stem (the root of a translation family, or letters the kit says are a stem), or with such beginnings and then a stem
+(rule U11 (block 3) (if (word ?a) (starts-left ?a ?P ?s) (cut-beginning ?P) (stem-start ?s)) (then (row ?a (8 92) (40 2) (at piece))) (weight 500) (sure 1) (origin 1))
+; the next beginning inward: what is left of the word after the beginnings already cut begins with such a beginning again
+(rule U12 (block 4) (if (word ?a) (starts-left ?a ?P ?s) (cut-beginning ?P) (stem-start ?s)) (then (row ?a (8 92) (40 2) (at piece))) (weight 500) (sure 1) (origin 1))
+; the same once more inward
+(rule U13 (block 5) (if (word ?a) (starts-left ?a ?P ?s) (cut-beginning ?P) (stem-start ?s)) (then (row ?a (8 92) (40 2) (at piece))) (weight 500) (sure 1) (origin 1))
+; the word template: where rows of the kit name the role of pieces (given cuts), a word surely tied to the source is split into the pieces of those roles in an order that was seen: its stem
+(rule U14 (block 3) (if (word ?a) (template-stem ?a ?R)) (then (row ?a (40 1) (540 ?R) (at piece))) (weight 500) (sure 1) (origin 1))
+; and its pieces before and after the stem
+(rule U15 (block 3) (if (word ?a) (template-piece ?a ?K ?R)) (then (row ?a (8 92) (40 ?K) (540 ?R) (at piece))) (weight 500) (sure 1) (origin 1))

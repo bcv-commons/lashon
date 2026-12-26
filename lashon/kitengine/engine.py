@@ -3,6 +3,7 @@
 Kit folder: rules.lisp (rules and pieces), tables in the shapes of data/shapes.lisp, forms.tsv (id, letters: the only text),
 classes.tsv, patterns.tsv, lists.tsv, exceptions.tsv, kit.json. Design: docs/architecture/kit-engine.md.
 Blocks are evaluated in rising order; a rule sees the input and the rows of LOWER blocks only, so every kit has one meaning and ends."""
+import math
 import sys, os
 import re, json, csv, zlib, collections as C
 from pathlib import Path
@@ -189,7 +190,30 @@ class Run:
             for r in rs:
                 if r[text.ix["65"]] == "1" and r[text.ix["60"]] not in ("0", "") and r[text.ix["60"]] not in self.drops[text.pos[u]]: self.drops[text.pos[u]].append(r[text.ix["60"]])
 
-    hole_len = {}; min_stem = SET["min_stem_len"]; _verse_units = None
+    hole_len = {}; min_stem = SET["min_stem_len"]; _verse_units = None; _family = None
+    def family(self):
+        """Translation families: the written forms surely tied to one dictionary word of the source (of an open class) share a root, the
+        string most specific to the family: it maximises cover_family * log(cover_family / cover_all), cover = the share of forms that hold it.
+        Returns ({form: [(where the root starts, root)]}, the set of roots). The input ties only; no kit line is read."""
+        if self._family is None:
+            F = SET["family"]; fam = C.defaultdict(set); lo, hi = F["min_root"], F["max_root"]
+            for (i, g), su in self.tsure.items():
+                w = self.s.w.get(g, {}) if self.s else {}
+                if su >= SET["evidence_link_sureness"] and str(w.get("8")) in F["classes"] and w.get("6") and len(self.t.units[i][1]) >= lo: fam[w["6"]].add(self.t.units[i][1])
+            subs = lambda l: {l[a:b] for a in range(len(l)) for b in range(a + lo, min(len(l), a + hi) + 1)}
+            types = sorted({l for f in fam.values() for l in f}); allsub = C.Counter(s for l in types for s in subs(l)); at = C.defaultdict(list); roots = set()
+            for d in sorted(fam, key=str):
+                ws = sorted(fam[d])
+                if len(ws) < F["min_types"]: continue
+                sub = C.Counter(s for l in ws for s in subs(l)); need = max(3, F["share"] * len(ws))
+                best = max((((c / len(ws)) * math.log((c / len(ws)) / (allsub[s] / len(types))), len(s), s) for s, c in sub.items() if c >= need), default=None)
+                if not best or best[0] <= 0: continue
+                roots.add(best[2])
+                for l in ws:
+                    k = l.find(best[2])
+                    if k >= 0 and (k, best[2]) not in at[l]: at[l].append((k, best[2]))
+            self._family = (dict(at), roots)
+        return self._family
     def form_of(self, x): return x if isinstance(x, str) else self.k.forms[x]      # letters (a learner's hole) or a form number of the kit
 
     def _index(self, i, fs):
@@ -220,6 +244,99 @@ class Run:
                 if e + 1 in F and f not in F: F.add(f); more = True
         return sorted(F - {n + 1}, reverse=True)
 
+    def template(self):
+        """The word template the kit's rows with a role (field 540, rows of lower blocks) show: the pieces per role with the number of forms they
+        stand in, which role stands directly before which, the stems, and which roles stand in words surely tied to which class of the source."""
+        if getattr(self, "_tpl_key", "-") != getattr(self, "_block", None):
+            self._tpl_key = getattr(self, "_block", None); T = SET["template"]; seen = {}; self._tpl_done = set(); self._tpl_memo = {}
+            for i, d in self.rows.items():
+                ps = sorted((sp, dict(v)) for (sp, v) in d if "540" in dict(v))
+                if ps: self._tpl_done.add(i); seen.setdefault(self.t.units[i][1], (i, ps))
+            inv = C.Counter(); nxt = C.Counter(); stems = C.Counter(); by_class = C.Counter(); cls_n = C.Counter()
+            for let, (i, ps) in seen.items():
+                if not any(v.get("40") == "1" for _, v in ps) or any(a[0][1] + 1 != b[0][0] for a, b in zip(ps, ps[1:])) or ps[0][0][0] != 1 or ps[-1][0][1] != len(let): continue
+                labs = ["^"] + [("1" if v.get("40") == "1" else v.get("40"), v["540"]) for _, v in ps] + ["$"]
+                for x, y in zip(labs, labs[1:]): nxt[x, y] += 1
+                cl = self.word_classes(i)
+                for (sp, v), lab in zip(ps, labs[1:]):
+                    (stems if lab[0] == "1" else inv)[lab, let[sp[0] - 1:sp[1]]] += 1
+                    for c in cl: by_class[c, lab] += 1
+                for c in cl: cls_n[c] += 1
+            by = C.defaultdict(list)
+            for (lab, p), c in inv.items():
+                if c >= T["min_count"]: by[p].append((lab, c))
+            self._tpl = (dict(by), {k for k, c in nxt.items() if c >= T["min_count"]}, stems, {k for k, c in by_class.items() if c >= T["min_count"]}, max((len(p) for p in by), default=0), sorted({l for l, _ in stems}))
+        return self._tpl
+
+    def word_classes(self, i):
+        """The classes of the source words that word i is surely tied to."""
+        return {str(self.s.w[g].get("8")) for g in self.ties.get(i, ()) if self.s and g in self.s.w and self.tsure.get((i, g), 0) >= SET["evidence_link_sureness"]}
+
+    def template_parse(self, i):
+        """The best split of word i into pieces of the template: [(place, part of word, role)], or nothing. Only a word that has no such rows yet and
+        is surely tied to a word of the source; only roles seen in words tied to that class; the stem seen in the kit's rows, or a piece before it."""
+        by, nxt, stems, ok, mx, stemlabs = self.template(); w = self.t.units[i][1]
+        if not by or i in self._tpl_done: return []
+        cl = self.word_classes(i)
+        if not cl: return []
+        key = (w, tuple(sorted(cl)))
+        if key not in self._tpl_memo:
+            T = SET["template"]; allowed = lambda lab: any((c, lab) in ok for c in cl); memo = {}
+            def go(k, last, rooted):
+                if (k, last, rooted) in memo: return memo[k, last, rooted]
+                res = None
+                if k == len(w): res = (0.0, ()) if rooted and (last, "$") in nxt else None
+                else:
+                    for n in range(1, min(mx, len(w) - k) + 1):
+                        for lab, c in by.get(w[k:k + n], ()):
+                            if (last, lab) not in nxt or not allowed(lab) or (lab[0] == "2") == rooted: continue
+                            r = go(k + n, lab, rooted)
+                            if r and (res is None or r[0] + math.log(c) > res[0]): res = (r[0] + math.log(c), (((k + 1, k + n), lab, True),) + r[1])
+                    if not rooted:
+                        for n in range(T["min_stem"], len(w) - k + 1):
+                            for lab in stemlabs:
+                                if (last, lab) not in nxt or not allowed(lab): continue
+                                r = go(k + n, lab, True); c = stems.get((lab, w[k:k + n]), 0); sc = T["known_stem"] + math.log(c) if c else -T["unknown_stem_per_letter"] * n
+                                if r and (res is None or r[0] + sc > res[0]): res = (r[0] + sc, (((k + 1, k + n), lab, bool(c)),) + r[1])
+                memo[k, last, rooted] = res; return res
+            r = go(0, "^", False); out = []
+            if r and len(r[1]) > 1:
+                st = next(x for x in r[1] if x[1][0] == "1")
+                if st[2] or r[1][0] is not st: out = [(sp, lab[0], lab[1]) for sp, lab, _ in r[1]]
+            self._tpl_memo[key] = out
+        return self._tpl_memo[key]
+
+    def backs(self, i):
+        """0 (the start of the word) and where the beginnings already cut of word i end: the ends of rows that cut before the stem and start at the word's first letter, one after the other."""
+        sp = [s for (s, vals) in self.rows.get(i, {}) if dict(vals).get("40") == "2"]; B = {0}; more = True
+        while more:
+            more = False
+            for f, e in sp:
+                if f - 1 in B and e not in B and e < len(self.t.units[i][1]): B.add(e); more = True
+        return sorted(B)
+
+    def begun(self):
+        """(the beginnings the kit cuts off some word, the letters the kit says are a stem): from the rows of lower blocks."""
+        if getattr(self, "_beg_key", "-") != getattr(self, "_block", None):
+            self._beg_key = getattr(self, "_block", None); beg, stems, ends = set(), set(), set()
+            for i, d in self.rows.items():
+                let = self.t.units[i][1]
+                for (sp, vals) in d:
+                    k = dict(vals).get("40")
+                    if k == "2" and sp[0] == 1 and 0 < sp[1] < len(let): beg.add(let[:sp[1]])
+                    elif k == "3" and sp[0] > 1: ends.add(let[sp[0] - 1:sp[1]])
+                    elif k == "1" and sp[0] >= 1 and sp[1] - sp[0] + 1 >= SET["family"]["min_root"] and (sp[0] > 1 or sp[1] < len(let)): stems.add(let[sp[0] - 1:sp[1]])
+            self._beg = (beg, stems, max((len(x) for x in beg), default=0), max((len(x) for x in stems), default=0), ends, max((len(x) for x in ends), default=0))
+        return self._beg
+
+    def stem_start(self, s, depth):
+        F = SET["family"]; R = self.family()[1]; beg, stems, mb, ms, ends, me = self.begun()
+        def tail(x, d): return not x or (d > 0 and any(x[:n] in ends and tail(x[n:], d - 1) for n in range(1, min(me, len(x)) + 1)))
+        if any((s[:n] in R or s[:n] in stems) and tail(s[n:], 3) for n in range(F["min_root"], min(max(F["max_root"], ms), len(s)) + 1)): return True
+        for n in range(min(mb, len(s) - F["min_root"]), 0, -1):      # the longest beginning the kit cuts, and only that one
+            if s[:n] in beg: return depth > 0 and self.stem_start(s[n:], depth - 1)
+        return False
+
     def has_row(self, i, pairs, env):
         """Does unit i have ONE live row with all the pairs? Variables bind. Yields the extended bindings."""
         for fs in self.fields.get(i, ()):
@@ -233,9 +350,8 @@ class Run:
                 elif got != v: ok = False; break
             if ok: yield e
 
-    def solve(self, atoms, env):
-        if not atoms: yield env; return
-        t = self.t
+    def _pick(self, atoms, env):
+        """Which atom is evaluated next: the cheapest one that is possible with the variables bound so far."""
         def ready(a):                        # cost of evaluating atom a now; None = not yet possible
             op = a[0]; b = lambda x: (not is_var(x)) or x in env
             if op == "sameverse": return 3 if b(a[1]) else None
@@ -245,13 +361,18 @@ class Run:
             if op == "also" and b(a[1]) and not b(a[2]): return 2      # the learner's hole: every other ending the stem is written with
             if op in (">=", "written", "also", "in", "joined", "once", "alone", "sure", "differs", "known-ending"): return 0 if all(b(x) for x in flat(a[1:])) else None
             if op == "match": return 0 if b(a[1]) else None
+            if op in ("template-piece", "template-stem"): return 1 if b(a[1]) else None
             if op == "word": return 0 if b(a[1]) else 6
             if op == "form": return 0 if b(a[1]) else (2 if b(a[2]) else None)
             if op in ("starts", "ends"): return (0 if b(a[2]) else 2) if b(a[1]) else (3 if b(a[2]) else None)
             if op == "ends-left": return (0 if b(a[2]) else 2) if b(a[1]) else None
             if op == "cut-ending": return 0 if b(a[1]) else None
+            if op == "starts-left": return (0 if b(a[2]) else 2) if b(a[1]) else None
+            if op in ("cut-beginning", "stem-start"): return 0 if b(a[1]) else None
             if op == "inside": return (0 if b(a[2]) else 3) if b(a[1]) else None
             if op in ("part", "stem-part", "inner-part", "front-part"): return 1 if b(a[1]) else 6
+            if op == "root": return 1 if b(a[1]) else 6
+            if op == "root-start": return 0 if b(a[1]) else None
             if op == "row": return 0 if b(a[1]) else (4 if all(not is_var(v[1]) for v in a[2:]) else None)
             if op in ("next", "within"): return 1 if b(a[1]) or b(a[2]) else None
             if op == "tie": return 1 if b(a[1]) or b(a[2]) else 5
@@ -265,17 +386,22 @@ class Run:
                 if isinstance(x, list): yield from flat(x)
                 else: yield x
         def free_needed(a): return [a[1]] if a[0] in ("row", "tie", "link", "dropped", "joined", "form", "starts", "ends", "verse") else list(flat(a[1:]))
+        best = None
+        for n, a in enumerate(atoms):
+            c = ready(a)
+            if c is not None and (best is None or c < best[0]): best = (c, n)
+        assert best is not None, f"cannot order {atoms}"
+        return best[1]
+
+    def solve(self, atoms, env):
+        if not atoms: yield env; return
+        t = self.t
         # which atom comes next depends only on the atoms and on WHICH variables are bound: remembered (the atoms are kept with the answer, so that
         # an identity stands for the same atom as long as it is remembered)
         key = (tuple(map(id, atoms)), frozenset(env)); hit = self.order.get(key)
         if hit is None:
-            best = None
-            for n, a in enumerate(atoms):
-                c = ready(a)
-                if c is not None and (best is None or c < best[0]): best = (c, n)
-            assert best is not None, f"cannot order {atoms}"
             if len(self.order) > 30000: self.order.clear()      # kept small: the answers are cheap to find again, memory is not
-            hit = self.order[key] = (best[1], atoms)
+            hit = self.order[key] = (self._pick(atoms, env), atoms)
         bn = hit[0]
         a = atoms[bn]; rest = atoms[:bn] + atoms[bn + 1:]; op = a[0]
         val = lambda x: env[x] if is_var(x) else x
@@ -394,6 +520,31 @@ class Run:
                     for (sp, vals) in d:
                         if sp[0] > 1 and sp[1] == len(let) and self.ending_row(vals): self._cut.add(let[sp[0] - 1:])
             if self.form_of(val(a[1])) in self._cut: yield from self.solve(rest, env)
+        elif op in ("template-piece", "template-stem"):      # (template-stem ?a ?R) / (template-piece ?a ?K ?R): the pieces of word ?a by the word template the kit's
+            i = env[a[1]]                                    # rows with a role (field 540) show: ?R the role, ?K before (2) or after (3) the stem; the place is the piece's
+            for (sp, k, role) in self.template_parse(i):
+                if (k == "1") != (op == "template-stem"): continue
+                e = {**env, "@piece": sp}; pairs = [(a[2], role)] if k == "1" else [(a[2], k), (a[3], role)]
+                if all((e.setdefault(v, x) if is_var(v) else str(v)) == x for v, x in pairs): yield from self.solve(rest, e)
+        elif op == "starts-left":            # (starts-left ?a ?P ?s): word ?a, or what is LEFT of it after the beginnings already cut (rows of lower blocks, one after the other
+            i = env[a[1]]; let = t.units[i][1]    # from the start of the word) begins with the letters ?P; ?s = the letters after them. The row's place is that of ?P.
+            for b_ in ([] if any(dict(v).get("40") == "1" for (_, v) in self.rows.get(i, {})) else self.backs(i)):      # not in a word whose stem the kit already places
+                left = let[b_:]
+                if is_var(a[2]) and a[2] not in env: ns = range(min(SET["left_ending_max_len"], len(left) - self.min_stem), 0, -1)      # the longest first,
+                else: L = self.form_of(val(a[2])); ns = [len(L)] if left.startswith(L) and len(left) - len(L) >= self.min_stem else []
+                for n in ns:                                                                                                         # and only the longest that holds
+                    e = {**env, "@piece": (b_ + 1, b_ + n)}
+                    if is_var(a[2]) and a[2] not in env: e[a[2]] = left[:n]
+                    if len(a) > 3:
+                        if a[3] in e and e[a[3]] != left[n:]: continue
+                        e[a[3]] = left[n:]
+                    got = list(self.solve(rest, e)); yield from got
+                    if got: break
+        elif op == "cut-beginning":          # (cut-beginning ?P): the kit cuts the letters ?P off the beginning of some word (a row of a lower block)
+            if self.form_of(val(a[1])) in self.begun()[0]: yield from self.solve(rest, env)
+        elif op == "stem-start":             # (stem-start ?s): the letters are a stem (the root of a translation family, or letters the kit says are a stem) and then nothing or endings the kit cuts,
+            s_ = val(a[1]); s_ = s_ if isinstance(s_, str) else self.form_of(s_)      # or with beginnings the kit cuts and then a stem
+            if self.stem_start(s_, 3): yield from self.solve(rest, env)
         elif op == "inside":                 # (inside ?a F): the letters F stand in the word after its first letters and before its last one; as a hole: every such stretch
             let = t.units[env[a[1]]][1]; m = self.min_stem
             if is_var(a[2]) and a[2] not in env:
@@ -461,6 +612,15 @@ class Run:
                 for i in range(j - 1, max(j - n - 1, -1), -1):
                     if t.units[i][2] != t.units[j][2]: break
                     yield from self.solve(rest, {**env, a[1]: i})
+        elif op == "root":                   # (root ?a ?P ?R): word ?a holds the root ?R of a translation family of its own; ?P = the letters before it
+            for i in ([env[a[1]]] if a[1] in env else sorted(j for l in self.family()[0] for j in t.by_letters[l])):
+                for st, r in self.family()[0].get(t.units[i][1], ()):
+                    P = t.units[i][1][:st]; lo, hi = self.hole_len.get(a[2], (1, 99))
+                    if not lo <= len(P) <= hi or (a[2] in env and env[a[2]] != P) or (a[3] in env and env[a[3]] != r): continue
+                    yield from self.solve(rest, {**env, a[1]: i, a[2]: P, a[3]: r})
+        elif op == "root-start":             # the letters begin with the root of some translation family
+            s_ = val(a[1]); s_ = s_ if isinstance(s_, str) else self.form_of(s_); F = SET["family"]; R = self.family()[1]
+            if any(s_[:n] in R for n in range(F["min_root"], min(F["max_root"], len(s_)) + 1)): yield from self.solve(rest, env)
         elif op == "tie":
             if a[1] in env:
                 for g in list(self.ties.get(env[a[1]], ())):

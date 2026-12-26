@@ -151,6 +151,10 @@
    "min": 5,
    "hold": 0.8,
    "split_hold": 0.6
+  },
+  "roots": {
+   "min": 8,
+   "hold": 0.0
   }
  },
  "paths": {
@@ -343,7 +347,10 @@
   "model": 3,
   "runs": 9,
   "witness_runs": 9,
-  "short_lengths": [4, 6],
+  "short_lengths": [
+   4,
+   6
+  ],
   "short_runs": 3,
   "tanakh_runs": 3,
   "tanakh_min_verses": 200,
@@ -352,7 +359,18 @@
   "name_class": 11,
   "name_min_skeleton": 2,
   "name_source_ending": "s",
-  "sound_classes": {"P": "bpfv", "T": "dt", "K": "gkqchx", "S": "szj", "m": "m", "n": "n", "l": "l", "r": "r", "w": "w", "y": "y"},
+  "sound_classes": {
+   "P": "bpfv",
+   "T": "dt",
+   "K": "gkqchx",
+   "S": "szj",
+   "m": "m",
+   "n": "n",
+   "l": "l",
+   "r": "r",
+   "w": "w",
+   "y": "y"
+  },
   "like": 0.6,
   "sister_chance": 700,
   "sister_min_letters": 3,
@@ -361,12 +379,53 @@
  },
  "view": {
   "source": "fields",
-  "field_tokens": [{"name": "who", "fields": ["11", "12"], "class": ["20"], "skip": [["3", "1"]]}, {"name": "many", "fields": ["12"], "class_not": ["20"], "skip": [["1"]]}],
-  "witness": {"name": "aligner-on-parts", "need": 3},
+  "field_tokens": [
+   {
+    "name": "who",
+    "fields": [
+     "11",
+     "12"
+    ],
+    "class": [
+     "20"
+    ],
+    "skip": [
+     [
+      "3",
+      "1"
+     ]
+    ]
+   },
+   {
+    "name": "many",
+    "fields": [
+     "12"
+    ],
+    "class_not": [
+     "20"
+    ],
+    "skip": [
+     [
+      "1"
+     ]
+    ]
+   }
+  ],
+  "witness": {
+   "name": "aligner-on-parts",
+   "need": 3
+  },
   "runs": 3,
   "min_runs": 1,
   "one_runs": 3,
-  "closed_classes": ["12", "31", "40", "50", "51", "52"],
+  "closed_classes": [
+   "12",
+   "31",
+   "40",
+   "50",
+   "51",
+   "52"
+  ],
   "says_fields": [
    11,
    12,
@@ -377,5 +436,23 @@
    114
   ],
   "source_id_prefix": "2"
- }
+ },
+ "family": {
+  "classes": [
+   "10",
+   "20",
+   "30"
+  ],
+  "min_types": 4,
+  "min_root": 3,
+  "max_root": 10,
+  "share": 0.4
+ },
+ "template": {
+  "min_count": 3,
+  "min_stem": 2,
+  "known_stem": 20.0,
+  "unknown_stem_per_letter": 2.0
+ },
+ "solver": "rust"
 }

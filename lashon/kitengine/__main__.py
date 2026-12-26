@@ -2,7 +2,7 @@ import sys
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "run", "onboard", "language", "database", "ask"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "given", "run", "onboard", "language", "database", "ask"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
     if cmd in ("onboard", "language"):       # onboard EDITION OUT [--sister=INTAKE_TREE]: the text to the intake's plain files; language EDITION OUT: that and the whole path
@@ -23,6 +23,11 @@ def main(argv):
         from . import run
         import json
         p = [x for x in a if not x.startswith("--")]; print(json.dumps(run.main(p[0], p[1], options=[x for x in a if x.startswith("--")]), ensure_ascii=False)); return 0
+    if cmd == "given":                       # given CUTS.tsv OUT_KIT [--keep-back=N] [--origin=N] [--from=NAME]: cuts given per word form, as a kit of its own
+        from . import given
+        import json
+        o = {x.split("=", 1)[0]: x.split("=", 1)[1] for x in a if x.startswith("--") and "=" in x}; p = [x for x in a if not x.startswith("--")]
+        print(json.dumps(given.main(p[0], p[1], back=int(o.get("--keep-back", 0)), origin=int(o.get("--origin", 4)), source=o.get("--from")), ensure_ascii=False)); return 0
     if cmd == "partwitness":                 # partwitness INTAKE_IN VIEW OUT_INTAKE_IN [--flat]: the part runs as one more witness of the intake
         from . import partwitness
         import json
@@ -57,8 +62,8 @@ def main(argv):
         al = [x for x in a if x.startswith("--also=")]
         anchor.main(p[0], p[1], p[2], min_weight=int(mw[0][13:]) if mw else None, also=tuple(al[0][7:].split(",")) if al else ()); return 0
     if cmd == "learn":
-        pt = [x for x in a if x.startswith("--parts=")]; a = [x for x in a if not x.startswith("--")]
-        learner.main(a[0], a[1], hide=int(a[2]) if len(a) > 2 and a[2] != "-" else None, stepfile=a[3] if len(a) > 3 else None, parts=pt[0][8:] if pt else None)
+        pt = [x for x in a if x.startswith("--parts=")]; af = [x for x in a if x.startswith("--after=")]; gv = [x[8:] for x in a if x.startswith("--given=")]; a = [x for x in a if not x.startswith("--")]
+        learner.main(a[0], a[1], hide=int(a[2]) if len(a) > 2 and a[2] != "-" else None, stepfile=a[3] if len(a) > 3 else None, parts=pt[0][8:] if pt else None, after=af[0][8:] if af else None, given=gv)
     elif cmd == "build":
         p = [x for x in a if not x.startswith("--")]; h = [x for x in a if x.startswith("--hide=")]
         rf = [x for x in a if x.startswith("--ref=")]

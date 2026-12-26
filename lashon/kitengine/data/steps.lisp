@@ -247,6 +247,14 @@
   (against (word ?a) (starts ?a ?P ?s) (not (written ?s 1)))
   (propose (piece (block 1) (start ?P) (env (written ?s 1)) (values (8 92) (40 2)))))
 
+; a beginning that stands before the roots of many translation families: the forms tied to one dictionary word of the source share a
+; root, and what stands before it is a piece before the stem (cut only where what follows begins with such a root)
+(step beginning-before-root (judge roots)
+  (holes (?P (beginning 1 6)))
+  (count ?R)
+  (evidence (root ?a ?P ?R))
+  (propose (rule (block 1) (if (starts ?a ?P ?s) (root-start ?s)) (then (row ?a (8 92) (40 2) (at piece))))))
+
 ; ---- catalog: features of the language, asked before their lines are written ----
 
 ; switch reference: the language marks on a verb whether the next verb has the same subject, with two endings for 'the same' AND one for 'another' that rests on many uses (one line on few uses may be chance)

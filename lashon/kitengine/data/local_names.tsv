@@ -27,3 +27,15 @@ field	0	534	Hebrew verb form (both Hebrew translations)
 field	0	517	causative
 value	517	1	yes
 field	0	525	the clause's subject (what it refers to)
+field	0	540	role of a piece in the word
+value	540	1	subject
+value	540	2	tense, aspect or mood
+value	540	3	object
+value	540	4	root or stem
+value	540	5	extension of the root
+value	540	6	final
+value	540	7	noun class
+value	540	8	before the verb's pieces
+value	540	9	after the verb's pieces
+value	540	10	concord
+value	540	11	particle

@@ -59,8 +59,9 @@ what is already known above it.
 
     python -m lashon.kitengine run IN_FOLDER OUT [--view=EARLIER_OUT/view]
 
-It runs six steps, each a process of its own, into a new folder: the intake, a kit, the tree built by it, the cut as a view of
-that tree with the aligner on parts, the kit learned again with the part ties, and the tree built by that kit. `run.json` names
+It runs its steps, each a process of its own, into a new folder: the intake, a kit, the tree built by it, the cut as a view of
+that tree with the aligner on parts, the part ties as one more witness of the intake, the intake again with that witness, the
+kit learned again on it with the part ties, and the tree built by that kit. `run.json` names
 the steps and their seconds. For one language this takes a few minutes. The aligner has no seed, so the part runs of the view
 differ a little from one run to the next, and the second kit with them (two runs of one language shared 98.5 % of the second
 kit's lines); every other step gives the same bytes. With `--view=` the part ties of an earlier run are read and the run is
@@ -286,6 +287,66 @@ The language is kept in three levels, because the cut is only a view of the tree
   so that the answer of a Context Fabric query can be joined to the words and parts of the language.
 
 Where the source sets are on the machine is said by the local paths file; without it the step is left out and the run says so.
+The source side is the same for every language. Where the paths file names a folder for it, it is built once per state of
+the source sets into a database of its own there and copied into each language's database; the language's file stays whole.
+
+The kit is learned twice in a run, before and after the cut. The second learning finds again every line of the first, except
+for the steps that read the part ties. So the learner writes down what each step found (`learned.json` in the kit's folder),
+and the second learning (`learn ... --after=FIRST_KIT`) takes those lines and runs only the steps that read the part ties.
+The kit is the same, byte for byte, as when everything is learned again; an earlier kit from another text, steps file or
+settings is refused. Since the run makes the intake again with the part witness, its second kit is learned on other links
+and in full; `--after` serves where the links stay the same.
+
+## Translation families: where the stem starts
+
+The forms of the text that are surely tied to one dictionary word of the source (a noun, a verb, an adjective) are a family, and
+a family shares a root: the string that is most specific to it (frequent in the family, rare outside it). The engine computes
+this from the input ties alone, as two general relations: `(root ?a ?P ?R)`, word ?a holds its family's root ?R with the
+letters ?P before it, and `(root-start ?s)`, the letters ?s begin with some family's root. The step `beginning-before-root`
+takes a beginning that stands before the roots of many families as a piece before the stem, and its line cuts only where
+what follows begins with such a root. Endings are found from the end of the word; this finds where the stem starts, which
+languages that build at the front of the word need. In a language without such pieces the step finds nothing.
+
+**Beginnings one after the other.** As for endings, three universal lines cut a beginning again inward: `(starts-left ?a ?P ?s)`
+is the word, or what is left of it after the beginnings already cut; `(cut-beginning ?P)` holds when the kit cuts ?P off the
+beginning of some word; `(stem-start ?s)` holds when ?s is a stem (a family's root, or letters the kit places as a stem) followed by
+nothing or by endings the kit cuts, or the longest known beginning and then such a stem. Only the longest beginning that holds is
+taken, and a word whose stem the kit already places is left alone.
+
+**Cuts given per word form.** A cut made by an earlier program (or a table of cut forms) comes in as a given kit: one line per
+piece, `(if (form ?a F)) (then (row ?a ... (at span A B)))`, with origin 4 and, in field 540, the role of the piece in the word
+(subject, tense, object, root, extension, final, noun class, ...). A part of the forms is kept back, never given, as the judge of
+what the engine finds on its own.
+
+    python -m lashon.kitengine given CUTS.tsv OUT_KIT [--keep-back=N] [--origin=N] [--from=NAME]
+    python -m lashon.kitengine run IN_FOLDER OUT --given=OUT_KIT
+
+`CUTS.tsv` has the form and its pieces, `letters=role` separated by spaces. Measured on three languages against the program
+the cuts came from: on the given forms the engine then cuts as that program does (95 to 99 % of its cut points); on the
+forms kept back the given lines alone change nothing.
+
+**The word template.** From the kit's rows that name a role, the engine takes the pieces per role with the number of forms they
+stand in, which role stands directly before which, the stems, and which roles stand in words surely tied to which class of
+the source. `(template-stem ?a ?R)` and `(template-piece ?a ?K ?R)` give the pieces of the best split of a word by that
+template; two universal lines make the rows. A word is split only when it has no such rows yet, is surely tied to a word of
+the source, uses only roles seen with that class, and has a stem the kit's rows hold or a piece before the stem. Without that
+gate a split by known pieces can be found in almost any word. Measured on the forms kept back, against the program the cuts
+came from: its cut points found rise from 29 to 61 % (Lingala), 13 to 51 % (Swahili), 18 to 56 % (Shona); the share of our
+cut points that are also its stays about the same (61, 68, 49 %). The reach is that of the sure ties.
+
+## The solver in Rust (speed only)
+
+`engine.py` holds the solver, in Python: it is the reference. `rust/` holds a program without outside packages that answers
+the bodies of the learner's steps: the same bindings in the same order, or "not known" for a body that uses a relation it
+has not got, which Python then solves. It knows nothing of any language. The learner hands it the text and the source words
+once, and the ties whenever it builds them anew.
+
+    cargo build --release --manifest-path lashon/kitengine/rust/Cargo.toml
+
+`settings.json` says `"solver": "rust"` (used where the program is built, Python otherwise) or `"python"`. A test learns
+the toy text with both and asks for the same kit, byte for byte. Measured on six learnings (four languages without the part
+ties, two with them): the same kit every time; a learning takes about two thirds of the time (51 to 35 s, 96 to 63 s).
+What is still Python: the building of the tree, the second look a step takes at its candidate lines, and seven relations.
 
 ## Source layers
 

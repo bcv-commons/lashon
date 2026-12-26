@@ -39,7 +39,7 @@ VIEWS   tie (every tie to a source word at the LEVEL where it stands: of a part 
 MACROS  label(table, number) = the English name; up(source id) = the groups above a source word up to the sentence;
         tree(word id) = the whole mini tree of a word in order: the word, each part with the rows that touch it, then the rows of the word
 """
-import sys, json, re, hashlib, tempfile, collections as C
+import sys, os, json, re, hashlib, tempfile, collections as C
 from pathlib import Path
 from . import engine, view
 
@@ -116,38 +116,9 @@ def parts(con, run):
     con.execute("create table cut_count (cut_id integer, what varchar, n bigint)"); con.executemany("insert into cut_count values (1, ?, ?)", [("ties of the aligner on parts", n0), ("of them on a part of this cut", n1)])
     for ix in ("part(part_id)", "part(word_id)", "part(letters)", "part_row(part_id)", "part_row(row_id)", "part_row(word_id)", "word(word_id)"): con.execute(f"create index j{abs(hash(ix)) % 10**8} on {ix}")
 
-def build(run, out=None):
-    import duckdb
-    D = conf(); run = Path(run); out = Path(out) if out else run / "language.duckdb"; MAIN = D.get("main_text", "grc_nt")
-    if out.exists(): raise SystemExit(f"exists: {out}")
-    con = duckdb.connect(str(out)); texts = []
-    # the language
-    src = tsv(run / "tree/words.tsv"); c = cols(con, src)
-    con.execute(f"create temp table raw as select * from {src}")              # all text first; field 518 is the NAME of the kit line that made a row
-    con.execute("create table row as select " + ", ".join(f'"{x}" as f{x}' if x == "518" else f'try_cast("{x}" as bigint) as f{x}' if x.isdigit() else f'"{x}" as "{x}"' for x in c) + " from raw"); con.execute("drop table raw")
-    for f in NEEDED:                         # a tree without one of the fields the views read: the field is empty
-        con.execute(f"alter table row add column if not exists f{f} " + ("varchar" if f == "518" else "bigint"))
-    con.execute(f"create table form as select form::bigint as form, letters from {tsv(run / 'tree/forms.tsv')}")
-    s = tsv(run / "intake/sureness.tsv"); sc = cols(con, s); wit = sorted({x.split(": ")[0] for x in sc if ": vote" in x})
-    con.execute("create table tie_why as select row::bigint as id, word::bigint as word_id, source::bigint as source_id, kind, \"share of the kind\"::integer as kind_share, chance::integer as chance, sureness::integer as sureness, "
-                + ", ".join(f'try_cast("{w}: vote" as integer) as "{w}", try_cast("{w}: chance without it" as integer) as "{w} without"' for w in wit) + f" from {s}")
-    if (run / "view/parts.tsv").exists():
-        con.execute(f"""create table part_tie as select p.word::bigint as word_id, p."from"::integer as "from", p."to"::integer as "to", p.part::integer as part, p.source::bigint as source_id, p.kind,
-            p.runs::integer as runs, p.one::integer as one from {tsv(run / 'view/parts.tsv')} p""")
-    else: con.execute('create table part_tie (word_id bigint, "from" integer, "to" integer, part integer, source_id bigint, kind varchar, runs integer, one integer)')
-    lines = []; comment = ""
-    for l in open(run / "kit/rules.lisp", encoding="utf-8"):
-        l = l.rstrip("\n")
-        if l.startswith(";"): comment = l[1:].strip()
-        elif l.startswith("("):
-            m = re.match(r"\((\S+)\s+(\S+)", l); bl = re.search(r"\(block (\d+)\)", l); wt = re.search(r"\(weight (\d+)\)", l); sn = re.search(r"\(seen (\d+)\)", l); og = re.search(r"\(origin (\d+)\)", l)
-            lines.append((len(lines) + 1, m.group(2).rstrip(")"), m.group(1), int(bl.group(1)) if bl else None, int(wt.group(1)) if wt else None, int(sn.group(1)) if sn else None, int(og.group(1)) if og else None, comment, l)); comment = ""
-    con.execute("create table kit_line (n integer, name varchar, kind varchar, block integer, weight integer, seen integer, origin integer, comment varchar, line varchar)")
-    con.executemany("insert into kit_line values (?,?,?,?,?,?,?,?,?)", lines)
-    con.execute("create table step (step varchar, seconds integer, ok boolean)")
-    if (run / "run.json").exists(): con.executemany("insert into step values (?,?,?)", [(x["step"], x["seconds"], x["ok"]) for x in json.load(open(run / "run.json"))["steps"]])
-    parts(con, run)
-    texts.append(("language", "target", run.name, "", "not published"))
+def source_side(con, D, texts):
+    """The source side, the same for every language: the source trees, their ties, places and verses, every other data file of the
+    source sets, the layers, the names of the numbers, the Context Fabric nodes. Appends to texts what was loaded."""
     # the source side
     first = {"s_word": True, "s_group": True}
     if not D.get("trees"):                   # no source tree on the machine: the tables are there and empty
@@ -199,17 +170,64 @@ def build(run, out=None):
             c = cols(con, tsv(p)) if "kind" in open(p).readline() else None
             if c: con.execute(f"insert into name select kind, try_cast(\"{c[1]}\" as integer), try_cast(number as integer), name, 'registry' from {tsv(p)}")
             else: con.execute(f"insert into name select column0, try_cast(column1 as integer), try_cast(column2 as integer), column3, 'engine' from read_csv('{p}', delim='\t', header=false, quote='', all_varchar=true)")
+    P = engine.SET["paths"].get("context_fabric_nodes")                 # every Context Fabric node with its numbered id (made once per edition of the Context Fabric data)
+    if P and Path(P).exists():
+        con.execute(f"create table cf_node as select node::bigint as node, kind, nid::bigint as nid, text from {tsv(P)}"); texts.append(("context fabric nodes", "source data", Path(P).name, "", ""))
+    else: con.execute("create table cf_node (node bigint, kind varchar, nid bigint, text varchar)")
+
+
+def build(run, out=None):
+    import duckdb
+    D = conf(); run = Path(run); out = Path(out) if out else run / "language.duckdb"; MAIN = D.get("main_text", "grc_nt")
+    if out.exists(): raise SystemExit(f"exists: {out}")
+    con = duckdb.connect(str(out)); texts = []
+    # the language
+    src = tsv(run / "tree/words.tsv"); c = cols(con, src)
+    con.execute(f"create temp table raw as select * from {src}")              # all text first; field 518 is the NAME of the kit line that made a row
+    con.execute("create table row as select " + ", ".join(f'"{x}" as f{x}' if x == "518" else f'try_cast("{x}" as bigint) as f{x}' if x.isdigit() else f'"{x}" as "{x}"' for x in c) + " from raw"); con.execute("drop table raw")
+    for f in NEEDED:                         # a tree without one of the fields the views read: the field is empty
+        con.execute(f"alter table row add column if not exists f{f} " + ("varchar" if f == "518" else "bigint"))
+    con.execute(f"create table form as select form::bigint as form, letters from {tsv(run / 'tree/forms.tsv')}")
+    s = tsv(run / ("intake-2" if (run / "intake-2").exists() else "intake") / "sureness.tsv"); sc = cols(con, s); wit = sorted({x.split(": ")[0] for x in sc if ": vote" in x})
+    con.execute("create table tie_why as select row::bigint as id, word::bigint as word_id, source::bigint as source_id, kind, \"share of the kind\"::integer as kind_share, chance::integer as chance, sureness::integer as sureness, "
+                + ", ".join(f'try_cast("{w}: vote" as integer) as "{w}", try_cast("{w}: chance without it" as integer) as "{w} without"' for w in wit) + f" from {s}")
+    if (run / "view/parts.tsv").exists():
+        con.execute(f"""create table part_tie as select p.word::bigint as word_id, p."from"::integer as "from", p."to"::integer as "to", p.part::integer as part, p.source::bigint as source_id, p.kind,
+            p.runs::integer as runs, p.one::integer as one from {tsv(run / 'view/parts.tsv')} p""")
+    else: con.execute('create table part_tie (word_id bigint, "from" integer, "to" integer, part integer, source_id bigint, kind varchar, runs integer, one integer)')
+    lines = []; comment = ""
+    for l in open(run / "kit/rules.lisp", encoding="utf-8"):
+        l = l.rstrip("\n")
+        if l.startswith(";"): comment = l[1:].strip()
+        elif l.startswith("("):
+            m = re.match(r"\((\S+)\s+(\S+)", l); bl = re.search(r"\(block (\d+)\)", l); wt = re.search(r"\(weight (\d+)\)", l); sn = re.search(r"\(seen (\d+)\)", l); og = re.search(r"\(origin (\d+)\)", l)
+            lines.append((len(lines) + 1, m.group(2).rstrip(")"), m.group(1), int(bl.group(1)) if bl else None, int(wt.group(1)) if wt else None, int(sn.group(1)) if sn else None, int(og.group(1)) if og else None, comment, l)); comment = ""
+    con.execute("create table kit_line (n integer, name varchar, kind varchar, block integer, weight integer, seen integer, origin integer, comment varchar, line varchar)")
+    con.executemany("insert into kit_line values (?,?,?,?,?,?,?,?,?)", lines)
+    con.execute("create table step (step varchar, seconds integer, ok boolean)")
+    if (run / "run.json").exists(): con.executemany("insert into step values (?,?,?)", [(x["step"], x["seconds"], x["ok"]) for x in json.load(open(run / "run.json"))["steps"]])
+    parts(con, run)
+    texts.append(("language", "target", run.name, "", "not published"))
+    # the source side: built once per state of the source sets (where the paths file names a folder for it) and copied in; else built here
+    cache = D.get("source_cache"); texts_s = []
+    if cache:
+        key = hashlib.sha256(json.dumps([D, engine.SET["paths"].get("source_layers"), engine.SET["paths"].get("numbers"), engine.SET["paths"].get("context_fabric_nodes"),
+              [(str(q), os.path.getsize(q), int(os.path.getmtime(q))) for q in [*engine.SET["paths"].get("source_layers", []), Path(__file__)] if os.path.exists(q)]], sort_keys=True, default=str).encode()).hexdigest()[:16]
+        cf = Path(cache) / f"source-{key}.duckdb"
+        if not cf.exists():
+            Path(cache).mkdir(parents=True, exist_ok=True); tmpf = cf.with_suffix(f".{os.getpid()}.tmp"); c2 = duckdb.connect(str(tmpf)); source_side(c2, D, texts_s)
+            c2.execute("create table source_text (name varchar, kind varchar, path varchar, pin varchar, state varchar)"); c2.executemany("insert into source_text values (?,?,?,?,?)", texts_s); c2.close()
+            if not cf.exists(): os.replace(tmpf, cf)
+        con.execute(f"attach '{cf}' as src (read_only)")
+        for (tb,) in con.execute("select table_name from duckdb_tables() where database_name = 'src' order by 1").fetchall(): con.execute(f"create table {tb} as select * from src.{tb}")
+        texts += con.execute("select * from source_text").fetchall(); con.execute("drop table source_text"); con.execute("detach src")
+    else: source_side(con, D, texts)
     con.execute("create table text (name varchar, kind varchar, path varchar, pin varchar, state varchar)"); con.executemany("insert into text values (?,?,?,?,?)", texts)
     # views and macros
     con.execute("create macro label(t, n) as (select name from name where kind = 'value' and tbl = t and number = n limit 1)")
     con.execute(f"""create macro up(x) as table with recursive a(id, parent, class, role, depth) as (
         select f1, f3, f8, f9, 0 from s_group where ed = '{MAIN}' and f1 = (select f3 from s_word where ed = '{MAIN}' and f1 = x union all select x limit 1)
         union all select g.f1, g.f3, g.f8, g.f9, a.depth + 1 from s_group g join a on g.f1 = a.parent where g.ed = '{MAIN}') select * from a""")
-    P = engine.SET["paths"].get("context_fabric_nodes")                 # every Context Fabric node with its numbered id (made once per edition of the Context Fabric data)
-    if P and Path(P).exists():
-        con.execute(f"create table cf_node as select node::bigint as node, kind, nid::bigint as nid, text from {tsv(P)}"); texts_late = ("context fabric nodes", "source data", Path(P).name, "", "")
-        con.execute("insert into text values (?,?,?,?,?)", texts_late)
-    else: con.execute("create table cf_node (node bigint, kind varchar, nid bigint, text varchar)")
     con.execute(f"""create view leaf as select r.f1 as row_id, r.f98 as word_id, w.letters as word, case when r.f100 > 0 then substr(w.letters, r.f100, r.f101 - r.f100 + 1) end as piece, r.f100 as "from", r.f101 as "to",
         r.f40 as part_of_word, r.f8 as class, r.f11 as person, r.f12 as number, r.f14 as "case", r.f15 as tense, r.f17 as mood, r.f64 as sure, r.f65 as basis, r.f502 as weight, r.f500 as came_in, r.f518 as kit_line,
         r.f60 as source_id, g.f6 as lexeme, g.f8 as source_class, g.f11 as source_person, g.f12 as source_number, g.f14 as source_case, g.f15 as source_tense, g.f17 as source_mood,

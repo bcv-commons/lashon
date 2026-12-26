@@ -1,0 +1,13 @@
+[package]
+name = "lashon-kitsolver"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Speed only: the kit engine's solver for the learner's counting, with the same answers in the same order as engine.py (the reference). No dependencies."
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
