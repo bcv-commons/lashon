@@ -243,6 +243,13 @@ pair and speaks against the pair's rivals. A witness made with the aligner itsel
 pair's chance less (`intake.dependent_power`); the intake can also count a pair's support by the word's stem and not only by its
 whole form (`intake.support_by_stem`).
 
+How much less was set with a second judge. A Hebrew translation held out as the judge is silent on most weak pairs and cannot
+answer for words of grammar, so on languages a language model knows well (nine languages of seven families, 60 verses each) a model
+was asked, verse by verse and outside the engine, which Greek word each word renders. It names the same Greek word as 93 % of the
+sure ties. With the weight at 0.7 in place of 0.3 two more words in a hundred are surely tied and the model agrees with the sure
+ties as often as before; at 1.0 the added ties are right only four times in five. The model is a judge on known languages only:
+nothing in the engine or in a kit asks it, and what it shows becomes a setting that holds for every language.
+
 **What was measured** (Turkish, one Hebrew witness held out as the judge; the word tables for Turkish, Finnish and Cusco Quechua):
 
 - In the intake the part runs lift about 3,000 ties to the top rung at the same share confirmed (95 %); they do not tie the words

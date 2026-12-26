@@ -226,7 +226,7 @@
   "517"
  ],
  "intake": {
-  "dependent_power": 0.3,
+  "dependent_power": 0.7,
   "by_class": true,
   "class_min": 300,
   "class_unable": 2.0,
