@@ -438,6 +438,32 @@ def test_database_keeps_the_word_its_rows_and_its_parts(tmp_path, monkeypatch):
     with pytest.raises(SystemExit): database.build(run)                                  # an existing file is refused
 
 
+def test_an_ending_for_in_is_not_taken_for_a_case(tmp_path, monkeypatch):
+    """'-do' says what the source says with a preposition and a dative noun, '-ki' is the accusative; where the preposition is a word of its own ('vo'), the ending before it says no 'in'."""
+    from lashon.kitengine import engine, learner
+    stems = ["".join(x) for x in zip("bdfglmnprs", "aeiouaeiou", "tskrnmlgfd")]
+    def learn(name, own_word):
+        class Toy: w, byverse = {}, {}; join = lambda self, units: self; verse = lambda self, g: ("40", "1", str(int(g[6:9])))
+        h = ["1", "98", "67", "78", "79", "80", "81", "8", "14", "40", "64", "65", "60", "100", "101", "502", "518"]; lines, forms = [], []
+        for v in range(1, 161):
+            st = stems[v % 10]; a, b = v // 10 % 2, v // 20 % 2; ws = [(st + ("do", "ta")[a], 0)] + ([(("vo", "iz")[a], 1)] if own_word else []) + [(stems[v % 7] + ("ki", "mu")[b], 2), (st, None)]
+            g = [str((200000000 + 40001000 + v) * 1000 + n) for n in (1, 2, 3)]; Toy.byverse["40", "1", str(v)] = g
+            Toy.w.update({g[0]: {"6": str(500 + v % 10), "8": "10", "14": ("3", "2")[a]}, g[1]: {"6": ("1722", "1537")[a], "8": "50", "76": g[0]}, g[2]: {"6": str(600 + v % 7), "8": "10", "14": ("4", "2")[b]}})
+            for j, (l, k) in enumerate(ws, 1):
+                if l not in forms: forms.append(l)
+                u = (40001000 + v) * 100000 + 100 * j; lines.append((u, u, forms.index(l) + 1, 40, 1, v, j) + (0,) * 10)
+                if k is not None: lines.append((u + 1, u, 0, 40, 1, v, j, 0, 0, 0, 2, 1, g[k], 0, 0, 0, 0))
+        d = tmp_path / name; d.mkdir(); (d / "forms.tsv").write_text("form\tletters\n" + "".join(f"{i}\t{l}\n" for i, l in enumerate(forms, 1)), encoding="utf-8")
+        (d / "words.tsv").write_text("\t".join(h) + "\n" + "".join("\t".join(map(str, r)) + "\n" for r in lines), encoding="utf-8")
+        monkeypatch.setattr(engine, "Source", lambda p: Toy())
+        steps = [x for x in open(engine.DATA / "steps.lisp", encoding="utf-8").read().split("\n\n") if "(step case-ending " in x or "(step place-ending " in x]; (tmp_path / f"{name}.lisp").write_text("\n\n".join(steps) + "\n", encoding="utf-8")
+        learner.main(d, tmp_path / f"{name}-kit", stepfile=tmp_path / f"{name}.lisp"); return (tmp_path / f"{name}-kit" / "rules.lisp").read_text(encoding="utf-8")
+    one, two = learn("one", False), learn("two", True)
+    assert "o': lexeme = 1722" in one and "a': lexeme = 1537" in one                       # 'in' and 'out of'
+    assert "i': case = accusative" in one and "u': case = genitive" in one and "case = dative" not in one and "a': case" not in one
+    assert "lexeme = " not in two and "i': case = accusative" in two
+
+
 def test_learning_again_takes_what_does_not_read_the_part_ties(tmp_path):
     """Learn once: a learning that names an earlier kit of the same text takes the lines of every step that does not read the part ties,
     and gives the same kit, byte for byte, as learning everything again; an earlier kit of another text is refused."""
@@ -740,6 +766,71 @@ def test_a_word_that_keeps_to_one_tie_beside_it_is_its_second_word():
     assert P.ties(verses, source, tied, likely, held=set(verses)) == []                                        # nothing is learned from held-back verses
     T = here(P.ties(verses, source, tied, likely, held={v})); assert T[ws[2][0]] == (s, 2)                     # but they get ties
     few = {v: ws for v, ws in verses.items() if v < 40001005}; assert P.ties(few, source, tied, {}) == []      # four places, the place itself left out: too few
+
+
+def test_a_helper_word_goes_with_the_class_beside_it():
+    """'da' stands before verbs of every kind and is never tied; 'og' stands anywhere; 'ti' is tied elsewhere."""
+    from lashon.kitengine import secondword as P
+    verses, source, tied, piece, n = {}, {}, {}, {}, 0
+    def verse(*ws):                 # (letters, class of the source word it is tied to, or 0)
+        nonlocal n
+        v = 40001000 + len(verses) + 1; verses[v] = [(v * 100000 + 100 * (j + 1), l) for j, (l, _) in enumerate(ws)]
+        for (w, l), (_, c) in zip(verses[v], ws):
+            piece[w] = 0
+            if c: n += 1; source[n] = (n % 50 + 1000 * c, c); tied[w] = {n}
+        return [w for w, _ in verses[v]]
+    A = [verse(("da", 0), (f"v{x % 9}", 20), ("og", 0), (f"n{x % 7}", 10), (f"x{x}", 0), (f"y{x}", 0), ("ti", 20 if x % 2 else 0)) for x in range(60)]
+    T = P.helpers(verses, piece, source, tied, {}); got = {w: s for w, s, *_ in T}
+    assert all(got[a[0]] == min(tied[a[1]]) for a in A) and not any(a[6] in got for a in A)                    # with its verb, whatever verb; a form that is tied elsewhere: none
+    assert A[0][0] not in {w for w, *_ in P.helpers(verses, piece, source, tied, {A[0][0]: {999}})}            # its own likely tie names another source word: none
+    piece[A[1][1]] = 1; assert A[1][0] not in {w for w, *_ in P.helpers(verses, piece, source, tied, {})}      # not across a mark
+    assert P.helpers(verses, piece, source, tied, {}, held=set(verses)) == []
+
+
+def test_a_left_over_word_for_be_goes_to_the_left_over_be():
+    """'zi' is the text's word for the dictionary word 1510; beside a tied verb it is a helper verb."""
+    from lashon.kitengine import secondword as P
+    verses, source, tied = {}, {}, {}
+    def verse(ws, bes, ties=()):    # the words; how many 'be' the source has; (place in the verse, dictionary word, class) tied
+        v = 40001000 + len(verses) + 1; verses[v] = [(v * 100000 + 100 * (j + 1), l) for j, l in enumerate(ws)]; k = (200000000 + v) * 1000; n = 0
+        for j, lex, cl in ties: n += 1; source[k + n] = (lex, cl); tied[verses[v][j][0]] = {k + n}
+        B = [k + n + 1 + x for x in range(bes)]; source.update({b: (1510, 20) for b in B}); return [w for w, _ in verses[v]], B
+    for x in range(6): verse(("ka", "zi", f"n{x}"), 0, [(1, 1510, 20)])
+    a, A = verse(("ka", "zi", "mo"), 1); b, B = verse(("zi", "mo", "ka", "zi"), 2); c, _ = verse(("ka", "zi", "va"), 1, [(2, 77, 20)]); d, _ = verse(("ka", "mo"), 1)
+    got = {w: (s, g) for w, s, _, _, _, g in P.left_over(verses, source, tied, {})}
+    assert got == {a[1]: (A[0], 1), b[0]: (B[0], 1), b[3]: (B[1], 1)}                 # one to one; two to two in order; not beside a verb; none where the word is missing
+    assert P.left_over(verses, source, tied, {}, held=set(verses)) == []
+
+
+def test_an_open_preposition_goes_to_the_preposition_word_beside_its_noun():
+    """'ta' stands before its noun; it is tied to a preposition in six verses and open in the others."""
+    from lashon.kitengine import secondword as P
+    verses, source, tied, hangs = {}, {}, {}, {}; R = P.H["beside_head"]["preposition"]
+    def verse(ws, noun, prep_at=None):         # noun: place of the noun's word; prep_at: place of the word tied to its preposition
+        v = 40001000 + len(verses) + 1; verses[v] = [(v * 100000 + 100 * (j + 1), l) for j, l in enumerate(ws)]; p, n = (200000000 + v) * 1000 + 1, (200000000 + v) * 1000 + 2
+        source[p] = (1722, 50); source[n] = (900 + v % 7, 10); hangs[p] = n; tied[verses[v][noun][0]] = {n}
+        if prep_at is not None: tied[verses[v][prep_at][0]] = {p}
+        return [w for w, _ in verses[v]], p
+    for x in range(6): verse(("ta", f"n{x}", "mo"), 1, 0)
+    a, pa = verse(("mo", "ta", "n1"), 2); b, pb = verse(("ta", "mo", "n2"), 2); c, _ = verse(("n3", "ta", "mo"), 0); d, _ = verse(("mo", "n4"), 1); e, _ = verse(("ta", "n5", "ta"), 1)
+    got = {w: (s, g) for w, s, _, _, _, g in P.beside_head(verses, source, hangs, tied, {}, R)}
+    assert got == {a[1]: (pa, 2), b[0]: (pb, 1)}                                         # beside: sure; two places off: likely; on the other side, a word that is no preposition, two candidates: none
+    assert P.beside_head(verses, source, hangs, tied, {}, R, taken={pa, pb}) == [] and P.beside_head(verses, source, hangs, tied, {}, R, held=set(verses)) == []
+
+
+def test_an_open_pronoun_goes_to_its_own_word_beside_its_head():
+    """'mi' is the word for one pronoun, 'tu' for another; sure only when the word's own likely tie says the same."""
+    from lashon.kitengine import secondword as P
+    verses, source, tied, hangs, R = {}, {}, {}, {}, P.H["beside_head"]["pronoun"]
+    def verse(form, lex, known):
+        v = 40001000 + len(verses) + 1; verses[v] = [(v * 100000 + 100 * (j + 1), l) for j, l in enumerate((f"n{v}", form))]; p, n = (200000000 + v) * 1000 + 1, (200000000 + v) * 1000 + 2
+        source[p] = (lex, 12); source[n] = (900, 10); hangs[p] = n; tied[verses[v][0][0]] = {n}
+        if known: tied[verses[v][1][0]] = {p}
+        return verses[v][1][0], p
+    for _ in range(6): verse("mi", 846, True); verse("tu", 4771, True)
+    (a, pa), (b, pb), (c, pc), (d, pd) = verse("mi", 846, False), verse("mi", 846, False), verse("tu", 846, False), verse("mi", 846, False)
+    got = {w: (s, g) for w, s, _, _, _, g in P.beside_head(verses, source, hangs, tied, {a: {pa}, d: {999}}, R)}
+    assert got == {a: (pa, 2), b: (pb, 1)}                                               # the same likely tie: sure; no tie yet: likely; the word of another pronoun, a likely tie to something else: none
 
 
 def test_the_marks_of_a_fact_are_found_at_all_its_places():

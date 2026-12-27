@@ -108,6 +108,12 @@ programs. Those trees are not a gold standard; they are the best description we 
 - A case of the language is not the case of the source: an ending such as the Turkish genitive goes with the Greek genitive
   only about half of the time. The judge therefore has a second profile for endings that are strongly skewed without being
   near-certain, and the weight of a row says how often it holds.
+- An ending that says "in" or "from" is no case, though its nouns go with one case of the source: Turkish *-den* stood over a Greek
+  genitive in 77 % of the places behind a Greek preposition and in 25 % of the others. So case is counted only on nouns on which no
+  preposition of the source hangs, and the steps `place-ending` and `place-ending-on-noun` give an ending the meaning of the
+  preposition it goes with. They count only prepositions that no word of the text is tied to: where "in" is a word of its own
+  (Russian, Polish, Spanish, Arabic) the ending is just a case and gets no such line. Found this way without any grammar: Hungarian
+  *-ban / -ben* in, *-ba* into, *-ből* out of, *-re* onto; Finnish *-ssa* in; Georgian *-dan* out of, *-ze* on; Quechua *-pi* in, *-man* to.
 - Forms that stand without a source word (helping words, particles) are marked as such, not left unexplained.
 
 Not done: steps that build on what earlier steps found, steps for pieces inside a word and for chains of pieces in a fixed
@@ -369,6 +375,29 @@ The rule was fixed before it was checked by a model outside the engine on new ve
 ones 43 of 62; half of the sure ones checked were Vietnamese. It brings most where words are short and many (Vietnamese 3.6 % of the
 words, Huli 1.5 %, Tongan 1.2 %) and little elsewhere. The rows stand in `second/ties.tsv` and in the table `tie_second`: such a word shares a
 neighbour's tie, it does not answer a source word of its own.
+
+A second kind of row (`helper`) is a small word that keeps company with a class and not with one dictionary word: a word of tense beside any verb,
+a word of number beside any noun. Its form is hardly ever tied (open in 98 % of its places), and in at least 40 % of its open places the word on
+one side is surely tied to that class, twice what open words in general show. The rule was set on one sample of the outside judge and checked once
+on a second: 72 of 80 right in ten languages (the built step 64 of 71 there, 69 of 87 on the sample it was set on, where Tongan is the weakest).
+A looser rule for likely ties failed its bar (33 of 57) and was not built. It adds most in Tongan (2.4 % of the words), Yoruba 1.2, Spanish 1.1.
+
+**A left-over word for "be"** (kind `left-over`, always likely, never sure). "Be" is the source word most often left without a tie. The step
+learns the text's own words for it: forms of whose ties half or more, and at least five, go to "be". Where a verse has such a word and such a
+"be", both without a sure tie, they are put together; in order when they are equally many, by place when there is one on either side. A word
+directly beside one tied to another verb is passed over: there it is a helper verb ("have come"), and only 3 of 14 were right. Alone, 72 of 84
+were right in the 17 languages the rule was made on, and 68 of 93 in six others. Unlike the two kinds above it shares no neighbour's tie.
+
+**A preposition word beside its noun** (kind `preposition`). About half of the source's prepositions stay without a tie in most languages. An
+outside judge finds a word of its own for a third of them, mostly a form the text uses as a preposition elsewhere. So an open word whose form is
+a preposition word (half or more of its ties, five at least), one to three places from a word surely tied to a noun, on the side where the form
+usually has its noun, gets that noun's open preposition. In six languages the rule was not made on, an outside judge found 90 of 92 right beside
+the noun (sure) and 24 of 33 two or three places off (likely). It comes before the three other kinds.
+
+**A pronoun word beside its head** (kind `pronoun`) is the same rule for pronouns ("my" beside its noun, "him" beside its verb), stricter in two
+ways: the form must be known for this very pronoun, and the tie is sure only right beside the head and when the word's own likely tie already
+names the same pronoun (130 of 142 right on new verses of twelve languages). A word without any tie gets a likely one. For conjunctions the same
+rule was right in 40 of 51 cases, below its bar, and was not built.
 
 ## How the language shows a fact of the clause
 
@@ -633,6 +662,8 @@ The entries so far: switch reference; person on the verb (an ending, a beginning
 for "we" (with and without the one spoken to); negation on the verb (an ending, a beginning, letters inside the word) and
 by a word of its own; a marker for questions; an ending for commands. An entry may name the same question in a published
 list of grammar questions, `(source grambank ID ...)`; with several ids the list says yes when it says yes to one of them.
+Letters inside a word need a higher share than an ending does (judge `rare-inner-piece`): two or three letters inside a word are
+often there by chance, or belong to another small word such as "also".
 
 **Rare values.** A question, a command or a negation is rare: most clauses are plain statements. A piece that marks one
 goes with it perhaps half the time, yet ten times as often as words in general. Such steps are judged by how far the value

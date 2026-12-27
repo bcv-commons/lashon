@@ -18,9 +18,16 @@
 ; an ending whose words go to source words of one case
 (step case-ending (judge piece) (prefer shorter)
   (holes (?P (ending 1 5)) (?v (value 14 (not 1))))
-  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 (in 10 11 12 30 40)) (14 ?v)) (ends ?a ?P ?s))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 (in 10 11 12 30 40)) (14 ?v)) (ends ?a ?P ?s) (not (verse ?a ?p) (src ?p (8 50)) (hangs ?p ?g)))
   (stem ?s written)
   (propose (piece (block 1) (end ?P) (values (14 ?v)))))
+
+; an ending that says what the source says with a preposition ('in', 'from', 'to'): its nouns have that preposition hanging on them
+(step place-ending (judge piece) (prefer shorter)
+  (holes (?P (ending 1 5)) (?d (value 6)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 (in 10 11 12 30 40))) (ends ?a ?P ?s) (verse ?a ?p) (src ?p (8 50) (6 ?d)) (hangs ?p ?g) (free ?p))
+  (stem ?s written)
+  (propose (piece (block 1) (end ?P) (values (6 ?d) (8 50) (40 3)))))
 
 ; an ending whose words go to plural nouns
 (step plural-ending (judge piece) (prefer shorter)
@@ -137,7 +144,8 @@
 ; an ending whose words go to source words of one case, counted only on stems that are themselves written words
 (step case-ending-on-word (judge piece-skew) (prefer shorter)
   (holes (?P (ending 1 5)) (?v (value 14 (not 1))))
-  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 (in 10 11 12 30 40)) (14 ?v)) (ends ?a ?P ?s) (written ?s often))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 (in 10 11 12 30 40)) (14 ?v)) (ends ?a ?P ?s) (written ?s often) (not (verse ?a ?p) (src ?p (8 50)) (hangs ?p ?g)))
+  (recheck (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 (in 10 11 12 30 40))) (ends ?a ?P ?s) (written ?s often) (verse ?a ?p) (src ?p (8 50)) (hangs ?p ?g) (free ?p))
   (stem ?s written)
   (propose (piece (block 1) (end ?P) (env (written ?s often)) (values (14 ?v)))))
 
@@ -208,10 +216,18 @@
   (stem ?s written)
   (propose (piece (block 2) (end ?P) (class 20) (values (11 ?p) (12 ?n) (40 3) (63 1) (8 12)))))
 
+; the same for an ending that says what the source says with a preposition, by its skew: 'from' stands for several source words
+(step place-ending-on-noun (judge piece-skew) (stage 2) (prefer shorter)
+  (holes (?P (ending 1 5)) (?d (value 6)))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 10)) (ends ?a ?P ?s) (verse ?a ?p) (src ?p (8 50) (6 ?d)) (hangs ?p ?g) (free ?p))
+  (stem ?s written)
+  (propose (piece (block 2) (end ?P) (class 10) (values (6 ?d) (8 50) (40 3)))))
+
 ; an ending of NOUNS that goes with one case, placed only on words known as nouns
 (step case-ending-on-noun (judge piece-skew) (stage 2) (prefer shorter)
   (holes (?P (ending 1 5)) (?v (value 14 (not 1))))
-  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 10) (14 ?v)) (ends ?a ?P ?s))
+  (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 10) (14 ?v)) (ends ?a ?P ?s) (not (verse ?a ?p) (src ?p (8 50)) (hangs ?p ?g)))
+  (recheck (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 10)) (ends ?a ?P ?s) (verse ?a ?p) (src ?p (8 50)) (hangs ?p ?g) (free ?p))
   (stem ?s written)
   (propose (piece (block 2) (end ?P) (class 10) (values (14 ?v)))))
 
@@ -339,7 +355,7 @@
 (feature command-ending (needs (force-ending 1 (114 3 4))))
 
 ; negation inside the word: letters after a stem that is itself written, in words that go to the verbs of negative clauses far more often than words in general
-(step negative-inside (judge rare-piece)
+(step negative-inside (judge rare-inner-piece)
   (holes (?P (inside 2 3)) (?v (value 113 (not 1))))
   (evidence (tie ?a ?g) (sure ?a ?g evidence) (src ?g (8 20) (113 ?v)) (inside ?a ?P ?s) (written ?s 1))
   (propose (rule (block 1) (if (word ?a) (inside ?a ?P ?s) (written ?s 1)) (then (row ?a (113 ?v) (97 1) (at whole))))))

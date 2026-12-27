@@ -120,6 +120,13 @@
    "lift": 5.0,
    "split_hold": 0.3
   },
+  "rare-inner-piece": {
+   "min": 20,
+   "stems": 5,
+   "hold": 0.64,
+   "lift": 5.0,
+   "split_hold": 0.3
+  },
   "contrast-piece": {
    "min": 30,
    "hold": 0.7,
@@ -502,7 +509,29 @@
   "content": [10, 11, 20, 30, 31],
   "within": 2,
   "min_places": 4,
-  "worth": 0.95
+  "worth": 0.95,
+  "helper": {
+   "about": "small words that keep company with a class beside them; rule fixed 2026-12-27 on one sample of the outside judge, checked once on a second",
+   "min_places": 20,
+   "rate": 0.4,
+   "lift": 2,
+   "most_lift": 9,
+   "open": 0.98
+  },
+  "first_text": 200000000,
+  "left_over": {
+   "about": "the text's own words for a dictionary word that is often left without a tie; rule fixed 2026-12-27 on 17 languages, checked on six others by an outside judge (68 of 93)",
+   "words": [1510],
+   "no_helper_beside": ["1510", "2192"],
+   "verb": 20,
+   "share": 0.5,
+   "min_ties": 5
+  },
+  "beside_head": {
+   "about": "a small word of the text beside the word its source word hangs on; rules fixed 2026-12-27 on 17 languages, checked blind by an outside judge: prepositions right beside the noun 90 of 92 and further off 24 of 33 (six languages not used before); pronouns right beside with the same likely tie 130 of 142 (twelve languages, new verses); conjunctions 40 of 51, so they are not here",
+   "preposition": {"class": 50, "by": "class", "sure": "beside", "share": 0.5, "min_ties": 5, "within": 3, "side": 0.7},
+   "pronoun": {"class": 12, "by": "word", "sure": "beside and likely", "share": 0.5, "min_ties": 5, "within": 3, "side": 0.7}
+  }
  },
  "factmarks": {
   "about": "how the language shows a fact of the source's clauses (factmarks.py); bars set 2026-12-27, learned on odd chapters and looked at on even ones in 23 languages; no mark at all with the facts dealt out anew",
