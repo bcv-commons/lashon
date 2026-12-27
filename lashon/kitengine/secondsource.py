@@ -50,6 +50,15 @@ def known(run):
                                  ") t join word w using (word_id) join s_word s on s.f1 = t.source_id group by 1, 2 order by 1, 2").fetchall(): got[w][f"x:{x}"] = n
     return got
 
+def no_article(run):
+    """Whether a run on the first source found that the language has no article: sure ties to it were lowered (articles.py)."""
+    import duckdb
+    from . import articles
+    with duckdb.connect(str(Path(run) / "language.duckdb"), read_only=True) as c:
+        if c.execute("select count(*) from information_schema.tables where table_name = 'tie_lowered'").fetchone()[0]: return c.execute("select count(*) from tie_lowered where was >= 2").fetchone()[0] > 0
+        q = lambda s, *a: c.execute(s, a).fetchall(); ed = q("select s.ed, count(*) n from tie t join s_word s on s.f1 = t.source_id group by 1 order by 2 desc limit 1")[0][0]      # a run from before that step: asked now
+        return any(g >= 2 for *_, g in articles.lowered(*articles.ties(q, ed))[2])
+
 def main(edition, out, knows=None):
     import duckdb
     from lashon.loop import real as T
@@ -79,7 +88,7 @@ def main(edition, out, knows=None):
     if knows: W.append(B.Tanakh(known(knows), {h: int(x.split(":")[1]) for h, x in says.items()})); names.append("first-source-run")
     B.write_pieces(V, out)
     return B.export(V, J, W, names, stem, lambda v: {i: (s, H[s][1]) for i, s in enumerate(v["ids"])}, out, more={"edition": edition, "source": SET["answers"]["source_edition"], "freeness": B.freeness(V), "verses": {"read": len(V), "with the old translation": len(have)},
-                                                          "merged verses joined": sum(k != x for k, x in to.items())})
+                                                          "merged verses joined": sum(k != x for k, x in to.items()), "no article of its own": no_article(knows) if knows else None})
 
 def V_id(k): return f"{B.BOOKS[k[0] - 1]} {k[1]}:{k[2]}"
 

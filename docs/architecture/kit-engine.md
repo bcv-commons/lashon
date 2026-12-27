@@ -406,16 +406,37 @@ nearest verb of that person and number is surely tied, the word is linked to tha
 usually has its verb, likely up to four places or right beside on the other side. The rule was made on one sample of the outside judge and checked
 once on another: 28 of 30 sure ones right, 10 of 14 likely ones. Only the first and second person: for "he" and "they" 22 of 109 were right.
 In the alignment file such a link goes to the ending itself (path `e`).
+With the Hebrew as the source the third person is allowed too, for the nearest verb on the usual side only and as a likely tie: 18 of 21 right on
+fresh verses.
+
+**A changed form of a tied word** (kind `form`). For a word without a sure tie the step takes every beginning and end of its form, four letters and
+more, that at least four surely tied words share, and asks which free noun, name, adjective or verb of the verse the ties of such a piece mostly go
+to. The best one counts, unless the second best is the same dictionary word. Where it agrees with the word's own likely tie and nine of ten such ties
+go there, the tie is sure (Tanakh, 400 fresh verses of five languages: 42 of 44 right). A word without any tie gets a likely one from a share of .4
+(46 of 59). On the New Testament the sure ones reached 86 of 99, below the bar, so there the rule gives likely ties only (83 of 138). Tamil gains
+2.1 % of its words as sure and 2.9 % as likely in the Tanakh, one Quechua edition 0.8 and 2.6 %; Tongan and Yoruba next to nothing.
+
+**A word that hardly ever stands alone** (kind `run`). A name written in four words is one source word, but only some of the four got a tie. An open
+word whose form stands ten times and more, in four of five places beside the same neighbour form as here, takes that neighbour's sure tie as a likely
+one; repeated, so that the run fills up. 8 of 8 right on fresh verses, too few to call them sure.
+
+**The word for "and", by its place** (kind `joiner`, Tanakh only). The Hebrew "and" stands in nearly every verse, so counting over verses says nothing of
+it: Turkish "ve" stands 14,960 times and was tied to it 310 times. A form most of whose ties answer "and" is taken; the first tied word on its right says
+where in the source we are, and the nearest free "and" before that place is its partner. Turkish gains 11,283 sure ties (93 of 95 right on all samples, 23
+of 24 on fresh verses). A form keeps these ties only when half of its open places find a partner: without that condition the rule made some 700 ties in
+ten other languages, 1 of 5 right, Tamil "he" among them.
 
 **Ties to the article, looked at last.** Some languages have an article of their own, others none; there the search still finds words that
 stand where the source has an article (a possessive, a word for "of", a linking piece). The share of the source's articles that got a sure tie
 tells the two kinds apart: in Spanish, German, Hungarian, Tongan and one K'iche' edition it is .38 to .59, in the 34 others at most .27. A second sign is how
 many of the articles one single form answers: two Mayan editions stand at .27 and .26 but have one article word that answers .23 and .21 of all;
 in the 32 others no form answers more than .13. Below .3 and .18 the last step `articles` (`articles.py`) lowers every sure tie to an article to a guess. On 160 new verses of eight such languages an outside judge found
-105 of 195 of these ties right, against 1,482 of 1,555 of all other sure ties there. It has to come last: when the step `second` ran after it,
+105 of 195 of these ties right, against 1,482 of 1,555 of all other sure ties there. A LIKELY tie to an article becomes a guess in every language (229 of 706 right). Whether a language has an article
+is said once: a run on the Tanakh takes the verdict over from the run on the New Testament.
+It has to come last: when the step `second` ran after it,
 the words set free got new sure ties of which 19 of 43 were right. Changed are the database and what is written from it (the alignment file); the
 table `tie_lowered` keeps what was there; the files of the earlier steps stay as they were. The second sign was added after
-the judge had found 43 of 54 right in the two Mayan editions, and has not been checked on languages of its own. Where the language is spared nothing is touched, though not all is
+the judge had found 43 of 54 right in the two Mayan editions, and has not been checked on languages of its own. Where the language is spared no sure tie is touched, though not all is
 well there: in Spanish 53 of 72 were right, the wrong ones mostly possessives ("your", "his").
 
 **The books of the Tanakh** (`language EDITION OUT --source=hbo --knows=RUN`, `secondsource.py`). The same steps with another source: the block

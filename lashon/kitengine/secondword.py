@@ -145,7 +145,7 @@ def subject(verses, marks, tied, open_word, done, places, held=frozenset(), R=H[
         for w, l in ws if v not in held else ():
             if not tied.get(w): continue
             n[l] += 1
-            for x in {marks[s][1:] for s in tied[w] if s in marks and marks[s][0] == R["pronoun"] and marks[s][1] in R["persons"]}: by[l][x] += 1
+            for x in {marks[s][1:] for s in tied[w] if s in marks and marks[s][0] == R["pronoun"] and marks[s][1] in R["persons"] + R.get("persons_likely", [])}: by[l][x] += 1
     know = {l: x for l, c in by.items() for x, k in c.most_common(1) if n[l] >= R["min_ties"] and k >= R["share"] * n[l]}
     for s, (c, p, g) in marks.items():
         if c == R["pronoun"] and s not in done: free[places[s][0]].add((p, g))
@@ -162,8 +162,84 @@ def subject(verses, marks, tied, open_word, done, places, held=frozenset(), R=H[
         if know[l] in free[v]: continue
         t = side[l]; usual = max(t, key=t.get) if t and max(t.values()) >= R["side"] * sum(t.values()) else None
         g = 2 if after == usual and d <= R["near"] else 1 if after == usual and d <= R["far"] or d == 1 else 0
+        if know[l][0] in R.get("persons_likely", ()): g = 1 if g == 2 else 0      # a person that is right less often: the nearest ones, and as likely ties
         if g: out.append((w, s, by[l][know[l]] / n[l], n[l], d, g))
     return out
+
+def joiners(verses, source, sure, likely, places, held=frozenset(), R=None):
+    """The text's words for a source word that stands in nearly every verse ("and" of the Hebrew), where counting over verses says nothing: found by their place. A form counts when it has
+    `min_ties` ties and `share` of them answer that word. For an open word of such a form the first word right of it with a sure tie (`right` at most) says where in the source we are; the
+    nearest such source word before that place (`gap` at most) is its partner, unless somebody answers it. A sure tie on its left (`left` at most) must not lie behind it.
+    A form keeps its ties only when `fill` of its open places find a partner: else these are odd remains, where the form mostly stands for something else.
+    sure, likely: {word: {source id}}; places as for `left_over`. -> the rows of `ties`, all sure; worth = the share, places = the ties."""
+    R = R or H["joiner"]; is_it = lambda s: s in source and str(source[s][0]) in R["words"] and source[s][1] == R["class"]; of = C.defaultdict(list); n, good = C.Counter(), C.Counter()
+    for s in source:
+        if is_it(s): of[places[s][0]].append((places[s][1], s))
+    for v, ws in verses.items():
+        if v in held: continue
+        for w, l in ws:
+            S = sure.get(w, set()) | likely.get(w, set()); n[l] += bool(S); good[l] += any(map(is_it, S))
+    own = {l for l in good if good[l] >= max(R["min_ties"], R["share"] * n[l])}; got = {s for S in sure.values() for s in S}; out, open_, form = [], C.Counter(), {}
+    for v, ws in verses.items():
+        here = lambda w: [places[s][1] for s in sure.get(w, ()) if s in source and places[s][0] == v]; mine = sorted(of.get(v, ()))
+        for j, (w, l) in enumerate(ws):
+            if l not in own or sure.get(w) or likely.get(w): continue
+            open_[l] += 1; form[w] = l
+            right = next(((d, min(p)) for d in range(1, R["right"] + 1) if j + d < len(ws) if (p := here(ws[j + d][0]))), None); left = next((max(p) for d in range(1, R["left"] + 1) if j - d >= 0 if (p := here(ws[j - d][0]))), None)
+            before = [x for x in mine if right and x[0] < right[1]]
+            if not before or before[-1][1] in got or right[1] - before[-1][0] > R["gap"] or left is not None and left > before[-1][0]: continue
+            got.add(before[-1][1]); out.append((w, before[-1][1], good[l] / n[l], good[l], right[0], 2))
+    found = C.Counter(form[x[0]] for x in out)
+    return sorted(x for x in out if found[form[x[0]]] >= R["fill"] * open_[form[x[0]]])
+
+def forms(verses, source, sure, likely, places, held=frozenset(), R=None):
+    """Changed forms of a tied word. A word without a sure tie; every beginning and end of its form (`letters` and more) that at least `min_ties` surely tied words share; a content word of the
+    source that nobody surely answers: the largest share of such a piece's ties that go to its dictionary word. The best one counts, unless the second best is the same dictionary word.
+    It agrees with the word's likely tie and has the share `sure`: sure. The word has no tie and it has the share `likely`: likely. sure, likely, places as for `joiners`. -> the rows of `ties`."""
+    R = R or H["form"]; K = R["letters"]; big = set(R["classes"]); cut = lambda l: [("b", l[:k]) for k in range(K, len(l) + 1)] + [("e", l[-k:]) for k in range(K, len(l))]
+    n, to = C.Counter(), C.defaultdict(C.Counter); t, of = C.Counter(), C.defaultdict(C.Counter)
+    for v, ws in verses.items():
+        for w, l in ws if v not in held else ():
+            if sure.get(w):
+                n[l] += 1
+                for x in {source[s][0] for s in sure[w] if s in source and source[s][1] in big}: to[l][x] += 1
+    for l, k in n.items():
+        for p in cut(l):
+            t[p] += k
+            for x, a in to[l].items(): of[p][x] += a
+    taken = {s for S in sure.values() for s in S}; free = C.defaultdict(list); best, out = {}, []
+    for s, (_, c) in source.items():
+        if c in big and s not in taken: free[places[s][0]].append(s)
+    for v, ws in verses.items():
+        for w, l in ws if free.get(v) else ():
+            if sure.get(w): continue
+            if l not in best:
+                best[l] = b = {}
+                for p in cut(l):
+                    if t[p] >= R["min_ties"]:
+                        for x, a in of[p].items():
+                            if a >= R["min_ties"]: b[x] = max(b.get(x, (0, 0)), (a / t[p], a))
+            z = sorted(((*best[l][source[s][0]], s) for s in free[v] if source[s][0] in best[l]), reverse=True)
+            if not z or len(z) > 1 and source[z[1][2]][0] == source[z[0][2]][0]: continue
+            r, a, s = z[0]; mine = likely.get(w); g = 2 if mine and s in mine and r >= R["sure"] else 1 if not mine and r >= R["likely"] else 0
+            if g: out.append((w, s, r, a, 0, g))
+    return sorted(out)
+
+def runs(verses, sure, likely, held=frozenset(), R=None):
+    """An open word whose form hardly ever stands without the neighbour form it has here ("Gie" of a name written in four words) shares the neighbour's tie: at least `share` of its `min_places` or
+    more places in the text. Repeated `rounds` times, so that a run fills up. sure, likely as for `joiners`. -> the rows of `ties`, all likely; worth = the share, places = its places."""
+    R = R or H["runs"]; n = C.Counter(l for v, ws in verses.items() if v not in held for _, l in ws); two = C.Counter((x[1], y[1]) for v, ws in verses.items() if v not in held for x, y in zip(ws, ws[1:]))
+    has = {w: S for w, S in sure.items() if S}; out = []
+    for _ in range(R["rounds"]):
+        new = {}
+        for ws in verses.values():
+            for j, (w, l) in enumerate(ws):
+                if w in has or likely.get(w) or n[l] < R["min_places"]: continue
+                z = [(two[(l, ws[k][1]) if d == 1 else (ws[k][1], l)] / n[l], d, ws[k][0]) for d in (1, -1) for k in (j + d,) if 0 <= k < len(ws) and ws[k][0] in has]
+                if z and max(z)[0] >= R["share"]: new[w] = (max(z)[0], n[l], has[max(z)[2]])
+        if not new: break
+        for w, (x, a, S) in new.items(): has[w] = {max(S)}; out.append((w, max(S), x, a, 1, 1))
+    return sorted(out)
 
 def main(run, out, into=False):
     import duckdb
@@ -186,9 +262,18 @@ def main(run, out, into=False):
     marks = {i: (c, p, g) for i, c, p, g in q("select f1, f8, f11, f12 from s_word where ed = ?", SET["answers"]["source_edition"])}; now = {w: set(s) for w, s in tied.items()}; mine = {x[0] for x in T}
     for x in T:
         if x[5] == 2: now.setdefault(x[0], set()).add(x[1])
-    T = sorted(T + [(*x, "subject") for x in subject(verses, marks, now, lambda w: not (now.get(w) or likely.get(w) or w in mine), inside.union(*now.values()), at, held)]); out.mkdir(parents=True)
+    T = sorted(T + [(*x, "subject") for x in subject(verses, marks, now, lambda w: not (now.get(w) or likely.get(w) or w in mine), inside.union(*now.values()), at, held)])
+    if "joiner" in H:
+        for x in T: (now if x[5] == 2 else likely).setdefault(x[0], set()).add(x[1])
+        T = sorted(T + [(*x, "joiner") for x in joiners(verses, source, now, likely, at, held)])
+    for x in T: (now if x[5] == 2 else likely).setdefault(x[0], set()).add(x[1])
+    if "form" in H:
+        F = forms(verses, source, now, likely, at, held); had = {x[:2] for x in F}; T = sorted([x for x in T if x[:2] not in had] + [(*x, "form") for x in F])      # a tie made sure here replaces its likely row
+        for x in F: (now if x[5] == 2 else likely).setdefault(x[0], set()).add(x[1])
+    T = sorted(T + [(*x, "run") for x in runs(verses, now, likely, held)])
+    out.mkdir(parents=True)
     with open(out / "ties.tsv", "w", encoding="utf-8") as f:
         f.write("word\tsource\tworth\tplaces\tdistance\tsureness\theld\tkind\n"); f.writelines(f"{w}\t{s}\t{round(1000 * x)}\t{a}\t{d}\t{g}\t{int(w // 100000 in held)}\t{k}\n" for w, s, x, a, d, g, k in T)
     if into: con.execute("create table tie_second (word_id bigint, source_id bigint, worth integer, places integer, distance integer, sure integer, held integer, kind varchar)"); con.execute(f"insert into tie_second select * from read_csv('{out / 'ties.tsv'}', delim='\t', header=true)")
-    con.close(); n = C.Counter(x[5:] for x in T); rep = {"words": sum(map(len, verses.values())), "second words, sure": n[2, "second"], "second words, likely": n[1, "second"], "helper words": n[2, "helper"], "left-over words, likely": n[1, "left-over"], "subject words, sure": n[2, "subject"], "subject words, likely": n[1, "subject"], "preposition words, sure": n[2, "preposition"], "preposition words, likely": n[1, "preposition"], "pronoun words, sure": n[2, "pronoun"], "pronoun words, likely": n[1, "pronoun"]}
+    con.close(); n = C.Counter(x[5:] for x in T); rep = {"words": sum(map(len, verses.values())), "second words, sure": n[2, "second"], "second words, likely": n[1, "second"], "helper words": n[2, "helper"], "left-over words, likely": n[1, "left-over"], "joining words, sure": n[2, "joiner"], "changed forms, sure": n[2, "form"], "changed forms, likely": n[1, "form"], "words of a fixed run, likely": n[1, "run"], "subject words, sure": n[2, "subject"], "subject words, likely": n[1, "subject"], "preposition words, sure": n[2, "preposition"], "preposition words, likely": n[1, "preposition"], "pronoun words, sure": n[2, "pronoun"], "pronoun words, likely": n[1, "pronoun"]}
     json.dump(rep, open(out / "report.json", "w"), indent=1); return rep

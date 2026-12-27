@@ -492,7 +492,12 @@
    "answers": {"source_edition": "hbo"},
    "alignment": {"parts": {"table": "g_parts__hebrew_parts", "key": "macula_id", "lead": 1000000000000, "digits": 12}},
    "intake": {"prior_from": "septuagint", "witness_fields": {"septuagint": 547, "first-source-run": 548}},
-   "local_fields": [518, 516, 547, 548]
+   "local_fields": [518, 516, 547, 548],
+   "secondword": {"subject": {"persons_likely": [3]}, "form": {
+    "about": "changed forms of a tied word; rule fixed 2026-12-27 on eight languages, checked by an outside judge on 400 fresh verses of five: agreeing with a likely tie 42 of 44, words without a tie 46 of 59",
+    "classes": [10, 11, 20, 30], "letters": 4, "min_ties": 4, "sure": 0.9, "likely": 0.4}, "joiner": {
+    "about": "the text's words for the Hebrew 'and' by their place; rule fixed 2026-12-27 on nine languages (Turkish 27 of 27, the others too few), checked on 40 fresh Turkish verses by an outside judge: 23 of 24; 'fill' and the 50 ties added the same day, because elsewhere it only caught odd remains (1 of 5 right)",
+    "words": ["2050"], "class": 51, "min_ties": 50, "share": 0.8, "fill": 0.5, "right": 2, "left": 3, "gap": 8}}
   }
  },
  "answers": {
@@ -520,6 +525,20 @@
   "unknown_stem_per_letter": 2.0
  },
  "secondword": {
+  "form": {
+   "about": "changed forms of a tied word, on the New Testament only as likely ties (outside judge, 23 editions: 83 of 138; the agreeing ones 86 of 99, below the bar for sure, so 'sure' lies out of reach)",
+   "classes": [10, 11, 20, 30],
+   "letters": 4,
+   "min_ties": 4,
+   "sure": 1.01,
+   "likely": 0.4
+  },
+  "runs": {
+   "about": "a word that hardly ever stands without its neighbour shares its tie; rule fixed 2026-12-27 on both Testaments (42 of 50), checked by an outside judge on 300 fresh verses of five languages: 8 of 8, too few to call them sure",
+   "min_places": 10,
+   "share": 0.8,
+   "rounds": 4
+  },
   "subject": {
    "about": "a pronoun word for the person in a verb's ending; rule fixed 2026-12-27 on one sample of the outside judge, checked once on a second: sure 28 of 30, likely 10 of 14",
    "pronoun": 12,

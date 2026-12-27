@@ -871,6 +871,9 @@ def test_a_pronoun_word_goes_to_the_ending_of_its_verb():
     for x in range(3): verse(("si", f"v{x}"), 1)
     got = {w: (s, g) for w, s, _, _, _, g in P.subject(verses, marks, tied, lambda w: w not in tied, set().union(*tied.values()), {s: (s // 1000 - 200000000, s % 1000) for s in marks})}
     assert got[a[0]] == (va, 2) and got[d[0]] == (vd, 1) and got[e[1]] == (ve, 1) and b[0] not in got and c[0] not in got      # beside: sure; three off, or on the other side: likely; another person, a free pronoun: none
+    R = {**P.H["subject"], "persons": [], "persons_likely": P.H["subject"]["persons"]}      # the same persons, now of the less certain sort: the nearest as likely, the others not at all
+    low = {w: g for w, _, _, _, _, g in P.subject(verses, marks, tied, lambda w: w not in tied, set().union(*tied.values()), {s: (s // 1000 - 200000000, s % 1000) for s in marks}, R=R)}
+    assert low[a[0]] == 1 and d[0] not in low and e[1] not in low
 
 def test_the_second_source_is_laid_over_the_first():
     """Blocks go into blocks, a value takes the place of a value; the first source's settings stay where the second says nothing."""
@@ -952,6 +955,42 @@ def test_the_alignment_file_sets_references_and_digits_aside():
     assert answers[v]["words"] == "lr" and answers[v]["digits"] == [[12, [1]]] and answers[v]["source open"] == [2] and strings[v] == "0:0"
     assert n["links from a printed reference, left out"] == n["words of a printed reference"] == n["source words in digits"] == 1
 
+def test_a_changed_form_finds_the_word_its_family_is_tied_to():
+    """Forms of one beginning tied to 7; another form of it: sure where it agrees with its likely tie, likely where it has none; left alone against another tie, beside a taken word, between two of the same."""
+    from lashon.kitengine import secondword as P
+    R = {"classes": [20], "letters": 4, "min_ties": 4, "sure": .9, "likely": .4}
+    verses = {v: [(v * 100, l)] for v, l in enumerate(("walked", "walked", "walker", "walker", "walking", "walkst", "walkt", "walken", "walkin", "talk"), 1)}
+    source = {v * 10: (7, 20) for v in verses}; source[91] = (7, 20); places = {s: (s // 10, 1) for s in source}
+    sure = {v * 100: {v * 10} for v in (1, 2, 3, 4)}; likely = {500: {50}, 700: {99}}
+    got = {w: (s, g) for w, s, _, _, _, g in P.forms(verses, source, sure, likely, places, R=R)}
+    assert got == {500: (50, 2), 600: (60, 1), 800: (80, 1)}
+    assert 600 not in {x[0] for x in P.forms(verses, source, {**sure, 601: {60}}, likely, places, R=R)}      # somebody answers it
+    assert P.forms(verses, source, sure, likely, places, R={**R, "min_ties": 5}) == []
+
+def test_a_word_that_never_stands_alone_shares_its_neighbours_tie():
+    """A name of three words, only the last one tied: the run fills up from there; a word that also stands elsewhere, or has a likely tie, is left."""
+    from lashon.kitengine import secondword as P
+    R = {"min_places": 4, "share": .8, "rounds": 4}
+    verses = {v: [(v * 100 + j, l) for j, l in enumerate(("free", "G", "H", "V") if v < 6 else ("free", "x"))] for v in range(1, 12)}
+    sure = {v * 100 + 3: {v * 10} for v in range(1, 6)}; got = {w: (s, g) for w, s, _, _, _, g in P.runs(verses, sure, {201: {99}}, R=R)}
+    assert got == {v * 100 + j: (v * 10, 1) for v in range(1, 6) for j in (1, 2) if (v, j) != (2, 1)}
+    assert P.runs(verses, sure, {}, R={**R, "min_places": 6}) == []
+
+def test_a_joining_word_is_found_by_its_place():
+    """The source word stands in every verse; the open word goes to the one right before the source place of its right neighbour, never to a taken one."""
+    from lashon.kitengine import secondword as P
+    R = {"words": ["9"], "class": 51, "min_ties": 3, "share": .8, "fill": .5, "right": 2, "left": 3, "gap": 8}
+    verses, source, places, sure = {}, {}, {}, {}
+    for v in range(1, 7):                 # source: 9 a 9 b ; text: ve A ve B, both tied to a and b
+        for k, (lx, cl) in enumerate(((9, 51), (100, 10), (9, 51), (101, 10)), 1): source[v * 10 + k] = (lx, cl); places[v * 10 + k] = (v, k)
+        verses[v] = [(v * 100 + j, l) for j, l in enumerate(("ve", "A", "ve", "B"))]; sure[v * 100 + 1] = {v * 10 + 2}; sure[v * 100 + 3] = {v * 10 + 4}
+    for v in (1, 2): sure[v * 100] = {v * 10 + 1}; sure[v * 100 + 2] = {v * 10 + 3}      # tied by the search in two verses
+    got = {w: s for w, s, *_, g in P.joiners(verses, source, sure, {}, places, R=R) if g == 2}
+    assert got == {x: y for v in (3, 4, 5, 6) for x, y in ((v * 100, v * 10 + 1), (v * 100 + 2, v * 10 + 3))}
+    sure[301] = {34}; sure[303] = {32}; crossed = {w: s for w, s, *_ in P.joiners(verses, source, sure, {}, places, R=R)}; assert 302 not in crossed      # its left neighbour stands behind that place
+    assert P.joiners(verses, source, sure, {}, places, R={**R, "min_ties": 5}) == []
+    odd = {v: [(v * 100, "ve"), (v * 100 + 1, "x")] for v in range(20, 40)}; assert P.joiners({**verses, **odd}, source, sure, {}, places, R=R) == []      # most open places find nothing: the form is no such word there
+
 def test_ties_to_the_article_are_lowered_where_the_language_has_none():
     from lashon.kitengine import articles as P
     arts = set(range(100, 110)); few = {(1, 100): 3, (2, 101): 2, (3, 7): 3}
@@ -959,6 +998,8 @@ def test_ties_to_the_article_are_lowered_where_the_language_has_none():
     assert P.lowered(few, arts, letters) == (.2, .1, [(1, 100, 3), (2, 101, 2)])             # two of ten articles tied, each by another form: guesses; the tie to another word stays
     assert P.lowered({**few, (4, 102): 3, (5, 103): 2}, arts, letters) == (.4, .1, [])       # many articles tied: a language with an article of its own
     assert P.lowered(few, arts, {**letters, 2: "wa"}) == (.2, .2, [])                        # one form answers them: an article word too
+    many = {**few, (4, 102): 3, (5, 103): 2}; assert P.lowered(many, arts, letters, none=True)[2] == [(1, 100, 3), (2, 101, 2), (4, 102, 3), (5, 103, 2)]      # known from elsewhere to have none
+    assert P.lowered({**many, (3, 104): 1, (1, 8): 1}, arts, letters) == (.4, .1, [(3, 104, 1)])      # a likely tie to an article is a guess everywhere, and counts for nothing in the shares
 
 def test_the_marks_of_a_fact_are_found_at_all_its_places():
     """An invented language says "not" with the word 'zu' and a question with the ending '-ko'; learned on odd chapters, looked at again on even ones."""
