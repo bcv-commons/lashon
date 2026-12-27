@@ -83,7 +83,8 @@ language may be given as one more witness. The runs go a few side by side and th
 What it needs on the machine, all named in the local paths file and none in the package: the aligner's binary; the texts; the
 tables of the loader (the source verse by verse, the split of the chapters, the ledger folder); the published parts and
 bridges of the translations to go through; and the list of closed languages. Three rules are part of the command: the loader
-writes its ledger line before a text is opened and never opens a chapter that must stay unread; a fifth of the chapters is
+writes its ledger line before a text is opened and reads every chapter
+(`all_chapters` in the settings; switched off, the chapters of an exam list stay closed); a fifth of the chapters is
 kept apart as `held` (scored on, never learned from); and an edition of a closed language is refused, as is everything when
 the list of closed languages is missing. Every number of the onboarding is in `settings.json` under `onboard`.
 

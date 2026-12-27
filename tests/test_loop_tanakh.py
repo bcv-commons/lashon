@@ -27,3 +27,13 @@ def test_source_words_come_back_as_the_loop_wants_them(tmp_path):
     got = real._tanakh(config(tmp_path)["tanakh"]["table"])
     assert got["verses"]["GEN 1:1"] == [("grc:1", "S", "n:s:", "cl1", "cl1 -", (), -1, ((1, "1"),))]
     assert got["marks"]["GEN 1:1"] == [("tense", "past", 0)]
+
+
+def test_with_all_chapters_none_stays_closed(tmp_path):
+    c = {**config(tmp_path), "all_chapters": True, "name": "t", "books": ["GEN", "MAT"], "unread": [], "fold": 1}
+    assert real.tanakh_chapters(c) == ["GEN.1", "GEN.2", "RUT.1"]
+    read, held = real.chapters(c)
+    assert sorted(read + held) == ["GEN.1", "GEN.2", "MAT.1"] and not set(read) & set(held)
+    try: real.chapters({**c, "unread": ["GEN 2"]})
+    except SystemExit: pass
+    else: raise AssertionError("a closed chapter beside all_chapters must be refused")

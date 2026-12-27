@@ -27,11 +27,14 @@ PERSON, NUMBER = {"first": "1", "second": "2", "third": "3"}, {"singular": "s", 
 
 
 def chapters(config) -> tuple:
-    """(chapters the loop reads, chapters left out for the measurement). The same for every start of one configuration."""
-    never = {c.replace(" ", ".") for c in config["unread"]}
+    """(chapters the loop reads, chapters left out for the measurement). The same for every start of one configuration.
+    With `all_chapters` no chapter stays closed: every one is read or, with `fold`, stands in the fifth that is only measured on."""
+    never, every = {c.replace(" ", ".") for c in config["unread"]}, bool(config.get("all_chapters"))
+    if every and never:
+        raise SystemExit("all_chapters: true beside a list of chapters that must stay unread")
     with open(config["split"], encoding="utf-8") as f:
-        mine = sorted(r["key"] for r in csv.DictReader(f, delimiter="\t") if r["deal_D"] in ("A", "B") and r["key"].split(".")[0] in config["books"] and r["key"] not in never)
-    out = {c for c in mine if int(hashlib.sha256(f"{config['name']} left out {c}".encode()).hexdigest(), 16) % 10 == 0}
+        mine = sorted(r["key"] for r in csv.DictReader(f, delimiter="\t") if (every or r["deal_D"] in ("A", "B")) and r["key"].split(".")[0] in config["books"] and r["key"] not in never)
+    out = set() if every else {c for c in mine if int(hashlib.sha256(f"{config['name']} left out {c}".encode()).hexdigest(), 16) % 10 == 0}
     if config.get("fold"):      # for choosing between ways of working: a fifth (1 to 5) of the loop's own chapters stands in for those left out, which are not read at all
         own = [c for c in mine if c not in out]
         fifth = {c for c in own if int(hashlib.sha256(f"{config['name']} fold {c}".encode()).hexdigest(), 16) % 5 == config["fold"] - 1}
@@ -421,14 +424,14 @@ def _tanakh(table) -> dict:
 
 
 def tanakh_chapters(config) -> list:
-    """The chapters of the Tanakh the language has and the loop may read: halves A and B of the split, without those kept for an exam (`left`: a table with book and chapter)."""
-    own = config["tanakh"]
+    """The chapters of the Tanakh the language has and the loop may read: halves A and B of the split, without those kept for an exam (`left`: a table with book and chapter); all of them with `all_chapters`."""
+    own, every = config["tanakh"], bool(config.get("all_chapters"))
     with open(own["left"], encoding="utf-8") as f:
-        left = {f"{r['book']}.{r['chapter']}" for r in csv.DictReader(f, delimiter="\t")}
+        left = set() if every else {f"{r['book']}.{r['chapter']}" for r in csv.DictReader(f, delimiter="\t")}
     books = {v.split()[0] for v in _tanakh(own["table"])["verses"]}
     have = {b for b in own.get("books", books) if b in books and any(Path(config["text"]).glob(f"*-{b}.json"))}
     with open(config["split"], encoding="utf-8") as f:
-        return sorted(r["key"] for r in csv.DictReader(f, delimiter="\t") if r["deal_D"] in ("A", "B") and r["key"].split(".")[0] in have and r["key"] not in left)
+        return sorted(r["key"] for r in csv.DictReader(f, delimiter="\t") if (every or r["deal_D"] in ("A", "B")) and r["key"].split(".")[0] in have and r["key"] not in left)
 
 
 def tanakh(config, program, cut) -> list:

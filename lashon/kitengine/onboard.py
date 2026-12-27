@@ -11,8 +11,8 @@
   language EDITION OUT [--sister=...]          ->  OUT/in (the above) and OUT/run (the whole path: intake, kit, tree, view, kit, tree)
 
 What is done, the same for every language:
-  1. the text is loaded verse by verse beside the source (the loader of lashon.loop: it writes the ledger line first, never opens a chapter
-     that must stay unread, and keeps a fifth of the chapters apart as `held`: scored on, never learned from);
+  1. the text is loaded verse by verse beside the source (the loader of lashon.loop: it writes the ledger line first, reads
+     every chapter (`all_chapters` in the settings; else those kept for an exam stay closed) and keeps a fifth of the chapters apart as `held`: scored on, never learned from);
   2. the aligner (a tool, no seed) runs on the text against the source's dictionary words; on the text against each translation of the
      source into a third language that is tied to the source word by word (a WITNESS: a pair is confirmed when a word of that
      translation tied to the source word is tied to the word of the text); on the text cut to its first letters (short forms); and on
@@ -45,6 +45,7 @@ def config(edition, tanakh=False):
     P = local(); c = dict(P["loader"]); text = P["texts"].format(edition=edition)
     if not Path(text).is_dir(): raise SystemExit(f"no text of {edition}")
     c.update(name=O()["name"], text=text, material=f"text/{edition}", part=None, fold=O()["fold"])
+    if O()["all_chapters"]: c.update(all_chapters=True, unread=[])
     if tanakh: c["tanakh"] = P["tanakh"]
     return c
 
@@ -69,8 +70,8 @@ def load(edition):
     return V, J
 
 def tanakh_verses(edition, nt):
-    """The language's own books of the second source, as (dictionary words, words) per verse; None when it has too few. The loader leaves
-    the exam chapters out and writes the ledger line."""
+    """The language's own books of the second source, as (dictionary words, words) per verse; None when it has too few. The loader
+    writes the ledger line."""
     from lashon.loop import real as T, model as M
     try: read, _ = T.load(config(edition, tanakh=True), Path(__file__))
     except (SystemExit, Exception) as x: return None, f"none ({str(x)[:80] or type(x).__name__})"

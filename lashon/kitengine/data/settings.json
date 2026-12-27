@@ -375,6 +375,7 @@
  "onboard": {
   "about": "the onboarding of a language from its text: the aligner's runs and the witnesses, written as plain files for the intake",
   "name": "tokenizer",
+  "all_chapters": true,
   "fold": 1,
   "model": 3,
   "runs": 9,
