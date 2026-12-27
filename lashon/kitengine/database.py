@@ -22,6 +22,7 @@ THE LANGUAGE, IN THREE LEVELS
   tie_why    per tie of the intake: its kind, each witness's vote and the chance the tie would have without that witness, the chance, the sureness
   part_tie   the aligner on parts: a piece of a word (from, to) tied to a source word or one of its marks, with the runs
   kit_line   every line of the kit: its name, kind, the English comment above it, the line itself
+  frame      word -> the piece of the verse it stands in and the source clause(s) matched to that piece (made by the run's last step)
   step       the steps of the run and their seconds
 THE SOURCE SIDE (every text and set as the paths file names it; table `text` lists them)
   s_word, s_group   words and groups of the Greek New Testament, the Tanakh, the Septuagint and both Hebrew New Testaments, f<field>

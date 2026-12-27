@@ -10,12 +10,15 @@ apart does not (on invented languages with mixed-up verses: up to 2,500 false ti
 The held verses are read at the end and never counted.
 
 That mean is then JOINED with the intake's own chance by fixed weights (settings `wholetext`), for words without a sure tie only.
+OUT/frame.tsv     the clause frame (framewitness.py): word, the piece of the verse it stands in, each source clause matched to that piece; in the
+                  database as the table `frame`. A pair inside the matched clause weighs more, one beside it or further off less (`join_frame`)
 OUT/ties.tsv      word, source, the intake's chance, the whole text's chance, the joined chance (per mille), sureness 2 / 1, held
 OUT/report.json   counts
 With --into-database (the one command's last step) the same rows also become the table `tie_whole` of the run's own database."""
 import array, json, math, os, subprocess, tempfile, collections as C
 from multiprocessing import Pool
 from pathlib import Path
+from . import framewitness
 from .engine import SET, merged
 W = SET["wholetext"]
 M64 = (1 << 64) - 1
@@ -166,23 +169,53 @@ def search(V, run):
         got = [[sum(g[k][j] for g in G) / n for j in range(len(G[0][k]))] for k in range(len(G[0]))]
     return {v["wid"][i]: p for (v, i), p in zip(spots(V), got)}
 
-def main(run, out, into=False):
-    out = Path(out); out.mkdir(parents=True); V, chance, ties = load(run); got = search(V, run); taken = {s for t in ties.values() for s in t}; lo = lambda x: math.log((x + 5) / (1010 - x)) / 3; J = W["join"]; CO = set(W["content"]); rep = C.Counter()
-    with open(out / "ties.tsv", "w", encoding="utf-8") as f:
-        f.write("word\tsource\tthe intake\tthe whole text\tchance\tsureness\theld\n")
+def weigh(V, chance, ties, got, frame):
+    """The two chances of every pair of a word without a sure tie, joined into one by fixed weights; with a frame, the clause has its say.
+    -> {word: (chance, source word, the intake's, the whole text's)}, the best of each word."""
+    lo = lambda x: math.log((x + 5) / (1010 - x)) / 3; J = W["join"]; F = W["join_frame"]; CO = set(W["content"]); taken = {s for t in ties.values() for s in t}; out = {}
+    for v in V:
+        fr = frame.get(id(v)); by = C.defaultdict(list)           # source word -> the places of the words that hold it surely
+        for i, w in enumerate(v["wid"]):
+            for s in ties.get(w, ()): by[s].append(i)
+        for i, w in enumerate(v["wid"]):
+            if v["words"][i][2] is not None: continue
+            best = None
+            for j, s in enumerate(v["ids"]):
+                a, b = chance.get((w, s), 0), round(1000 * got[w][j + 1]); y = fr.vote(j, i) if fr else ""; K = F if y else J
+                near = {abs(k - i) for k in by.get(s, ())}      # one source word said with two words side by side: common; with two words far apart: rare
+                z = K["all"] + K["intake"] * lo(a) + K["whole"] * lo(b) + K["held already"] * (s in taken) + K["grammar"] * (v["src"][j][1] not in CO) + (K[y] if y else 0) + K["held beside"] * (1 in near) + K["held two off"] * (2 in near); c = 1 / (1 + math.exp(-z))
+                if best is None or c > best[0]: best = (c, s, a, b)
+            if best: out[w] = best
+    return out
+
+def frames(V, ties, piece):
+    """The clause frame of every verse whose pieces are known. (New ties taken back to match the clauses again change next to nothing: tried 2026-12-27.)"""
+    of = framewitness.clauses() if piece else {}; out = {}
+    for v in V:
+        if v["ids"] and v["wid"] and all(w in piece for w in v["wid"]):
+            at = {s: i for i, s in enumerate(v["ids"])}
+            out[id(v)] = framewitness.Frame([piece[w] for w in v["wid"]], [of.get(str(s), 0) for s in v["ids"]],
+                                            {j: [at[s] for s in ties[w] if s in at] for j, w in enumerate(v["wid"]) if w in ties})
+    return out
+
+def main(run, out, into=False, piece=None):
+    out = Path(out); out.mkdir(parents=True); V, chance, ties = load(run); got = search(V, run); piece = framewitness.pieces_of(run) if piece is None else piece; rep = C.Counter()
+    frame = frames(V, ties, piece); best = weigh(V, chance, ties, got, frame); rep["verses with a frame"] = sum(x.speaks for x in frame.values())
+    with open(out / "ties.tsv", "w", encoding="utf-8") as f, open(out / "frame.tsv", "w", encoding="utf-8") as fr:
+        f.write("word\tsource\tthe intake\tthe whole text\tchance\tsureness\theld\n"); fr.write("word\tpiece\tclause\n"); of = framewitness.clauses() if frame else {}
         for v in V:
+            F = frame.get(id(v))
+            if F: named = {k: of.get(str(s), 0) for s, k in zip(v["ids"], F.where)}
             for i, w in enumerate(v["wid"]):
                 rep["words"] += 1
+                if F:
+                    for k in sorted(F.whole()[F.piece[i]]): fr.write(f"{w}\t{F.piece[i]}\t{named[k]}\n")
                 if v["words"][i][2] is not None: rep["with a sure tie before"] += 1; continue
-                best = None
-                for j, s in enumerate(v["ids"]):
-                    a, b = chance.get((w, s), 0), round(1000 * got[w][j + 1])
-                    z = J["all"] + J["intake"] * lo(a) + J["whole"] * lo(b) + J["held already"] * (s in taken) + J["grammar"] * (v["src"][j][1] not in CO); c = 1 / (1 + math.exp(-z))
-                    if best is None or c > best[0]: best = (c, s, a, b)
-                k = next((g for lim, g in W["sureness"] if best and best[0] >= lim), 0)
-                if k: rep[f"tied at sureness {k}"] += 1; f.write("\t".join(map(str, (w, best[1], best[2], best[3], round(1000 * best[0]), k, int(v["held"])))) + "\n")
+                b = best.get(w); k = next((g for lim, g in W["sureness"] if b and b[0] >= lim), 0)
+                if k: rep[f"tied at sureness {k}"] += 1; f.write("\t".join(map(str, (w, b[1], b[2], b[3], round(1000 * b[0]), k, int(v["held"])))) + "\n")
     if into:
         import duckdb
         con = duckdb.connect(str(Path(run) / "language.duckdb")); con.execute("create table tie_whole (word_id bigint, source_id bigint, intake integer, whole integer, chance integer, sure integer, held integer)")
-        con.execute(f"insert into tie_whole select * from read_csv('{out / 'ties.tsv'}', delim='\t', header=true)"); con.close()
+        con.execute(f"insert into tie_whole select * from read_csv('{out / 'ties.tsv'}', delim='\t', header=true)")
+        con.execute(f"create table frame as select word::bigint as word_id, piece::integer as piece, clause::bigint as clause_id from read_csv('{out / 'frame.tsv'}', delim='\t', header=true, all_varchar=true)"); con.close()
     rep = dict(rep); json.dump(rep, open(out / "report.json", "w"), indent=1); return rep

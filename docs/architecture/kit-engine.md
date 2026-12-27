@@ -243,6 +243,12 @@ pair and speaks against the pair's rivals. A witness made with the aligner itsel
 pair's chance less (`intake.dependent_power`); the intake can also count a pair's support by the word's stem and not only by its
 whole form (`intake.support_by_stem`).
 
+A second vote of the same kind (`beginwitness`, the run's step `beginnings`) sees one word in its several forms. In a language with many
+forms one dictionary word of the source is said with words that share only their beginning, and a form that comes once is never tied
+steadily. For each content word of the source the beginnings that keep company with it are learned from the verses alone, without any
+tie; a word with such a beginning confirms the pair, another word of the verse that has it speaks against it, and a pair the aligner
+never proposed is added when only one word of the verse fits. The numbers are in the settings under `beginnings`.
+
 How much less was set with a second judge. A Hebrew translation held out as the judge is silent on most weak pairs and cannot
 answer for words of grammar, so on languages a language model knows well (nine languages of seven families, 60 verses each) a model
 was asked, verse by verse and outside the engine, which Greek word each word renders. It names the same Greek word as 93 % of the
@@ -457,14 +463,7 @@ The search runs in a small Rust program (`rust/src/bin/lashon-wholetext.rs`, bui
 in Python as the reference; both draw the same lots, and a test holds their shares equal to the last bit. Longer searches were tried on
 eight languages (four times as many, or four times as long): no more ties and none more often right, so the settings stayed.
 
-### Merged verses (built, switched off)
-
-A translation may print two or three verses as one block ("26-27"); the text then holds the block under its first number, and all of it would
-be set beside the source of that verse alone. `engine.merged` finds such blocks from the lengths (a verse followed by verses the text lacks,
-whose length fits the source of them all better than its own), and the onboarding, the engine's verse table, the cutter's view and the search of
-the whole text then give the block the source words of all its verses. In four of the texts tried, 6 to 9 in 100 words stand in such blocks
-and are surely tied half as often as the rest. The setting `merged_verses` is 0 until a run from scratch has been compared: with 0 nothing changes.
-
+#
 
 An answer about a piece that is no piece is nearly always wrong, and how often a piece is cut does not tell. The whole text does
 (`pieceworth.py`): over the surely tied content words that carry a piece outermost, writing down stem and piece is compared with writing
@@ -493,6 +492,45 @@ Both are made from the run's own sure ties, so they are entered as dependent wit
 out as the judge: a left-over pair that the aligner itself gives a chance of a fifth or more is right nine times in ten; such
 pairs alone are right five or six times in ten. The gain in surely tied words is small (a few points at most): most words without a
 sure tie have no usable candidate at all.
+
+## The clause frame
+
+The last weighing also asks where a pair stands. The language's own marks (comma, full stop and so on, settings `frame`) cut a verse into
+pieces; the onboarding writes them (`pieces.tsv`). The source's verse is a row of clauses, from its numbered groups. Pieces and clauses are
+matched in order, so that their lengths fit, and the sure ties pull the piece and the clause they join together. A source word inside the
+matched clause then weighs more, one in the clause beside it less, one further off much less (`wholetext.join_frame`). A source word that
+the word right beside already holds counts for the pair too, for one source word is often said with two words side by side; held further off
+it counts against. A word is asked about without its own tie, so no tie speaks for itself. A verse with one piece or one clause has no frame and is weighed as before.
+
+On twenty languages a model knows, each scored with weights learned from the other nineteen, 11 in 100 more of the open words are surely tied by
+the frame, and 6 in 100 more again by the neighbours, and the model agrees as often as before. Being near in the verse says less than being in the clause. What is merely left over
+in a matched clause does not decide a tie: one word and one source word left are right only half the time. Matching the clauses again with the new ties changes
+next to nothing. The database keeps the frame as the table `frame` (word, piece, source clause), for questions. The frame can also vote in
+the intake (`framewitness`); the run does not use it there, because it adds little.
+
+## Merged verses
+
+A translation may print two or three verses as one block ("26-27"); the text then holds the block under its first number, and all of it would
+be set beside the source of that verse alone. `engine.merged` finds such blocks from the lengths (a verse followed by verses the text lacks,
+whose length fits the source of them all better than its own), and the onboarding, the engine's verse table, the cutter's view and the search of
+the whole text then give the block the source words of all its verses. In four of the texts tried, 6 to 9 in 100 words stand in such blocks
+and are surely tied half as often as the rest. Run from scratch with and
+without it, 1.4, 3.1 and 2.6 in 100 more content words of the source are surely tied in three such texts, in the one a model knows as often
+right as before. A text without blocks is not changed (setting `merged_verses`).
+
+## How free is an edition?
+
+```
+python -m lashon.kitengine freeness EDITION...
+```
+
+A free translation ties badly, whatever the language: the usual word is often not in the verse at all. How free an edition is can be seen
+from the text alone, before any run: how unevenly the lengths of its verses follow the lengths of the source's. Over 36 editions this
+number and the share of content words later tied go together (rank correlation -0.83). About .13 is close to the source, .20 and more is
+free. Of two Finnish editions the one at .241 has 49 in 100 content words of the source surely tied, the one at .132 has 81; of two Polish
+ones .185 has 64 and .132 has 93. So where a language has several editions, the most literal one goes first. The free one can then be given
+the finished input tree of the literal one as its helper (`language EDITION OUT --sister=LITERAL/run/intake-2`): in Finnish 51 became 53.
+The onboarding writes the number into `witnesses.json`.
 
 ## Source layers
 

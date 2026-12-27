@@ -5,7 +5,8 @@
                                OUT/tree-1   the tree built by that kit
                                OUT/view     the cut as a view of that tree, and the aligner on parts
                                OUT/in-2     the onboarding's files with one more witness: what the aligner on parts says of each pair
-                               OUT/intake-2 the input tree made again with that witness (more ties are sure)
+                               OUT/in-3     the same with one more: words that share a beginning, as one word in several forms
+                               OUT/intake-2 the input tree made again with both witnesses (more ties are sure)
                                OUT/kit      the kit learned again on it, with the part ties
                                OUT/tree     the tree built by it: the result
                                OUT/language.duckdb   one local database of this run: every word and every part of a word with its
@@ -31,7 +32,8 @@ STEPS = (("intake", ["intake", "{in}", "{out}/intake"]),
          ("tree-1", ["build", "{out}/kit-1", "{out}/intake", "{out}/tree-1"]),
          ("view", ["view", "{out}/tree-1", "{out}/view"]),
          ("witness", ["partwitness", "{in}", "{out}/view", "{out}/in-2"]),
-         ("intake-2", ["intake", "{out}/in-2", "{out}/intake-2"]),
+         ("beginnings", ["beginwitness", "{out}/in-2", "{out}/in-3"]),
+         ("intake-2", ["intake", "{out}/in-3", "{out}/intake-2"]),
          ("kit", ["learn", "{out}/intake-2", "{out}/kit", "--parts={out}/view/parts.tsv"]),
          ("tree", ["build", "{out}/kit", "{out}/intake-2", "{out}/tree"]),
          ("database", ["database", "{out}"]),

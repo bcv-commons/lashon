@@ -62,9 +62,10 @@ def load(edition):
         for (ch, vs), said in verses.items():
             v = by.get(f"{book} {ch}:{vs}")
             if v is None: continue
-            said = unicodedata.normalize("NFC", said).translate(T.APOSTROPHES); prev = None; z = []
-            for m in T.WORD.finditer(said): z.append((m.group().lower(), int(prev is not None and said[prev:m.start()] in HYPHENS))); prev = m.end()
-            if [w for w, _ in z] == v["tgt"]: J.update({(v["n"], j): 1 for j, (_, x) in enumerate(z) if x})
+            said = unicodedata.normalize("NFC", said).translate(T.APOSTROPHES); prev = None; z = []; cut = []; k = 0; marks = set(SET["frame"]["marks"])
+            for m in T.WORD.finditer(said):
+                k += bool(prev is not None and marks & set(said[prev:m.start()])); cut.append(k); z.append((m.group().lower(), int(prev is not None and said[prev:m.start()] in HYPHENS))); prev = m.end()
+            if [w for w, _ in z] == v["tgt"]: J.update({(v["n"], j): 1 for j, (_, x) in enumerate(z) if x}); v["cut"] = cut
     return V, J
 
 def tanakh_verses(edition, nt):
@@ -321,6 +322,21 @@ def export(V, J, W, names, stem, ids, out, more=None):
     json.dump(rep, open(out / "witnesses.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     return rep
 
+def freeness(V):
+    """How freely an edition is translated, seen before any tie: how unevenly its verses' lengths follow the source's (the median distance of the
+    log of letters per source word from its own median; verses of 8 source words and more). About .13 is close to the source, .20 and above is free."""
+    import math, statistics as st
+    X = [math.log(sum(map(len, v["tgt"])) / len(v["src"])) for v in V if len(v["src"]) >= 8 and v["tgt"]]
+    if not X: return None
+    m = st.median(X); return round(st.median(abs(x - m) for x in X), 3)
+
+def write_pieces(V, out):
+    """pieces.tsv: for every word the piece of its verse it stands in, counted from 0; a new piece begins after a mark (settings frame / marks)."""
+    with open(Path(out) / "pieces.tsv", "w", encoding="utf-8") as f:
+        f.write("n\tj\tpiece\n")
+        for v in V:
+            for j, k in enumerate(v.get("cut", ())): f.write(f"{v['n']}\t{j}\t{k}\n")
+
 def main(edition, out, sister=None):
     out = Path(out); o = O()
     if out.exists(): raise SystemExit(f"exists: {out}")
@@ -351,4 +367,5 @@ def main(edition, out, sister=None):
                 if k == o["tanakh_runs"] and i < len(s) and j < len(t): ties[t[j]][s[i]] += 1
         json.dump({w: dict(c) for w, c in ties.items()}, open(A / "tanakh" / "ties.json", "w", encoding="utf-8"), ensure_ascii=False)
         W.append(Tanakh(ties, {g: lx for (_, lx), have in ids.items() for g, _ in have})); names.append("tanakh-books")
-    return export(V, J, W, names, stem, ids, out, more={"edition": edition, "verses": {"read": sum(v["part"] == "read" for v in V), "held": sum(v["part"] == "held" for v in V)}, "merged verses joined": joined, "the second source's books": said})
+    write_pieces(V, out)
+    return export(V, J, W, names, stem, ids, out, more={"edition": edition, "freeness": freeness(V), "verses": {"read": sum(v["part"] == "read" for v in V), "held": sum(v["part"] == "held" for v in V)}, "merged verses joined": joined, "the second source's books": said})

@@ -222,8 +222,45 @@ def test_part_ties_are_read_by_kind(tmp_path):
     assert [e["?F"] for e in run.solve([["stem-part", "?a", "?F", "?g"]], {})] == [let[:-1]]
 
 
+def test_the_clause_frame_matches_pieces_with_clauses_and_no_tie_speaks_for_itself():
+    from lashon.kitengine import framewitness as F
+    # two pieces of 4 and 3 words; two clauses of 4 and 3 source words (ids 7 and 9): in order by length alone
+    piece = [0, 0, 0, 0, 1, 1, 1]; clause = [7, 7, 7, 7, 9, 9, 9]; f = F.Frame(piece, clause, {})
+    assert [f.vote(0, 0), f.vote(5, 0), f.vote(5, 6), f.vote(1, 6)] == ["1", "0", "1", "0"]
+    # three clauses, three pieces, said in another order: the lengths say one thing, sure ties of other words pull the first piece to the first two clauses
+    g = F.Frame([0, 0, 0, 1, 1, 1, 2, 2, 2], [1, 1, 1, 2, 2, 2, 3, 3, 3], {}); assert g.vote(8, 0) == "-1" and g.vote(3, 0) == "0"
+    h = F.Frame([0, 0, 0, 1, 1, 1, 2, 2, 2], [1, 1, 1, 2, 2, 2, 3, 3, 3], {1: [3], 2: [4]}); assert h.vote(5, 0) == "1"
+    # a word is asked about without its own tie: the one tie that would pull its piece does not count for itself
+    k = F.Frame([0, 0, 0, 1, 1, 1, 2, 2, 2], [1, 1, 1, 2, 2, 2, 3, 3, 3], {0: [8]}); assert k.vote(8, 0) == "-1"
+    assert F.Frame([0, 0], [1, 2], {}).vote(0, 0) == "" and F.Frame([0, 1], [1, 1], {}).vote(0, 0) == ""      # one piece or one clause: nothing to say
+
+
+def test_a_source_word_held_by_the_word_beside_counts_for_the_pair_and_held_far_off_against_it():
+    from lashon.kitengine import wholetext as T
+    v = {"wid": [1, 2, 3, 4, 5, 6], "ids": [10, 20], "src": [("a", 20), ("b", 20)], "words": [("x", "", 0)] + [("y", "", None)] * 5, "held": False}
+    got = {w: [0, .3, 0] for w in v["wid"]}; p = {w: x[0] for w, x in T.weigh([v], {(w, 10): 300 for w in v["wid"]}, {1: [10]}, got, {}).items()}
+    assert set(p) == {2, 3, 4, 5, 6} and p[2] > p[3] > p[4] == p[6]
+    free = T.weigh([v], {(6, 10): 300}, {1: [20]}, got, {})[6]; assert free[1] == 10 and free[0] > p[6]
+
+
+def test_a_free_text_is_seen_from_its_verse_lengths():
+    from lashon.kitengine import onboard
+    near = [{"src": ["x"] * n, "tgt": ["abcd"] * n} for n in range(8, 40)]; free = [{"src": ["x"] * n, "tgt": ["abcd"] * (n * (1 + n % 3))} for n in range(8, 40)]
+    assert onboard.freeness(near) == 0 and onboard.freeness(free) > .3 and onboard.freeness([{"src": ["x"], "tgt": ["a"]}]) is None
+
+
+def test_words_that_share_a_beginning_are_one_word_in_several_forms():
+    """The beginning is learned from the verses alone, only from the read part; a dictionary word without steady company gets none."""
+    from lashon.kitengine import beginwitness
+    ends = ["a", "ek", "isto", "um", "ora", "ip", "ul", "en", "ast", "ov"]; words, source = {}, {}
+    for v in range(60):
+        words[str(v)] = [f"w{v}q", f"z{v}t"] + (["tamb" + ends[v // 6]] if v % 6 == 0 else []); source[str(v)] = [("lemma-1", "20")] * (v % 6 == 0) + [("lemma-2", "50")] * (v % 6 == 0) + [("lemma-3", "10")] * (v % 7 == 0)
+    got = beginwitness.learn(words, source, list(words)); assert list(got) == ["lemma-1"] and "tamb".startswith(got["lemma-1"][0][:4])      # a word of grammar (class 50) is not asked for
+    assert beginwitness.learn(words, source, [str(v) for v in range(20)]) == {}          # too few verses of the read part: no answer
+
+
 def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
-    """One command for a language: eight steps, the database and the whole text's ties, each a process of its own, in a new folder; a failing step stops it."""
+    """One command for a language: nine steps, the database and the whole text's ties, each a process of its own, in a new folder; a failing step stops it."""
     import pytest, json
     from lashon.kitengine import run
     seen = []
@@ -232,14 +269,15 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     monkeypatch.setattr(run.subprocess, "run", lambda cmd, **k: (seen.append(cmd[3:]), Done(1 if cmd[3] == "view" and len(seen) > 6 else 0))[1])
     monkeypatch.setitem(run.engine.SET, "paths", {k: v for k, v in run.engine.SET["paths"].items() if k != "database"})      # a machine without the source sets: no database, and the run says so
     rep = run.main("IN", tmp_path / "a", options=["--without=x"])
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "intake-2", "kit", "tree", "database", "whole"] and all(s["ok"] for s in rep["steps"][:8]) and "skipped" in rep["steps"][8] and "skipped" in rep["steps"][9]
-    assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[6][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv" and seen[4] == ["partwitness", "IN", str(tmp_path / "a" / "view"), str(tmp_path / "a" / "in-2")]
-    assert seen[7] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake-2"), str(tmp_path / "a" / "tree")] and seen[5][:1] + seen[5][-1:] == ["intake", "--without=x"]
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole"] and all(s["ok"] for s in rep["steps"][:9]) and "skipped" in rep["steps"][9] and "skipped" in rep["steps"][10]
+    assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[7][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv" and seen[4] == ["partwitness", "IN", str(tmp_path / "a" / "view"), str(tmp_path / "a" / "in-2")]
+    assert seen[5] == ["beginwitness", str(tmp_path / "a" / "in-2"), str(tmp_path / "a" / "in-3")] and seen[6][1] == str(tmp_path / "a" / "in-3")
+    assert seen[8] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake-2"), str(tmp_path / "a" / "tree")] and seen[6][:1] + seen[6][-1:] == ["intake", "--without=x"]
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "a")                       # an existing folder is refused
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "b")                       # the view fails: the run stops there
     assert [s["step"] for s in json.load(open(tmp_path / "b" / "run.json"))["steps"]] == ["intake", "kit-1", "tree-1", "view"]
     seen.clear(); rep = run.main("IN", tmp_path / "c", options=["--view=/old/view"])     # an earlier view: no aligner, the same part ties
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "intake-2", "kit", "tree", "database", "whole"] and seen[5][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole"] and seen[6][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
     monkeypatch.setitem(run.engine.SET, "paths", dict(run.engine.SET["paths"], database={"trees": {}}))                          # with the source sets named: the database is made
     seen.clear(); rep = run.main("IN", tmp_path / "d", options=["--view=/old/view"])
     assert seen[-2] == ["database", str(tmp_path / "d")] and rep["steps"][-2] == {"step": "database", "seconds": 0, "ok": True}
@@ -684,7 +722,7 @@ def test_the_fast_search_of_the_whole_text_gives_the_same_shares_as_python():
 def test_a_merged_block_gets_the_source_of_all_its_verses(monkeypatch):
     from lashon.kitengine import engine
     words = {(1, 1, 1): 10, (1, 1, 2): 31, (1, 1, 5): 9, (1, 1, 6): 11, (1, 2, 1): 10}; source = {(1, 1, v): 10 for v in range(1, 8)} | {(1, 2, 1): 10, (2, 1, 1): 10}
-    assert engine.merged(words, source) == {}                                    # switched off: nothing is joined
+    monkeypatch.setitem(engine.SET, "merged_verses", 0); assert engine.merged(words, source) == {}      # switched off: nothing is joined
     monkeypatch.setitem(engine.SET, "merged_verses", 1)
     assert engine.merged(words, source) == {(1, 1, 2): [(1, 1, 3), (1, 1, 4)]}   # verse 2 holds 3 and 4; verse 6 is no longer than its own source, so 7 is lacking; a book the text has not is left alone
 
