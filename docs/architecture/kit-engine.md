@@ -361,7 +361,7 @@ The step ties small words only, and only where the head has a sure tie. One word
 ## The second word of a neighbour's tie
 
 One source word is often said with two words side by side: a preverb and its verb, a noun and its helper. Only one of them gets the tie. The
-last step (`secondword.py`) asks of every word without a sure tie whether its form keeps company with the words tied to one dictionary word far
+step `second` (`secondword.py`) asks of every word without a sure tie whether its form keeps company with the words tied to one dictionary word far
 more than with those tied to others of its class. From a worth of .95 it is taken for a second word: sure when its own likely tie already names
 that source word, likely when it has no tie and stands right beside.
 
@@ -369,6 +369,20 @@ The rule was fixed before it was checked by a model outside the engine on new ve
 ones 43 of 62; half of the sure ones checked were Vietnamese. It brings most where words are short and many (Vietnamese 3.6 % of the
 words, Huli 1.5 %, Tongan 1.2 %) and little elsewhere. The rows stand in `second/ties.tsv` and in the table `tie_second`: such a word shares a
 neighbour's tie, it does not answer a source word of its own.
+
+## How the language shows a fact of the clause
+
+The source says of each of its clauses whether it is denied, a question, a command, a condition, a reason, who its subject is, and more. The
+step `facts` (`factmarks.py`) looks up all places with such a fact, wherever they stand, and asks what the pieces of the text over them share
+that all other pieces lack: a word, a beginning, an ending. It learns on the odd chapters and keeps only what holds again on the even ones.
+On the 39 finished databases every language shows "not", "if", a question and "I / we" as the subject by some mark; on average the marks of
+"not" stand in 50 % of the pieces over a denied clause and in 7 % of the others. With the facts dealt out anew, in 23 languages, no mark was
+found at all. What a mark says is only that the fact and the piece of text go together: an ending may show the person of a verb and stand
+under "command". So the step makes no ties; tried as ties, the marks of "because" and "as" were mostly right, those of "not" were not.
+
+The step comes from a trial of walking the text clause by clause: the language's own clause first, any number of source clauses behind it, and
+a tie for what is left over on both sides. As a maker of ties the walk was not taken in: no group of its pairs was right often enough and
+large enough, and free translations gained least. The marks stand in `facts/marks.tsv` and in the table `fact_mark` of the run's database.
 
 ## Translation families: where the stem starts
 

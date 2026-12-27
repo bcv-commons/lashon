@@ -504,6 +504,19 @@
   "min_places": 4,
   "worth": 0.95
  },
+ "factmarks": {
+  "about": "how the language shows a fact of the source's clauses (factmarks.py); bars set 2026-12-27, learned on odd chapters and looked at on even ones in 23 languages; no mark at all with the facts dealt out anew",
+  "layer": "greek-clause",
+  "clause_class": 200,
+  "facts": [[113, 2], [114, 2], [114, 3], [114, 4], [115, 4], [115, 6], [115, 7], [115, 8], [115, 11], [115, 12], [115, 15], [115, 17], [115, 19], [521, 1], [521, 2], [109, 1], [109, 2], [523, 2]],
+  "longest": 3,
+  "min_clauses": 30,
+  "min_places": 10,
+  "times": 3,
+  "surprise": 30,
+  "again": 10,
+  "most": 8
+ },
  "headpiece": {
   "about": "small source words written inside the word of their head (headpiece.py); bars set 2026-12-27 on eight languages, learned on half of the verses and checked on the other half, then by an outside judge on six",
   "first_text": 200000000,
