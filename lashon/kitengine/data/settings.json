@@ -497,6 +497,21 @@
   "known_stem": 20.0,
   "unknown_stem_per_letter": 2.0
  },
+ "headpiece": {
+  "about": "small source words written inside the word of their head (headpiece.py); bars set 2026-12-27 on eight languages, learned on half of the verses and checked on the other half, then by an outside judge on six",
+  "first_text": 200000000,
+  "not_small": [10, 11, 20, 30, 40],
+  "one_word": [[3756, 3361]],
+  "most_common": 40,
+  "class_share": 0.1,
+  "longest": 4,
+  "min_heads_seen": 40,
+  "min_places": 12,
+  "min_words": 8,
+  "min_heads": 6,
+  "most_of_one_head": 0.3,
+  "sureness": [[0.9, 2], [0.8, 1]]
+ },
  "wholetext": {
   "about": "more ties from one number for the whole text (wholetext.py); set 2026-12-27 on 17 languages a model knows, each scored with the weights of the other 16",
   "chains": 6,

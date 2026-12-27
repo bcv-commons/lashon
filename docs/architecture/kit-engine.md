@@ -335,6 +335,25 @@ The rows stand in `whole/ties.tsv` and in the table `tie_whole` of the run's dat
 second command reads both. With the added ties the catalog gave 67 answers it had not given and dropped 32; the model called 42 in 100 of
 the new ones right and 22 in 100 of the dropped ones.
 
+## Small source words inside another word
+
+"Not", "my" or "in" is a word of its own in the source and often only a piece of a word in the language: Swahili *ha-*, Turkish *-de*,
+Quechua *-yki*. The aligner ties whole words, so such a source word stayed open. The run's very last step (`headpiece.py`) looks for it where
+the source tree says it belongs: in the word that is surely tied to the word it hangs on (field 76).
+
+For each small source word the words of heads that have it are set beside the words of heads of the same classes that do not. A beginning,
+an ending, both together or a piece inside is taken for the small word when it is far more common in the first; its worth is 1 minus the
+share without it over the share with it. It must stand in eight different words and under six different heads, none with more than 30 % of
+its places: otherwise it is a stem or a name. From a worth of .90 the tie is sure, from .80 likely, below that there is none. The program knows
+no language; the numbers stand in the settings (`headpiece`).
+
+The bars were tried on verses not learned from, and then by a model outside the engine that named, for every Greek word of 500 verses in ten
+languages, the word expressing it: of the sure ties 171 of 181 were right, of the likely ones 48 of 64. Languages that write their
+small words apart get next to nothing (Vietnamese, Tongan and Yoruba one sure tie together), Arabic gets most.
+
+The step ties small words only, and only where the head has a sure tie. One word may then answer several source words. The rows stand in
+`small/ties.tsv`, each with its piece, and in the table `tie_head` of the run's database, apart from all other ties.
+
 ## Translation families: where the stem starts
 
 The forms of the text that are surely tied to one dictionary word of the source (a noun, a verb, an adjective) are a family, and
