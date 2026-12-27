@@ -497,6 +497,13 @@
   "known_stem": 20.0,
   "unknown_stem_per_letter": 2.0
  },
+ "secondword": {
+  "about": "the second word of a neighbour's tie (secondword.py); rule fixed 2026-12-27 before a check on 600 fresh verses of ten languages an outside judge knows",
+  "content": [10, 11, 20, 30, 31],
+  "within": 2,
+  "min_places": 4,
+  "worth": 0.95
+ },
  "headpiece": {
   "about": "small source words written inside the word of their head (headpiece.py); bars set 2026-12-27 on eight languages, learned on half of the verses and checked on the other half, then by an outside judge on six",
   "first_text": 200000000,
@@ -505,6 +512,7 @@
   "most_common": 40,
   "class_share": 0.1,
   "longest": 4,
+  "most_joined": 3,
   "min_heads_seen": 40,
   "min_places": 12,
   "min_words": 8,

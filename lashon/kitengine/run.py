@@ -16,6 +16,8 @@
                                             table tie_whole of the database (left out where the database is)
                                OUT/small    small source words (not, my, in) found as a piece of the word that renders the word they hang on;
                                             also the table tie_head of the database (left out where the database is)
+                               OUT/second   words that share a neighbour's tie: the second word of one source word; also the table tie_second
+                                            of the database (left out where the database is)
                                OUT/run.json the steps, their seconds, and the report of each
 
 The aligner has no seed: the part runs of the view differ a little from one run to the next, and the second kit with them. Everything
@@ -40,7 +42,8 @@ STEPS = (("intake", ["intake", "{in}", "{out}/intake"]),
          ("tree", ["build", "{out}/kit", "{out}/intake-2", "{out}/tree"]),
          ("database", ["database", "{out}"]),
          ("whole", ["wholetext", "{out}", "{out}/whole", "--into-database"]),
-         ("small", ["headpiece", "{out}", "{out}/small", "--into-database"]))
+         ("small", ["headpiece", "{out}", "{out}/small", "--into-database"]),
+         ("second", ["secondword", "{out}", "{out}/second", "--into-database"]))
 
 def main(intake_in, out, options=()):
     out = Path(out)
@@ -51,7 +54,7 @@ def main(intake_in, out, options=()):
     if view: rep["view taken from"] = view
     for name, args in STEPS:
         if view and name == "view": continue
-        if name in ("database", "whole", "small") and not engine.SET["paths"].get("database"): rep["steps"].append({"step": name, "skipped": "the local paths file names no source sets"}); continue
+        if name in ("database", "whole", "small", "second") and not engine.SET["paths"].get("database"): rep["steps"].append({"step": name, "skipped": "the local paths file names no source sets"}); continue
         if view: args = [view.rstrip("/") if a == "{out}/view" else a.replace("{out}/view/", view.rstrip("/") + "/") for a in args]
         cmd = [sys.executable, "-m", "lashon.kitengine"] + [a.replace("{in}", str(intake_in)).replace("{out}", str(out)) for a in args] + (options if name in ("intake", "intake-2") else given if name in ("kit-1", "kit") else [])
         t = time.time()

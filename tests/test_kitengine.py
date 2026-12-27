@@ -260,7 +260,7 @@ def test_words_that_share_a_beginning_are_one_word_in_several_forms():
 
 
 def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
-    """One command for a language: nine steps, the database, the whole text's ties and the small words, each a process of its own, in a new folder; a failing step stops it."""
+    """One command for a language: nine steps, the database, the whole text's ties, the small words and the second words, each a process of its own, in a new folder; a failing step stops it."""
     import pytest, json
     from lashon.kitengine import run
     seen = []
@@ -269,7 +269,7 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     monkeypatch.setattr(run.subprocess, "run", lambda cmd, **k: (seen.append(cmd[3:]), Done(1 if cmd[3] == "view" and len(seen) > 6 else 0))[1])
     monkeypatch.setitem(run.engine.SET, "paths", {k: v for k, v in run.engine.SET["paths"].items() if k != "database"})      # a machine without the source sets: no database, and the run says so
     rep = run.main("IN", tmp_path / "a", options=["--without=x"])
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small"] and all(s["ok"] for s in rep["steps"][:9]) and all("skipped" in s for s in rep["steps"][9:])
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small", "second"] and all(s["ok"] for s in rep["steps"][:9]) and all("skipped" in s for s in rep["steps"][9:])
     assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[7][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv" and seen[4] == ["partwitness", "IN", str(tmp_path / "a" / "view"), str(tmp_path / "a" / "in-2")]
     assert seen[5] == ["beginwitness", str(tmp_path / "a" / "in-2"), str(tmp_path / "a" / "in-3")] and seen[6][1] == str(tmp_path / "a" / "in-3")
     assert seen[8] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake-2"), str(tmp_path / "a" / "tree")] and seen[6][:1] + seen[6][-1:] == ["intake", "--without=x"]
@@ -277,12 +277,13 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "b")                       # the view fails: the run stops there
     assert [s["step"] for s in json.load(open(tmp_path / "b" / "run.json"))["steps"]] == ["intake", "kit-1", "tree-1", "view"]
     seen.clear(); rep = run.main("IN", tmp_path / "c", options=["--view=/old/view"])     # an earlier view: no aligner, the same part ties
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small"] and seen[6][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small", "second"] and seen[6][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
     monkeypatch.setitem(run.engine.SET, "paths", dict(run.engine.SET["paths"], database={"trees": {}}))                          # with the source sets named: the database is made
     seen.clear(); rep = run.main("IN", tmp_path / "d", options=["--view=/old/view"])
-    assert seen[-3] == ["database", str(tmp_path / "d")] and rep["steps"][-3] == {"step": "database", "seconds": 0, "ok": True}
-    assert seen[-2] == ["wholetext", str(tmp_path / "d"), str(tmp_path / "d" / "whole"), "--into-database"] and rep["steps"][-2]["ok"]      # ... and after it more ties from the whole text
-    assert seen[-1] == ["headpiece", str(tmp_path / "d"), str(tmp_path / "d" / "small"), "--into-database"] and rep["steps"][-1]["ok"]      # ... and the small words inside other words
+    assert seen[-4] == ["database", str(tmp_path / "d")] and rep["steps"][-4] == {"step": "database", "seconds": 0, "ok": True}
+    assert seen[-3] == ["wholetext", str(tmp_path / "d"), str(tmp_path / "d" / "whole"), "--into-database"] and rep["steps"][-3]["ok"]      # ... and after it more ties from the whole text
+    assert seen[-2] == ["headpiece", str(tmp_path / "d"), str(tmp_path / "d" / "small"), "--into-database"] and rep["steps"][-2]["ok"]      # ... and the small words inside other words
+    assert seen[-1] == ["secondword", str(tmp_path / "d"), str(tmp_path / "d" / "second"), "--into-database"] and rep["steps"][-1]["ok"]      # ... and the words that share a neighbour's tie
 
 
 def _tiny_tree(folder, words, rows=()):
@@ -703,6 +704,41 @@ def test_a_real_ending_saves_bits_and_the_last_letters_of_stems_do_not():
         if x < 6: word(100 + x, stem[::-1], "t"); word(100 + x, stem[::-1], "t")              # always written with its last letter: 't' is no ending
     got = pieceworth.worth(con, [10]); assert got["after", "ler"][0] == 30 and got["after", "ler"][1] > 3 and got["after", "t"][0] == 12 and got["after", "t"][1] < 0
     assert ("after", "t") not in pieceworth.worth(con, [10], held=lambda w: w in {r[0] for r in con.execute("select word_id from part where letters = 't'").fetchall()})
+
+
+def test_a_small_source_word_is_found_joined_behind_its_heads_word():
+    """'to' (8) hangs on nouns (10) and is written '-kur' behind the word; '-ju' stands behind any word."""
+    from lashon.kitengine import headpiece as P
+    source, tied, word, joined = {}, {}, {}, {}
+    for n in range(120):
+        v = 1000 * (n + 1); w = 100000 * (n + 1); lx = 100 + n // 2 % 10; source[v] = (lx, 10, 0); word[w] = "bdfgklmnpr"[lx - 100] + "alo"; tied[v] = {w}; tail = ["ju"] if n % 3 == 0 else []
+        if n % 2: source[v + 1] = (8, 50, v); tail = ["kur"] + tail
+        for k, l in enumerate(tail): word[w + 100 * (k + 1)] = l; joined.setdefault(w, []).append(w + 100 * (k + 1))
+    T, kept = P.ties(source, tied, word, joined=joined); assert set(kept) == {8} and [p for p in kept[8]] == [("after", "kur")]
+    assert len(T) == 60 and all(word[w] == "kur" and w - 100 in tied[source[i][2]] and g == 2 for i, w, _, _, g in T)       # the tie goes to the joined word itself
+    assert P.ties(source, tied, word) == ([], {})                                                          # without hyphens nothing is found, and nothing changes
+    tied[1] = {T[0][1]}; assert len(P.ties(source, tied, word, joined=joined)[0]) == 59                     # a joined word with a sure tie of its own keeps to it
+
+
+def test_a_word_that_keeps_to_one_tie_beside_it_is_its_second_word():
+    """'ma' stands beside the word tied to verb 100 and nowhere else; 'ti' stands beside every verb."""
+    from lashon.kitengine import secondword as P
+    verses, source, tied, likely, n = {}, {}, {}, {}, 0
+    def verse(lx, *letters):       # the first word is surely tied to a verb of its own
+        nonlocal n
+        n += 1; v = 40001000 + n; ws = [(v * 100000 + 100 * (j + 1), l) for j, l in enumerate(letters)]; verses[v] = ws; source[n] = (lx, 20); tied[ws[0][0]] = {n}; return v, ws, n
+    for x in range(12): verse(100, "kar", "ma", "ti")
+    for x in range(60): verse(200 + x % 5, f"b{x % 5}", "ti")
+    here = lambda T: {w: (s, g) for w, s, *_, g in T}
+    T = here(P.ties(verses, source, tied, likely)); first = [ws for ws in verses.values() if ws[1][1] == "ma"]
+    assert all(T[ws[1][0]] == (tied[ws[0][0]].copy().pop(), 1) for ws in first) and len(T) == 12               # beside, no tie of its own: likely; 'ti' none
+    likely[first[0][1][0]] = {1}; likely[first[1][1][0]] = {99}; T = here(P.ties(verses, source, tied, likely))
+    assert T[first[0][1][0]] == (1, 2) and first[1][1][0] not in T                                             # its likely tie says the same: sure; says another: none
+    v, ws, s = verse(100, "kar", "xo", "ma"); assert ws[2][0] not in here(P.ties(verses, source, tied, likely))   # two places off and no tie of its own: none
+    likely[ws[2][0]] = {s}; assert here(P.ties(verses, source, tied, likely))[ws[2][0]] == (s, 2)
+    assert P.ties(verses, source, tied, likely, held=set(verses)) == []                                        # nothing is learned from held-back verses
+    T = here(P.ties(verses, source, tied, likely, held={v})); assert T[ws[2][0]] == (s, 2)                     # but they get ties
+    few = {v: ws for v, ws in verses.items() if v < 40001005}; assert P.ties(few, source, tied, {}) == []      # four places, the place itself left out: too few
 
 
 def test_a_small_source_word_is_found_as_a_piece_of_its_heads_word():

@@ -351,8 +351,24 @@ The bars were tried on verses not learned from, and then by a model outside the 
 languages, the word expressing it: of the sure ties 171 of 181 were right, of the likely ones 48 of 64. Languages that write their
 small words apart get next to nothing (Vietnamese, Tongan and Yoruba one sure tie together), Arabic gets most.
 
+Some languages write such a piece behind the word with a hyphen, and the text then has it as a word of its own (Warlpiri *-kurra* "to", Yupik
+*-mun*). So up to three words joined behind the head's word are looked at in the same way, and the tie goes to the joined word itself. In 35 of
+39 editions this changes nothing.
+
 The step ties small words only, and only where the head has a sure tie. One word may then answer several source words. The rows stand in
 `small/ties.tsv`, each with its piece, and in the table `tie_head` of the run's database, apart from all other ties.
+
+## The second word of a neighbour's tie
+
+One source word is often said with two words side by side: a preverb and its verb, a noun and its helper. Only one of them gets the tie. The
+last step (`secondword.py`) asks of every word without a sure tie whether its form keeps company with the words tied to one dictionary word far
+more than with those tied to others of its class. From a worth of .95 it is taken for a second word: sure when its own likely tie already names
+that source word, likely when it has no tie and stands right beside.
+
+The rule was fixed before it was checked by a model outside the engine on new verses of ten languages: of the sure ones 77 of 82 were right, of the likely
+ones 43 of 62; half of the sure ones checked were Vietnamese. It brings most where words are short and many (Vietnamese 3.6 % of the
+words, Huli 1.5 %, Tongan 1.2 %) and little elsewhere. The rows stand in `second/ties.tsv` and in the table `tie_second`: such a word shares a
+neighbour's tie, it does not answer a source word of its own.
 
 ## Translation families: where the stem starts
 

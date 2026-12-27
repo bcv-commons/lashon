@@ -2,7 +2,7 @@ import sys
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "framewitness", "answerwitness", "wholetext", "headpiece", "given", "run", "onboard", "language", "freeness", "database", "ask", "answer", "questions"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "given", "run", "onboard", "language", "freeness", "database", "ask", "answer", "questions"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
     if cmd == "freeness":                    # freeness EDITION...: how freely each edition is translated, before any run; the smallest number first
@@ -52,6 +52,10 @@ def main(argv):
         from . import wholetext
         import json
         p = [x for x in a if not x.startswith("--")]; print(json.dumps(wholetext.main(*p[:2], into="--into-database" in a), ensure_ascii=False)); return 0
+    if cmd == "secondword":                  # secondword RUN OUT [--into-database]: words that share a neighbour's tie (one source word said with two words side by side)
+        from . import secondword
+        import json
+        p = [x for x in a if not x.startswith("--")]; print(json.dumps(secondword.main(*p[:2], into="--into-database" in a), ensure_ascii=False)); return 0
     if cmd == "headpiece":                   # headpiece RUN OUT [--into-database]: small source words written inside the word that renders the word they hang on
         from . import headpiece
         import json
