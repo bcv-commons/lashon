@@ -400,6 +400,39 @@ ways: the form must be known for this very pronoun, and the tie is sure only rig
 names the same pronoun (130 of 142 right on new verses of twelve languages). A word without any tie gets a likely one. For conjunctions the same
 rule was right in 40 of 51 cases, below its bar, and was not built.
 
+**A pronoun word for a verb's ending** (kind `subject`). Greek says "we" mostly with the ending of the verb alone, so the word for it in the text has
+no source word of its own to go to. Where a form is known for the pronouns of one person and number, no such pronoun of the verse is free, and the
+nearest verb of that person and number is surely tied, the word is linked to that verb: sure within two places on the side where the form
+usually has its verb, likely up to four places or right beside on the other side. The rule was made on one sample of the outside judge and checked
+once on another: 28 of 30 sure ones right, 10 of 14 likely ones. Only the first and second person: for "he" and "they" 22 of 109 were right.
+In the alignment file such a link goes to the ending itself (path `e`).
+
+**Ties to the article, looked at last.** Some languages have an article of their own, others none; there the search still finds words that
+stand where the source has an article (a possessive, a word for "of", a linking piece). The share of the source's articles that got a sure tie
+tells the two kinds apart: in Spanish, German, Hungarian, Tongan and one K'iche' edition it is .38 to .59, in the 34 others at most .27. A second sign is how
+many of the articles one single form answers: two Mayan editions stand at .27 and .26 but have one article word that answers .23 and .21 of all;
+in the 32 others no form answers more than .13. Below .3 and .18 the last step `articles` (`articles.py`) lowers every sure tie to an article to a guess. On 160 new verses of eight such languages an outside judge found
+105 of 195 of these ties right, against 1,482 of 1,555 of all other sure ties there. It has to come last: when the step `second` ran after it,
+the words set free got new sure ties of which 19 of 43 were right. Changed are the database and what is written from it (the alignment file); the
+table `tie_lowered` keeps what was there; the files of the earlier steps stay as they were. The second sign was added after
+the judge had found 43 of 54 right in the two Mayan editions, and has not been checked on languages of its own. Where the language is spared nothing is touched, though not all is
+well there: in Spanish 53 of 72 were right, the wrong ones mostly possessives ("your", "his").
+
+**The alignment file** (`alignment RUN EDITION OUT`; the command `language` makes it at its end, in `OUT/alignment`). The second end product
+beside the kit: one file per book in the format part-alignments/0.1, numbers only, without a word of the text. It holds the sure links; the
+file beside it (`.answers.json`) gives every link with its mark (3 sure, 2 likely) and its path (the word's own tree, the search over the whole
+text, a neighbour, a piece inside its head's word, the ending of a verb), a letter for every word of the text (`l` linked, `m` likely only, `o` open) and the source
+words nobody is linked to. Nothing is filled in silently: what we do not know is marked open. A link goes to the part of the source word that
+carries its meaning, but for a pronoun word that stands for a verb's ending; the Tanakh is not in it yet. The numbered source parts are written
+beside it (`_index`) from the published word parts, numbered as in the index of the published alignments, so that their readers open these
+files; one dictionary word twice side by side ("amen, amen") is one entry there.
+
+Each Hebrew translation of the New Testament named in the local paths file gets files of its own (`<edition>-<translation>`), with its own index.
+Its links go over the Greek: from the word to the Greek word it is tied to, and from there by the published bridge to the Hebrew one. Such a link
+is sure only where our tie is sure and the aligner, set on that Hebrew text directly, had found the same pair, likely where our tie alone is
+sure, and a guess (mark 1, the word stays open) where our tie is only likely. By an outside judge on 100 verses of four languages: sure words
+661 of 699 right, likely ones 279 of 347, guesses 61 of 113.
+
 ## How the language shows a fact of the clause
 
 The source says of each of its clauses whether it is denied, a question, a command, a condition, a reason, who its subject is, and more. The

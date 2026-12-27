@@ -1,6 +1,6 @@
 """The second word of a neighbour's tie: one source word said with two words side by side (a preverb and its verb, a noun and its helper), of which only one is tied.
 
-  secondword RUN OUT [--into-database]   ->  OUT/ties.tsv     word, source, per mille (the worth), other places, distance, sureness (2 | 1), held (0 | 1), kind (second | helper | left-over | preposition | pronoun)
+  secondword RUN OUT [--into-database]   ->  OUT/ties.tsv     word, source, per mille (the worth), other places, distance, sureness (2 | 1), held (0 | 1), kind (second | helper | left-over | preposition | pronoun | subject)
                                              OUT/report.json  counts
 
 For a word without a sure tie and a source word surely tied to a word at most `within` places away:
@@ -25,6 +25,11 @@ word must stand within `within` places of a word surely tied to that noun, on th
 and be the only one there for that preposition, and that preposition the only one for it. Right beside the noun: sure; further off: likely.
 The fifth, `pronoun`, is the same rule for the source's pronouns and the word each hangs on, but the form must be known for this very pronoun, and it
 is sure only right beside and when the word's own likely tie already names the same pronoun; a word without any tie gets a likely one.
+
+The sixth, `subject`, comes last: "we" where the source says it with the ending of its verb alone. The word's form goes (`share` or more of its sure ties,
+at least `min_ties`) to source pronouns of one person and number, of the persons the settings name; no such pronoun of the verse is still free; the
+nearest word surely tied to a verb of that person and number gives the verb. On the side where the form usually has its verb (`side` of its cases within
+`near`): sure within `near` places, likely up to `far`; right beside on the other side: likely. The tie names the verb; what it answers is the ending.
 
 The program knows no language. With --into-database the ties also become the table `tie_second` of the run's own database, apart from
 all other ties: `second` and `helper` say that the word SHARES a neighbour's tie."""
@@ -132,6 +137,34 @@ def beside_head(verses, source, hangs, tied, likely, R, taken=frozenset(), held=
         done |= set(words); got |= set(preps)
     return sorted(x for x in out if x[5] == 2 or R["sure"] == "beside" or not likely.get(x[0]))
 
+def subject(verses, marks, tied, open_word, done, held=frozenset(), R=H["subject"]):
+    """marks: {source id: (class, person, number)}; tied: {word: {source id}} the sure ties; open_word(word) -> True without any tie; done: the source words somebody answers.
+    -> [(word, verb, share of the form's ties, how many, distance, sureness)]"""
+    n, by, free, side = C.Counter(), C.defaultdict(C.Counter), C.defaultdict(set), C.defaultdict(C.Counter)
+    for v, ws in verses.items():
+        for w, l in ws if v not in held else ():
+            if not tied.get(w): continue
+            n[l] += 1
+            for x in {marks[s][1:] for s in tied[w] if s in marks and marks[s][0] == R["pronoun"] and marks[s][1] in R["persons"]}: by[l][x] += 1
+    know = {l: x for l, c in by.items() for x, k in c.most_common(1) if n[l] >= R["min_ties"] and k >= R["share"] * n[l]}
+    for s, (c, p, g) in marks.items():
+        if c == R["pronoun"] and s not in done: free[(s - H["first_text"] * 1000) // 1000].add((p, g))
+    found = []
+    for v, ws in verses.items():
+        for j, (w, l) in enumerate(ws):
+            if l not in know or not open_word(w): continue
+            near = [(abs(i - j), i > j, s) for i, (u, _) in enumerate(ws) for s in tied.get(u, ()) if s in marks and marks[s][0] == R["verb"] and marks[s][1:] == know[l]]
+            if not near: continue
+            d, after, s = min(near); found.append((v, w, l, d, after, s))
+            if d <= R["near"] and v not in held: side[l][after] += 1
+    out = []
+    for v, w, l, d, after, s in found:
+        if know[l] in free[v]: continue
+        t = side[l]; usual = max(t, key=t.get) if t and max(t.values()) >= R["side"] * sum(t.values()) else None
+        g = 2 if after == usual and d <= R["near"] else 1 if after == usual and d <= R["far"] or d == 1 else 0
+        if g: out.append((w, s, by[l][know[l]] / n[l], n[l], d, g))
+    return out
+
 def main(run, out, into=False):
     import duckdb
     run, out = Path(run), Path(out)
@@ -149,9 +182,13 @@ def main(run, out, into=False):
         if k != "about": first += [(*x, k) for x in beside_head(verses, source, hangs, tied, likely, R, inside, held) if x[0] not in {y[0] for y in first}]
     sure = {x[0] for x in first if x[5] == 2}; T = [x for x in T if x[0] not in sure]
     more = [(*x, "helper") for x in helpers(verses, P, source, tied, likely, held) if x[0] not in got | sure]; mine = {x[0] for x in more}; T = sorted([x for x in T if x[0] not in mine] + more)
-    T += [x for x in first if x[5] == 2]; T += [x for x in first if x[0] not in {y[0] for y in T}]; have = {x[0] for x in T}; T = sorted(T + [(*x, "left-over") for x in left_over(verses, source, tied, likely, held) if x[0] not in have]); out.mkdir(parents=True)
+    T += [x for x in first if x[5] == 2]; T += [x for x in first if x[0] not in {y[0] for y in T}]; have = {x[0] for x in T}; T = sorted(T + [(*x, "left-over") for x in left_over(verses, source, tied, likely, held) if x[0] not in have])
+    marks = {i: (c, p, g) for i, c, p, g in q("select f1, f8, f11, f12 from s_word where ed = ?", SET["answers"]["source_edition"])}; now = {w: set(s) for w, s in tied.items()}; mine = {x[0] for x in T}
+    for x in T:
+        if x[5] == 2: now.setdefault(x[0], set()).add(x[1])
+    T = sorted(T + [(*x, "subject") for x in subject(verses, marks, now, lambda w: not (now.get(w) or likely.get(w) or w in mine), inside.union(*now.values()), held)]); out.mkdir(parents=True)
     with open(out / "ties.tsv", "w", encoding="utf-8") as f:
         f.write("word\tsource\tworth\tplaces\tdistance\tsureness\theld\tkind\n"); f.writelines(f"{w}\t{s}\t{round(1000 * x)}\t{a}\t{d}\t{g}\t{int(w // 100000 in held)}\t{k}\n" for w, s, x, a, d, g, k in T)
     if into: con.execute("create table tie_second (word_id bigint, source_id bigint, worth integer, places integer, distance integer, sure integer, held integer, kind varchar)"); con.execute(f"insert into tie_second select * from read_csv('{out / 'ties.tsv'}', delim='\t', header=true)")
-    con.close(); n = C.Counter(x[5:] for x in T); rep = {"words": sum(map(len, verses.values())), "second words, sure": n[2, "second"], "second words, likely": n[1, "second"], "helper words": n[2, "helper"], "left-over words, likely": n[1, "left-over"], "preposition words, sure": n[2, "preposition"], "preposition words, likely": n[1, "preposition"], "pronoun words, sure": n[2, "pronoun"], "pronoun words, likely": n[1, "pronoun"]}
+    con.close(); n = C.Counter(x[5:] for x in T); rep = {"words": sum(map(len, verses.values())), "second words, sure": n[2, "second"], "second words, likely": n[1, "second"], "helper words": n[2, "helper"], "left-over words, likely": n[1, "left-over"], "subject words, sure": n[2, "subject"], "subject words, likely": n[1, "subject"], "preposition words, sure": n[2, "preposition"], "preposition words, likely": n[1, "preposition"], "pronoun words, sure": n[2, "pronoun"], "pronoun words, likely": n[1, "pronoun"]}
     json.dump(rep, open(out / "report.json", "w"), indent=1); return rep

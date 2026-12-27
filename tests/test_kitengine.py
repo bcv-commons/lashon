@@ -269,7 +269,7 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     monkeypatch.setattr(run.subprocess, "run", lambda cmd, **k: (seen.append(cmd[3:]), Done(1 if cmd[3] == "view" and len(seen) > 6 else 0))[1])
     monkeypatch.setitem(run.engine.SET, "paths", {k: v for k, v in run.engine.SET["paths"].items() if k != "database"})      # a machine without the source sets: no database, and the run says so
     rep = run.main("IN", tmp_path / "a", options=["--without=x"])
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small", "second", "facts"] and all(s["ok"] for s in rep["steps"][:9]) and all("skipped" in s for s in rep["steps"][9:])
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "view", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small", "second", "facts", "articles"] and all(s["ok"] for s in rep["steps"][:9]) and all("skipped" in s for s in rep["steps"][9:])
     assert seen[0] == ["intake", "IN", str(tmp_path / "a" / "intake"), "--without=x"] and seen[7][-1] == f"--parts={tmp_path / 'a'}/view/parts.tsv" and seen[4] == ["partwitness", "IN", str(tmp_path / "a" / "view"), str(tmp_path / "a" / "in-2")]
     assert seen[5] == ["beginwitness", str(tmp_path / "a" / "in-2"), str(tmp_path / "a" / "in-3")] and seen[6][1] == str(tmp_path / "a" / "in-3")
     assert seen[8] == ["build", str(tmp_path / "a" / "kit"), str(tmp_path / "a" / "intake-2"), str(tmp_path / "a" / "tree")] and seen[6][:1] + seen[6][-1:] == ["intake", "--without=x"]
@@ -277,14 +277,15 @@ def test_run_is_the_whole_path_in_order(tmp_path, monkeypatch):
     with pytest.raises(SystemExit): run.main("IN", tmp_path / "b")                       # the view fails: the run stops there
     assert [s["step"] for s in json.load(open(tmp_path / "b" / "run.json"))["steps"]] == ["intake", "kit-1", "tree-1", "view"]
     seen.clear(); rep = run.main("IN", tmp_path / "c", options=["--view=/old/view"])     # an earlier view: no aligner, the same part ties
-    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small", "second", "facts"] and seen[6][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
+    assert [s["step"] for s in rep["steps"]] == ["intake", "kit-1", "tree-1", "witness", "beginnings", "intake-2", "kit", "tree", "database", "whole", "small", "second", "facts", "articles"] and seen[6][-1] == "--parts=/old/view/parts.tsv" and seen[3][2] == "/old/view"
     monkeypatch.setitem(run.engine.SET, "paths", dict(run.engine.SET["paths"], database={"trees": {}}))                          # with the source sets named: the database is made
     seen.clear(); rep = run.main("IN", tmp_path / "d", options=["--view=/old/view"])
-    assert seen[-5] == ["database", str(tmp_path / "d")] and rep["steps"][-5] == {"step": "database", "seconds": 0, "ok": True}
-    assert seen[-4] == ["wholetext", str(tmp_path / "d"), str(tmp_path / "d" / "whole"), "--into-database"] and rep["steps"][-4]["ok"]      # ... and after it more ties from the whole text
-    assert seen[-3] == ["headpiece", str(tmp_path / "d"), str(tmp_path / "d" / "small"), "--into-database"] and rep["steps"][-3]["ok"]      # ... and the small words inside other words
-    assert seen[-2] == ["secondword", str(tmp_path / "d"), str(tmp_path / "d" / "second"), "--into-database"] and rep["steps"][-2]["ok"]      # ... and the words that share a neighbour's tie
-    assert seen[-1] == ["factmarks", str(tmp_path / "d"), str(tmp_path / "d" / "facts"), "--into-database"] and rep["steps"][-1]["ok"]      # ... and how the language shows the facts of a clause
+    assert seen[-6] == ["database", str(tmp_path / "d")] and rep["steps"][-6] == {"step": "database", "seconds": 0, "ok": True}
+    assert seen[-5] == ["wholetext", str(tmp_path / "d"), str(tmp_path / "d" / "whole"), "--into-database"] and rep["steps"][-5]["ok"]      # ... and after it more ties from the whole text
+    assert seen[-4] == ["headpiece", str(tmp_path / "d"), str(tmp_path / "d" / "small"), "--into-database"] and rep["steps"][-4]["ok"]      # ... and the small words inside other words
+    assert seen[-3] == ["secondword", str(tmp_path / "d"), str(tmp_path / "d" / "second"), "--into-database"] and rep["steps"][-3]["ok"]      # ... and the words that share a neighbour's tie
+    assert seen[-2] == ["factmarks", str(tmp_path / "d"), str(tmp_path / "d" / "facts"), "--into-database"] and rep["steps"][-2]["ok"]      # ... and how the language shows the facts of a clause
+    assert seen[-1] == ["articles", str(tmp_path / "d"), str(tmp_path / "d" / "articles"), "--into-database"] and rep["steps"][-1]["ok"]      # ... and last the ties to the article
 
 
 def _tiny_tree(folder, words, rows=()):
@@ -818,6 +819,27 @@ def test_an_open_preposition_goes_to_the_preposition_word_beside_its_noun():
     assert P.beside_head(verses, source, hangs, tied, {}, R, taken={pa, pb}) == [] and P.beside_head(verses, source, hangs, tied, {}, R, held=set(verses)) == []
 
 
+def test_the_alignment_file_answers_for_every_word():
+    """Three words, a number and a word the format cuts in two; one source word is surely tied, one only likely, one to nobody."""
+    from lashon.kitengine import alignment as A
+    index = {"MRK": {"MRK 1:1": {"tokens": [["1", "10", 1, 0], ["2", "20", 1, 2], ["3", "30", 0, 3]], "unit_token": [0, 0, 1, 2]}}}
+    at = {1: ("MRK 1:1", 0, 0), 2: ("MRK 1:1", 2, 1), 3: ("MRK 1:1", 3, 2)}
+    words = {"MRK 1:1": [(11, "l'aba"), (12, "ko"), (13, "ru")], "MRK 1:2": [(21, "xx")]}; tokens = {"MRK 1:1": ["l", "aba", "7", "ko", "ru"], "MRK 1:2": ["yy"]}
+    strings, answers, n = A.build(words, tokens, {11: {1: (3, "t")}, 12: {2: (2, "w")}}, index, at)
+    assert strings == {"MRK 1:1": "0:0-1"}                                               # only the sure link, with both halves of the word
+    assert answers["MRK 1:1"] == {"links": [[0, "0-1", 3, "t"], [2, "3", 2, "w"]], "words": "ll-mo", "source open": [2]}
+    assert (n["words sure"], n["words likely"], n["words open"], n["numbers and signs"], n["verses that do not fit the text"], n["source words open"]) == (2, 1, 1, 1, 1, 1)
+    assert A.over({11: {1: (3, "t"), 2: (3, "t")}, 12: {2: (2, "w"), 3: (3, "t")}}, {1: ["x"], 2: ["x", "y"]}, {(11, 1), (12, 2)}) == {11: {"x": (3, "b"), "y": (2, "b")}, 12: {"x": (1, "b"), "y": (1, "b")}}      # over the source word: sure only when found directly too
+    w = lambda s, lx, c, *ps: (s, str(s), lx, 1, [[k, t, f"{s}{i + 1}"] for i, (k, t) in enumerate(ps)], c)
+    I, U, at = A.number({("MRK", 1, 1): [w(1, "5", 1, ("preverb", "a"), ("fused", "b")), w(2, "7", 0, ("stem", "c"), ("ending", "d")), w(3, "7", 0, ("stem", "e"))]})
+    assert I["MRK"]["MRK 1:1"] == {"tokens": [["1", "5", 1, 1], ["2+3", "7", 1, 2]], "unit_token": [0, 0, 1, 1]} and at[3] == ("MRK 1:1", 2, 1)
+    assert U["MRK"]["MRK 1:1"] == [["preverb", "a"], ["fused", "b"], ["stem", "c e", "21+31"], ["ending", "d", "22"]]
+    ends = A.endings(I, U, at); assert ends == {2: 3, 3: 3}                              # the ending has a unit of its own
+    _, answers, n = A.build({"MRK 1:1": [(11, "we"), (12, "go")]}, {"MRK 1:1": ["we", "go"]}, {11: {2: (3, "e")}, 12: {2: (3, "t")}}, I, at, ends)
+    assert answers["MRK 1:1"] == {"links": [[2, "1", 3, "t"], [3, "0", 3, "e"]], "words": "ll", "source open": [0]} and A.over({11: {2: (3, "e")}}, {2: ["x"]}, set()) == {}
+    assert A.across(["\u02bcab", "c"], ["a", "bc"]) == {0: [0, 1], 1: [1]} and A.span([4, 5, 6]) == "4-6" and A.span([1, 4]) == "1,4"
+
+
 def test_an_open_pronoun_goes_to_its_own_word_beside_its_head():
     """'mi' is the word for one pronoun, 'tu' for another; sure only when the word's own likely tie says the same."""
     from lashon.kitengine import secondword as P
@@ -832,6 +854,30 @@ def test_an_open_pronoun_goes_to_its_own_word_beside_its_head():
     got = {w: (s, g) for w, s, _, _, _, g in P.beside_head(verses, source, hangs, tied, {a: {pa}, d: {999}}, R)}
     assert got == {a: (pa, 2), b: (pb, 1)}                                               # the same likely tie: sure; no tie yet: likely; the word of another pronoun, a likely tie to something else: none
 
+
+def test_a_pronoun_word_goes_to_the_ending_of_its_verb():
+    """'si' is the word for "we"; where the source has only a verb in the first person plural beside it, it answers that ending."""
+    from lashon.kitengine import secondword as P
+    verses, marks, tied = {}, {}, {}
+    def verse(ws, verb, person=(1, 2), pron=None, free=False):      # verb, pron: places of the words tied to them; free: the verse has a pronoun nobody is tied to
+        v = 40001000 + len(verses) + 1; verses[v] = [(v * 100000 + 100 * (j + 1), l) for j, l in enumerate(ws)]; b, p = (200000000 + v) * 1000 + 1, (200000000 + v) * 1000 + 2
+        marks[b] = (20, *person); tied[verses[v][verb][0]] = {b}
+        if pron is not None or free: marks[p] = (12, 1, 2)
+        if pron is not None: tied[verses[v][pron][0]] = {p}
+        return [w for w, _ in verses[v]], b
+    for x in range(6): verse(("si", f"v{x}", "mo"), 1, pron=0)
+    (a, va), (b, _), (c, _), (d, vd), (e, ve) = verse(("si", "v1"), 1), verse(("si", "v1"), 1, person=(3, 1)), verse(("si", "v1"), 1, free=True), verse(("si", "mo", "mo", "v2"), 3), verse(("v3", "si"), 0)
+    for x in range(3): verse(("si", f"v{x}"), 1)
+    got = {w: (s, g) for w, s, _, _, _, g in P.subject(verses, marks, tied, lambda w: w not in tied, set().union(*tied.values()))}
+    assert got[a[0]] == (va, 2) and got[d[0]] == (vd, 1) and got[e[1]] == (ve, 1) and b[0] not in got and c[0] not in got      # beside: sure; three off, or on the other side: likely; another person, a free pronoun: none
+
+def test_ties_to_the_article_are_lowered_where_the_language_has_none():
+    from lashon.kitengine import articles as P
+    arts = set(range(100, 110)); few = {(1, 100): 3, (2, 101): 2, (3, 7): 3}
+    letters = {1: "wa", 2: "ya", 3: "ba", 4: "za", 5: "la"}
+    assert P.lowered(few, arts, letters) == (.2, .1, [(1, 100, 3), (2, 101, 2)])             # two of ten articles tied, each by another form: guesses; the tie to another word stays
+    assert P.lowered({**few, (4, 102): 3, (5, 103): 2}, arts, letters) == (.4, .1, [])       # many articles tied: a language with an article of its own
+    assert P.lowered(few, arts, {**letters, 2: "wa"}) == (.2, .2, [])                        # one form answers them: an article word too
 
 def test_the_marks_of_a_fact_are_found_at_all_its_places():
     """An invented language says "not" with the word 'zu' and a question with the ending '-ko'; learned on odd chapters, looked at again on even ones."""
