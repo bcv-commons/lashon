@@ -1109,3 +1109,13 @@ def test_a_word_takes_along_the_small_word_hanging_on_its_source_word():
     assert made[100] == [(10, 2, "t"), (11, 3, "t")] and made[400] == [(40, 2, "t"), (41, 3, "t")]      # verse 4: the kit says more than the run; the rest corrects it
     X = FK.rest(links, made); assert X[400] == [(41, 3, "t")] and 100 not in X
     assert FK.unpack(made, X) == {w: sorted((s, g, p) for s, (g, p) in d.items()) for w, d in links.items()}
+
+def test_an_open_word_and_a_free_source_word_that_choose_each_other():
+    """Sources 10 (verb), 11 (noun), 12 (article), 13 (verb, taken). Words 1, 2, 3 open, 4 tied."""
+    from lashon.kitengine import secondword as P
+    R = {"classes": [10, 20], "chance": 100}; source = {10: (7, 20), 11: (8, 10), 12: (9, 40), 13: (6, 20)}
+    cands = [(1, 10, 400), (2, 10, 300), (2, 11, 90), (3, 12, 800), (1, 13, 900), (4, 11, 950), (3, 11, 50)]
+    got = P.pairs(cands, {4}, {13}, source, R)
+    assert [(w, s, g) for w, s, _, _, _, g in got] == [(1, 10, 1)]      # 1 and 10 choose each other; 2 prefers 10, which prefers 1; 3 and the article: not a class of the rule; 2 and 11 under the chance
+    assert P.pairs(cands, {4}, {13}, source, {**R, "chance": 50}) == [(1, 10, .4, 1, 1, 1)]      # 11's best open word is 2 (90), but 2's best is 10
+    assert [x[:2] for x in P.pairs(cands, {1, 4}, {13}, source, R)] == [(2, 10)]                 # with 1 tied elsewhere, 2 and 10 choose each other

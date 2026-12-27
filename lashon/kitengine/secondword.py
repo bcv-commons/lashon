@@ -241,6 +241,16 @@ def runs(verses, sure, likely, held=frozenset(), R=None):
         for w, (x, a, S) in new.items(): has[w] = {max(S)}; out.append((w, max(S), x, a, 1, 1))
     return sorted(out)
 
+def pairs(cands, has_word, has_source, source, R=None):
+    """Each other's best: an open word and a free source word of the classes R["classes"], each the other's best candidate among the open and free ones, at a chance of
+    R["chance"] thousandths or more. cands: [(word, source id, chance)]; has_word, has_source: who is tied already (sure or likely). -> the rows of `ties`, all likely; worth = the chance."""
+    R = R or H["pairs"]; bw, bs = {}, {}
+    for w, s, x in cands:
+        if x is None or w in has_word or s in has_source or s not in source: continue
+        if w not in bw or (x, -s) > (bw[w][0], -bw[w][1]): bw[w] = (x, s)
+        if s not in bs or (x, -w) > (bs[s][0], -bs[s][1]): bs[s] = (x, w)
+    return sorted((w, s, x / 1000, 1, 1, 1) for w, (x, s) in bw.items() if bs[s][1] == w and x >= R["chance"] and source[s][1] in R["classes"])
+
 def main(run, out, into=False):
     import duckdb
     run, out = Path(run), Path(out)
@@ -271,9 +281,12 @@ def main(run, out, into=False):
         F = forms(verses, source, now, likely, at, held); had = {x[:2] for x in F}; T = sorted([x for x in T if x[:2] not in had] + [(*x, "form") for x in F])      # a tie made sure here replaces its likely row
         for x in F: (now if x[5] == 2 else likely).setdefault(x[0], set()).add(x[1])
     T = sorted(T + [(*x, "run") for x in runs(verses, now, likely, held)])
+    if "pairs" in H and q("select count(*) from information_schema.tables where table_name = 'tie_why'")[0][0]:
+        hw = {w for w, S in now.items() if S} | {w for w, S in likely.items() if S} | {x[0] for x in T}; hs = inside.union(*now.values(), *likely.values(), {x[1] for x in T})
+        T = sorted(T + [(*x, "pair") for x in pairs(q("select word_id, source_id, max(chance) from tie_why group by 1, 2"), hw, hs, source) if x[0] // 100000 not in held])
     out.mkdir(parents=True)
     with open(out / "ties.tsv", "w", encoding="utf-8") as f:
         f.write("word\tsource\tworth\tplaces\tdistance\tsureness\theld\tkind\n"); f.writelines(f"{w}\t{s}\t{round(1000 * x)}\t{a}\t{d}\t{g}\t{int(w // 100000 in held)}\t{k}\n" for w, s, x, a, d, g, k in T)
     if into: con.execute("create table tie_second (word_id bigint, source_id bigint, worth integer, places integer, distance integer, sure integer, held integer, kind varchar)"); con.execute(f"insert into tie_second select * from read_csv('{out / 'ties.tsv'}', delim='\t', header=true)")
-    con.close(); n = C.Counter(x[5:] for x in T); rep = {"words": sum(map(len, verses.values())), "second words, sure": n[2, "second"], "second words, likely": n[1, "second"], "helper words": n[2, "helper"], "left-over words, likely": n[1, "left-over"], "joining words, sure": n[2, "joiner"], "changed forms, sure": n[2, "form"], "changed forms, likely": n[1, "form"], "words of a fixed run, likely": n[1, "run"], "subject words, sure": n[2, "subject"], "subject words, likely": n[1, "subject"], "preposition words, sure": n[2, "preposition"], "preposition words, likely": n[1, "preposition"], "pronoun words, sure": n[2, "pronoun"], "pronoun words, likely": n[1, "pronoun"]}
+    con.close(); n = C.Counter(x[5:] for x in T); rep = {"words": sum(map(len, verses.values())), "second words, sure": n[2, "second"], "second words, likely": n[1, "second"], "helper words": n[2, "helper"], "left-over words, likely": n[1, "left-over"], "joining words, sure": n[2, "joiner"], "changed forms, sure": n[2, "form"], "changed forms, likely": n[1, "form"], "words of a fixed run, likely": n[1, "run"], "each other's best, likely": n[1, "pair"], "subject words, sure": n[2, "subject"], "subject words, likely": n[1, "subject"], "preposition words, sure": n[2, "preposition"], "preposition words, likely": n[1, "preposition"], "pronoun words, sure": n[2, "pronoun"], "pronoun words, likely": n[1, "pronoun"]}
     json.dump(rep, open(out / "report.json", "w"), indent=1); return rep

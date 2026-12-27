@@ -542,6 +542,11 @@
    "sure": 1.01,
    "likely": 0.4
   },
+  "pairs": {
+   "about": "each other's best: an open word and a free source noun or verb that choose each other (secondword.pairs); rule fixed 2026-12-27 on 19 languages (100 of 160), checked by an outside judge on 150 fresh verses of six: 102 of 168",
+   "classes": [10, 20],
+   "chance": 100
+  },
   "runs": {
    "about": "a word that hardly ever stands without its neighbour shares its tie; rule fixed 2026-12-27 on both Testaments (42 of 50), checked by an outside judge on 300 fresh verses of five languages: 8 of 8, too few to call them sure",
    "min_places": 10,

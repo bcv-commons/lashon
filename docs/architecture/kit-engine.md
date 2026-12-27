@@ -420,6 +420,10 @@ go there, the tie is sure (Tanakh, 400 fresh verses of five languages: 42 of 44 
 word whose form stands ten times and more, in four of five places beside the same neighbour form as here, takes that neighbour's sure tie as a likely
 one; repeated, so that the run fills up. 8 of 8 right on fresh verses, too few to call them sure.
 
+**Each other's best** (kind `pair`). An open word and a free noun or verb of the source, nobody tied to it, get a likely tie when each is the
+other's best candidate among the open and the free ones and the intake gave the pair a chance of a tenth or more. It comes last in this step, after
+every other kind. Before an outside judge, on 150 fresh verses of six languages, 102 of 168 such ties were right: likely, never sure.
+
 **The word for "and", by its place** (kind `joiner`, Tanakh only). The Hebrew "and" stands in nearly every verse, so counting over verses says nothing of
 it: Turkish "ve" stands 14,960 times and was tied to it 310 times. A form most of whose ties answer "and" is taken; the first tied word on its right says
 where in the source we are, and the nearest free "and" before that place is its partner. Turkish gains 11,283 sure ties (93 of 95 right on all samples, 23
