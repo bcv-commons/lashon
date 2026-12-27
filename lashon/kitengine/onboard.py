@@ -54,9 +54,14 @@ def load(edition):
     joined {(n, j): 1} for a word written with a hyphen onto the word before."""
     refuse(edition)
     from lashon.loop import real as T, model as M
-    from lashon.base import usj_source as U
     c = config(edition); read, held = T.load(c, Path(__file__))
     V = [{"n": n, "id": v["id"], "part": "read" if n < len(read) else "held", "tgt": [x.lower() for x in v["tgt"]], "src": [w[M.X] for w in v["src"]], "pairs": {}} for n, v in enumerate(read + held)]
+    return V, between(V, c)
+
+def between(V, c):
+    """What stands between the words, from the same chapters read again: {(n, j): 1} for a word joined by a hyphen; every verse gets its pieces (`cut`). c: the edition's config."""
+    from lashon.loop import real as T
+    from lashon.base import usj_source as U
     by = {v["id"]: v for v in V}; J = {}
     for book in sorted({i.split(" ")[0] for i in by}):      # the same chapters again, for what stands between the words
         with open(os.devnull, "w") as quiet: verses = U.read_verses(next(Path(c["text"]).glob(f"*-{book}.json")), warn=quiet)
@@ -67,7 +72,7 @@ def load(edition):
             for m in T.WORD.finditer(said):
                 k += bool(prev is not None and marks & set(said[prev:m.start()])); cut.append(k); z.append((m.group().lower(), int(prev is not None and said[prev:m.start()] in HYPHENS))); prev = m.end()
             if [w for w, _ in z] == v["tgt"]: J.update({(v["n"], j): 1 for j, (_, x) in enumerate(z) if x}); v["cut"] = cut
-    return V, J
+    return J
 
 def tanakh_verses(edition, nt):
     """The language's own books of the second source, as (dictionary words, words) per verse; None when it has too few. The loader
@@ -307,7 +312,7 @@ def export(V, J, W, names, stem, ids, out, more=None):
     with open(out / "source.tsv", "w", encoding="utf-8") as fs, open(out / "words.tsv", "w", encoding="utf-8") as fw, open(out / "pairs.tsv", "w", encoding="utf-8") as fp:
         fs.write("n\ti\tsource\tclass\tword6\n"); fw.write("n\tverse\tpart\tj\tword\tletters\tjoined\n"); fp.write("n\tj\ti\tsource\tclass\tword6\tpasses\tshort\t" + "\t".join(names) + "\n")
         for v in V:
-            g = gids(v, ids)
+            g = ids(v) if callable(ids) else gids(v, ids)
             for i, w in enumerate(v["src"]): fs.write(f"{v['n']}\t{i}\t{g[i][0]}\t{g[i][1]}\t{w}\n")
             for j, w in enumerate(v["tgt"]): fw.write(f"{v['n']}\t{v['id']}\t{v['part']}\t{j}\t{w}\t{letters(w)}\t{J.get((v['n'], j), 0)}\n"); n["words"] += 1
             for (i, j), p in v["pairs"].items():

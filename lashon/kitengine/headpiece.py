@@ -102,6 +102,10 @@ def joined_behind(run, word):
             k -= 100
     return {w: sorted(X) for w, X in got.items()}
 
+def source_places(q):
+    """{source word: (its verse as one number, its place there)}, as the run's database has them."""
+    return {i: ((b * 1000 + c) * 1000 + v, n) for i, b, c, v, n in q("select f1, f78, f79, f80, f81 from s_word where ed = ?", SET["answers"]["source_edition"])}
+
 def main(run, out, into=False):
     import duckdb
     run, out = Path(run), Path(out); db = run / "language.duckdb"
@@ -109,7 +113,7 @@ def main(run, out, into=False):
     con = duckdb.connect(str(db), read_only=not into); q = lambda s, *a: con.execute(s, a).fetchall()
     if into and q("select count(*) from information_schema.tables where table_name = 'tie_head'")[0][0]: raise SystemExit("the database has a table tie_head already")
     verse = "(book * 1000 + chapter) * 1000 + verse"; here = {v for v, in q(f"select distinct {verse} from word")}; word = dict(q("select word_id, letters from word")); tied = C.defaultdict(set)
-    number = lambda i: i // 1000 - H["first_text"]
+    number = {i: v for i, (v, _) in source_places(q).items()}.get
     source = {i: (lx, cl, h) for i, lx, cl, h in q("select f1, f6, f8, f76 from s_word where ed = ?", SET["answers"]["source_edition"]) if number(i) in here}
     for t in ("tie", "tie_whole"):
         for w, s in q(f"select distinct word_id, source_id from {t} where sure >= 2"):

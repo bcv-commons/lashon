@@ -1,8 +1,9 @@
-import sys
+import os, sys
+for _x in [x for x in sys.argv[2:] if x.startswith("--source=")]: os.environ["LASHON_KITENGINE_SOURCE"] = _x[9:]; sys.argv.remove(_x)      # before the settings are read; the steps of a run inherit it
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "freeness", "database", "ask", "answer", "questions"):
+    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "modern-verses", "freeness", "database", "ask", "answer", "questions"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
     if cmd == "freeness":                    # freeness EDITION...: how freely each edition is translated, before any run; the smallest number first
@@ -16,12 +17,22 @@ def main(argv):
         import json
         from pathlib import Path
         p = [x for x in a if not x.startswith("--")]; sis = next((x[9:] for x in a if x.startswith("--sister=")), None)
-        if cmd == "onboard": print(json.dumps(onboard.main(p[0], p[1], sister=sis), ensure_ascii=False)); return 0
+        from .engine import SET
+        if SET["paths"].get("second_source"):    # --source=hbo [--knows=RUN]: the books of the second source
+            from . import secondsource
+            numbers = secondsource.take_numbers(p[0]); print(json.dumps({"books numbered otherwise": numbers}), flush=True)
+            begin = lambda to: secondsource.main(p[0], to, knows=next((x[8:] for x in a if x.startswith("--knows=")), None))
+        else: begin = lambda to: onboard.main(p[0], to, sister=sis)
+        if cmd == "onboard": print(json.dumps(begin(p[1]), ensure_ascii=False)); return 0
         if Path(p[1]).exists(): raise SystemExit(f"exists: {p[1]}")
-        rep = {"onboarding": onboard.main(p[0], Path(p[1]) / "in", sister=sis)}; rep["run"] = run.main(Path(p[1]) / "in", Path(p[1]) / "run", options=[x for x in a if x.startswith("--") and not x.startswith("--sister=")])
+        rep = {"onboarding": begin(Path(p[1]) / "in")}; rep["run"] = run.main(Path(p[1]) / "in", Path(p[1]) / "run", options=[x for x in a if x.startswith("--") and not x.startswith(("--sister=", "--knows="))])
         from . import alignment              # the second end product: the alignment file, beside the kit
         rep["alignment"] = alignment.main(Path(p[1]) / "run", p[0], Path(p[1]) / "alignment")
         print(json.dumps(rep, ensure_ascii=False)); return 0
+    if cmd == "modern-verses":               # modern-verses TREE NUMBERINGS OUT: the second source's tree with the verse numbers the translations use
+        from . import secondsource
+        import json
+        print(json.dumps(secondsource.modern_verses(*a[:3]))); return 0
     if cmd in ("database", "ask"):           # database RUN_FOLDER [OUT.duckdb]: one local database for one language; ask DB "SQL" [rows]
         from . import database
         if cmd == "database": database.build(a[0], a[1] if len(a) > 1 else None)

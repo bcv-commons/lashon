@@ -47,3 +47,5 @@ field	0	545	words of the span surely tied under the source's group
 field	0	546	broad class of the word
 value	546	1	a word of names
 value	546	2	a word of verbs
+field	0	547	witness: the old translation (Septuagint)
+field	0	548	witness: the language's run on the first source

@@ -418,6 +418,22 @@ table `tie_lowered` keeps what was there; the files of the earlier steps stay as
 the judge had found 43 of 54 right in the two Mayan editions, and has not been checked on languages of its own. Where the language is spared nothing is touched, though not all is
 well there: in Spanish 53 of 72 were right, the wrong ones mostly possessives ("your", "his").
 
+**The books of the Tanakh** (`language EDITION OUT --source=hbo --knows=RUN`, `secondsource.py`). The same steps with another source: the block
+`sources / hbo` of the settings and of the local paths file is laid over the others. A source word is a part of a Hebrew or Aramaic word (article,
+"and", preposition, stem, possessive ending). Two witnesses are its own: the Septuagint, aligned with the text and tied to the Hebrew word by
+word, and what the language's run on the New Testament is sure of (a form known there for the Greek word the Septuagint has at this place).
+Hebrew Bibles number many verses otherwise than translations do (a psalm's title is a verse there), so the source tree is first written with the
+numbers of the translation; a tree that says its verses itself is taken at its word. Which numbers those are is measured for each book, by the lengths of
+the verses, against the numberings in use (English, Hebrew, Septuagint, Vulgate): of 24 editions 19 follow the English one throughout, Russian and Lingala another in
+most books, Polish and Finnish the Hebrew one in the Psalms. Tried on four languages before it was
+built: of the intake's sure ties an outside judge found 769 of 822 right, of the likely ones 120 of 146. The alignment file of these books keeps the verse numbers of the Hebrew text, as the format has
+them; `_verses-hbo.json` in the edition's folder says which verse of the text the places count in where the two differ.
+
+**Digits and references** (`numerals.py`). A text may print "130" where the source writes "thirty and a hundred". The format gives digits no place, but
+their value says exactly which source words they answer; the alignment file lists them under `digits`, and those words are open no more. A tie such a
+word has all the same is kept: some languages print the number and a word with it. Words of a reference printed inside the text ("(Heb. 1:10)")
+answer nothing; they are marked `r`.
+
 **The alignment file** (`alignment RUN EDITION OUT`; the command `language` makes it at its end, in `OUT/alignment`). The second end product
 beside the kit: one file per book in the format part-alignments/0.1, numbers only, without a word of the text. It holds the sure links; the
 file beside it (`.answers.json`) gives every link with its mark (3 sure, 2 likely) and its path (the word's own tree, the search over the whole

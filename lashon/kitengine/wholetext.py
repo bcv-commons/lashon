@@ -125,7 +125,7 @@ def load(run):
     for _, w, s in sorted(r): ties[w].append(s)
     n = {tuple(k): c for *k, c in con.execute("select book, chapter, verse, count(*) from word group by 1, 2, 3").fetchall()}
     for k, more in merged(n, {k: len(x) for k, x in S.items()}).items():
-        for m in more: S[k] += S.pop(m)
+        for m in more: x = S.pop(m); S[k] = x + S[k] if m < k else S[k] + x
     V = {}
     for w, l, b, ch, v in con.execute("select word_id, letters, book, chapter, verse from word order by book, chapter, verse, n").fetchall():
         if (b, ch, v) not in S: continue

@@ -798,9 +798,10 @@ def test_a_left_over_word_for_be_goes_to_the_left_over_be():
         B = [k + n + 1 + x for x in range(bes)]; source.update({b: (1510, 20) for b in B}); return [w for w, _ in verses[v]], B
     for x in range(6): verse(("ka", "zi", f"n{x}"), 0, [(1, 1510, 20)])
     a, A = verse(("ka", "zi", "mo"), 1); b, B = verse(("zi", "mo", "ka", "zi"), 2); c, _ = verse(("ka", "zi", "va"), 1, [(2, 77, 20)]); d, _ = verse(("ka", "mo"), 1)
-    got = {w: (s, g) for w, s, _, _, _, g in P.left_over(verses, source, tied, {})}
+    at = {s: (s // 1000 - 200000000, s % 1000) for s in source}
+    got = {w: (s, g) for w, s, _, _, _, g in P.left_over(verses, source, tied, {}, at)}
     assert got == {a[1]: (A[0], 1), b[0]: (B[0], 1), b[3]: (B[1], 1)}                 # one to one; two to two in order; not beside a verb; none where the word is missing
-    assert P.left_over(verses, source, tied, {}, held=set(verses)) == []
+    assert P.left_over(verses, source, tied, {}, at, held=set(verses)) == []
 
 
 def test_an_open_preposition_goes_to_the_preposition_word_beside_its_noun():
@@ -868,8 +869,88 @@ def test_a_pronoun_word_goes_to_the_ending_of_its_verb():
     for x in range(6): verse(("si", f"v{x}", "mo"), 1, pron=0)
     (a, va), (b, _), (c, _), (d, vd), (e, ve) = verse(("si", "v1"), 1), verse(("si", "v1"), 1, person=(3, 1)), verse(("si", "v1"), 1, free=True), verse(("si", "mo", "mo", "v2"), 3), verse(("v3", "si"), 0)
     for x in range(3): verse(("si", f"v{x}"), 1)
-    got = {w: (s, g) for w, s, _, _, _, g in P.subject(verses, marks, tied, lambda w: w not in tied, set().union(*tied.values()))}
+    got = {w: (s, g) for w, s, _, _, _, g in P.subject(verses, marks, tied, lambda w: w not in tied, set().union(*tied.values()), {s: (s // 1000 - 200000000, s % 1000) for s in marks})}
     assert got[a[0]] == (va, 2) and got[d[0]] == (vd, 1) and got[e[1]] == (ve, 1) and b[0] not in got and c[0] not in got      # beside: sure; three off, or on the other side: likely; another person, a free pronoun: none
+
+def test_the_second_source_is_laid_over_the_first():
+    """Blocks go into blocks, a value takes the place of a value; the first source's settings stay where the second says nothing."""
+    from lashon.kitengine import engine
+    a = {"x": {"p": 1, "q": 2}, "y": [1, 2], "z": 5}; b = {"x": {"q": 3}, "y": [7]}
+    assert engine.over(a, b) == {"x": {"p": 1, "q": 3}, "y": [7], "z": 5} and b == {"x": {"q": 3}, "y": [7]}
+    for k in engine.SET["sources"].values(): assert k["answers"]["source_edition"] and set(k["intake"]["witness_fields"].values()) <= set(k["local_fields"])
+
+def test_the_old_translation_stands_under_the_verses_of_the_text():
+    """Its words go where the source words they are tied to stand; one without a tie goes with the word before it."""
+    from lashon.kitengine import secondsource as S
+    at = {11: (1, 1, 1), 12: (1, 1, 1), 21: (1, 1, 2)}; old = [(1, "x:5"), (2, "x:6"), (3, "x:7"), (4, "x:8")]
+    lines, bridge, says = S.old_verses(old, {1: [11], 2: [], 3: [12, 11], 4: [21]}, at)
+    assert lines == {(1, 1, 1): ["x:5", "x:6", "x:7"], (1, 1, 2): ["x:8"]} and bridge == {(11, (1, 1, 1)): {0, 2}, (12, (1, 1, 1)): {2}, (21, (1, 1, 2)): {0}}
+    assert says == {11: "x:5", 12: "x:7", 21: "x:8"}
+    assert S.key("PSA 3:1") == (19, 3, 1) and S.V_id((19, 3, 1)) == "PSA 3:1"
+
+def test_a_tree_may_say_its_verses_itself(tmp_path):
+    """Fields 78 to 80 hold against the number inside the id, and are no values of the word."""
+    import json, duckdb, pyarrow as pa, pyarrow.parquet as pq
+    from lashon.kitengine import engine, secondsource as S
+    (tmp_path / "tree").mkdir(); ids = [1190030010011, 1190030020011, 1190030020012]
+    pq.write_table(pa.table({"1": ids, "6": [5, 6, 7], "8": [10, 20, 12]}), tmp_path / "tree" / "words.parquet")
+    (tmp_path / "n").mkdir(); (tmp_path / "n" / "eng.json").write_text(json.dumps({"map": {"PSA 3:1": "PSA 3:title", "PSA 3:2": "PSA 3:1"}, "words": {}}))
+    assert S.modern_verses(tmp_path / "tree", tmp_path / "n", tmp_path / "out") == {"words": 3, "verses": 2}
+    new, old = engine.Source(tmp_path / "out" / "words.parquet"), engine.Source(tmp_path / "tree" / "words.parquet")
+    assert new.byverse["19", "3", "1"] == ["1190030020011", "1190030020012"] and new.verse("1190030010011") == ("19", "3", "0") and new.w["1190030020011"] == old.w["1190030020011"]
+    assert old.verse("1190030020011") == ("19", "3", "2")
+
+def test_the_numbering_of_a_book_is_measured():
+    """The verse lengths say whose numbers a text follows; without a clear gain the first numbering holds; a verse the text lacks is taken with the one before it."""
+    from lashon.kitengine import secondsource as S
+    size = [4, 30, 10, 22, 7, 40]; source = {(19, 3, v + 1): n for v, n in enumerate(size)}; maps = {"org": {}, "eng": {"PSA 3:1": "PSA 3:title", **{f"PSA 3:{v}": f"PSA 3:{v - 1}" for v in range(2, 7)}}}
+    eng = {(19, 3, v): 2 * n for v, n in enumerate(size) if v}; org = {k: 2 * n for k, n in source.items()}; joined = {k: n for k, n in org.items() if k[2] < 6}; joined[19, 3, 5] += org[19, 3, 6]
+    assert S.numbering(eng, source, maps) == {} and S.numbering(org, source, maps) == S.numbering(joined, source, maps) == {"PSA": "org"}
+    assert S.numbered((19, 3, 1), maps["eng"]) == (19, 3, 0) and S.numbered((19, 3, 1), {}) == (19, 3, 1)
+
+def test_the_alignment_file_where_the_text_numbers_verses_otherwise():
+    """The index keeps the source's numbers; the places count in the text's verse, a title has none, and a link into another verse says so."""
+    from lashon.kitengine import alignment as A
+    unit = lambda s: (s, str(s), str(s), 1, [["stem", "x", f"{s}1"]], 0)
+    I, U, at = A.number({("PSA", 3, 1): [unit(1)], ("PSA", 3, 2): [unit(2), unit(3)], ("PSA", 3, 3): [unit(4)]})
+    of = {1: "PSA 3:title", 2: "PSA 3:1", 3: "PSA 3:1", 4: "PSA 3:2"}; moved = A.homes(at, of)
+    assert moved == {"PSA 3:1": "PSA 3:title", "PSA 3:2": "PSA 3:1", "PSA 3:3": "PSA 3:2"}
+    words = {"PSA 3:1": [(10, "aa"), (20, "bb"), (30, "cc")], "PSA 3:2": [(40, "dd")]}; tokens = {v: [x for _, x in ws] for v, ws in words.items()}
+    L = {10: {3: (3, "t")}, 20: {2: (2, "w")}, 30: {4: (3, "t")}}
+    strings, answers, n = A.build(words, tokens, L, I, at, {}, moved)
+    assert strings["PSA 3:2"] == "1:0" and strings["PSA 3:3"] == "" and "PSA 3:1" not in strings
+    assert answers["PSA 3:2"]["words"] == "lml" and answers["PSA 3:2"]["verse"] == "PSA 3:1" and answers["PSA 3:2"]["links"] == [[0, "1", 2, "w"], [1, "0", 3, "t"]]
+    assert answers["PSA 3:3"]["links"] == [[0, "2", 3, "t", "PSA 3:1"]] and answers["PSA 3:3"]["words"] == "o"
+    assert n["words sure"] == 2 and n["words likely"] == 1 and n["words open"] == 1
+
+def test_psalm_titles_inside_the_first_verse(monkeypatch):
+    """Decided once for an edition: joined where most first verses are long enough for the title too, never for a few of them."""
+    from lashon.kitengine import engine
+    monkeypatch.setitem(engine.SET, "merged_verses", 1)
+    source = {(19, c, v): 10 for c in range(1, 6) for v in range(4)}; plain = {(19, c, v): 10 for c in range(1, 6) for v in range(1, 4)}
+    inside = {k: 20 if k[2] == 1 and k[1] < 5 else n for k, n in plain.items()}; few = {k: 20 if k[1:] == (2, 1) else n for k, n in plain.items()}
+    assert engine.titles_inside(inside, source) == {(19, c, 0) for c in range(1, 6)} and engine.titles_inside(plain, source) == engine.titles_inside(few, source) == set()
+    assert engine.merged(inside, source) == {(19, c, 1): [(19, c, 0)] for c in range(1, 6)} and engine.merged(few, source) == {}
+
+def test_numbers_printed_in_digits_find_their_source_words():
+    """By the exact value: a run of number words is read with its hundreds and thousands, each word is used once, and an unmatched number stays unmatched."""
+    from lashon.kitengine import numerals as N
+    assert 130 in N.readings([30, 100]) and 105 in N.readings([5, 100]) and 500 in N.readings([5, 100]) and 46500 in N.readings([6, 40, 1000, 5, 100]) and 54400 in N.readings([4, 50, 1000, 4, 100])
+    ws = [(0, 5, "a"), (1, 100, "b"), (20, 7, "c")]
+    assert N.answered([105, 7], ws) == [(105, ["a", "b"]), (7, ["c"])] and N.answered([12], ws) == [] and N.answered([7, 7], ws) == [(7, ["c"])]
+    assert N.answered([12], [(0, 5, "a"), (9, 7, "b")]) == []       # too far apart for one number
+    text = "ab 46,500 cd (Xyz. 1:10, Q. 11:3) ef 3:16 12"; cut = lambda s: [w for w in __import__("re").findall(r"[A-Za-z]+", s)]
+    assert N.printed(text) == [46500, 12] and [cut(text)[p] for p in sorted(N.notes(text, cut))] == ["Xyz", "Q"]
+    for s in ("grc", "hbo"): assert 7 in N.values(s).values()
+
+def test_the_alignment_file_sets_references_and_digits_aside():
+    """A word of a printed reference is marked and answers nothing; an open source word answered by digits is open no more, one with a tie keeps it."""
+    from lashon.kitengine import alignment as A
+    unit = lambda s: (s, str(s), str(s), 1, [["stem", "x", f"{s}1"]], 0); v = "MAT 1:1"
+    I, U, at = A.number({("MAT", 1, 1): [unit(1), unit(2), unit(3)]}); words = {v: [(10, "aa"), (20, "bb")]}; tokens = {v: ["aa", "bb"]}
+    strings, answers, n = A.build(words, tokens, {10: {1: (3, "t")}, 20: {2: (3, "t")}}, I, at, {}, {}, {v: {1}}, {v: [[12, [1]], [5, [0]]]})
+    assert answers[v]["words"] == "lr" and answers[v]["digits"] == [[12, [1]]] and answers[v]["source open"] == [2] and strings[v] == "0:0"
+    assert n["links from a printed reference, left out"] == n["words of a printed reference"] == n["source words in digits"] == 1
 
 def test_ties_to_the_article_are_lowered_where_the_language_has_none():
     from lashon.kitengine import articles as P

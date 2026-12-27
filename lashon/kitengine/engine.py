@@ -13,6 +13,20 @@ HERE = Path(__file__).parent; DATA = HERE / "data"
 SET = json.load(open(DATA / "settings.json"))
 _local = os.environ.get("LASHON_KITENGINE_PATHS") or str(HERE.parent.parent / "local" / "kitengine-paths.json")
 if os.path.exists(_local): SET["paths"].update(json.load(open(_local)))      # where the source tree lies: said locally, never here
+def over(a, b):
+    """The settings b laid over a: blocks go into blocks, anything else is replaced."""
+    for k, x in b.items(): a[k] = over(dict(a[k]), x) if isinstance(x, dict) and isinstance(a.get(k), dict) else x
+    return a
+def take_source(name):
+    """Another source than the first: its blocks of the settings and of the local paths file laid over the others."""
+    if name not in SET["sources"]: raise SystemExit(f"no source {name} in the settings")
+    if name not in SET["paths"].get("sources", {}): raise SystemExit(f"the local paths file names no source {name}")
+    over(SET, SET["sources"][name]); over(SET["paths"], SET["paths"]["sources"][name])
+def take_tree(folder):
+    """The same source with other verse numbers (secondsource.take_numbers)."""
+    SET["paths"]["source_tree"] = folder + "/words.parquet"; SET["paths"]["database"] = over(dict(SET["paths"]["database"]), {"trees": {SET["answers"]["source_edition"]: folder}})
+if os.environ.get("LASHON_KITENGINE_SOURCE"): take_source(os.environ["LASHON_KITENGINE_SOURCE"])
+if os.environ.get("LASHON_KITENGINE_SOURCE_TREE"): take_tree(os.environ["LASHON_KITENGINE_SOURCE_TREE"])
 BOOK = {str(x) for x in SET["bookkeeping_fields"]}
 RID = str(SET["rule_id_field"])
 SHAPES = sexp.parse(open(DATA / "shapes.lisp", encoding="utf-8").read())
@@ -77,10 +91,20 @@ class Text:
         ix = self.ix
         return [{h: r[ix[h]] for h in self.value_fields if r[ix[h]] not in ("0", "")} for r in self.links.get(self.units[i][0], [])]
 
+def titles_inside(words, source):
+    """The psalm titles (verse 0 of the source) that the text prints inside verse 1: {(book, chapter, 0)}. Asked once for the whole edition: all of them where the first verse fits title
+    and verse together better than the verse alone in more than half of the psalms with a title, else none. words, source: {(book, chapter, verse): how many words}."""
+    first = {k: (k[0], k[1], 1) for k in source if k[2] == 0}; first = {k: v for k, v in first.items() if words.get(v) and v in source}
+    if not first or not SET.get("merged_verses"): return set()
+    both = [k for k in words if k in source and k[2] != 1]; rate = sum(words[k] for k in both) / max(1, sum(source[k] for k in both)); off = lambda n, s: abs(math.log(n / (rate * s)))
+    if not rate: return set()
+    return set(first) if 2 * sum(off(words[v], source[v] + source[k]) < off(words[v], source[v]) for k, v in first.items()) > len(first) else set()
+
 def merged(words, source):
     """Merged verses: {a verse of the text: [the verses after it that the text lacks]}. A translation may print '26-27' as one block, and the text
     then holds it under the first number alone. words, source: {(book, chapter, verse): how many words}. A verse followed by lacking ones is taken
-    for a block when its length fits the source of them all better than that of its own verse (else the text itself is lacking)."""
+    for a block when its length fits the source of them all better than that of its own verse (else the text itself is lacking).
+    A psalm's title printed inside verse 1 (`titles_inside`) is given with verse 1 too: the one case where a verse BEFORE it is named."""
     if not SET.get("merged_verses"): return {}
     both = [k for k in words if k in source]; rate = sum(words[k] for k in both) / max(1, sum(source[k] for k in both)); got = {}
     chapters = {k[:2] for k in words}; first = None
@@ -88,8 +112,11 @@ def merged(words, source):
         if k in words: first = k
         elif k[:2] in chapters and first and first[:2] == k[:2]: got.setdefault(first, []).append(k)
     off = lambda n, s: abs(math.log(n / (rate * s)))
-    return {k: more for k, more in got.items() if k in source and words[k] and off(words[k], source[k] + sum(source[m] for m in more)) < off(words[k], source[k])}
+    titles = {(b, c, 1): (b, c, 0) for b, c, _ in titles_inside(words, source)}; size = lambda k: source[k] + (source[titles[k]] if k in titles else 0)
+    got = {k: more for k, more in got.items() if k in source and words[k] and off(words[k], size(k) + sum(source[m] for m in more)) < off(words[k], size(k))}
+    return {**got, **{k: [t] + got.get(k, []) for k, t in titles.items()}}
 
+VERSE = ("78", "79", "80")
 class Source:
     def join(self, units):
         """The source words of merged verses go with the verse the text has them under. units: the text's words as Text holds them."""
@@ -97,18 +124,19 @@ class Source:
         self.byverse = C.defaultdict(list, {k: list(v) for k, v in self.own_verse.items()}); self.verse_of = {}
         for k, more in merged(n, {num(k): len(v) for k, v in self.own_verse.items()}).items():
             for m in more:
-                gs = self.byverse.pop(key[m]); self.byverse[key[k]] += gs
+                gs = self.byverse.pop(key[m]); at = self.byverse[key[k]]; self.byverse[key[k]] = gs + at if m < k else at + gs
                 for g in gs: self.verse_of[g] = key[k]
         return self
-    def verse(self, g): return self.verse_of.get(g) or (str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9])))
+    def verse(self, g): return self.verse_of.get(g) or self.place.get(g) or (str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9])))
     def __init__(self, parquet):
         import duckdb
         c = duckdb.connect(); d = c.execute(f"select * from '{parquet}'")
-        cols = [x[0] for x in d.description]; self.w = {}
+        cols = [x[0] for x in d.description]; self.w = {}; self.place = {}; own = [cols.index(x) for x in VERSE] if VERSE[0] in cols else None
         self.byverse = C.defaultdict(list)
         for r in d.fetchall():
-            g = str(r[0]); self.w[g] = {k: sys.intern(str(v)) for k, v in zip(cols, r) if v not in (0, None)}
-            self.byverse[str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9]))].append(g)   # the id holds book, chapter, verse
+            g = str(r[0]); self.w[g] = {k: sys.intern(str(v)) for k, v in zip(cols, r) if v not in (0, None) and k not in (*VERSE, "81")}
+            if own: self.place[g] = tuple(sys.intern(str(r[i])) for i in own)      # a tree that says the verses itself (numbered as the translations do)
+            self.byverse[self.place.get(g) or (str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9])))].append(g)   # else the id holds book, chapter, verse
         self.own_verse, self.verse_of = self.byverse, {}
         for p in SET["paths"].get("source_layers", ()):      # more fields of the source words, each a TSV: source word id, then one column per field number
             with open(p, encoding="utf-8") as f:

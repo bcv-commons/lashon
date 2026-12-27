@@ -486,6 +486,15 @@
   "max_root": 10,
   "share": 0.4
  },
+ "sources": {
+  "hbo": {
+   "about": "the Tanakh as the source (--source=hbo): these blocks are laid over the others; tried 2026-12-27 on four languages, 100 verses before an outside judge: of the intake's sure ties 769 of 822 right, of the likely ones 120 of 146",
+   "answers": {"source_edition": "hbo"},
+   "alignment": {"parts": {"table": "g_parts__hebrew_parts", "key": "macula_id", "lead": 1000000000000, "digits": 12}},
+   "intake": {"prior_from": "septuagint", "witness_fields": {"septuagint": 547, "first-source-run": 548}},
+   "local_fields": [518, 516, 547, 548]
+  }
+ },
  "answers": {
   "source_text": "greek_nt",
   "source_edition": "grc_nt",
@@ -535,7 +544,6 @@
    "most_lift": 9,
    "open": 0.98
   },
-  "first_text": 200000000,
   "left_over": {
    "about": "the text's own words for a dictionary word that is often left without a tie; rule fixed 2026-12-27 on 17 languages, checked on six others by an outside judge (68 of 93)",
    "words": [1510],
@@ -571,7 +579,6 @@
  },
  "headpiece": {
   "about": "small source words written inside the word of their head (headpiece.py); bars set 2026-12-27 on eight languages, learned on half of the verses and checked on the other half, then by an outside judge on six",
-  "first_text": 200000000,
   "not_small": [10, 11, 20, 30, 40],
   "one_word": [[3756, 3361]],
   "most_common": 40,

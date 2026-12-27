@@ -89,7 +89,7 @@ def main(tree, out, runs=None, source=None):
     V = engine.SET["view"]; O = Path(out); O.mkdir(parents=True); runs = runs or V["runs"]; source = source or V["source"]
     byv = tokens(tree); gparts = source_fields() if source == "fields" else source_parts(); shape = C.Counter(); TI = []; SI = []
     for v, more in engine.merged({k: len(x) for k, x in byv.items()}, {k: len({g for g, _, _ in x}) for k, x in gparts.items()}).items():      # merged verses
-        for m in more: gparts[v] += gparts.pop(m)
+        for m in more: x = gparts.pop(m); gparts[v] = x + gparts[v] if m < v else gparts[v] + x
     with open(O / "t", "w", encoding="utf-8") as ft, open(O / "s", "w", encoding="utf-8") as fs:
         for v in sorted(byv):
             if v not in gparts: continue
