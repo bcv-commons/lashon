@@ -813,3 +813,20 @@ Three languages so far, each from one grammar: 174 lines alone say half of what 
 (under one row in a hundred with another value); twelve verb endings kept out of 110 candidates add two points to the second,
 which had no grammar material before; 47 lines for the third hold in the text almost without exception (the linked source word
 has the pronoun's person 99 to 100 times in a hundred) but say less than the earlier lists of single forms did.
+
+## The alignment made from the kit
+
+`fromkit.py` turns the kit into something that can align on its own, and the alignment file into what the kit does not say.
+
+- `python -m lashon.kitengine tietable RUN KIT` writes `ties.tsv` into a kit: what each form of the language is usually tied to (the source's
+  dictionary word, at how many of the places where both stand in one verse), and the same for families of forms that share a beginning or an ending.
+  Numbers only; the letters stay in the kit's forms.
+- `python -m lashon.kitengine rest RUN KIT OUT` makes the ties the kit gives for the text, from the kit and the source alone (no aligner, no witness:
+  `made.tsv`), and writes the run's alignment only where it differs (`rest.tsv`). It checks that kit and rest together are the run's alignment again,
+  link for link, and refuses to write otherwise. `report.json` says which share of the alignment the kit gave: a measure of how much of the language
+  the kit holds.
+
+The rule is the same for every language (settings `fromkit`): a word takes the source word of its verse that its form, else its family, is tied to at
+the highest share of places; of several equal source words the free one nearest to its own place; a form no line speaks for stays open. A word
+so tied also takes the small word hanging on its source word (a preposition on its noun) where the table says the language does so and no other word has it. Nothing is
+judged here: the rest is what is needed to get the run's alignment back. The kit's other rules are not used by this step yet.

@@ -1065,3 +1065,47 @@ def test_a_merged_block_gets_the_source_of_all_its_verses(monkeypatch):
     monkeypatch.setitem(engine.SET, "merged_verses", 1)
     assert engine.merged(words, source) == {(1, 1, 2): [(1, 1, 3), (1, 1, 4)]}   # verse 2 holds 3 and 4; verse 6 is no longer than its own source, so 7 is lacking; a book the text has not is left alone
 
+# the alignment made from the kit, and the rest (fromkit.py)
+from lashon.kitengine import fromkit as FK
+FROMKIT = {"min_ties": 2, "rate": .5, "prune_rounds": 4, "links": 1, "hanging": {"min_ties": 2, "rate": .5}, "family": {"letters": 4, "min_ties": 3, "rate": .5}}
+def fromkit_toy():
+    # dictionary words: 7 = walk, 8 = and, 9 = house. Forms: 1 walked, 2 walker, 3 walking, 4 na, 5 house, 6 walkst
+    L = {1: "walked", 2: "walker", 3: "walking", 4: "na", 5: "house", 6: "walkst"}; verses, source, links = {}, {}, {}
+    def verse(v, forms, src, ties):
+        verses[v] = [(v * 100 + j, f, L[f]) for j, f in enumerate(forms)]; source[v] = [(v * 10 + i, x) for i, x in enumerate(src)]
+        for j, i, g, p in ties: links.setdefault(v * 100 + j, {})[v * 10 + i] = (g, p)
+    verse(1, [1, 4, 5], [7, 8, 9], [(0, 0, 3, "t"), (2, 2, 3, "t")]); verse(2, [1, 4, 5], [7, 8, 9], [(0, 0, 3, "t"), (2, 2, 3, "t")])
+    verse(3, [2, 4], [8, 7], [(0, 1, 3, "t")]); verse(4, [3, 4], [7, 8], [(0, 0, 2, "w")]); verse(5, [6, 4, 5], [8, 7, 7], [(2, 1, 3, "t")])
+    verse(6, [5, 4, 5], [9, 8, 9], [(0, 0, 3, "t"), (2, 2, 3, "t")])
+    return verses, source, links, L
+def test_the_tie_table_holds_what_a_form_is_usually_tied_to():
+    verses, source, links, L = fromkit_toy(); rows = FK.table(verses, source, links, FROMKIT)
+    assert (1, 1, 0, 7, 2, 2, 3, "t") in rows and (1, 5, 0, 9, 4, 4, 3, "t") in rows      # walked -> walk, house -> house
+    assert not [r for r in rows if r[1] == 4 and r[0] == 1]                               # 'na' stands in every verse and is never tied: no line
+    assert [r for r in rows if r[0] == 2 and r[3] == 7 and r[2] == 4]                     # the family walk- (first 4 letters) -> walk
+def test_the_kit_alone_makes_the_ties_and_leaves_open_what_it_does_not_know():
+    verses, source, links, L = fromkit_toy(); rows = FK.pruned(verses, source, links, FK.table(verses, source, links, FROMKIT), L, FROMKIT); made = FK.make(verses, source, rows, L, FROMKIT)
+    assert made[100] == [(10, 3, "t")] and made[300] == [(31, 3, "t")]                        # by the form, and by the family where the form has no line
+    assert 101 not in made and 301 not in made                                           # 'na' stays open
+    assert made[600][0][0] == 60 and made[602][0][0] == 62                                      # two equal source words: each takes the nearest in place
+    assert 500 in made                                                                    # the family speaks for a form never tied ...
+def test_kit_and_rest_give_the_alignment_again_exactly():
+    verses, source, links, L = fromkit_toy(); rows = FK.table(verses, source, links, FROMKIT); made = FK.make(verses, source, rows, L, FROMKIT); X = FK.rest(links, made)
+    full = {w: sorted((s, g, p) for s, (g, p) in d.items()) for w, d in links.items()}
+    assert FK.unpack(made, X) == full
+    assert X[500] == [] and X[400] == [(40, 2, "w")]                                      # ... which the run leaves open: an empty line; another mark and path: the run's answer
+    assert 100 not in X and 600 not in X                                                  # what the kit gives exactly is not stored
+    assert FK.unpack({}, FK.rest(links, {})) == full                                        # without a kit the rest is the whole alignment
+def test_lines_that_never_speak_or_are_mostly_wrong_leave_the_table():
+    verses, source, links, L = fromkit_toy(); rows = FK.table(verses, source, links, FROMKIT); kept = FK.pruned(verses, source, links, rows, L, FROMKIT)
+    assert len(kept) < len(rows) and (1, 1, 0, 7, 2, 2, 3, "t") in kept
+def test_a_word_takes_along_the_small_word_hanging_on_its_source_word():
+    """Source: 5 = 'in' (class 50) hangs on 9 = house (class 10). In three of four verses the word for house is tied to both; so the kit gives both wherever nobody else has the small word."""
+    L = {5: "housein", 4: "na"}; verses = {v: [(v * 100, 5, "housein"), (v * 100 + 1, 4, "na")] for v in (1, 2, 3, 4, 5)}; source = {v: [(v * 10, 5), (v * 10 + 1, 9)] for v in verses}
+    tree = {s: (50 if x == 5 else 10, k * 10 + 1 if x == 5 else None) for k, v in source.items() for s, x in v}
+    links = {v * 100: {v * 10 + 1: (3, "t"), **({v * 10: (2, "t")} if v < 4 else {})} for v in verses}; links[501] = {50: (3, "t")}      # in verse 5 another word has the 'in'
+    rows = FK.table(verses, source, links, FROMKIT, tree=tree); assert (3, 0, 10, 5, 3, 4, 2, "t") in rows
+    made = FK.make(verses, source, rows, L, FROMKIT, tree=tree)
+    assert made[100] == [(10, 2, "t"), (11, 3, "t")] and made[400] == [(40, 2, "t"), (41, 3, "t")]      # verse 4: the kit says more than the run; the rest corrects it
+    X = FK.rest(links, made); assert X[400] == [(41, 3, "t")] and 100 not in X
+    assert FK.unpack(made, X) == {w: sorted((s, g, p) for s, (g, p) in d.items()) for w, d in links.items()}

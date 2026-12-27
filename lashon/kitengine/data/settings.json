@@ -359,6 +359,15 @@
   "dependent": 1,
   "lot_seed": 1
  },
+ "fromkit": {
+  "about": "the alignment made from the kit (fromkit.py): a line of the kit's tie table needs min_ties ties and must hold at `rate` of the places where form and source word stand in one verse; families of forms from `letters` letters on",
+  "min_ties": 2,
+  "rate": 0.5,
+  "prune_rounds": 4,
+  "links": 1,
+  "hanging": {"min_ties": 5, "rate": 0.5},
+  "family": {"letters": 4, "min_ties": 3, "rate": 0.5}
+ },
  "alignment": {
   "about": "the alignment file (alignment.py); content: the classes of the source whose words count as content words in its index",
   "content": [10, 11, 20, 30],

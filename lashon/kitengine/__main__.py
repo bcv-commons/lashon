@@ -3,7 +3,7 @@ for _x in [x for x in sys.argv[2:] if x.startswith("--source=")]: os.environ["LA
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "modern-verses", "freeness", "database", "ask", "answer", "questions"):
+    if len(argv) < 2 or argv[1] not in ("tietable", "rest", "learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "modern-verses", "freeness", "database", "ask", "answer", "questions"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
     if cmd == "freeness":                    # freeness EDITION...: how freely each edition is translated, before any run; the smallest number first
@@ -69,6 +69,10 @@ def main(argv):
         from . import secondword
         import json
         p = [x for x in a if not x.startswith("--")]; print(json.dumps(secondword.main(*p[:2], into="--into-database" in a), ensure_ascii=False)); return 0
+    if cmd in ("tietable", "rest"):          # tietable RUN OUT_KIT: what the forms are usually tied to, as a section of the kit; rest RUN KIT OUT: the run's alignment where the kit does not give it (fromkit.py)
+        from . import fromkit
+        import json
+        print(json.dumps(fromkit.main_table(*a[:2]) if cmd == "tietable" else fromkit.main_rest(*a[:3]), ensure_ascii=False)); return 0
     if cmd == "alignment":                   # alignment RUN EDITION OUT: the alignment file (part-alignments/0.1), every word of the text answered or marked open
         from . import alignment
         import json
