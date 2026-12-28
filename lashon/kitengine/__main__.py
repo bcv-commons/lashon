@@ -3,7 +3,7 @@ for _x in [x for x in sys.argv[2:] if x.startswith("--source=")]: os.environ["LA
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("tietable", "rest", "learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "modern-verses", "freeness", "database", "ask", "answer", "questions"):
+    if len(argv) < 2 or argv[1] not in ("tietable", "rest", "sparse", "splitfile", "learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "modern-verses", "freeness", "database", "ask", "answer", "questions"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
     if cmd == "freeness":                    # freeness EDITION...: how freely each edition is translated, before any run; the smallest number first
@@ -69,6 +69,12 @@ def main(argv):
         from . import secondword
         import json
         p = [x for x in a if not x.startswith("--")]; print(json.dumps(secondword.main(*p[:2], into="--into-database" in a), ensure_ascii=False)); return 0
+    if cmd == "splitfile":       # splitfile RUN OUT.json: the kit's own cut of every form, in the shape of a delivered cut (sparse.py)
+        from . import sparse
+        sparse.main_split(argv[2:]); return 0
+    if cmd == "sparse":          # sparse RUN INDEX EDITION OUT [--tree=...]: a full alignment file minus what a tie table learned from it gives (sparse.py)
+        from . import sparse
+        sparse.main(argv[2:]); return 0
     if cmd in ("tietable", "rest"):          # tietable RUN OUT_KIT: what the forms are usually tied to, as a section of the kit; rest RUN KIT OUT: the run's alignment where the kit does not give it (fromkit.py)
         from . import fromkit
         import json

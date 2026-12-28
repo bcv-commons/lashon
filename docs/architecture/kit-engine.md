@@ -834,3 +834,25 @@ The rule is the same for every language (settings `fromkit`): a word takes the s
 the highest share of places; of several equal source words the free one nearest to its own place; a form no line speaks for stays open. A word
 so tied also takes the small word hanging on its source word (a preposition on its noun) where the table says the language does so and no other word has it. Nothing is
 judged here: the rest is what is needed to get the run's alignment back. The kit's other rules are not used by this step yet.
+
+**The sparse alignment file** (`sparse.py`; command `sparse RUN INDEX EDITION OUT [--tree=...] [--cut=...]`). A full file in the format
+part-alignments/0.1 minus what the kit gives. The format stays the same: per book one JSON list, per verse one string of entries
+`unit:places`. A unit that is not there is given by the kit or has no link; an entry wins over the kit, as it is written; `7:_` says that unit 7
+has no link though the kit would give one. The channel `parts` (`unit:word.part`, links to parts of the translation's words) is treated the same way.
+
+The kit's side is learned from the full file and is plain text: `ties.tsv` (a word of this form renders this dictionary word), `places.tsv`
+(where a unit no form spoke for stands: the word after the unit before it, the last word of the unit it hangs on, no word at all) and `parts.tsv`
+(which piece of a word cut this way a unit goes to). The lines by place work from the true links around a unit, because a reader has the
+corrections at hand. A line stays only if it saves more letters than it costs. Settings: `sparse`.
+
+`splitfile RUN OUT.json` writes the kit's own cut of every form of a run in the shape of a delivered cut. It has not been measured as the input of an
+alignment part to part; on Ganda 54 % of its cut points are also points of the family cutter's, and it finds 21 % of those, so languages with a
+cutter of their own keep it.
+
+Packing refuses unless the full file comes back letter for letter from the written files. A reader needs the kit's lines, the sparse files, the
+index, the words of each verse exactly as the aligner's build cuts them, the numbered source trees (class and head of a source word) and, for the
+parts, the edition's cut. The aligner's own build calls `pack_edition` and `unpack_edition` with its own words.
+
+Measured on published files, plain size without the kit's lines / with them: Swahili part to part, both lines, New Testament 35 % / 44 %;
+word files of the New Testament: Russian 30 / 42, German 31 / 41, Arabic 35 / 53, Swahili 48 / 58, Turkish 53 / 66, Vietnamese 58 / 65. Nothing
+is said here about whether a link is right: the file that comes back is the file that went in.

@@ -1119,3 +1119,52 @@ def test_an_open_word_and_a_free_source_word_that_choose_each_other():
     assert [(w, s, g) for w, s, _, _, _, g in got] == [(1, 10, 1)]      # 1 and 10 choose each other; 2 prefers 10, which prefers 1; 3 and the article: not a class of the rule; 2 and 11 under the chance
     assert P.pairs(cands, {4}, {13}, source, {**R, "chance": 50}) == [(1, 10, .4, 1, 1, 1)]      # 11's best open word is 2 (90), but 2's best is 10
     assert [x[:2] for x in P.pairs(cands, {1, 4}, {13}, source, R)] == [(2, 10)]                 # with 1 tied elsewhere, 2 and 10 choose each other
+
+
+def sparse_toy(tmp_path):
+    """A small published edition: Greek-like index with stems and endings, a full file, its channel `parts`, words and a cut; invented."""
+    import json
+    X, U, W, F, P = {}, {}, {}, [], []
+    names = [("ba", "2316"), ("ko", "3056"), ("mi", "444")]
+    for v in range(1, 61):
+        a, b = names[v % 3], names[(v + 1) % 3]; k = f"MRK 1:{v}"; key = lambda n: f"41001{v:03d}{n:03d}"
+        X[k] = {"tokens": [[key(1), a[1], 1, 0], [key(2), "3588", 0, 2], [key(3), b[1], 1, 3]], "unit_token": [0, 0, 1, 2, 2]}
+        U[k] = [["stem", "s" + a[0]], ["ending", "os"], ["particle", "tou"], ["stem", "s" + b[0]], ["ending", "ou"]]
+        W[k] = [a[0] + "na", "ya", b[0] + "na"]; F.append("0:0 1:0 2:1 3:2 4:2"); P.append("0:0.0 1:0.1 3:2.0 4:2.1")
+    F[4] = "0:0 1:0 3:2"; P[4] = "0:0.0 1:0.1 3:2.0"; F[7] = ""; P[7] = ""; F[9] = "0:0,2 3:1"; P[9] = "3:1"[:0]
+    idx, ed = tmp_path / "_index", tmp_path / "xx_yy"; idx.mkdir(); ed.mkdir()
+    (idx / "MRK.json").write_text(json.dumps(X)); (idx / "MRK_units.json").write_text(json.dumps(U)); (ed / "MRK_00000000.json").write_text(json.dumps(F)); (ed / "MRK_00000000.meta.json").write_text(json.dumps({"parts": P}))
+    return idx, ed, (lambda b: W if b == "MRK" else None), {n + "na": ["root", "final"] for n, _ in names}, F, P
+
+
+def test_sparse_file_is_the_same_format_and_comes_back(tmp_path):
+    import json
+    from lashon.kitengine import sparse as SP
+    idx, ed, words, cut, F, P = sparse_toy(tmp_path); rep = SP.pack_edition(idx, ed, words, tmp_path / "out", cut=cut)
+    assert rep["exact"]; back = SP.unpack_edition(idx, tmp_path / "out", words, cut=cut); assert back["MRK"] == F and back["parts", "MRK"] == P
+    small = json.loads((tmp_path / "out" / "MRK_00000000.sparse.json").read_text()); assert len(small) == len(F)
+    assert small[0] == "" and "2:_" in small[4].split() and sum(map(len, small)) < sum(map(len, F)) / 4      # the kit gives the usual verse; a link it gives too many is taken back
+    assert all(SP.ENTRY.fullmatch(t) for l in small for t in l.split())
+
+
+def test_sparse_entry_keeps_its_spelling_and_wins(tmp_path):
+    from lashon.kitengine import sparse as SP
+    import json
+    idx, ed, words, cut, F, P = sparse_toy(tmp_path); F[11] = "0:0,1-2 3:2"; (ed / "MRK_00000000.json").write_text(json.dumps(F)); SP.pack_edition(idx, ed, words, tmp_path / "out")
+    assert SP.unpack_edition(idx, tmp_path / "out", words)["MRK"][11] == "0:0,1-2 3:2"
+    assert SP.span({3}) == "3" and SP.span({3, 4}) == "3-4" and SP.span({2, 4, 5}) == "2,4,5"
+
+
+def test_sparse_refuses_what_it_cannot_give_back(tmp_path):
+    import json, pytest
+    from lashon.kitengine import sparse as SP
+    idx, ed, words, cut, F, P = sparse_toy(tmp_path); F[3] = "0:0 1:_"; (ed / "MRK_00000000.json").write_text(json.dumps(F))
+    with pytest.raises(SystemExit): SP.pack_edition(idx, ed, words, tmp_path / "out")
+    F[3] = "0:0"; (ed / "MRK_00000000.json").write_text(json.dumps(F)); SP.pack_edition(idx, ed, words, tmp_path / "out2")
+    with pytest.raises(SystemExit): SP.unpack_edition(idx, tmp_path / "out2", words, tree={"41001001001": (10, None)})
+
+
+def test_split_words_takes_the_usual_cut():
+    from lashon.kitengine import sparse as SP
+    rows = [("bana", 1, 1, "ba", "before the stem"), ("bana", 1, 2, "na", "stem"), ("bana", 2, 1, "bana", "stem"), ("bana", 3, 2, "na", "stem"), ("bana", 3, 1, "ba", "before the stem"), ("ko", 4, 1, "kx", "stem"), ("mi", 5, 1, "mi", "stem")]
+    assert SP.split_words(rows) == {"bana": [["ba", "prefix"], ["na", "stem"]], "ko": [["ko", "whole"]], "mi": [["mi", "whole"]]}

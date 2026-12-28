@@ -368,6 +368,16 @@
   "hanging": {"min_ties": 5, "rate": 0.5},
   "family": {"letters": 4, "min_ties": 3, "rate": 0.5}
  },
+ "sparse": {
+  "about": "a full alignment file minus what the kit gives (sparse.py). form lines as in fromkit, from min_ties ties on; place lines: a form is named beside a unit if it stands `common` times or more, a line must save `gain` letters",
+  "min_ties": 10,
+  "rate": 0.5,
+  "prune_rounds": 4,
+  "links": 1,
+  "family": {"letters": 4, "min_ties": 10, "rate": 0.5},
+  "common": 40,
+  "gain": 24
+ },
  "alignment": {
   "about": "the alignment file (alignment.py); content: the classes of the source whose words count as content words in its index",
   "content": [10, 11, 20, 30],
