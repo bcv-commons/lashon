@@ -24,4 +24,4 @@ include = ["lashon*"]
 
 [tool.setuptools.package-data]
 "lashon.vendor.bibles" = ["LICENSE", "VERSION", "CHANGELOG.md"]
-"lashon.kitengine" = ["data/*", "data/universal/*"]
+"lashon.kitengine" = ["data/*", "data/universal/*", "web/*"]

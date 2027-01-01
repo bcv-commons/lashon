@@ -42,7 +42,7 @@ MACROS  label(table, number) = the English name; up(source id) = the groups abov
 """
 import sys, os, json, re, hashlib, tempfile, collections as C
 from pathlib import Path
-from . import engine, view
+from . import engine, view, dictionary
 
 def conf():
     D = engine.SET["paths"].get("database")
@@ -197,7 +197,7 @@ def build(run, out=None):
             p.runs::integer as runs, p.one::integer as one from {tsv(run / 'view/parts.tsv')} p""")
     else: con.execute('create table part_tie (word_id bigint, "from" integer, "to" integer, part integer, source_id bigint, kind varchar, runs integer, one integer)')
     lines = []; comment = ""
-    for l in open(run / "kit/rules.lisp", encoding="utf-8"):
+    for l in dictionary.text(run / "kit").splitlines():
         l = l.rstrip("\n")
         if l.startswith(";"): comment = l[1:].strip()
         elif l.startswith("("):

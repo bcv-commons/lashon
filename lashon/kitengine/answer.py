@@ -80,8 +80,8 @@ def held_verses(run):
 
 def groups(con, e, out, held):
     """The language's phrases and clauses, second layer of its tree. groups.tsv: 1 id (the language's own, running), 3 the group it stands in
-    (0 = none found), 8 its class (the registry's group classes), 78 79 80, 542 543 first and last word of its span, 544 words in the span,
-    545 of them surely tied under the source's group (542-545 are fields of ours), 64 sureness (2), 518 the entry. group_ties.tsv (a layer of its own): group -> source group.
+    (0 = none found), 8 its class (the registry's group classes), 78 79 80, 23 24 first and last word of its span (words of the translation), 544 words in the span,
+    545 of them surely tied under the source's group (544 and 545 are fields of ours), 64 sureness (2), 518 the entry. group_ties.tsv (a layer of its own): group -> source group.
     apart.tsv: the source's groups whose words do NOT stand together in the language (where it orders otherwise)."""
     import math
     kinds = set(e["asks"][1:]); MINW = e["min-words"][0]
@@ -125,7 +125,7 @@ def groups(con, e, out, held):
         if x and found[x][1] == found[g][1] and order[found[x][2]] <= order[found[g][2]] and order[found[x][3]] >= order[found[g][3]]: return ids[x]
         return 0
     with open(out / "groups.tsv", "w", encoding="utf-8") as f, open(out / "group_ties.tsv", "w", encoding="utf-8") as t:
-        f.write("1\t3\t8\t78\t79\t80\t542\t543\t544\t545\t64\t518\n"); t.write("group\tsource group\n")
+        f.write("1\t3\t8\t78\t79\t80\t23\t24\t544\t545\t64\t518\n"); t.write("group\tsource group\n")
         for g, i in sorted(ids.items(), key=lambda x: x[1]):
             k, vk, w1, w2, n, nt = found[g]; f.write("\t".join(map(str, [i, up(g), k, *vk, w1, w2, n, nt, 2, "groups"])) + "\n")
             for g2 in same[k, w1, w2]: t.write(f"{i}\t{g2}\n")
@@ -134,7 +134,7 @@ def groups(con, e, out, held):
     covered = set()
     for g, (k, vk, w1, w2, n, nt) in found.items():
         if k == 200: covered.update(w for _, w in byverse[vk][order[w1]:order[w2] + 1])
-    return {"asks": "the source's groups " + " ".join(map(str, sorted(kinds))), "judge": "together-against-chance", "groups written": len(ids), "with a group above them": sum(1 for g in ids if up(g)), "fields of ours": {"542": "first word of a group", "543": "last word of a group", "544": "words in the group's span", "545": "words of the span surely tied under the source's group"},
+    return {"asks": "the source's groups " + " ".join(map(str, sorted(kinds))), "judge": "together-against-chance", "groups written": len(ids), "with a group above them": sum(1 for g in ids if up(g)), "fields of ours": {"544": "words in the group's span", "545": "words of the span surely tied under the source's group"},
             "words inside a clause of the language": [len(covered), len(pos)],
             "per class": {str(k): {"asked": c["asked"], "together": c["together"], "by chance": round(c["by chance"]), "together, held part": [c["together, held"], c["asked, held"]],
                                    "too few tied words": c["too few tied words"], "over more than one verse": c["over more than one verse"]} for k, c in sorted(st.items())}}
@@ -207,6 +207,7 @@ def main(run, out, cat=None, cache=None):
     run, out = Path(run), Path(out); out.mkdir(parents=True, exist_ok=False)
     cat = Path(cat) if cat else engine.DATA / "questions.lisp"; text = cat.read_text(encoding="utf-8")
     E = {e[1]: ({x[0]: x[1:] for x in e[2:]}, note) for e, note in sexp.parse(text) if e[0] == "entry"}
+    E = {n: x for n, x in E.items() if "looks" in x[0] or x[0]["asks"][0] not in ("source", "layer", "context-fabric", "near-word", "next-verb")}      # entries without `looks` are asked piece to piece only (asker.py)
     con, W = load(run); rep = {"catalog": hashlib.sha256(text.encode()).hexdigest()[:16], "held words with pieces": sum(d["held"] for d in W.values()), "entries": {}}
     split = {"after": set(), "before": set()}; SL = {}; SQ = {}
     for side in ("after", "before"):

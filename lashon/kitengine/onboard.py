@@ -23,9 +23,10 @@ What is done, the same for every language:
 Every number is in settings.json under "onboard". What lies on the machine is said in the local paths file under "onboard": the loader's
 tables, where the texts are, the translations to go through, and the list of CLOSED languages, without which nothing is onboarded; an
 edition of a closed language is refused. The aligner's binary is `paths.aligner`."""
-import os, json, random, subprocess, unicodedata, collections as C
+import contextlib, fcntl, os, json, random, subprocess, tempfile, unicodedata, collections as C
 from pathlib import Path
 from .engine import SET, DATA, merged
+from . import heldback
 
 BOOKS = [l.split("\t")[1].strip() for l in list(open(DATA / "books.tsv"))[1:]]
 LETTERS = {chr(int(l.split("\t")[0], 16)): l.rstrip("\n").split("\t")[1] for l in list(open(DATA / "sound_letters.tsv", encoding="utf-8"))[1:]}      # letters of other scripts as Latin letters
@@ -74,13 +75,16 @@ def between(V, c):
             if [w for w, _ in z] == v["tgt"]: J.update({(v["n"], j): 1 for j, (_, x) in enumerate(z) if x}); v["cut"] = cut
     return J
 
-def tanakh_verses(edition, nt):
+def tanakh_verses(edition, nt, twin=False):
     """The language's own books of the second source, as (dictionary words, words) per verse; None when it has too few. The loader
     writes the ledger line."""
     from lashon.loop import real as T, model as M
     try: read, _ = T.load(config(edition, tanakh=True), Path(__file__))
     except (SystemExit, Exception) as x: return None, f"none ({str(x)[:80] or type(x).__name__})"
-    V = [([w[M.X] for w in v["src"]], [x.lower() for x in v["tgt"]]) for v in read if v.get("id") not in nt]
+    if twin:                                 # the New Testament's held verses are not in `nt`: told by the book; the Hebrew number of a verse by the English one
+        N = ((SET["paths"].get("sources") or {}).get("hbo") or SET["paths"]).get("second_source", {}).get("numberings"); own = {b: a for a, b in json.load(open(Path(N) / "eng.json", encoding="utf-8"))["map"].items()} if N else {}
+        first_source = lambda i: i.split(" ")[0] in BOOKS[39:]
+    V = [([w[M.X] for w in v["src"]], [x.lower() for x in v["tgt"]]) for v in read if v.get("id") not in nt and not (twin and (first_source(v.get("id") or "") or any(heldback.held(k) for k in (v["id"], own.get(v["id"], v["id"])))))]
     return (V, f"{len(V)} verses") if len(V) >= O()["tanakh_min_verses"] else (None, f"none (only {len(V)} verses)")
 
 # ---- the aligner
@@ -90,6 +94,13 @@ def one_run(folder, k):
     return subprocess.Popen([SET["paths"]["aligner"], "--overwrite", "-m", str(O()["model"]), "-s", str(folder / "s"), "-t", str(folder / "t"), "-f", str(folder / f"{k}.forward"), "-r", str(folder / f"{k}.reverse")],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+@contextlib.contextmanager
+def aligner_alone():
+    """The aligner fills every core by itself: of several runs of this program on one computer only one aligns at a time, the others wait."""
+    with open(Path(tempfile.gettempdir()) / f"lashon-aligner-{os.getuid()}.lock", "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)        # given back when the file is closed, also when the program ends early
+        yield
+
 def align(jobs):
     """jobs: (folder, source lines, target lines, runs). Every run of every job, a few side by side."""
     q = []
@@ -98,10 +109,11 @@ def align(jobs):
         (folder / "s").write_text("".join(x + "\n" for x in s), encoding="utf-8"); (folder / "t").write_text("".join(x + "\n" for x in t), encoding="utf-8")
         q += [(folder, k) for k in range(runs)]
     live = []
-    while q or live:
-        while q and len(live) < O()["side_by_side"]: f, k = q.pop(0); live.append((f, k, one_run(f, k)))
-        f, k, p = live.pop(0)
-        if p.wait(): raise SystemExit(f"the aligner failed: {f.name}, run {k}")
+    with aligner_alone():
+        while q or live:
+            while q and len(live) < O()["side_by_side"]: f, k = q.pop(0); live.append((f, k, one_run(f, k)))
+            f, k, p = live.pop(0)
+            if p.wait(): raise SystemExit(f"the aligner failed: {f.name}, run {k}")
 
 def lines_of(folder, k, side, n):
     got = (folder / f"{k}.{side}").read_text().split("\n")[:n]
@@ -343,17 +355,19 @@ def write_pieces(V, out):
         for v in V:
             for j, k in enumerate(v.get("cut", ())): f.write(f"{v['n']}\t{j}\t{k}\n")
 
-def main(edition, out, sister=None):
+def main(edition, out, sister=None, twin=False):
+    """twin: without the verses of the held-back tenth (heldback.py), taken out before the aligner runs."""
     out = Path(out); o = O()
     if out.exists(): raise SystemExit(f"exists: {out}")
     refuse(edition); P = local(); V, J = load(edition); ids = greek_ids(); joined = join_merged(V, ids)
+    if twin: V, J = heldback.without(V, J, lambda v: [v["id"], *(m for m, _ in v.get("more", ()))])
     out.mkdir(parents=True); A = out / "aligner"; src = [" ".join(v["src"]) for v in V]; tgt = [" ".join(v["tgt"]) for v in V]
     jobs = [(A / "text", src, tgt, o["runs"])]; thirds = []
     for w in P["through"]:
         words, places = third(w["parts"]); moved = join_third(V, words); at = [v["n"] for v in V if words.get(v["id"])]; thirds.append((w, places, at, moved))
         jobs.append((A / w["name"], [" ".join(words[V[n]["id"]]) for n in at], [tgt[n] for n in at], o["witness_runs"]))
     for L in o["short_lengths"]: jobs.append((A / f"short-{L}", src, [" ".join(t[:L] for t in v["tgt"]) for v in V], o["short_runs"]))
-    tk, said = tanakh_verses(edition, {v["id"] for v in V})
+    tk, said = tanakh_verses(edition, {v["id"] for v in V}, twin)
     if tk: jobs.append((A / "tanakh", [" ".join(s) for s, _ in tk], [" ".join(t) for _, t in tk], o["tanakh_runs"]))
     align(jobs)
     passes(V, A / "text", o["runs"]); stem = short(V, [A / f"short-{L}" for L in o["short_lengths"]], o["short_runs"], o["runs"])

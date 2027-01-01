@@ -1,13 +1,13 @@
 """The kit engine: ONE program for every language. Text + frozen links + kit -> rows of the numbered target tree.
 
-Kit folder: rules.lisp (rules and pieces), tables in the shapes of data/shapes.lisp, forms.tsv (id, letters: the only text),
+Kit folder: rules.lisp (rules and pieces), is.tsv and renders.tsv with shapes.lisp (dictionary.py), tables in the shapes of data/shapes.lisp, forms.tsv (id, letters: the only text),
 classes.tsv, patterns.tsv, lists.tsv, exceptions.tsv, kit.json. Design: docs/architecture/kit-engine.md.
 Blocks are evaluated in rising order; a rule sees the input and the rows of LOWER blocks only, so every kit has one meaning and ends."""
 import math
 import sys, os
 import re, json, csv, zlib, collections as C
 from pathlib import Path
-from . import sexp
+from . import sexp, dictionary
 
 HERE = Path(__file__).parent; DATA = HERE / "data"
 SET = json.load(open(DATA / "settings.json"))
@@ -128,6 +128,13 @@ class Source:
                 for g in gs: self.verse_of[g] = key[k]
         return self
     def verse(self, g): return self.verse_of.get(g) or self.place.get(g) or (str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9])))
+    letters = False                          # True: field 6 holds the letter too
+    def plain(self):
+        """For a kit of format 1, whose lines name the number alone: field 6 without the letter, as such a kit was learned."""
+        if self.letters:
+            for w in self.w.values():
+                if "6" in w: w["6"] = str(int(w["6"]) % dictionary.LETTER)
+        self.letters = False; return self
     def __init__(self, parquet):
         import duckdb
         c = duckdb.connect(); d = c.execute(f"select * from '{parquet}'")
@@ -135,6 +142,8 @@ class Source:
         self.byverse = C.defaultdict(list)
         for r in d.fetchall():
             g = str(r[0]); self.w[g] = {k: sys.intern(str(v)) for k, v in zip(cols, r) if v not in (0, None) and k not in (*VERSE, "81")}
+            w = self.w[g]
+            if "7" in w and "6" in w: w["6"] = sys.intern(str(dictionary.code(w["6"], w["7"]))); self.letters = True      # one number for number and letter (dictionary.py)
             if own: self.place[g] = tuple(sys.intern(str(r[i])) for i in own)      # a tree that says the verses itself (numbered as the translations do)
             self.byverse[self.place.get(g) or (str(int(g[1:3])), str(int(g[3:6])), str(int(g[6:9])))].append(g)   # else the id holds book, chapter, verse
         self.own_verse, self.verse_of = self.byverse, {}
@@ -155,8 +164,7 @@ class Kit:
         self.lists = C.defaultdict(set)
         for r in rd("lists.tsv"): self.lists[int(r[0])].add(r[1])
         self.rules = []
-        if (folder / "rules.lisp").exists():
-            for x, note in sexp.parse(open(folder / "rules.lisp", encoding="utf-8").read()): self.rules += self.compile(x, note)
+        for x, note in dictionary.lines(folder): self.rules += self.compile(dictionary.joined(x), note)      # rules.lisp and, in a kit of format 2, its two tables
         for x, _ in SHAPES:                  # the kit's tables: each row a short writing of one rule (shapes.lisp)
             d = {y[0]: y[1:] for y in x[2:]}; cols = d["columns"]
             for r in rd(d["file"][0]):
@@ -178,7 +186,7 @@ class Kit:
                                        weight=int(c["weight"]), origin=int(c["origin"]), sure=int(c["sure"]) if c.get("sure") else 1, note=""))
         self.exceptions = [(r[0], (int(r[1]), int(r[2])), tuple(tuple(x.split("=")) for x in r[3].split()), int(r[4]), int(r[5])) for r in rd("exceptions.tsv")]
         meta = json.load(open(folder / "kit.json")) if (folder / "kit.json").exists() else {}
-        self.inherits = meta.get("inherits", []); self.inherits_open = meta.get("inherits_open", [])
+        self.format = meta.get("format", 1); self.inherits = meta.get("inherits", []); self.inherits_open = meta.get("inherits_open", [])
         def shift(x, off, poff=0, loff=0):   # the form, pattern and list numbers of another kit, moved behind ours
             if isinstance(x, list):
                 o = off if x and x[0] in ("form", "starts", "ends", "also", "inside") else poff if x and x[0] == "match" else loff if x and x[0] == "in" else None
@@ -224,6 +232,7 @@ class Kit:
 class Run:
     def __init__(self, text, kit, source=None):
         self.t, self.k, self.s = text, kit, source
+        if source is not None and getattr(source, "letters", False) and getattr(kit, "format", 2) < 2: source.plain()
         if source is not None and hasattr(source, "join"): source.join(text.units)
         self.rows = C.defaultdict(dict)      # unit index -> {(a, b, values): [(rule, weight, origin)]}
         self.idx = C.defaultdict(set)        # (field, value) -> unit indexes with a live row (links and derived of lower blocks)
@@ -768,15 +777,22 @@ class Run:
     def write(self, out):
         """A tree folder in the form of the reference: word rows and link rows as they came in, then the kit's rows."""
         t = self.t; out = Path(out); assert not out.exists(), out; out.mkdir(parents=True)
-        head = list(t.head) + [str(x) for x in SET["local_fields"] if str(x) not in t.head]; ix = {h: i for i, h in enumerate(head)}
+        self.of_form = {r["id"] for r in self.k.rules if [a_[0] for a_ in r["body"]] == ["form"]}
+        head = list(t.head) + [str(x) for x in SET["local_fields"] if str(x) not in t.head]
+        if getattr(self.s, "letters", False) and "7" not in head: head.append("7")
+        ix = {h: i for i, h in enumerate(head)}
         pad = lambda r: r + ["0"] * (len(head) - len(r))
         with open(out / "words.tsv", "w", encoding="utf-8") as f:
             f.write("\t".join(head) + "\n")
             for i, (u, let, verse, joined) in enumerate(t.units):
                 w = t.word_line[u]; f.write("\t".join(pad(w)) + "\n"); k = int(u)
-                for r in list(t.links.get(u, ())) + [t.cells(r) for r in t.dead.get(u, ())]:
-                    r = pad(list(r)); rid = self.dropped.get((t.pos[u], r[t.ix["60"]]))
-                    if rid and r[t.ix["64"]] != "0": r[ix["64"]] = "0"; r[ix[RID]] = str(rid)      # set aside by a kit line, named in the rule field
+                came = list(t.links.get(u, ())) + [t.cells(r) for r in t.dead.get(u, ())]; weak = None
+                # a weak link that was set aside still fills an open slot: the word's best one stays, weak as it came, where nothing says more of the word
+                if not any(int(r[t.ix["64"]]) >= 2 and (t.pos[u], r[t.ix["60"]]) not in self.dropped for r in came) and not any(dict(v).get("60", "0") not in ("0", "") for _, v in self.rows.get(i, {})):
+                    weak = max((r for r in came if r[t.ix["64"]] == "1" and (t.pos[u], r[t.ix["60"]]) in self.dropped), key=lambda r: int(r[t.ix["502"]] or 0) if "502" in t.ix else 0, default=None)
+                for q in came:
+                    r = pad(list(q)); rid = self.dropped.get((t.pos[u], r[t.ix["60"]]))
+                    if rid and r[t.ix["64"]] != "0" and q is not weak: r[ix["64"]] = "0"; r[ix[RID]] = str(rid)      # set aside by a kit line, named in the rule field
                     f.write("\t".join(r) + "\n"); k = max(k, int(r[0]))
                 mine = self.rows.get(i, {}); whole = (1, len(let)); held = set()
                 said = C.defaultdict(set)      # the specific wins: what a line says of the WHOLE word in these fields holds against a piece of it that says another value
@@ -784,12 +800,23 @@ class Run:
                     if sp == whole:
                         for q, v in vals:
                             if q in SPECIFIC and str(v) != "0": said[q].add(str(v))
+                own = C.defaultdict(set)       # the same where the place in the word is not known, for lines that speak of this very form; `of whom` must be the same
+                for (sp, vals), sups in mine.items():
+                    if sp == (0, 0) and any(x[0] in self.of_form for x in sups):
+                        d = dict(vals)
+                        for q in SPECIFIC:
+                            if str(d.get(q, "0")) != "0": own[q, str(d.get("63", "0"))].add(str(d[q]))
+                if own:
+                    for (sp, vals), sups in mine.items():
+                        d = dict(vals)
+                        if sp not in (whole, (0, 0)) and any(str(d.get(q, "0")) != "0" and own.get((q, str(d.get("63", "0")))) and str(d[q]) not in own[q, str(d.get("63", "0"))] for q in SPECIFIC): held.add((sp, vals))
                 for (sp, vals), sups in mine.items():
                     if sp != whole and sp != (0, 0) and any(q in said and str(v) != "0" and str(v) not in said[q] for q, v in vals): held.add((sp, vals))
                 for (sp, vals), sups in sorted(mine.items()):
                     k += 1; x = ["0"] * len(head); wt = self.weight(sups)
                     for q, v in {"1": k, "98": u, "100": sp[0], "101": sp[1], "64": 0 if (sp, vals) in held else max(s[3] for s in sups), "65": 3, "502": wt, RID: sorted(str(s[0]) for s in sups)[0],
                                  "510": int(any(s[2] in (2, 3) for s in sups)), **{q: w[t.ix[q]] for q in ("71", "78", "79", "80", "81")}, **dict(vals)}.items():
+                        if q == "6" and int(v) >= dictionary.LETTER: x[ix["7"]] = str(int(v) // dictionary.LETTER); v = int(v) % dictionary.LETTER
                         if q in ix: x[ix[q]] = str(v)
                     f.write("\t".join(x) + "\n")
         with open(out / "forms.tsv", "w", encoding="utf-8") as f:

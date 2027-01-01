@@ -14,6 +14,8 @@ Every number is in settings.json under "intake". python -m lashon.kitengine inta
 import sys, json, collections as C
 from pathlib import Path
 from .engine import SET, DATA
+PARTS = {3: .89, 2: .69}      # the share of right ones among the ties of the aligner on PARTS (partruns.tsv) by the runs that hold them both ways, for words without a sure tie: judged 2027-01-01 on Turkish, Swahili, Amele (80 of 90; 64 of 90)
+ALONE = .65                   # the same for a pair the runs on whole words never proposed, at most (49 of 75)
 
 def main(folder, out, without=(), anchor=None):
     I = SET["intake"]; folder, out = Path(folder), Path(out); assert not out.exists(), out
@@ -35,6 +37,10 @@ def main(folder, out, without=(), anchor=None):
             nb = sum(p[2 * r] & p[2 * r + 1] for r in range(len(p) // 2)); runs = max(runs, len(p) // 2)
             V[int(z[0])]["pairs"][int(z[2]), int(z[1])] = dict(g=z[3], cls=z[4], lex=z[5], p=p, nboth=nb, passes=sum(p), short=int(z[7]) if z[7] != "" else None,
                                                              votes=[int(z[col[w]]) if z[col[w]] != "" else None for w in names])
+    if (folder / "partruns.tsv").exists():   # what the aligner on parts proposes (partwitness.py)
+        P = {(int(z[0]), int(z[1]), z[2]): int(z[3]) for z in (l.rstrip("\n").split("\t") for l in list(open(folder / "partruns.tsv", encoding="utf-8"))[1:])}
+        for n_, v in V.items():
+            for (i, j), x in v["pairs"].items(): x["parts"] = P.get((n_, j, x["g"]), 0)
     # the aligner's runs as a level 0-3: by the count of runs that tie the pair both ways (settings run_levels; with three runs 1 / 2 / 3 of them)
     lv = I["run_levels"].get(str(runs)) or [1, -(-runs // 3), runs // 2 + 1]
     for v in V.values():
@@ -127,7 +133,7 @@ def main(folder, out, without=(), anchor=None):
     AN = SET["anchor"]; SRC_CLASS = {}
     if anch and (folder / "source.tsv").exists():
         for l in list(open(folder / "source.tsv", encoding="utf-8"))[1:]: n_, i_, g_, cl, w6 = l.rstrip("\n").split("\t"); SRC_CLASS[int(n_), int(i_)] = cl
-    head = list(SET["tree_fields"]) + [str(x) for x in SET["local_fields"] if str(x) not in SET["tree_fields"]]; ix = {h: i for i, h in enumerate(head)}; forms = {}; WF = I["witness_fields"]; moved = C.Counter(); out.mkdir(parents=True)
+    head = list(SET["tree_fields"]) + [str(x) for x in SET["local_fields"] if str(x) not in SET["tree_fields"]]; ix = {h: i for i, h in enumerate(head)}; forms = {}; WF = I["witness_fields"]; moved = C.Counter(); by_parts = C.Counter(); out.mkdir(parents=True)
     with open(out / "words.tsv", "w", encoding="utf-8") as fw, open(out / "sureness.tsv", "w", encoding="utf-8") as fs:
         fw.write("\t".join(head) + "\n")
         fs.write("row\tword\tsource\tkind\tshare of the kind\t" + "\t".join(f"{w}: vote\t{w}: chance without it" for w in names) + "\tchance\tsureness\n")
@@ -142,7 +148,11 @@ def main(folder, out, without=(), anchor=None):
                 if (n, j) in anch or (n, i) in anch_src:
                     if anch.get((n, j), (None,))[0] == i: continue      # the anchored pair itself: written below as the kit's
                     d = 0; x["anchor"] = "set aside: its word or its source word is anchored"
-                if grade or d or x["anchor"]: per[j].append((d, c, i, grade, x))
+                if grade or d or x["anchor"] or x.get("parts"): per[j].append((d, c, i, grade, x))
+            for j, z in per.items():         # a word no witness makes sure takes what the parts say of it, its best pair only
+                if max(q[0] for q in z) >= 2 or (n, j) in anch: continue
+                k = max(range(len(z)), key=lambda k: (z[k][4].get("parts", 0), z[k][1])); r = z[k][4].get("parts", 0); c = PARTS.get(min(r, 3), 0); c = min(c, ALONE) if not z[k][4]["passes"] else c
+                if c > z[k][1] and not z[k][4]["anchor"]: z[k] = (max(z[k][0], decide(c)), c, *z[k][2:]); by_parts[decide(c)] += 1
             for j, (w, L) in enumerate(v["words"]):
                 base = (((b * 1000 + ch) * 1000 + vs) * 1000 + j + 1) * 100; common = dict(f98=base, f71=I["text_number"], f78=b, f79=ch, f80=vs, f81=j + 1)
                 row(f1=base, f67=forms.setdefault(w, len(forms) + 1), f110=v["joined"][j], **common); r0 = 0
@@ -164,6 +174,6 @@ def main(folder, out, without=(), anchor=None):
         f.write("form\tletters\n"); f.write("".join(f"{k}\t{s}\n" for s, k in sorted(forms.items(), key=lambda kv: kv[1])))
     rep = {"what": "input tree by the kit engine's intake", "from": str(folder), "witnesses": names, "cannot answer for the classes (share of right pairs it speaks against)": unable, "left out": list(without), "anchored by the kit": len(anch), "aligner runs": runs, "runs that must tie a pair both ways for level 1 / 2 / 3": lv, "measured in this text": measured,
            "kinds": {",".join(map(str, k)): [nk[k], round(share[k], 3)] for k in sorted(nk) if nk[k] >= 300},
-           "links by sureness (as the aligner gave it -> decided)": {f"{g} -> {d}": c for (g, d), c in sorted(moved.items())}, "not published": True}
+           "links by sureness (as the aligner gave it -> decided)": {f"{g} -> {d}": c for (g, d), c in sorted(moved.items())}, "raised by the aligner on parts, to sureness": dict(by_parts), "not published": True}
     json.dump(rep, open(out / "build.json", "w"), indent=1)
     print(folder.name, {"witnesses": names, "links": sum(moved.values()), "by decided sureness": {d: sum(c for (g, x), c in moved.items() if x == d) for d in (3, 2, 1, 0)}})

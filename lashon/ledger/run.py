@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import os
 import shutil
+import threading
 from pathlib import Path
 
 from lashon.ledger.ledger import Ledger
@@ -23,8 +25,10 @@ def keep(ledger_folder, program) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     kept = folder / f"{digest[:12]}-{program.name}"
     if not kept.exists():
-        shutil.copyfile(program, kept)
-        kept.chmod(0o444)
+        own = kept.with_name(f".{os.getpid()}-{threading.get_ident()}-{kept.name}")      # whole before it gets its name: several runs, or threads of one, may start at once
+        shutil.copyfile(program, own)
+        own.chmod(0o444)
+        os.replace(own, kept)
     if hashlib.sha256(kept.read_bytes()).hexdigest() != digest:
         raise RuntimeError(f"the kept copy differs from the program: {kept}")
     return {"path": str(program), "sha256": digest, "kept": str(kept)}

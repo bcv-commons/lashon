@@ -180,3 +180,17 @@ def test_a_program_keeps_itself_and_writes_its_own_entry(tmp_path):
         R.log_run(tmp_path / "ledger", "text/swh_ulb", "no-such-tag", program, ["MAT.5"], by="prog")
     with pytest.raises(L.Refused, match="program"):
         led.add_read("text/swh_ulb", "cut-quality", "x", "2026-12-15", chapters=["MAT.5"], program={"path": "p"})
+
+
+def test_threads_of_one_program_may_keep_it_at_the_same_time(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    from threading import Barrier
+
+    from lashon.ledger.run import keep
+    program = tmp_path / "p.py"; program.write_text("x = 1\n" * 20000, encoding="utf-8")
+    for n in range(20):
+        b = Barrier(8)
+        def one(_): b.wait(); return keep(tmp_path / f"ledger{n}", program)["kept"]
+        with ThreadPoolExecutor(8) as x: assert len(set(x.map(one, range(8)))) == 1
+        assert [q.name for q in (tmp_path / f"ledger{n}" / "programs").iterdir()] == [Path(keep(tmp_path / f"ledger{n}", program)["kept"]).name]

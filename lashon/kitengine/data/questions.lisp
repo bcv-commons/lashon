@@ -62,9 +62,9 @@
 
 ; --- questions asked of the source LAYERS (fields that other texts add to the source words: the Hebrew translations, the clause layer)
 ; Does a piece go with a word that carries its owner in the Hebrew translations ('his house' as one word)? Then it is a piece for the owner.
-(entry owner (asks layer 532) (looks after before word-before word-after) (min 60) (share 25) (lift 40) (writes (category 532)))
+(entry owner (asks layer 532) (of (8 10)) (else-none) (looks after before word-before word-after) (min 60) (share 25) (lift 40) (writes (category 532)))
 ; Does a piece go with a word that stands before its 'of' in the Hebrew translations (the owned thing of an 'of' pair)?
-(entry before-its-of (asks layer 531) (looks after before word-before word-after) (min 60) (share 30) (lift 30) (writes (category 531)))
+(entry before-its-of (asks layer 531) (of (8 10)) (else-none) (looks after before word-before word-after) (min 60) (share 30) (lift 30) (writes (category 531)))
 ; Does a piece go with a verb whose Hebrew stem is the causative one?
 (entry hebrew-causative (asks layer 530) (looks after before word-before word-after) (only 1) (min 40) (share 25) (lift 40) (writes (category 530)))
 ; ... or the middle or passive one?
@@ -77,3 +77,97 @@
 (entry inclusive-we (asks layer 109) (looks after before word-before word-after) (min 15) (share 30) (lift 50) (writes (category 109)))
 ; Does a piece go with one relation of the clause to its neighbour (cause, purpose, condition, time ...)?
 (entry clause-relation (asks layer 115) (looks after before word-before word-after) (min 60) (share 30) (lift 40) (writes (category 115)))
+
+; --- questions asked piece to piece only (asker.py)
+; Does the verb say whether the subject of the NEXT verb, in the language's own order, is the same or another (switch reference in a chain of clauses)?
+(entry chain-same (asks next-verb 525 same) (writes (category 68 1)))
+(entry chain-other (asks next-verb 525 other) (writes (category 68 2)))
+; Which piece of a verb says who acts, one or many ('I', 'we', 'they')?
+(entry person-and-number (asks source 11 12) (of (8 20)) (writes (category 11 12)))
+; Which piece of a verb says the future, among plain statements?
+(entry future-verb (asks source 15) (of (8 20) (17 1)) (only 3) (writes (category 15)))
+; Which piece of a verb says a command, against plain statements?
+(entry order-verb (asks source 17) (of (8 20) (17 1 4)) (only 4) (writes (category 17)))
+; Which piece of a verb says that it is denied (a word for 'not' at most three words before it)?
+(entry denied-verb (asks near-word 3 3756 3361) (of (8 20)) (writes (category 6 3756)))
+
+; Which piece or small word goes with the role of a noun or pronoun: the subject (2), the object (3), the receiver (5), a circumstance (7)?
+(entry role (asks source 84) (of (8 10 11 12) (84 2 3 5 7)) (writes (category 84)))
+; Is the one who acts marked when the clause also names the one acted on (an ergative), against the subjects of all other clauses?
+(entry acting-on-another (asks context-fabric "raw" "text name=greek_nt" "  clause cc_undergoer=overt" "    phrase ar_macrorole=A0" "      word") (of (8 10 11 12) (84 2)) (writes (category 550 1)))
+; Does the verb say how its clause hangs on its neighbour (reason, purpose, condition, relative clause ...)?
+(entry verb-clause-relation (asks layer 115) (of (8 20)) (writes (category 115)))
+; Does the verb say that its clause goes on at the same time as the next one, or stands before it in time?
+(entry same-time (asks context-fabric "raw" "text name=greek_nt" "  clause ta_time=simultaneous" "    word role=v") (writes (category 117 4)))
+(entry time-before (asks context-fabric "raw" "text name=greek_nt" "  clause ta_time=anterior" "    word role=v") (writes (category 117 5)))
+; Which piece goes with a noun that has the article?
+(entry article-noun (asks context-fabric "raw" "text name=greek_nt" "  word rs_definite=article") (of (8 10)) (writes (category 553 1)))
+; Does the verb say how the event is seen: whole, going on, in progress?
+(entry aspect-whole (asks context-fabric "raw" "text name=greek_nt" "  clause ta_aspect=perfective" "    word role=v") (writes (category 118 1)))
+(entry aspect-open (asks context-fabric "raw" "text name=greek_nt" "  clause ta_aspect=imperfective" "    word role=v") (writes (category 118 2)))
+(entry aspect-going-on (asks context-fabric "raw" "text name=greek_nt" "  clause ta_aspect=progressive" "    word role=v") (writes (category 118 3)))
+; Does the verb carry a piece when one acts on oneself?
+(entry oneself (asks context-fabric "raw" "text name=greek_nt" "  clause cx_reflexive=reflexive" "    word role=v") (writes (category 555 1)))
+; Which piece or small word goes with 'more' and 'most'?
+(entry comparison (asks context-fabric "raw" "text name=greek_nt" "  word degree=comparative") (of (8 30 31)) (writes (category 18 1)))
+; Does a verb inside quoted speech carry a piece that a verb of the story does not?
+(entry in-speech (asks layer 523) (of (8 20)) (else-none) (writes (category 523)))
+
+; this and that, each against the other (five of six are near ones: its bar is higher); a thing named for the first time; a verb whose speech follows.
+; Tried in ten languages and left out: a thing named before (weak everywhere), speaking up to God or a parent, for politeness (too few places)
+(entry near-one (asks context-fabric "raw" "text name=greek_nt" "  word rs_proximity=near") (against far-one) (right .9) (writes (category 565 1)))
+(entry far-one (asks context-fabric "raw" "text name=greek_nt" "  word rs_proximity=remote") (against near-one) (writes (category 565 2)))
+(entry new-thing (asks context-fabric "raw" "text name=greek_nt" "  word rs_status=new") (of (8 10)) (writes (category 564 2)))
+(entry speech-follows (asks context-fabric "raw" "text name=greek_nt" "  c2:clause cc_line=speech" "  c1:clause cc_line=main|background|setting" "    word role=v" "c1 <: c2") (writes (category 566 1)))
+
+; a question to the language itself: no source tree has a dual, but it knows whom a verb is about. Verbs of exactly two against the other plural verbs. The tree does not know every pair.
+(entry pair-verb (asks pair-subject 4 1417 297) (of (8 20) (12 2)) (right .25) (writes (category 12 3)))
+
+; the two Hebrew New Testaments, each asked by itself and each the other's witness: a piece is sure only when both translations point to it.
+; causative / simple: only verbs (Strong numbers) that both translations' own text uses in the plain and in the causative stem.
+(entry story-form-delitzsch (asks context-fabric "raw" "h:word hna_form=wayyiqtol" "w:word role=v" "w -heb_mod> h") (writes (category 534 1)) (with story-form-salkinson))
+(entry story-form-salkinson (asks context-fabric "raw" "h:word hna_form=wayyiqtol" "w:word role=v" "w -heb_scg> h") (writes (category 534 1)) (with story-form-delitzsch))
+(entry infinitive-delitzsch (asks context-fabric "raw" "h:word hna_form~infinitive.construct" "w:word role=v" "w -heb_mod> h") (writes (category 534 5)) (with infinitive-salkinson))
+(entry infinitive-salkinson (asks context-fabric "raw" "h:word hna_form~infinitive.construct" "w:word role=v" "w -heb_scg> h") (writes (category 534 5)) (with infinitive-delitzsch))
+(entry open-form-delitzsch (asks context-fabric "raw" "h:word hna_form=yiqtol" "w:word role=v" "w -heb_mod> h") (writes (category 534 3)) (with open-form-salkinson))
+(entry open-form-salkinson (asks context-fabric "raw" "h:word hna_form=yiqtol" "w:word role=v" "w -heb_scg> h") (writes (category 534 3)) (with open-form-delitzsch))
+(entry owned-delitzsch (asks context-fabric "raw" "h:word hna_definite=suffix" "w:word" "w -heb_mod> h") (of (8 10)) (writes (category 532 1)) (with owned-salkinson))
+(entry owned-salkinson (asks context-fabric "raw" "h:word hna_definite=suffix" "w:word" "w -heb_scg> h") (of (8 10)) (writes (category 532 1)) (with owned-delitzsch))
+(entry its-of-delitzsch (asks context-fabric "raw" "h:word state=construct" "w:word" "w -heb_mod> h") (of (8 10)) (writes (category 531 1)) (with its-of-salkinson))
+(entry its-of-salkinson (asks context-fabric "raw" "h:word state=construct" "w:word" "w -heb_scg> h") (of (8 10)) (writes (category 531 1)) (with its-of-delitzsch))
+(entry definite-delitzsch (asks context-fabric "raw" "h:word hna_definite=article" "w:word" "w -heb_mod> h") (of (8 10)) (writes (category 553 2)) (with definite-salkinson))
+(entry definite-salkinson (asks context-fabric "raw" "h:word hna_definite=article" "w:word" "w -heb_scg> h") (of (8 10)) (writes (category 553 2)) (with definite-delitzsch))
+(entry causative-delitzsch (asks context-fabric "raw" "h:word stem=hiphil strong=0006|0215|0935|0982|0995|1431|1540|1980|2142|2421|3045|3190|3205|3259|3318|3381|3782|4191|4784|5060|5117|5186|5307|5437|5493|5674|5927|5975|6293|6485|6584|6965|7126|7185|7200|7235|7392|7503|7725|8085|8213|8582" "w:word role=v" "w -heb_mod> h") (against simple-delitzsch) (writes (category 530 1)) (with causative-salkinson))
+(entry simple-delitzsch (asks context-fabric "raw" "h:word stem=qal strong=0006|0215|0935|0982|0995|1431|1540|1980|2142|2421|3045|3190|3205|3259|3318|3381|3782|4191|4784|5060|5117|5186|5307|5437|5493|5674|5927|5975|6293|6485|6584|6965|7126|7185|7200|7235|7392|7503|7725|8085|8213|8582" "w:word role=v" "w -heb_mod> h") (against causative-delitzsch) (writes (category 530 4)) (with simple-salkinson))
+(entry causative-salkinson (asks context-fabric "raw" "h:word stem=hiphil strong=0006|0935|0995|1431|1980|2142|2363a|2388|2421|2498|3045|3190|3205|3318|3381|3427|3772|4191|5050|5060|5117|5186|5307|5462|5493|5674|5927|5975|6293|6485|6965|7126|7200|7235|7311|7503|7725|8085|8213|8582" "w:word role=v" "w -heb_scg> h") (against simple-salkinson) (writes (category 530 1)) (with causative-delitzsch))
+(entry simple-salkinson (asks context-fabric "raw" "h:word stem=qal strong=0006|0935|0995|1431|1980|2142|2363a|2388|2421|2498|3045|3190|3205|3318|3381|3427|3772|4191|5050|5060|5117|5186|5307|5462|5493|5674|5927|5975|6293|6485|6965|7126|7200|7235|7311|7503|7725|8085|8213|8582" "w:word role=v" "w -heb_scg> h") (against causative-salkinson) (writes (category 530 4)) (with simple-delitzsch))
+
+; --- when does it stand there (when.py): a rule of one or two facts for a piece that is there in some places and not in others. ---
+(when object (of (84 3) (14 4) (8 10 11)) (facts 8 12 113) (head 17) (beside 1 (8 40)) (beside 2 (8 12) (14 2)) (beside 3 (70 2)) (beside 4 (8 30)) (kind 1 "raw" "text name=greek_nt" "  word rs_animacy=person") (kind 2 "raw" "text name=greek_nt" "  word rs_animacy=thing") (kind 3 "raw" "text name=greek_nt" "  word rs_animacy=deity") (kind 4 "raw" "text name=greek_nt" "  word rs_animacy=place") (kind 5 "raw" "text name=greek_nt" "  word rs_animacy=animal") (order))
+(when subject (of (84 2) (14 1) (8 10 11)) (facts 8 12 113) (head 16 17) (beside 1 (8 40)) (beside 2 (8 12) (14 2)) (beside 3 (70 2)) (beside 4 (8 30)) (kind 1 "raw" "text name=greek_nt" "  word rs_animacy=person") (kind 2 "raw" "text name=greek_nt" "  word rs_animacy=thing") (kind 3 "raw" "text name=greek_nt" "  word rs_animacy=deity") (kind 4 "raw" "text name=greek_nt" "  word rs_animacy=place") (kind 5 "raw" "text name=greek_nt" "  word rs_animacy=animal") (order))
+(when verb (of (8 20)) (facts 11 12 15 16 17 113 114 115 522) (order) (next 15 17))
+
+; --- a yes about the language, by the number a public list of questions gives it (here Grambank's). (yes ID (share N) (from QUESTION (says VALUES...) (where PLACE...))...):
+; yes when at least N in a hundred cases of the meaning carry a sure piece in one of the places (0 the word itself, 1 the word before, 2 the word after). There is no 'no':
+; where nothing is found, nothing is said, for a text may be cut too little. The list's own answer for a language is a judge and never read here.
+(yes GB089 (share 5) (from person-and-number (where "0 suffix")))
+(yes GB090 (share 5) (from person-and-number (where "0 prefix")))
+(yes GB044 (share 5) (from number (says "12=2") (where "0 suffix" "0 prefix")))
+(yes GB070 (share 5) (from case (says "14=4") (where "0 suffix" "0 prefix")))
+(yes GB072 (share 5) (from case (says "14=3" "14=2") (where "0 suffix" "0 prefix")))
+(yes GB082 (share 5) (from tense (says "15=1") (where "0 suffix" "0 prefix")))
+(yes GB083 (share 5) (from tense (says "15=2" "15=4") (where "0 suffix" "0 prefix")))
+(yes GB084 (share 5) (from future-verb (says "15=3") (where "0 suffix" "0 prefix")))
+(yes GB107 (share 5) (from denied-verb (where "0 suffix" "0 prefix")))
+(yes GB299 (share 5) (from denied-verb (where "1 whole" "2 whole")))
+(yes GB147 (share 5) (from passive-verb (where "0 suffix" "0 prefix")))
+(yes GB151 (share 5) (from chain-same (where "0 suffix" "0 prefix")) (from chain-other (where "0 suffix" "0 prefix")) (from next-subject-same-verb (where "0 suffix" "0 prefix")) (from next-subject-other-verb (where "0 suffix" "0 prefix")))
+(yes GB155 (share 5) (from hebrew-causative (where "0 suffix" "0 prefix")))
+(yes GB312 (share 5) (from mood (says "17=2" "17=4") (where "0 suffix" "0 prefix")))
+(yes GB028 (share 5) (from inclusive-we (where "0 suffix" "0 prefix" "0 whole" "1 whole" "2 whole")))
+(yes GB430 (share 5) (from case (says "14=2") (where "0 prefix")))
+(yes GB432 (share 5) (from case (says "14=2") (where "0 suffix")))
+(yes GB431 (share 5) (from owner (where "0 prefix")))
+(yes GB433 (share 5) (from owner (where "0 suffix")))
+(yes GB079 (share 5) (from tense (where "0 prefix")) (from mood (where "0 prefix")) (from denied-verb (where "0 prefix")))
+(yes GB080 (share 5) (from tense (where "0 suffix")) (from mood (where "0 suffix")) (from denied-verb (where "0 suffix")))

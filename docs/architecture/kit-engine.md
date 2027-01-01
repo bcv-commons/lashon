@@ -250,6 +250,103 @@ pair and speaks against the pair's rivals. A witness made with the aligner itsel
 pair's chance less (`intake.dependent_power`); the intake can also count a pair's support by the word's stem and not only by its
 whole form (`intake.support_by_stem`).
 
+**Open slots** (`python -m lashon.kitengine slots WORDS.tsv|RUN OUT`). Every piece of every word of the translation and every part of
+every source word is a slot: the word itself, a verb's person, 'more than one', a case. Each is filled, filled weakly, or open. The
+aligner fills what it can (round 1). Then the whole text shows which pieces say what (round 2): an ending stands on the same word as
+its stem, or a small word beside it, it stands with one value far more often than with the others, and it goes with many dictionary
+words where a stem goes with few: it must hold without its commonest word, and a piece the cut calls a stem says nothing of another word's grammar. Nothing about any language is given. In Swahili this finds the beginnings for 'I' and 'they', in
+Turkish and Finnish the endings of person, number and case, in Amele the endings of the verb's person. A language need not say what the
+source says: the share of source words that have a sign near them is measured per slot (case: 1 % in Amele, 26 to 40 % in the other
+three), and under 5 % nothing is filled. Judged by a language model that does not see the grade: filled slots 175 of 216 right in
+Swahili, Turkish and Finnish, endings of person in Amele 19 of 20, planted wrong links refused 83 of 84. The sign table (`signs.tsv`) is not part of
+a kit yet. A thing may be said twice, by a pronoun and by the verb's ending: further signs of the same value are tied one grade lower (83 of
+108 right). On the tenth of the verses it did not learn from, the sign table names the same piece as the aligner's steadiest ties in 98 % of
+the person slots of Turkish and 90 % of Swahili's. The command `language` makes the slots after the kit, into `OUT/slots`, and takes what the pieces say into the kit.
+On Kyaka, a language of Papua New Guinea that nothing here was made on, run from its text alone, 77 of 120 filled slots were right (endings of
+person 15 of 20), so a filled slot counts as likely, never as sure. Signs under a ratio of 4 were right in 20 of 79 cases and are not used.
+
+**What a piece says: the stored questions.** What is asked of the pieces of words is data, not program: the entries of `data/questions.lisp`. An entry gives every
+source word it is about an answer (a field of the word, a field other texts add, a query of the analysed source read from the cache, a word standing near it), and the
+command `ask` looks for the pieces, or small words beside the word, that go with the answer: odds at least four times those of all asked words, also without the
+commonest dictionary word. Every sign is looked for on one half of the verses and tried on the other, both ways round, so `sure` comes from the language itself and from
+no other. `asked.json` also shows how many signs the same program finds when the answers are dealt out by chance. The kit's `says.tsv` names the question behind each
+row. A new question is a new entry; only a new KIND of asking needs program.
+
+**Several source trees as witnesses.** The stored questions ask the Greek tree and, each by itself, the two Hebrew New Testaments (what Greek does not mark: the
+causative, "his / her" on the noun, the "of" between two nouns, the verb form of a story). An entry with `(with OTHER)` has the same question to another tree as its
+witness: a piece that both find may be sure, one that only one finds stays and is not sure; the row names every question that found it, joined by `+`. The causative is
+asked only of verbs that Hebrew uses in both stems; so Swahili's `-sha` was found, by both trees.
+
+**The Tanakh, and the language itself.** With `--source=hbo` the questions of `questions-hbo.lisp` go to the Hebrew and Aramaic tree, where stem and verb form are fields of
+the word. `--also=NAME=FOLDER` puts the answers of another text of the same language (its Tanakh) into the kit beside those of the New Testament; the question then carries
+the name (`story-form@hbo`). `pair-subject` asks what no source marks: verbs whose subject is exactly two, followed through the chapter by what it refers to. So the dual of
+Arabic and Tongan was found. The source does not know every pair, its no is not sure; such an entry has a bar of its own (`right`).
+
+**A form the text never showed.** `newforms` reads it by its letters: an ending that goes with an answer in the forms of the text, each form with one vote, goes with it in a
+new form. First come rules for WHETHER the question is asked of such a form at all (nobody says of a new form that it is a verb), then those for WHAT it says. Each language
+chooses question by question on its own forms, aiming at 80 in 100 right over all its words. On the verses held back, forms the other verses never show: Polish .90 right (633
+statements), Hindi .85 (101), Amele .85 (39), Finnish .81 (496), Swahili .77 (547), Turkish .76 (340). Left out of the count are words of the right class on which the source has
+no mark, such as participles for the person. Two thirds and more of the statements are singular or plural, where always saying "singular" would be right about two times in three.
+Without the first set of rules, person, mood and tense were said of nouns too, and laid over a text about half was wrong. `newforms.tsv` holds both sets, also the rules that say
+"no" (no values): they silence weaker ones. `partsays` writes what they say of each form the kit does not know to `kit-newforms.tsv`, and beside a tied source word whether that
+says the same: two measuring twins over the verses they never saw, 1,296 of 1,621 in Swahili and 1,028 of 1,375 in Turkish.
+
+**This and that, a new thing, speech.** Asked through the marks other projects made on the Greek text: near and far against each other (German *diese* / *jener*, Arabic *hādhā* /
+*dhālika*, Turkish *bu* / *o*), a thing named for the first time (the indefinite article: German *eine*, Spanish *una*), a verb whose speech follows (in all ten languages tried). A thing
+named before was weak everywhere, and politeness has too few places. How far back the past lies is marked by no source tree.
+
+**Sure only where it is used.** Some questions are asked of a choice inside a class of words: the future, of plain statements only. A kit's row is used on every verb, so such a row is sure only
+if it holds over all verbs too, in both halves; otherwise it stays, marked as not sure (without this, Swahili *-e* and the Polish infinitive *-ć* were sure futures, and mostly wrong).
+
+**Where in the word a piece stands.** A beginning with another piece before it has the place `prefix+`, an ending with another piece behind it `suffix+`: Swahili *si-* in front says 'I ... not',
+inside (*m-si-*, *tu-si-*) only 'not'. The signs of `says.tsv` and `when.tsv` keep the two apart. Asked so, reach times right rose from .226 to .251 in Finnish, .308 to .321 in Polish, .208 to .212
+in Swahili; Turkish stayed the same. `renders.tsv`, `tries.tsv` and the cut keep the plain places. A kit without the finer places is read as before.
+
+**Words for small words keep their cut.** The list of pieces does not cut a form that mostly stands for a preposition or a conjunction (Turkish *için* 'for' is not *iç* + *in*). Whether the same
+holds for forms that stand for pronouns is tried in each language on its own verses: Turkish and Finnish cut them, Swahili leaves them.
+
+**A text the kit has not learned from** is cut by `steer.fresh`: a form the kit knows as it is cut there, a new form by the kit's list of pieces where the rest is a well-known stem, any other
+new form stays whole.
+
+**Order and the next verb as reasons.** `when` also asks where the word stands in the LANGUAGE: before or after the word it hangs on (567), last of its verse (568), and which verb follows in
+the language's own sentence: same or other subject (569), and that verb's tense and mood (written `>15=…`, `>17=…`). So some Korean endings are found to belong to the end of a verse. For a small
+word beside it, place is no reason: that would only say whether there is room for it.
+
+**The Septuagint as a bridge.** What Greek marks and Hebrew does not is asked of the Tanakh through its old Greek translation: `septuagint OUT.tsv --source=hbo` lays tense, voice,
+mood and case of the tied Greek word on 123,375 Hebrew words (fields 560 to 563, ties one to one between words of one class). The future, learned on one half of the verses and tried
+on the other: Turkish .75 right and .43 of them found, Swahili .73 / .32, Hindi .70 / .42, Finnish .63 / .19. Left out after a trial: the ongoing past, the subjunctive, participle, passive.
+
+**When does it stand there?** A piece can be there in some places and not in others. `when` compares the places (objects, subjects, verbs: the `when` entries of the
+questions file) and looks for the one or two facts of the source that decide: a rule one can read, learned on one half of the verses and tried on the other. Spanish `á`
+before an object: 221 of 274 names and pronouns, 18 of 3,719 other nouns that name no deity. The rules are in `when.tsv` (`if`: field=value of the word, `^` of the word it hangs on, `!` not
+so). The same pieces dealt out by chance gave no rule in five languages.
+
+**Noun classes and genders.** No source tree knows those of the language. `nounclass` finds them in the language alone: nouns that take the same form of "my" take the same
+form of "this" too. It found three for Polish, Russian and German, two for Hindi and Spanish, and none for Korean, Finnish or Turkish. Against Grambank 7 of 8 yes and 33 of 34 no
+were right (the seven had been looked at while the model was made); some languages with classes are missed, so a no is never written. `nouns.tsv` has the class of each noun, `agree.tsv` the form each agreeing word takes with it.
+
+**A list of pieces steers the cut.** There is no cutter for all languages: `steer` takes the beginnings and endings that a language's own text, a grammar book or a related
+language names, and cuts a word with them only where the same stem, tied to the same dictionary word of the source, also stands with another pair of the list. Only the
+letters of a book are taken, not its meanings. Several lists and sides are tried, each judged by the stored questions on the language's own verses, and the cut it has stays
+where none wins at least 5 in a hundred (the books of unrelated languages win up to 3 by chance). Of ten languages four took a new cut; on verses held back Amele's signs went from .61 to .73 right while more words were reached, three others with a grammar book
+gained a little, and Swahili, Turkish, Finnish, Huli, Dimli and Siroi kept what they had. With only the books of its
+relatives Amele still gained, with those of unrelated languages nothing. `tries.tsv` names the origin of every piece and how many forms bear it out.
+
+Without any model: on 94 languages the share of source words with a sign near them was set against what linguists say of the language
+(Grambank, 83 of the 94 have rows of their own). Where 1 is perfect and 0.5 is chance, plural by a piece of the noun comes to 0.88, person
+by a piece of the verb to 0.94, case by a piece of the noun to 0.76; whether the person stands at the beginning or the end of the verb was
+right in 26 of 26 languages with a clear answer.
+
+The part runs also propose. Part to part is the standard, the runs on whole words are its check: every word whose stem the part runs tie
+both ways in two runs or more is written to `partruns.tsv`, and pairs the runs on whole words never saw are added to `pairs.tsv`. A word
+no witness makes sure takes its best such pair: sure when all part runs hold it and the runs on whole words saw the pair at all (51 of 60
+right, judged by a language model on Turkish, Swahili and Amele; the sure ties of the same trees 80 of 90), weak otherwise (two of three
+runs 64 of 90; never seen by the other runs 49 of 75).
+
+A weak link is no longer thrown away. The general line U0 still sets weak links aside for the lines above it, but in the tree a word's
+best weak link stays, at sureness 1, where nothing says more of the word: it fills an open slot until a later round knows better (version
+2.1 of the applying program). `lay` and `opinion` read a kit's tables only, so they still take kits made with version 2.0.
+
 A second vote of the same kind (`beginwitness`, the run's step `beginnings`) sees one word in its several forms. In a language with many
 forms one dictionary word of the source is said with words that share only their beginning, and a form that comes once is never tied
 steadily. For each content word of the source the beginnings that keep company with it are learned from the verses alone, without any
@@ -541,7 +638,9 @@ still runs, in Python, only slowly.
 `settings.json` says `"solver": "rust"` (used where the program is built, Python otherwise) or `"python"`. A test learns
 the toy text with both and asks for the same kit, byte for byte. Measured on six learnings (four languages without the part
 ties, two with them): the same kit every time; a learning takes about two thirds of the time (51 to 35 s, 96 to 63 s).
-What is still Python: the building of the tree, the second look a step takes at its candidate lines, and seven relations.
+Since 2027-01-01 the second look a step takes
+at its candidate lines goes to the program in batches, and it knows which word hangs on which: the computing time of a learning halved again (Amele 135 to 70 s).
+What is still Python: the building of the tree, the counting of the answers, and six relations.
 
 ## The second command: questions asked of a language, and its own tree
 
@@ -590,7 +689,7 @@ ties to the source are a layer of their own; `forms.tsv` is the only file with l
 |---|---|
 | `tree.tsv` | every part of every word as a row: its place in the word, its slot (field 541), the categories its piece goes with (the source's field numbers and values), a sureness, the entries that wrote it |
 | `words.tsv` | every word with its broad class (field 546: a word of names or of verbs), by its own pieces (sureness 2), by its stem or by the free word beside it (1); 0 is an open gap. The stem route checks itself on the learned chapters and is switched off for a language where it falls below its bar (`stem-check`) |
-| `groups.tsv` | the language's phrases and clauses: the words surely tied under one group of the source, when they stand together in the language; first and last word of the span (542, 543), words in it (544), tied words (545), the group it stands in |
+| `groups.tsv` | the language's phrases and clauses: the words surely tied under one group of the source, when they stand together in the language; first and last word of the span (23, 24), words in it (544), tied words (545), the group it stands in |
 | `group_ties.tsv` | group to source group: the tie, apart from the tree |
 | `apart.tsv` | the source's groups whose words the language does not keep together |
 | `pieces.tsv`, `parts.tsv`, `answers.tsv`, `report.json` | every piece in its place, each answer with its held figures and its sureness, the figures per entry |
@@ -765,6 +864,38 @@ written with sureness 0, still there to be seen. The fields this applies to are 
 ("specific_wins_fields": person and number). So a pronoun whose last letters look like a verb's person ending keeps what
 the line for the pronoun itself says.
 
+The same holds for a line whose whole condition is the form itself, when it cannot say where in the word the value sits:
+Finnish `on` ("is") is known as third person from hundreds of verses, and its last letter, which is the ending of "I" in
+other verbs, no longer adds a first person. Only a piece that speaks of the same thing (the subject, or the owner) is
+set aside. In the New Testaments of Finnish and Turkish the two disagreed 5,282 times; of 1,716 cases where the source
+verb could tell, the form was right 1,653 times and the ending 5 times.
+
+## Outside the Bible
+
+A kit can be laid over any text of its language, without a source beside it. Set against two treebanks (Turkish BOUN,
+Finnish TDT, test parts; a judge only, nothing is learned from them), the kits of two New Testaments know 56 % and 49 %
+of the running words. On verbs the New Testament never shows, they give a person in 60 % and 68 % of the cases and are
+right in 93 % and 99 % of them. Weak so far: case is given to few nouns, and the kit's own lines give a word class to 1 %
+of the words the text never showed.
+
+`python -m lashon.kitengine classes TREE OUT.tsv` learns that class from the forms the kit does know: which beginnings and
+endings go with which class. It counts different words, not forms, since ten forms of one verb say of its first letters
+what one of them says. On parts of the two treebanks nobody had looked at, it gives a class to 35 % and 42 % of the new
+words and is right in 80 % and 75 % of them, where calling each of them a noun would be right in 58 % and 57 %. The table is
+not yet a part of the kit.
+
+The same command learns the case of nouns. Many languages say by an ending what the source says by a preposition, so a
+noun's form learns the preposition that hangs on its source word, where there is one, and the case of that word else: Finnish
+`-ssa` and Turkish `-nde` come out as "in". On two further treebanks (Finnish OOD, Turkish Kenet) 43 % and 20 % of the nouns
+the text never showed get a value, right in 92 % and 93 % of them; the commonest case alone is right in 44 % and 53 %.
+
+The order table holds outside the Bible as it stands. Ten kinds of pairs (owner, describing word, subject, object, adverb,
+preposition or postposition ...) were set against the order counted in treebanks: 10 of 10 the same in Turkish, 9 of 10 in
+Finnish, with shares close to each other (object before the verb: 0.20 against 0.27 in Finnish, 0.94 against 0.98 in Turkish).
+
+The cut is weaker on new words. Measured by where a form parts from its dictionary form, known words are cut at the right
+place in 67 % and 74 % of the cases, new ones in 50-59 % and 39-42 %, since a word whose stem is not known stays whole.
+
 ## An outside judge
 
 The earlier trees are a reference, not a key: where a kit's tree and the reference differ, or one has a row the other
@@ -818,6 +949,27 @@ Three languages so far, each from one grammar: 174 lines alone say half of what 
 which had no grammar material before; 47 lines for the third hold in the text almost without exception (the linked source word
 has the pronoun's person 99 to 100 times in a hundred) but say less than the earlier lists of single forms did.
 
+## The cutting instructions of a language
+
+A kit says how the words of its language are cut, as data: `cut-pieces.tsv` (beginnings, stems, endings), `cut-forms.tsv` (every form with its cut), `cut-renders.tsv` (which source words a piece renders) and `cut.json`
+(all settings used). `cutter.py` carries them out and knows no language.
+
+- `cutlearn INDEX EDITION TEXT TREEFILES OUT` learns them from an edition whose whole words are linked already. Forms whose main partner is the same source word are a family; a cut is good where the family shares the stem and
+  where the piece beside it contrasts with others. No list of endings and no name of a language goes in. The aligner is an outside program (eflomal); no model takes part.
+- `--repeat=N`: the text is aligned with the pieces and the cut learned again from the new links, N times.
+- `--config=OWN.json`: the settings of this language where they differ from the default in `settings.json` (block `cut`). **Every language has settings of its own; the default is where the search starts**, and what a language
+  keeps when settings of its own do not hold on verses kept back.
+- `cutwords KIT TEXT EDITION OUT` writes the cut of a whole edition as a word-parts folder, which an aligner can take as its input; `cutline` adds the line of parts to links that exist.
+
+The same stem gets the same cut across the whole vocabulary (`same stem`): forms of one stem that render different source words lie in different families and would otherwise not hear of each other.
+
+Measured on 24 editions of 22 languages, the published alignments of whole words (their pieces added afterwards by the kit) against the same aligner on these cuts; the judge is a sample marked by a model, first half of its verses: content links 77.9 % to 82.2 % (20 editions with
+such a sample, better in 18), endings and small words on the right piece 40.1 % to 49.1 % (better in 22). The price: small source parts that the translation does not express are linked more often, 36.6 % to 54.7 %; links that only one of three runs
+of the aligner has are the least sure of them. For Swahili a second model as the judge says the same: content words 81.3 % to 84.1 %. No person has checked any of this.
+
+The settings of a known language are chosen by letters a model marked in a small sample (which letters of which word render each part of a source word). The marks only choose between settings; none of them goes into a kit.
+For a language no model knows well there are no such marks, and the default stands.
+
 ## The alignment made from the kit
 
 `fromkit.py` turns the kit into something that can align on its own, and the alignment file into what the kit does not say.
@@ -845,9 +997,13 @@ The kit's side is learned from the full file and is plain text: `ties.tsv` (a wo
 (which piece of a word cut this way a unit goes to). The lines by place work from the true links around a unit, because a reader has the
 corrections at hand. A line stays only if it saves more letters than it costs. Settings: `sparse`.
 
-`splitfile RUN OUT.json` writes the kit's own cut of every form of a run in the shape of a delivered cut. It has not been measured as the input of an
+An older way, kept for kits without learned cutting instructions: `splitfile RUN OUT.json` writes the kit's own cut of every form of a run in the shape of a delivered cut. It has not been measured as the input of an
 alignment part to part; on Ganda 54 % of its cut points are also points of the family cutter's, and it finds 21 % of those, so languages with a
 cutter of their own keep it.
+
+A web reader opens one verse at a time and reads no parquet: the forms that count as common are marked in `forms.tsv`, a head outside the verse counts as
+none, and `treefiles INDEX OUT WORDS.parquet` writes class and head of every source word beside the index as `<BOOK>_tree.json`. Every step of the
+unpacking is described in `docs/sparse-alignment-format.md`; `web/unpack.mjs` carries it out.
 
 Packing refuses unless the full file comes back letter for letter from the written files. A reader needs the kit's lines, the sparse files, the
 index, the words of each verse exactly as the aligner's build cuts them, the numbered source trees (class and head of a source word) and, for the
@@ -856,3 +1012,138 @@ parts, the edition's cut. The aligner's own build calls `pack_edition` and `unpa
 Measured on published files, plain size without the kit's lines / with them: Swahili part to part, both lines, New Testament 35 % / 44 %;
 word files of the New Testament: Russian 30 / 42, German 31 / 41, Arabic 35 / 53, Swahili 48 / 58, Turkish 53 / 66, Vietnamese 58 / 65. Nothing
 is said here about whether a link is right: the file that comes back is the file that went in.
+
+## The order of two words that belong together (`orders.py`, command `orders`)
+
+`orders.tsv` of a kit says, per class of a word, class of the word it hangs on, role and relation (fields 8, 84, 85), whether the language puts the
+depending word before (1) or after (2) the other, or both ways (3). Places where the source has it before and where the source has it after are counted apart
+and their shares averaged, so that an order merely kept from the source does not count as the language's own; `sides` says whether both could be counted.
+The command `language` writes the table before the kit's card; `python -m lashon.kitengine orders RUN KIT` writes it alone. The engine does not use it yet.
+Measured on 95 New Testaments against WALS: the same order in 301 of 309 cases (subject, object, owner, describing word, number word, preposition).
+
+## Which word each word hangs on (`heads.py`, command `heads`)
+
+`python -m lashon.kitengine heads RUN OUT` writes `heads.tsv` (word, head, how, share, sure, role, relation): the links between the words of a sentence of the translation.
+Role and relation (fields 84 and 85) are those of the source's word and stand only where the source tree itself named this head.
+Two voices have to agree. The trees of the source name the head of the source word a word is tied to; at least two of them must name the same one (where only
+one tree is read, that one; `head_voices` in the local paths file sets the number, 1 where the further trees are often silent: then a second tree that names
+another word takes the link out, and `sure` is 1 unless two trees name it). The language's own weights, learned from this one translation's agreed links, must give that head a share of .3 or more; each link is
+weighed by weights that did not learn from its verse. A word the source says nothing of gets a head from the weights alone when their share is .9 or more (how 2,
+sure 1). Links that would close a circle are left out, and what is not sure stays open. The local paths file names further trees of the source under
+`source_heads`. The step needs numpy. `language` makes it last, into `OUT/heads`, where
+`source_heads` is set (not for a twin); it reads the finished tree and changes neither kit nor tree. `--check` learns without the held-back verses and says how often
+the first choice is the projected head there.
+Measured on Swahili, Turkish and Finnish New Testaments, judge a language model that saw neither origin nor sureness and refused 147 of 150 wrong links put
+among them: projected links right in 156 of 180, those by the weights alone in 118 of 150. Words with a head: Finnish 41 %, Swahili 38 %, Turkish 25 %, Amele 6 %
+(Amele not judged). In the Old Testament, with the Hebrew tree alone, 150 of 180 and 105 of 120; where the Septuagint's heads, carried over to the Hebrew words,
+name the same word 101 of 110, where they name another 7 of 13.
+A joining word ("and") hangs on the later of the two it joins, in every source: the Hebrew tree hangs it on the first and is read anew for it (`orders.head_of`).
+After that, in the Old Testament: joining words 80 of 90, other projected links 108 of 120, by the weights alone 81 of 90. With another order of learning 3 to 5 %
+of the borderline links come or go; the same input gives the same output.
+
+## A kit laid over another build (`lay.py`, command `lay`)
+
+`python -m lashon.kitengine lay KIT WORDS.tsv LINKS.tsv OUT [--source=hbo]` gives the open words of another aligner's build a source word where the kit
+names one. `WORDS.tsv`: verse (as the source counts it), t, p, part, token. `LINKS.tsv`: verse, t, p, source, state (`held` or `dropped`), runs; one source
+word per line. Books the source does not have are passed over. Out come `kit-links.tsv` (verse, t, source, kit_row, weight, how) and `kit-links.json` (the
+kit's id, the applying program, the sums of the files, the counts). `new` was found by the kit alone, `raised` is a dropped link the kit speaks for.
+
+Nothing the build holds is changed: a token with a held link on any part is not touched, a held source word is not given out again, and each source word
+goes to one token at most, the surest line first. Only `renders.tsv` speaks here, not the kit's rules about beginnings and endings. A kit whose files are
+not its card's, or that was learned beside another source, is refused.
+
+`python -m lashon.kitengine opinion KIT WORDS.tsv LINKS.tsv OUT [--source=hbo]` reads the same files and gives the kit's word on the links the build holds
+from one or two runs: `kit-opinion.tsv` (verse, t, p, source, runs, kit_row, opinion) and `kit-opinion.json`. `supported`: a line of the kit says that this
+form renders this dictionary word; `doubted`: the kit has lines for the form, only for other words; `none`: no line. A mark, no link is changed.
+
+## Word breaks (`wordbreaks.py`, command `words`)
+
+Some writings do not mark where a word ends. `words EDITION OUT` finds out how a text is written, by its break marks, and takes one of four ways:
+
+| way | the text | what is done |
+|---|---|---|
+| as-written | blanks or marks stand at words | nothing |
+| publisher | marks stand at words, but the alignment format's tokenizer cuts finer | the words are the publisher's |
+| joined | marks stand at syllables only | neighbours that make one word are joined, by eight signs from the text and the aligner's runs |
+| unbroken | no marks | the same, from the tokenizer's smallest units |
+
+**What belongs to the language** (`words.json`, `words.tsv`: the pairs that make one word, with how sure) goes into the kit and serves every edition: `--kit=FOLDER`. **What belongs to an edition** is the
+word table (`units.tsv`: verse, first and last place in the tokenizer's numbering; `sure.tsv`: how sure each word is). It holds places only, no text, so any client can use it: an aligner that takes a word as one unit,
+a reader that shows or breaks lines by words. `language EDITION OUT --words=FOLDER` makes the kit from the joined words.
+
+**A computed joining is in use only when a judged sample of the language shows better links** (`--checked`, the 95 % range above 0), or when it is asked for as `--unchecked`, and then says so. The reason is measured: the
+weights were learned on Burmese, against a publisher's word marks (F of the joins on chapters held back .844; links of content words .656 with syllables, .702 joined, .722 with the publisher's words; judge: a language model, 117 verses).
+A language may have its own weights and cut (`--rules=FILE`, kept in its `words.json`), learned from verses whose words were marked. Mon, 300 verses marked by a language model, 119 others as the test: the joins agree with the
+judge at F .769 against .678 with the Burmese weights; links .646 against .628, and .632 with single syllables (+.015, -.007 to +.038: no clear gain in links).
+Unchanged on Dzongkha they brought nothing (+.000), and a stricter cut +.009 (-.004 to +.022) on 195 fresh verses: not in use there.
+
+Own rules have been learned for Mon, Dzongkha, Tibetan, Amdo Tibetan, Ladakhi, Rakhine, Tavoyan, Marma and Danu, each from about 300 marked verses. On other verses they join better than the borrowed Burmese weights; the links to the source are clearly better in Tavoyan, Marma and Danu, and about level in the others.
+
+A language with a good word divider of its own uses that instead: `--tool=FILE`, a JSON file with `name`, `version`, `licence` and `command`. The command reads one text per line and returns the same lines with U+200B between words; a text whose letters it changes is left as it is. The kit records which tool it was (`way`: `tool`). Used for Japanese with SudachiPy (Apache 2.0). The word table can only join tokens, so a Japanese word that begins inside a token stands as such only in the text copy, which `language ... --words=FOLDER` reads.
+
+## The files of a kit (format 2: `dictionary.py`, `kitcard.py`)
+
+A learned kit says for the most part one sentence again and again with other numbers. The sentence is written once, in `shapes.lisp`; the numbers are table rows:
+
+| File | Holds |
+|---|---|
+| `rules.lisp` | the grammar: endings, beginnings, everything that is not a dictionary line |
+| `is.tsv` | what a form is (class, case, person ...): needs the word alone |
+| `renders.tsv` | which source word a form or a stem renders: needs the source beside the text |
+| `shapes.lisp` | the sentence behind each kind of row, and the order of the kinds |
+| `forms.tsv` | number and letters of every form: the only file with letters of the language |
+| `kit.json` | how the kit was made, and its card |
+
+Columns of both tables: `row key form source letter values weight seen of sure origin`. A row holds on `seen` of `of` uses. The tables give back exactly the lines that were learned: writing
+refuses otherwise. On 95 New Testament kits all 1,178,033 lines came back letter for letter, all 95 trees were the same, and the kits shrank from 289 to 64 MB. Kits of format 1 are still read.
+
+**The letter beside the number.** In the Hebrew and Aramaic trees 790 of 8,429 dictionary numbers (field 6) stand for more than one word; the letter (field 7) tells them apart. Kits and trees
+name both, `(6 7451) (7 2)`; a number without a letter means the word that has none. With links kept back from the learning, the links a kit makes itself were right more often with the letter
+than without, and slightly fewer: Swahili .929 against .904 (found .331 against .347), Amele .840 against .803 (.405 against .426).
+
+**The card** in `kit.json` names the kit by its content (`id`), and gives sha256 and rows of every file, the versions of the source sets, the text it was learned from with a fingerprint, and
+the version of the program that applies it. `kitcheck KIT` compares. Row names are given anew by every learning: a row is named by the kit's id and its own name together.
+
+### Format 3: what the pieces of words say (`pieces.py`)
+
+A kit of format 3 has everything a kit of format 2 has, and beside it:
+
+- `renders.tsv` gets a further column `slot` and further rows with key `piece`: a piece, by its letters and what it is in its word (prefix,
+  stem, suffix), renders a word of the source.
+- `tries.tsv`: `row, form, slot, origin, forms`. The beginnings and endings that steered the cut, where each comes from (the text, a book, a relative) and
+  how many forms of the text are cut with it. Only in kits whose language took a new cut (`language ... [--book=NAME=FOLDER] [--list=NAME=FILE]`; a twin takes neither).
+- `newforms.tsv`: `row, form, slot, values, share, forms, question, asks` (`what`, `whether`). What a form the text never showed says by its ending or beginning.
+- `when.tsv`: `row, form, slot, where, question, if, seen, of, explains`. When a piece that is not always there stands there.
+- `yes.tsv`: `question, share, from`. What the language surely has, by Grambank's numbers, with the share (in a thousand) of the cases that carry a sure
+  piece. Forty-nine languages with Grambank's answers as the judge: a yes is right in 86 of 100 (60 by chance). Nothing found is no `no`, and none is written.
+- `says.tsv`: `row, form, slot, where, values, ratio, seen, of, sure, origin, question`. (`slot`: prefix, prefix+, stem, suffix+, suffix, whole.) What a piece says beyond a word, as field=value pairs of the
+  numbered trees: a person, more than one, a case, a future, a command, the word for "not". `where` is 0 for a piece in the word itself, 1 for
+  the small word before it, 2 for the small word after it.
+- `unseen.tsv`: `row, asks, where, form, values, weight, seen, of, sure, origin`. The class or the case of a form the text never showed, by its
+  beginning, its ending or its stem (`classes.py`).
+
+`sure` says whether a row may be relied on; a weak row is written all the same. What a language's own twin got wrong on its held verses
+(less than half right) is written as weak in that language's kit (`pieces.weaken`); no other language has a say in it. None of these rows makes a row of a tree: the tree a kit gives is
+the same with and without them, and kits of format 2 are read as before. `language` adds them by itself; `--cut=WORDS.tsv` gives the text in a cut
+made elsewhere. `python -m lashon.kitengine pieces KIT SLOTS WORDS.tsv|RUN [TREE]` adds them to a finished kit of format 2, and
+`partsays KIT WORDS.tsv LINKS.tsv OUT` lays them over a build's text: for every piece the source word and what the piece says of it, where the
+source word has it too. Nothing is joined or changed by it.
+
+### Facts from outside the text (`outside.py`)
+
+What a kit knows from elsewhere stands in one file, `outside.tsv`: an answer from a public list of languages or a guess from related languages
+(kind `answer`), a piece of a word as a grammar book names it (`piece`), a model's yes or no to a line of `says.tsv` (`check`). Every row names its
+origin, and for a piece what the kit's own text says to it: the same was found (2), the piece is there (1), it was not seen (0), something else was
+found (-1). No other line of the kit rests on the file: `outside KIT --take-out [ORIGIN]` takes all of it out, or one origin. A twin takes none of
+it. A book's wording is never kept, only the pieces, the codes of what they say, and the page.
+
+## Measuring a kit: the held-back tenth and the twin (`heldback.py`)
+
+The kit that is given out learns from every verse. To say what a kit is worth, its twin is made by the same steps without a fixed tenth of the source verses: `language EDITION OUT --twin`.
+A verse "BOOK C:V" (numbered as the source is) is held back when the first 16 hex digits of its sha256, as a number, divide by 10. The held verses are taken out before the aligner runs.
+
+## What an edition's builder reports back (`feedback.py`)
+
+`feedback KIT FILE.kit-feedback.json OUT` reads a report on a kit (kinds: wrong, missing, open, cut, clash, unused), each row with the judge that says so, and answers it row by row in
+`answer.tsv`. A report is refused whole when it is for another kit or when anything in it comes from the held-back tenth. What is taken is a witness for the next learning, never a command;
+the learner does not read it yet.

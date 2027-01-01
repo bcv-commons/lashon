@@ -18,7 +18,7 @@ Verses are the text's own; where it joins some (engine.merged) their source word
                       the dictionary word the old translation has at this place"""
 import io, json, math, os, zlib, collections as C
 from pathlib import Path
-from . import onboard as B
+from . import onboard as B, heldback
 from .engine import SET, merged, take_tree
 
 def key(vid): b, cv = vid.split(); ch, vs = cv.split(":"); return B.BOOKS.index(b) + 1, int(ch), int(vs)
@@ -59,7 +59,7 @@ def no_article(run):
         q = lambda s, *a: c.execute(s, a).fetchall(); ed = q("select s.ed, count(*) n from tie t join s_word s on s.f1 = t.source_id group by 1 order by 2 desc limit 1")[0][0]      # a run from before that step: asked now
         return any(g >= 2 for *_, g in articles.lowered(*articles.ties(q, ed))[2])
 
-def main(edition, out, knows=None):
+def main(edition, out, knows=None, twin=False):
     import duckdb
     from lashon.loop import real as T
     out = Path(out); o = B.O(); S = SET["paths"].get("second_source")
@@ -74,7 +74,9 @@ def main(edition, out, knows=None):
     for k in sorted(words): src[to[k]] += words[k]; at.update({i: to[k] for i in words[k]})
     V = [{"n": n, "id": v["id"], "part": "read", "tgt": [x.lower() for x in v["tgt"]], "ids": src[k], "src": [f"{SET['answers']['source_edition']}:{H[i][0]}" for i in src[k]], "pairs": {}}
          for n, (k, v) in enumerate(sorted((k, v) for k, v in text.items() if src.get(k)))]
-    J = B.between(V, cfg); ties = C.defaultdict(list)
+    J = B.between(V, cfg)
+    if twin: V, J = heldback.without(V, J, lambda v: {heldback.key_of(i) for i in v["ids"]})
+    ties = C.defaultdict(list)
     for a, h in c.execute(f"""select "1", "60" from read_parquet('{S["ties"]}') order by "1", "60" """).fetchall(): ties[int(a)].append(int(h))
     lines, bridge, says = old_verses([(int(a), f"x:{x}") for a, x in c.execute(f"""select "1", "6" from read_parquet('{S["old_translation"]}') order by "1" """).fetchall()], ties, at); c.close()
     A = out / "aligner"; out.mkdir(parents=True); s = [" ".join(v["src"]) for v in V]; t = [" ".join(v["tgt"]) for v in V]; have = [v["n"] for v in V if lines.get(key(v["id"]))]

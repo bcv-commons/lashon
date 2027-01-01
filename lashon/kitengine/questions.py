@@ -17,6 +17,10 @@ def main(cache, cat=None, data=None):
             if asks[1] == "context-fabric":
                 if (cache / (answer.key(asks[2:]) + ".tsv")).exists(): rep[e[1]] = "in the cache"
                 else: todo.append((e[1], asks[2:]))
+        if e[0] == "when":
+            for v, *q in (x[1:] for x in e[2:] if x[0] == "kind"):
+                if (cache / (answer.key(q) + ".tsv")).exists(): rep[f"{e[1]} 556={v}"] = "in the cache"
+                else: todo.append((f"{e[1]} 556={v}", q))
     if todo:
         import cfabric
         CF = cfabric.Fabric(locations=data or engine.SET["paths"]["context_fabric"], silent="deep"); api = CF.loadAll(silent="deep"); F, L, S = api.F, api.L, api.S

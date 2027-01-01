@@ -6,7 +6,7 @@ OUT_FILE: verse n, place j of the word, place i of the source word, the source w
 import collections as C
 from pathlib import Path
 from .engine import SET
-from . import sexp
+from . import dictionary
 
 def lines(kit, min_weight=None):
     """{(form | starts, letters): {dictionary word number: (rule id, weight, seen)}} of the kit lines that may anchor: the kit's own link lines
@@ -14,7 +14,7 @@ def lines(kit, min_weight=None):
     its lines "this form renders this dictionary word"."""
     A = SET["anchor"]; lo = A["min_weight"] if min_weight is None else min_weight; kit = Path(kit); got = C.defaultdict(dict)
     forms = dict(l.rstrip("\n").split("\t")[:2] for l in list(open(kit / "forms.tsv", encoding="utf-8"))[1:])
-    for x, _ in sexp.parse(open(kit / "rules.lisp", encoding="utf-8").read()):
+    for x, _ in dictionary.lines(kit, notes=False):
         if x[0] != "rule": continue
         d = {y[0]: y[1:] for y in x[2:] if isinstance(y, list)}; body, head = d["if"], d["then"][0]
         if head[0] != "row" or body[0][0] not in ("form", "starts") or d.get("weight", [0])[0] < lo or d.get("seen", [0])[0] < A["min_seen"]: continue

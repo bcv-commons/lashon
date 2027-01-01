@@ -54,7 +54,7 @@ def main(folder, answers, run, out, sure=None):
     # witness also votes on the pairs the intake holds for right, and the intake can measure how it answers a right pair.
     left = {}                                # word -> the content source words left over in its clause (the smallest such clause)
     with open(answers / "groups.tsv", encoding="utf-8") as f:
-        h = next(f).rstrip("\n").split("\t"); i8, ia, ib = h.index("8"), h.index("542"), h.index("543")
+        h = next(f).rstrip("\n").split("\t"); i8, ia, ib = h.index("8"), *((h.index("23"), h.index("24")) if "23" in h else (h.index("542"), h.index("543")))      # 542 543: a folder written before 2026-12-31
         for l in f:
             x = l.rstrip("\n").split("\t")
             if x[i8] != "200": continue

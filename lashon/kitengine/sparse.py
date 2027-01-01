@@ -22,13 +22,24 @@ The second line of an edition aligned on the parts of its own words (the meta ch
 same way, once the first line is known: <BOOK>_<fp>.parts.sparse.json, with parts.tsv: a line names the unit (its name or its class), the pattern of the word's cut
 (the roles of its pieces, from the edition's cut) or the form, and which pieces the unit goes to. A missing unit = as the kit says; `7:_` = unit 7 has no part link.
 An ending hangs on the unit that carries its word's dictionary word, that unit on the one of the word its word hangs on (class and head from the numbered
-trees; without them all words have class 0 and no head). Nothing is judged here."""
-import json, re, zlib, collections as C
+trees; without them all words have class 0 and no head). Nothing is judged here.
+
+ONE KIT PER LANGUAGE:
+  languagekit LANGUAGE INDEX KITS [--tree=...] RUN=EDITION[=CUT] ...
+      the kit's lines learned from all given editions of one language together -> KITS/<LANGUAGE>-<first 12 of its checksum>/ (kit.json + the .tsv files)
+  sparse RUN INDEX EDITION OUT --kit=FOLDER [...]
+      the edition packed against that kit: nothing is learned, OUT holds the edition's own entries only, and its sparse.json names the kit by checksum.
+A kit is never changed once made: more texts give a new kit beside the old one. No edition is read with a kit it does not name."""
+import hashlib, json, re, zlib, collections as C
 from pathlib import Path
 from . import fromkit as K
 from .engine import SET
 
-FORMAT = "part-alignments-sparse/0.1"
+FORMAT = "part-alignments-sparse/0.3"          # the kit's lines in the edition's own folder
+WITH_KIT = "part-alignments-sparse/0.4"        # the same, the lines in a kit folder of the language's own
+KIT = "language-kit-lines/0.1"
+LINES = ("forms.tsv", "ties.tsv", "places.tsv", "parts.tsv")
+FAR = 10 ** 12                                 # between the verses of two editions in a joined frame
 RELATIONS = "none same-head before-head after-head after-prev same-prev before-next same-next gap free-after-prev first-head last-head".split()
 KINDS = ["stem", "ending", "augment", "particle", "preverb", "fused", "reduplication", "prefix", "suffix", "infix"]      # a unit's kind -> class 900 + its place here
 ENTRY = re.compile(r"(\d+):(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*|_)")
@@ -51,7 +62,8 @@ def span(P):
     return str(P[0]) if len(P) == 1 else f"{P[0]}-{P[-1]}" if P[-1] - P[0] == len(P) - 1 else ",".join(map(str, P))
 
 def lexnum(lexeme, hebrew):
-    """A dictionary word of the index as a number, the same in every run: 746 -> 74600, 0871a -> 87101; Hebrew ones above ten million."""
+    """A dictionary word of the index as a number, the same in every run: 746 -> 74600, 0871a -> 87101; Hebrew and Aramaic ones above ten million. In the kit's files
+    these are written with an H before them (H2316), because Greek and Hebrew number their words alike."""
     m = re.fullmatch(r"[A-Za-z]?(\d+)([a-z]?)", lexeme)
     n = int(m[1]) * 100 + (ord(m[2]) - 96 if m[2] else 0) if m else 1_000_000_000 + zlib.crc32(lexeme.encode())
     return n + (10_000_000 if hebrew else 0)
@@ -70,6 +82,34 @@ def tree_of(paths):
         for i, c, h in rows(p): out[key(i)] = (c or 0, key(h))
     return out
 
+def unit_names(v, units, tree):
+    """The units of one verse of the index as (name, class, content): the dictionary word (`H` before a Hebrew or Aramaic one) or `~kind:letters`; content = a word with a meaning of its own."""
+    T = v["tokens"]; out = []
+    for u, t in enumerate(v["unit_token"]):
+        if u == T[t][3]: out.append(("H" * (len(T[t][0].split("+")[0]) > 11) + T[t][1], tree[t][0], bool(T[t][2])))
+        else: out.append((f"~{units[u][0]}:{units[u][1].lower()}", 900 + KINDS.index(units[u][0]), False))
+    return out
+
+def tree_files(index, tree, out):
+    """<BOOK>_tree.json for every book of the index: per verse key one [class, place of the head's token in the verse or -1] per token; what a reader without parquet needs."""
+    out = Path(out); out.mkdir(parents=True); n = 0
+    for f in sorted(Path(index).glob("???.json")):
+        X = json.loads(f.read_text(encoding="utf-8")); T = {}
+        for k, v in X.items():
+            at = {t[0].split("+")[0]: i for i, t in enumerate(v["tokens"])}
+            T[k] = [[tree.get(t[0].split("+")[0], (0, None))[0], at.get(tree.get(t[0].split("+")[0], (0, None))[1], -1)] for t in v["tokens"]]
+        (out / f"{f.stem}_tree.json").write_text(json.dumps(T, separators=(",", ":")), encoding="utf-8"); n += 1
+    return n
+
+def tree_from_files(index, folder):
+    """tree_of() from the files tree_files() writes."""
+    out = {}
+    for f in sorted(Path(folder).glob("???_tree.json")):
+        X = json.loads((Path(index) / f"{f.stem[:3]}.json").read_text(encoding="utf-8"))
+        for k, row in json.loads(f.read_text(encoding="utf-8")).items():
+            ks = [t[0].split("+")[0] for t in X[k]["tokens"]]; out.update({a: (c, ks[h] if h >= 0 else None) for a, (c, h) in zip(ks, row)})
+    return out
+
 class Frame:
     """The verses of an edition as the kit step reads them. books: [(name, index {key: {tokens, unit_token}}, units {key: [[kind, letters], ...]}, words {key: [word]})]."""
     def __init__(self, books, tree=None):
@@ -82,15 +122,25 @@ class Frame:
                 for u, t in enumerate(v["unit_token"]):
                     key = T[t][0].split("+")[0]; heb = len(key) > 11; c, h = tree.get(key, (0, None))
                     if u == T[t][3]:
-                        x = lexnum(T[t][1], heb); self.lex[x] = self.name[b + u] = T[t][1]; carrier[key] = b + u; row.append((b + u, x)); self.tree[b + u] = (c, None); late.append((b + u, h))
+                        x = lexnum(T[t][1], heb); self.lex[x] = self.name[b + u] = "H" * heb + T[t][1]; carrier[key] = b + u; row.append((b + u, x)); self.tree[b + u] = (c, None); late.append((b + u, h))
                     else:
                         kind = UN[k][u][0]
                         if kind not in KINDS: raise SystemExit(f"a kind of unit this program does not know: {kind}")
                         kc = 900 + KINDS.index(kind); self.name[b + u] = f"~{kind}:{UN[k][u][1].lower()}"; row.append((b + u, -kc)); late.append((b + u, key)); self.tree[b + u] = (kc, None)
                 self.source[b] = row
-        for uid, key in late: self.tree[uid] = (self.tree[uid][0], carrier.get(key) if key else None)
+        for uid, key in late:      # a head in another verse counts as none: a reader opens one verse at a time
+            h = carrier.get(key) if key else None; self.tree[uid] = (self.tree[uid][0], h if h is not None and h // 1000 == uid // 1000 else None)
         for uid, (c, h) in self.tree.items():
             if h == uid: self.tree[uid] = (c, None)
+
+    @classmethod
+    def join(cls, frames):
+        """Several editions of one language as one text: the same form has one number; edition i's verses stand i * FAR further on."""
+        fr = cls([]); fr.num = {l: i + 1 for i, l in enumerate(sorted({l for f in frames for l in f.num}))}; fr.letters = {i: l for l, i in fr.num.items()}
+        for i, f in enumerate(frames):
+            o = i * FAR; fr.lex.update(f.lex); fr.name.update((u + o, n) for u, n in f.name.items()); fr.tree.update((u + o, (c, None if h is None else h + o)) for u, (c, h) in f.tree.items())
+            fr.verses.update((b + o, [(w + o, fr.num[l], l) for w, _, l in v]) for b, v in f.verses.items()); fr.source.update((b + o, [(u + o, x) for u, x in v]) for b, v in f.source.items())
+        return fr
 
     def links(self, name, lines):
         """The strings of one book's full file as the kit step's links {word: {unit: mark}}; and per verse the parsed string."""
@@ -183,20 +233,21 @@ def full_line(known, entries):
     """A verse's full string: every unit with a link, an entry as it was written."""
     return " ".join(entries[u][1] if u in entries else f"{u}:{span(P)}" for u, P in sorted(known.items()) if P)
 
-def rows_out(fr, rows):
+def rows_out(fr, rows, common=()):
     """The table for its file: the form as its letters' number in forms.tsv, a dictionary word as the index writes it, a kind of unit as ~name."""
     word = lambda x: fr.lex[x] if x > 0 else "~" + KINDS[-x - 900]
-    forms = sorted({fr.letters[r[1]] for r in rows}); fn = {l: i + 1 for i, l in enumerate(forms)}
+    forms = sorted({fr.letters[r[1]] for r in rows} | set(common)); fn = {l: i + 1 for i, l in enumerate(forms)}
     return forms, [(k, fn[fr.letters[f]], cut, word(x), n, of) for k, f, cut, x, n, of, _, _ in rows]
 
-def rows_in(fr, forms, lines, hebrew_of):
-    """The table from its file, for this frame (a form the text does not have gets no number: its lines cannot speak)."""
-    out = []
+def rows_in(fr, forms, lines):
+    """The table from its file, for this frame. A kit may hold forms this text does not have (another text of the language brought them): they get a number of
+    their own, for their beginnings and endings speak for words that are here. A reader that sees one verse cannot leave them out, so neither may this one."""
+    out = []; new = {}
     for k, f, cut, x, n, of in lines:
         l = forms[f - 1] if f else None
-        if l is not None and l not in fr.num: continue
-        x = -(900 + KINDS.index(x[1:])) if x.startswith("~") else lexnum(x, hebrew_of(x))
-        out.append((k, fr.num[l] if l is not None else 0, cut, x, n, of, *MARK))
+        if l is not None and l not in fr.num and l not in new: new[l] = max(fr.letters, default=0) + 1; fr.letters[new[l]] = l
+        x = -(900 + KINDS.index(x[1:])) if x.startswith("~") else lexnum(x.removeprefix("H"), x.startswith("H"))
+        out.append((k, 0 if l is None else fr.num[l] if l in fr.num else new[l], cut, x, n, of, *MARK))
     return out
 
 def book_files(edition):
@@ -257,10 +308,10 @@ def given_parts(fr, b, full, cut, lines):
     return {u: e for u, d in got.items() if (e := part_entry(u, d))}
 
 def learn_parts(fr, truth, parts, cut, gain):
-    """The lines of parts.tsv {key: pieces}, from the general keys to the special, each saving `gain` letters or more."""
+    """The lines of parts.tsv {key: pieces}, from the general keys to the special, each saving `gain` letters or more. cut: the edition's, or one per edition of a joined frame."""
     obs = []
     for b, full in truth.items():
-        for u, j, ks in part_keys(fr, b, full, cut):
+        for u, j, ks in part_keys(fr, b, full, cut[b // FAR] if isinstance(cut, list) else cut):
             e = parts[b].get(u); obs.append((ks, (e[0].get(j) if e else None) or (), len(e[1]) / len(e[0]) + 1 if e else 4))
     best, now = {}, [()] * len(obs)
     for lev in range(4, -1, -1):
@@ -277,19 +328,76 @@ def learn_parts(fr, truth, parts, cut, gain):
 def common_forms(fr, least):
     n = C.Counter(l for ws in fr.verses.values() for _, _, l in ws); return {l for l, k in n.items() if k >= least}
 
-def pack_edition(index, edition, words, out, tree=None, books=None, R=None, cut=None):
+class Edition:
+    """The full files of one edition, read: the frame, the links, every verse's truth, and the channel `parts` if a cut is given."""
+    def __init__(self, index, edition, words, tree=None, books=None, cut=None):
+        B, self.files = load(index, edition, words, books); self.fr = fr = Frame(B, tree); self.cut, self.L, self.read, self.truth, self.channel, self.P = cut, {}, {}, {}, {}, {}
+        for name, (f, lines) in self.files.items():
+            l, self.read[name] = fr.links(name, lines); self.L.update(l)
+            for vi, d in enumerate(self.read[name]): self.truth[fr.base[name, vi]] = {u: frozenset(P) for u, (P, _) in d.items()}
+            if cut:
+                self.channel[name] = json.loads(f.with_name(f.stem + ".meta.json").read_text(encoding="utf-8")).get("parts") or [""] * len(lines)      # no channel in a book: no link of it names a piece
+                self.P.update((fr.base[name, vi], parse_parts(l)) for vi, l in enumerate(self.channel[name]))
+
+def learn(editions, R):
+    """The kit's lines from one or several editions of a language -> (forms, common, ties, places, part lines or None)."""
+    one = editions[0]; fr, L, truth, P, cut = one.fr, one.L, one.truth, one.P, one.cut
+    if len(editions) > 1:
+        fr = Frame.join([e.fr for e in editions]); far = list(enumerate(editions)); cut = [e.cut for e in editions] if all(e.cut for e in editions) else None
+        L = {w + i * FAR: {u + i * FAR: m for u, m in v.items()} for i, e in far for w, v in e.L.items()}; truth = {b + i * FAR: v for i, e in far for b, v in e.truth.items()}; P = {b + i * FAR: v for i, e in far for b, v in e.P.items()}
+    rows = K.pruned(fr.verses, fr.source, L, K.table(fr.verses, fr.source, L, R), fr.letters, R); common = common_forms(fr, R["common"]); forms, ties = rows_out(fr, rows, common)
+    first = fr.by_form(rows_in(fr, forms, ties), R)      # as a reader will make it
+    return forms, common, ties, learn_places(fr, first, truth, common, R["gain"]), learn_parts(fr, truth, P, cut, R["gain"]) if cut else None
+
+def line_files(kit):
+    """{file: text} of a kit's lines."""
+    forms, common, ties, places, pl = kit; row = lambda r: "\t".join(map(str, r)) + "\n"
+    out = {"forms.tsv": "form\tcommon\tletters\n" + "".join(row((i + 1, int(l in common), l)) for i, l in enumerate(forms)), "ties.tsv": "form\tcut\tword\tn\tof\n" + "".join(row(r[1:]) for r in ties),
+           "places.tsv": "key\tunit\thead\tbeside\tfree\trelation\n" + "".join(row((*k, r)) for k, r in sorted(places.items(), key=lambda x: (int(x[0][0]), x[0])))}
+    if pl is not None: out["parts.tsv"] = "key\tunit\tword\tplace\tpieces\n" + "".join(row((*k, ",".join(map(str, P)) or "-")) for k, P in sorted(pl.items()))
+    return out
+
+def read_lines(folder, parts):
+    """The same from the files."""
+    tsv = lambda f: [l.split("\t") for l in (Path(folder) / f).read_text(encoding="utf-8").split("\n")[1:] if l]; ff = tsv("forms.tsv")
+    ties = [(1 if c == "0" else 2, int(f), int(c), x, int(n), int(of)) for f, c, x, n, of in tsv("ties.tsv")]
+    pl = {tuple(l[:4]): tuple(map(int, l[4].split(","))) if l[4] != "-" else () for l in tsv("parts.tsv")} if parts else None
+    return [l for _, _, l in ff], {l for _, c, l in ff if c == "1"}, ties, {tuple(l[:5]): l[5] for l in tsv("places.tsv")}, pl
+
+def spoken(fr, forms, ties, R):
+    """Pass 1 for one text: a line for a dictionary word this text's source does not have cannot speak."""
+    heb = set(fr.lex.values()); return fr.by_form(rows_in(fr, forms, [t for t in ties if t[3].startswith("~") or t[3] in heb]), R)
+
+def learn_kit(language, editions, out, R=None, tree=False):
+    """One kit for a language from its editions (Edition) -> its folder, out/<language>-<checksum's first 12>; the checksum is that of kit.json, which holds the checksums of the lines."""
+    R = R or SET["sparse"]; cuts = {bool(e.cut) for e in editions}
+    if len(cuts) != 1: raise SystemExit("give every edition its cut, or none")
+    F = line_files(learn(editions, R)); sha = lambda t: hashlib.sha256(t.encode("utf-8")).hexdigest()
+    top = json.dumps({"format": KIT, "language": language, "editions": len(editions), "settings": {k: v for k, v in R.items() if k != "about"}, "kinds": KINDS, "relations": RELATIONS, "tree": bool(tree), "parts": cuts.pop(), "files": {f: sha(t) for f, t in F.items()}}, ensure_ascii=False, indent=1)
+    d = Path(out) / f"{language}-{sha(top)[:12]}"
+    if d.exists(): raise SystemExit(f"refused: {d} exists")
+    d.mkdir(parents=True); [(d / f).write_text(t, encoding="utf-8") for f, t in {**F, "kit.json": top}.items()]; return d
+
+def read_kit(folder):
+    """(kit.json, its checksum), every file checked."""
+    b = (Path(folder) / "kit.json").read_bytes(); k = json.loads(b)
+    if k["format"] != KIT: raise SystemExit(f"not {KIT}: {k['format']}")
+    for f, x in k["files"].items():
+        if hashlib.sha256((Path(folder) / f).read_bytes()).hexdigest() != x: raise SystemExit(f"{folder}/{f} is not the file this kit was made with")
+    return k, hashlib.sha256(b).hexdigest()
+
+def pack_edition(index, edition, words, out, tree=None, books=None, R=None, cut=None, kit=None):
     """Learn the kit's lines from the edition's full files and write them with the sparse files; -> the report. words(book) -> {the index's verse key: [word]};
-    cut: {word in small letters: [the role of each piece]}: then the channel `parts` of the .meta.json files is made sparse too."""
-    R = R or SET["sparse"]; out = Path(out)
+    cut: {word in small letters: [the role of each piece]}: then the channel `parts` of the .meta.json files is made sparse too.
+    kit: the folder of a language's kit: then nothing is learned, and its lines are not written again."""
+    out = Path(out); R = R or SET["sparse"]
     if out.exists(): raise SystemExit(f"refused: {out} exists")
-    B, files = load(index, edition, words, books); fr = Frame(B, tree); L, read, truth = {}, {}, {}
-    for name, (f, lines) in files.items():
-        l, read[name] = fr.links(name, lines); L.update(l)
-        for vi, d in enumerate(read[name]): truth[fr.base[name, vi]] = {u: frozenset(P) for u, (P, _) in d.items()}
-    rows = K.pruned(fr.verses, fr.source, L, K.table(fr.verses, fr.source, L, R), fr.letters, R); forms, ties = rows_out(fr, rows)
-    heb = {l: x > 10_000_000 for x, l in fr.lex.items()}; first = fr.by_form(rows_in(fr, forms, ties, lambda x: heb[x]), R); common = common_forms(fr, R["common"])      # as a reader will make it
-    places = learn_places(fr, first, truth, common, R["gain"]); sparse = {}; n = C.Counter(books=len(files))
-    n["form lines"], n["place lines"] = len(ties), len(places); see = speak(places)
+    if kit:
+        top, sha = read_kit(kit); R = top["settings"]
+        if top["tree"] != bool(tree): raise SystemExit("the kit was made with the source trees: give them" if top["tree"] else "the kit was made without the source trees: give none")
+        if cut and not top["parts"]: raise SystemExit("this kit has no lines for parts: give no cut")
+    E = Edition(index, edition, words, tree, books, cut); fr, files, read, truth = E.fr, E.files, E.read, E.truth; lines_ = read_lines(kit, bool(cut)) if kit else learn([E], R)
+    forms, common, ties, places, pl = lines_; first = spoken(fr, forms, ties, R); sparse = {}; n = C.Counter(books=len(files)); n["form lines"], n["place lines"] = len(ties), len(places); see = speak(places)
     for name, (f, lines) in files.items():
         sparse[name] = []
         for vi, (line, full) in enumerate(zip(lines, read[name])):
@@ -298,28 +406,24 @@ def pack_edition(index, edition, words, out, tree=None, books=None, R=None, cut=
             walk(fr, b, first, _Truth(truth[b]), common, note); r = rest_line(full, {u: P for u, P in got.items() if P}); sparse[name].append(r)
             kept = sum(not t.endswith(":_") for t in r.split()); n["verses"] += 1; n["entries"] += len(full); n["entries kept"] += kept; n["entries saying no link"] += len(r.split()) - kept
             n["letters of the full strings"] += len(line or ""); n["letters of the sparse strings"] += len(r)
-    second, pl = {}, {}
+    second, channel = {}, E.channel
     if cut:
-        channel = {name: json.loads(f.with_name(f.stem + ".meta.json").read_text(encoding="utf-8"))["parts"] for name, (f, _) in files.items()}
-        P = {fr.base[name, vi]: parse_parts(l) for name, ls in channel.items() for vi, l in enumerate(ls)}; pl = learn_parts(fr, truth, P, cut, R["gain"]); n["part lines"] = len(pl)
+        n["part lines"] = len(pl)
         for name, ls in channel.items():
             second[name] = []
             for vi, l in enumerate(ls):
-                b = fr.base[name, vi]; g = given_parts(fr, b, truth[b], cut, pl); t = {u: e for u, (_, e) in P[b].items()}
+                b = fr.base[name, vi]; g = given_parts(fr, b, truth[b], cut, pl); t = {u: e for u, (_, e) in E.P[b].items()}
                 r = " ".join(t.get(u, f"{u}:_") for u in sorted(set(g) | set(t)) if g.get(u) != t.get(u)); second[name].append(r)
                 n["part entries"] += len(t); n["part entries kept"] += sum(not x.endswith(":_") for x in r.split()); n["letters of the full parts"] += len(l or ""); n["letters of the sparse parts"] += len(r)
-    out.mkdir(parents=True); save = lambda f, t: (out / f).write_text(t, encoding="utf-8")
-    save("forms.tsv", "form\tletters\n" + "".join(f"{i + 1}\t{l}\n" for i, l in enumerate(forms)))
-    save("ties.tsv", "form\tcut\tword\tn\tof\n" + "".join("\t".join(map(str, r[1:])) + "\n" for r in ties))
-    save("places.tsv", "key\tunit\thead\tbeside\tfree\trelation\n" + "".join("\t".join((*k, r)) + "\n" for k, r in sorted(places.items(), key=lambda x: (int(x[0][0]), x[0]))))
+    out.mkdir(parents=True); save = lambda f, t: (out / f).write_text(t, encoding="utf-8"); F = line_files(lines_)
+    if not kit: [save(f, t) for f, t in F.items()]
     for name, (f, _) in files.items(): save(f.stem + ".sparse.json", json.dumps(sparse[name], ensure_ascii=False))
     for name in second: save(files[name][0].stem + ".parts.sparse.json", json.dumps(second[name], ensure_ascii=False))
-    if cut: save("parts.tsv", "key\tunit\tword\tplace\tpieces\n" + "".join("\t".join((*k, ",".join(map(str, P)) or "-")) + "\n" for k, P in sorted(pl.items())))
-    n["letters of the kit's lines"] = sum(len((out / f).read_text(encoding="utf-8")) for f in ("forms.tsv", "ties.tsv", "places.tsv")); full = max(1, n["letters of the full strings"])
-    rep = {"format": FORMAT, "of": "part-alignments/0.1", "settings": {k: v for k, v in R.items() if k != "about"}, "kinds": KINDS, "relations": RELATIONS, "tree": bool(tree), "parts": bool(cut), "counts": dict(n),
+    n["letters of the kit's lines"] = sum(len(F[f]) for f in LINES[:3]); full = max(1, n["letters of the full strings"])
+    rep = {"format": WITH_KIT if kit else FORMAT, "of": "part-alignments/0.1", **({"kit": {"name": Path(kit).name, "sha256": sha}} if kit else {}), "settings": {k: v for k, v in R.items() if k != "about"}, "kinds": KINDS, "relations": RELATIONS, "tree": bool(tree), "parts": bool(cut), "counts": dict(n),
            "sparse strings against the full ones": round(n["letters of the sparse strings"] / full, 4), "with the kit's lines": round((n["letters of the sparse strings"] + n["letters of the kit's lines"]) / full, 4)}
-    if cut: k = len((out / "parts.tsv").read_text(encoding="utf-8")); rep["sparse parts against the full ones"] = round(n["letters of the sparse parts"] / max(1, n["letters of the full parts"]), 4); rep["parts with their lines"] = round((n["letters of the sparse parts"] + k) / max(1, n["letters of the full parts"]), 4)
-    save("sparse.json", json.dumps(rep, ensure_ascii=False, indent=1)); back = unpack_edition(index, out, words, tree=tree, cut=cut)
+    if cut: rep["sparse parts against the full ones"] = round(n["letters of the sparse parts"] / max(1, n["letters of the full parts"]), 4); rep["parts with their lines"] = round((n["letters of the sparse parts"] + len(F["parts.tsv"])) / max(1, n["letters of the full parts"]), 4)
+    save("sparse.json", json.dumps(rep, ensure_ascii=False, indent=1)); back = unpack_edition(index, out, words, tree=tree, cut=cut, kit=kit)
     for name in second:
         if [x or "" for x in channel[name]] != back["parts", name]: save("NOT-EXACT", f"{name} parts\n"); raise SystemExit(f"{name}: the channel `parts` does not come back")
     for name, (f, lines) in files.items():
@@ -327,22 +431,24 @@ def pack_edition(index, edition, words, out, tree=None, books=None, R=None, cut=
             if (x or "") != y: save("NOT-EXACT", f"{name} line {vi}\n"); raise SystemExit(f"{name}, line {vi}: the full string does not come back (an entry `_`, or units out of order in the full file?)")
     return {**rep, "exact": True}
 
-def unpack_edition(index, sparse, words, out=None, tree=None, cut=None):
+def unpack_edition(index, sparse, words, out=None, tree=None, cut=None, kit=None):
     """{book: [the full strings]} from the kit's lines + the sparse files; written as <BOOK>_<fp>.json into `out` if given.
+    kit: the folder of the language's kit, for an edition packed against one; any other kit than the one it names is refused.
     With the cut also {('parts', book): [the strings of the channel `parts`]}, written as <BOOK>_<fp>.parts.json."""
-    sparse = Path(sparse); rep = json.loads((sparse / "sparse.json").read_text(encoding="utf-8")); tsv = lambda f: [l.split("\t") for l in (sparse / f).read_text(encoding="utf-8").split("\n")[1:] if l]
-    if rep["format"] != FORMAT: raise SystemExit(f"not {FORMAT}: {rep['format']}")
+    sparse = Path(sparse); rep = json.loads((sparse / "sparse.json").read_text(encoding="utf-8"))
+    if rep["format"] not in (FORMAT, WITH_KIT): raise SystemExit(f"neither {FORMAT} nor {WITH_KIT}: {rep['format']}")
+    if rep["format"] == WITH_KIT:
+        if not kit: raise SystemExit(f"this edition is read with the language kit {rep['kit']['name']}: give its folder")
+        if read_kit(kit)[1] != rep["kit"]["sha256"]: raise SystemExit(f"another kit: this edition was packed against {rep['kit']['name']}, not {Path(kit).name}")
+    elif kit: raise SystemExit("this edition has its kit's lines in its own folder: give no kit")
     if (rep["kinds"], rep["relations"]) != (KINDS, RELATIONS): raise SystemExit("made with other kinds of units or relations than this program knows")
     if rep["tree"] != bool(tree): raise SystemExit("made with the source trees: give them" if rep["tree"] else "made without the source trees: give none")
     R = rep["settings"]; B, files = [], {}
     for f in sorted(x for x in sparse.glob("*.sparse.json") if not x.name.endswith(".parts.sparse.json")):
         name = f.name.split("_")[0]; X = json.loads((Path(index) / f"{name}.json").read_text(encoding="utf-8")); UN = json.loads((Path(index) / f"{name}_units.json").read_text(encoding="utf-8"))
         B.append((name, X, UN, words(name) or {})); files[name] = (f, json.loads(f.read_text(encoding="utf-8")))
-    fr = Frame(B, tree); heb = {l: x > 10_000_000 for x, l in fr.lex.items()}; forms = [l for _, l in tsv("forms.tsv")]
-    ties = [(1 if c == "0" else 2, int(f), int(c), x, int(n), int(of)) for f, c, x, n, of in tsv("ties.tsv") if x.startswith("~") or x in heb]
-    first = fr.by_form(rows_in(fr, forms, ties, lambda x: heb[x]), R); see = speak({tuple(l[:5]): l[5] for l in tsv("places.tsv")}); common = common_forms(fr, R["common"]); full = {}
     if cut and not rep["parts"]: raise SystemExit("this sparse edition has no parts line: give no cut")
-    pl = {tuple(l[:4]): tuple(map(int, l[4].split(","))) if l[4] != "-" else () for l in tsv("parts.tsv")} if cut else {}
+    fr = Frame(B, tree); forms, common, ties, places, pl = read_lines(kit or sparse, bool(cut)); first = spoken(fr, forms, ties, R); see = speak(places); full = {}
     for name, (f, lines) in files.items():
         full[name] = []; two = json.loads(f.with_name(f.name.replace(".sparse.json", ".parts.sparse.json")).read_text(encoding="utf-8")) if cut else None
         for vi, line in enumerate(lines):
@@ -395,5 +501,10 @@ def main_split(args):
 
 def main(args):
     opts = {a.split("=")[0]: a.split("=", 1)[1] for a in args if a.startswith("--")}; run, index, edition, out = [a for a in args if not a.startswith("--")]
-    tree = tree_of(opts["--tree"].split(",")) if "--tree" in opts else None; words = run_words(run); rep = pack_edition(index, edition, words, out, tree, cut=read_cut(opts["--cut"]) if "--cut" in opts else None)
+    tree = tree_of(opts["--tree"].split(",")) if "--tree" in opts else None; words = run_words(run); rep = pack_edition(index, edition, words, out, tree, cut=read_cut(opts["--cut"]) if "--cut" in opts else None, kit=opts.get("--kit"))
     print(json.dumps({k: v for k, v in rep.items() if k not in ("settings", "kinds", "relations")}, ensure_ascii=False))
+
+def main_kit(args):
+    tree = next((tree_of(a.split("=", 1)[1].split(",")) for a in args if a.startswith("--tree=")), None); language, index, out, *E = [a for a in args if not a.startswith("--")]
+    if not E: raise SystemExit("languagekit LANGUAGE INDEX KITS [--tree=...] RUN=EDITION[=CUT] ...")
+    print(learn_kit(language, [Edition(index, x[1], run_words(x[0]), tree, cut=read_cut(x[2]) if len(x) > 2 else None) for x in (e.split("=") for e in E)], out, tree=bool(tree)))

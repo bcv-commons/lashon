@@ -54,7 +54,7 @@ enum SrcV { NoValue, In(bool, Vec<T>), One(T) }
 enum Atom {
     Not(Prog), Differs(usize, usize), Written(T, usize), Also(T, T), Sure(usize, usize, u32), Word(usize), Form(usize, T),
     Edge { ends: bool, a: usize, f: T, rest: Option<usize> }, Within { a: usize, b: usize, n: usize }, Tie(usize, usize),
-    Src(usize, Vec<(u32, SrcV)>), Verse(usize, usize), Free(usize),
+    Src(usize, Vec<(u32, SrcV)>), Verse(usize, usize), Free(usize), Hangs(usize, usize, u32),
 }
 #[derive(Clone, Debug)]
 struct Prog { atoms: Vec<Atom>, masks: Vec<u64> }      // masks: the variables of each atom (also those inside)
@@ -102,6 +102,7 @@ impl Ctx {
                 "within" => { need(4)?; let n = match &a[3] { Sx::A(s) => s.parse::<usize>().map_err(|_| "within: no number")?, _ => return Err("within".into()) }; Atom::Within { a: self.onlyvar(&a[1])?, b: self.onlyvar(&a[2])?, n } }
                 "tie" => { need(3)?; Atom::Tie(self.onlyvar(&a[1])?, self.onlyvar(&a[2])?) }
                 "verse" => { need(3)?; Atom::Verse(self.onlyvar(&a[1])?, self.onlyvar(&a[2])?) }
+                "hangs" => { need(3)?; let (g, h) = (self.onlyvar(&a[1])?, self.onlyvar(&a[2])?); Atom::Hangs(g, h, self.names.id("76")) }
                 "free" => { need(2)?; Atom::Free(self.onlyvar(&a[1])?) }
                 "src" => { need(2)?; let g = self.onlyvar(&a[1])?; let mut specs = vec![];
                     for v in &a[2..] {
@@ -130,7 +131,7 @@ impl Ctx {
             Atom::Sure(x, y, _) => 1 << x | 1 << y, Atom::Word(x) => 1 << x, Atom::Form(x, f) => 1 << x | t(f),
             Atom::Edge { a, f, rest, .. } => 1 << a | t(f) | rest.map_or(0, |r| 1 << r), Atom::Within { a, b, .. } => 1 << a | 1 << b, Atom::Tie(x, y) => 1 << x | 1 << y,
             Atom::Src(g, specs) => specs.iter().fold(1 << g, |m, (_, s)| m | match s { SrcV::NoValue => 0, SrcV::In(_, ts) => ts.iter().fold(0, |m, x| m | t(x)), SrcV::One(x) => t(x) }),
-            Atom::Verse(x, y) => 1 << x | 1 << y, Atom::Free(x) => 1 << x,
+            Atom::Verse(x, y) => 1 << x | 1 << y, Atom::Free(x) => 1 << x, Atom::Hangs(x, y, _) => 1 << x | 1 << y,
         }
     }
     /// The cost of evaluating an atom now; None = not yet possible. As engine.py Run._pick.
@@ -146,7 +147,7 @@ impl Ctx {
             Atom::Edge { a, f, .. } => if b(*a) { Some(if bt(f) { 0 } else { 2 }) } else if bt(f) { Some(3) } else { None },
             Atom::Within { a, b: y, .. } => if b(*a) || b(*y) { Some(1) } else { None },
             Atom::Tie(x, y) => Some(if b(*x) || b(*y) { 1 } else { 5 }),
-            Atom::Src(g, _) | Atom::Free(g) => if b(*g) { Some(1) } else { None },
+            Atom::Src(g, _) | Atom::Free(g) | Atom::Hangs(g, _, _) => if b(*g) { Some(1) } else { None },
             Atom::Verse(x, _) => if b(*x) { Some(2) } else { None },
         }
     }
@@ -259,6 +260,10 @@ impl Ctx {
             Atom::Verse(a, g) => {
                 if let Some(V::U(i)) = env[*a] { let l = self.byverse.get(&self.units[i as usize].verse).cloned().unwrap_or_default();
                     for x in l { with!(*g, V::S(x), { if !self.solve(p, rest, env, emit) { return false; } }); } }
+            }
+            Atom::Hangs(g, h, f) => {
+                let head = match env[*g] { Some(V::S(x)) => self.src.get(&x).and_then(|w| w.get(f)).copied(), _ => None };
+                if let Some(x) = head { if !self.names.get(x).is_empty() { with!(*h, V::S(x), { if !self.solve(p, rest, env, emit) { return false; } }); } }
             }
             Atom::Free(g) => { let tied = match env[*g] { Some(V::S(x)) => self.trev.get(&x).map_or(false, |l| !l.is_empty()), _ => false }; if !tied { go!(); } }
             Atom::Src(g, specs) => {

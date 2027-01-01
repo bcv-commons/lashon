@@ -101,9 +101,12 @@ def main(tree, out, runs=None, source=None):
             ft.write(" ".join(tt) + "\n"); fs.write(" ".join(t for _, t, _ in gparts[v]) + "\n"); TI.append(ti); SI.append([(g, k) for g, _, k in gparts[v]])
     with open(O / "t.ids", "w", encoding="utf-8") as f: f.write("".join(" ".join(":".join(map(str, x)) for x in l) + "\n" for l in TI))
     with open(O / "s.ids", "w", encoding="utf-8") as f: f.write("".join(" ".join(":".join(x) for x in l) + "\n" for l in SI))
-    jobs = [subprocess.Popen([engine.SET["paths"]["aligner"], "--overwrite", "-m", "3", "-s", str(O / "s"), "-t", str(O / "t"), "-f", str(O / f"{k}.forward"), "-r", str(O / f"{k}.reverse")],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for k in range(runs)]      # the runs side by side
-    assert all(j.wait() == 0 for j in jobs), "the aligner failed"
+    from .onboard import aligner_alone
+    with aligner_alone():
+        jobs = [subprocess.Popen([engine.SET["paths"]["aligner"], "--overwrite", "-m", "3", "-s", str(O / "s"), "-t", str(O / "t"), "-f", str(O / f"{k}.forward"), "-r", str(O / f"{k}.reverse")],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for k in range(runs)]      # the runs side by side
+        ok = all([j.wait() == 0 for j in jobs])
+    assert ok, "the aligner failed"
     both = C.Counter(); one = C.Counter()    # one: the runs in which the source token chooses this piece (the reverse direction alone)
     for k in range(runs):
         for li, (a, b) in enumerate(zip(open(O / f"{k}.forward"), open(O / f"{k}.reverse"))):

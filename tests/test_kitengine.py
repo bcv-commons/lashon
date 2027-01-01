@@ -184,6 +184,16 @@ def test_the_specific_wins_over_a_piece(tmp_path):
     got = {(r["11"], r["64"]) for r in csv.DictReader(open(out / "words.tsv", encoding="utf-8"), delimiter="\t", quoting=3) if r["65"] == "3" and r["11"] != "0"}
     assert got == {("1", "1"), ("3", "0")}
 
+def test_what_is_known_of_a_form_holds_against_its_ending_even_without_a_place(tmp_path):
+    """The form is known as third person, place in the word not known; its ending says first person of the subject (set aside) and second person of the owner (another thing: stays)."""
+    import csv
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n1\twatorlu\n2\trlu\n", encoding="utf-8")
+    line = lambda n, cond, vals, at: f"; a line\n(rule {n} (block 1) (if {cond}) (then (row ?a {vals} (97 1){at})) (weight 900) (sure 1) (origin 1))\n"
+    (kit / "rules.lisp").write_text(line("A", "(form ?a 1)", "(11 3) (63 1)", "") + line("B", "(ends ?a 2 ?s)", "(11 1) (63 1)", " (at piece)") + line("C", "(ends ?a 2 ?s)", "(11 2) (63 2)", " (at piece)"), encoding="utf-8")
+    out = engine.Run(engine.Text(Path(__file__).parent / "kitengine_toy" / "tree"), engine.Kit(kit), None).run().write(tmp_path / "out")
+    got = {(r["11"], r["63"], r["64"]) for r in csv.DictReader(open(out / "words.tsv", encoding="utf-8"), delimiter="\t", quoting=3) if r["65"] == "3" and r["11"] != "0"}
+    assert got == {("3", "1", "1"), ("1", "1", "0"), ("2", "2", "1")}
+
 def test_view_cuts_by_the_tree_and_inward():
     from lashon.kitengine import view
     # a span is (sureness, weight, from, to, part of word, what it says); the whole word is never a piece
@@ -359,7 +369,7 @@ def _toy_onboarding(monkeypatch):
     monkeypatch.setattr(ob, "bridge_of", lambda path, places: {(0, v["id"]): {0} for v in V})      # every source word is said to be the third text's first word
     monkeypatch.setattr(ob, "names_witness", lambda bridges: ob.Names({}, {}))
     monkeypatch.setattr(ob, "greek_ids", lambda: {})
-    monkeypatch.setattr(ob, "tanakh_verses", lambda edition, nt: (None, "none"))
+    monkeypatch.setattr(ob, "tanakh_verses", lambda edition, nt, twin=False: (None, "none"))
     monkeypatch.setattr(ob, "one_run", Run)
     return ob
 
@@ -651,7 +661,7 @@ def test_the_answers_vote_on_pairs_as_two_more_witnesses(tmp_path):
     con.execute("create table s_group (ed varchar, f1 bigint, f3 bigint)"); con.execute("insert into s_group values ('grc_nt', 900, 0)"); con.close()
     a = tmp_path / "answers"; a.mkdir()
     (a / "words.tsv").write_text("1\t78\t79\t80\t81\t546\t64\t518\n" + "".join(f"{x}\t40\t1\t1\t{k + 1}\t{c}\t1\t\n" for k, (x, c) in enumerate(zip(w, (0, 2, 1)))), encoding="utf-8")
-    (a / "groups.tsv").write_text(f"1\t3\t8\t78\t79\t80\t542\t543\t544\t545\t64\t518\n1\t0\t200\t40\t1\t1\t{w[0]}\t{w[2]}\t3\t1\t2\tgroups\n", encoding="utf-8")
+    (a / "groups.tsv").write_text(f"1\t3\t8\t78\t79\t80\t23\t24\t544\t545\t64\t518\n1\t0\t200\t40\t1\t1\t{w[0]}\t{w[2]}\t3\t1\t2\tgroups\n", encoding="utf-8")
     (a / "group_ties.tsv").write_text("group\tsource group\n1\t900\n", encoding="utf-8")
     i = tmp_path / "in"; i.mkdir(); (i / "words.tsv").write_text("n\tverse\tpart\tj\tword\tletters\n" + "".join(f"0\tMAT 1:1\tread\t{j}\tw{j}\t2\n" for j in range(3)), encoding="utf-8")
     pairs = [(0, 100, 10), (1, 101, 20), (1, 102, 10), (1, 100, 10), (2, 103, 40)]
@@ -1147,6 +1157,13 @@ def test_sparse_file_is_the_same_format_and_comes_back(tmp_path):
     assert all(SP.ENTRY.fullmatch(t) for l in small for t in l.split())
 
 
+def test_sparse_a_book_without_the_parts_channel_counts_as_empty(tmp_path):
+    from lashon.kitengine import sparse as SP
+    idx, ed, words, cut, F, P = sparse_toy(tmp_path); (ed / "MRK_00000000.meta.json").write_text("{}")
+    assert SP.pack_edition(idx, ed, words, tmp_path / "out", cut=cut)["exact"]
+    back = SP.unpack_edition(idx, tmp_path / "out", words, cut=cut); assert back["MRK"] == F and back["parts", "MRK"] == [""] * len(F)
+
+
 def test_sparse_entry_keeps_its_spelling_and_wins(tmp_path):
     from lashon.kitengine import sparse as SP
     import json
@@ -1168,3 +1185,740 @@ def test_split_words_takes_the_usual_cut():
     from lashon.kitengine import sparse as SP
     rows = [("bana", 1, 1, "ba", "before the stem"), ("bana", 1, 2, "na", "stem"), ("bana", 2, 1, "bana", "stem"), ("bana", 3, 2, "na", "stem"), ("bana", 3, 1, "ba", "before the stem"), ("ko", 4, 1, "kx", "stem"), ("mi", 5, 1, "mi", "stem")]
     assert SP.split_words(rows) == {"bana": [["ba", "prefix"], ["na", "stem"]], "ko": [["ko", "whole"]], "mi": [["mi", "whole"]]}
+
+
+def test_sparse_keeps_greek_and_hebrew_dictionary_words_apart(tmp_path):
+    """Two books, one Greek and one Hebrew, whose dictionary words have the same numbers but other renderings: each kit line speaks in its own language only."""
+    import json
+    from lashon.kitengine import sparse as SP
+    idx, ed, words, cut, F, P = sparse_toy(tmp_path); X = json.loads((idx / "MRK.json").read_text()); U = json.loads((idx / "MRK_units.json").read_text())
+    k = lambda x: x.replace("MRK", "GEN"); XH = {k(a): {"tokens": [["0" + t[0], *t[1:]] for t in v["tokens"]], "unit_token": v["unit_token"]} for a, v in X.items()}
+    (idx / "GEN.json").write_text(json.dumps(XH)); (idx / "GEN_units.json").write_text(json.dumps({k(a): v for a, v in U.items()}))
+    (ed / "GEN_00000000.json").write_text(json.dumps(["0:2 1:2 2:1 3:0 4:0"] * len(X))); W = words("MRK"); WH = {k(a): [ws[2] + "h", "ya", ws[0] + "h"] for a, ws in W.items()}
+    rep = SP.pack_edition(idx, ed, lambda b: WH if b == "GEN" else W if b == "MRK" else None, tmp_path / "out"); assert rep["exact"]
+    x = {l.split("\t")[2] for l in (tmp_path / "out" / "ties.tsv").read_text().split("\n")[1:] if l}; assert {"2316", "H2316"} <= x
+    assert sum(map(len, json.loads((tmp_path / "out" / "GEN_00000000.sparse.json").read_text()))) == 0
+
+
+def test_cutting_instructions_are_data_and_carried_out(tmp_path):
+    from lashon.kitengine import cutter as CT
+    words = {"bantu": [["ba", "prefix"], ["ntu", "stem"]], "evler": [["ev", "stem"], ["ler", "suffix"]], "evde": [["ev", "stem"], ["de", "suffix"]], "okul": [["okul", "whole"]], "de": [["de", "whole"]]}
+    CT.write_kit(words, tmp_path / "k", {"from": "toy"}); c = CT.Cutter(tmp_path / "k")
+    assert c.cut("Bantu") == [["Ba", "prefix"], ["ntu", "stem"]] and c.cut("okul") == [["okul", "whole"]]
+    assert c.cut("Okulda") == [["Okulda", "whole"]] and c.cut("okullerde") == [["okul", "stem"], ["ler", "suffix"], ["de", "suffix"]]      # a new form: known pieces, known stem
+    assert c.cut("xyzde") == [["xyzde", "whole"]]      # no known stem is left: whole
+    r = CT.rows_of("MRK", 1, 1, ["Evler", "de"], c); assert [(x["i"], x["part"], x["slot"], x["text"]) for x in r] == [(0, 0, "stem", "Ev"), (0, 1, "suffix", "ler"), (1, 0, "whole", "de")]
+
+
+def test_the_web_unpacker_gives_the_same_as_the_python_one(tmp_path):
+    import json, shutil, subprocess, pytest
+    from pathlib import Path
+    from lashon.kitengine import sparse as SP
+    if not shutil.which("node"): pytest.skip("no node on this machine")
+    idx, ed, words, cut, F, P = sparse_toy(tmp_path); tree = {}
+    for v in range(1, 1 + len(F)): k = f"41001{v:03d}"; tree.update({k + "001": (3, k + "003"), k + "002": (50, k + "003"), k + "003": (7, None)})
+    out = tmp_path / "out"; assert SP.pack_edition(idx, ed, words, out, tree, cut=cut)["exact"] and SP.tree_files(idx, tree, tmp_path / "tree") == 1
+    assert SP.unpack_edition(idx, out, words, tree=SP.tree_from_files(idx, tmp_path / "tree"), cut=cut)["MRK"] == F
+    mod = Path(SP.__file__).parent / "web" / "unpack.mjs"; (tmp_path / "words.json").write_text(json.dumps(words("MRK"))); (tmp_path / "cut.json").write_text(json.dumps(cut))
+    (tmp_path / "t.mjs").write_text(f"""import fs from "fs"; import {{ loadKit, unpackVerse }} from {json.dumps(mod.as_uri())};
+const D = {json.dumps(str(tmp_path) + "/")}, R = (f) => fs.readFileSync(D + f, "utf8"), J = (f) => JSON.parse(R(f)), k = loadKit({{ sparse: J("out/sparse.json"), forms: R("out/forms.tsv"), ties: R("out/ties.tsv"), places: R("out/places.tsv"), parts: R("out/parts.tsv") }});
+const X = J("_index/MRK.json"), U = J("_index/MRK_units.json"), T = J("tree/MRK_tree.json"), W = J("words.json"), C = J("cut.json"), S = J("out/MRK_00000000.sparse.json"), Q = J("out/MRK_00000000.parts.sparse.json");
+console.log(JSON.stringify(Object.keys(X).map((v, i) => unpackVerse(k, X[v], U[v], T[v], W[v], S[i], Q[i], (w) => C[w]))));""")
+    got = json.loads(subprocess.run(["node", str(tmp_path / "t.mjs")], capture_output=True, text=True, check=True).stdout)
+    assert [g["full"] for g in got] == F and [g["parts"] for g in got] == P
+
+
+def two_editions(tmp_path):
+    """The toy edition, a second text of the same language (other word order, one other word, another file) with a cut of its own, and the kit from both."""
+    import json
+    from lashon.kitengine import sparse as SP
+    idx, ed, words, cut, F, P = sparse_toy(tmp_path); W2 = {k: [w[2], w[0] if w[0] != "mina" else "mbu"] for k, w in words("MRK").items()}; F2 = ["0:1 1:1 3:0 4:0"] * len(F); P2 = ["" if w[1] == "mbu" else "0:1.0 1:1.1" for w in W2.values()]
+    e2 = tmp_path / "xx_zz"; e2.mkdir(); (e2 / "MRK_11111111.json").write_text(json.dumps(F2)); (e2 / "MRK_11111111.meta.json").write_text(json.dumps({"parts": P2})); words2 = lambda b: W2 if b == "MRK" else None; cut2 = {"bana": ["root", "final"], "kona": ["root", "final"]}
+    kit = SP.learn_kit("xxx", [SP.Edition(idx, ed, words, cut=cut), SP.Edition(idx, e2, words2, cut=cut2)], tmp_path / "kits"); return idx, kit, (ed, words, cut, F, P), (e2, words2, cut2, F2, P2)
+
+
+def test_one_kit_for_two_editions_of_a_language(tmp_path):
+    from lashon.kitengine import sparse as SP
+    idx, kit, *E = two_editions(tmp_path); letters = (kit / "forms.tsv").read_text()
+    assert "mina" in letters and "mbu" in letters and kit.name == f"xxx-{SP.read_kit(kit)[1][:12]}"
+    for i, (ed, words, cut, F, P) in enumerate(E):
+        out = tmp_path / f"o{i}"; rep = SP.pack_edition(idx, ed, words, out, cut=cut, kit=kit); assert rep["exact"] and rep["format"] == SP.WITH_KIT and not list(out.glob("*.tsv"))
+        back = SP.unpack_edition(idx, out, words, cut=cut, kit=kit); assert back["MRK"] == F and back["parts", "MRK"] == P
+
+
+def test_an_edition_is_never_read_with_another_kit(tmp_path):
+    import pytest
+    from lashon.kitengine import sparse as SP
+    idx, kit, (ed, words, cut, F, P), (e2, words2, cut2, _, _) = two_editions(tmp_path); SP.pack_edition(idx, ed, words, tmp_path / "o", cut=cut, kit=kit)
+    other = SP.learn_kit("xxx", [SP.Edition(idx, e2, words2, cut=cut2)], tmp_path / "kits"); assert other != kit
+    with pytest.raises(SystemExit, match="another kit"): SP.unpack_edition(idx, tmp_path / "o", words, cut=cut, kit=other)
+    with pytest.raises(SystemExit, match="give its folder"): SP.unpack_edition(idx, tmp_path / "o", words, cut=cut)
+    with pytest.raises(SystemExit, match="exists"): SP.learn_kit("xxx", [SP.Edition(idx, e2, words2, cut=cut2)], tmp_path / "kits")
+    (kit / "ties.tsv").write_text((kit / "ties.tsv").read_text() + "1\t0\t444\t9\t9\n")
+    with pytest.raises(SystemExit, match="not the file"): SP.unpack_edition(idx, tmp_path / "o", words, cut=cut, kit=kit)
+
+
+def test_the_web_reader_opens_a_language_kit_and_refuses_another(tmp_path):
+    import json, shutil, subprocess, pytest
+    from pathlib import Path
+    from lashon.kitengine import sparse as SP
+    if not shutil.which("node"): pytest.skip("no node on this machine")
+    idx, kit, (ed, words, cut, F, P), (e2, words2, cut2, _, _) = two_editions(tmp_path); SP.pack_edition(idx, ed, words, tmp_path / "out", cut=cut, kit=kit); other = SP.learn_kit("xxx", [SP.Edition(idx, e2, words2, cut=cut2)], tmp_path / "kits")
+    SP.tree_files(idx, {}, tmp_path / "tree"); mod = Path(SP.__file__).parent / "web" / "unpack.mjs"; (tmp_path / "words.json").write_text(json.dumps(words("MRK"))); (tmp_path / "cut.json").write_text(json.dumps(cut))
+    (tmp_path / "t.mjs").write_text(f"""import fs from "fs"; import {{ loadLanguageKit, unpackVerse }} from {json.dumps(mod.as_uri())};
+const D = {json.dumps(str(tmp_path) + "/")}, R = (f) => fs.readFileSync(D + f, "utf8"), J = (f) => JSON.parse(R(f)), load = (d) => loadLanguageKit({{ sparse: J("out/sparse.json"), kit: R(d + "/kit.json"), forms: R(d + "/forms.tsv"), ties: R(d + "/ties.tsv"), places: R(d + "/places.tsv"), parts: R(d + "/parts.tsv") }});
+const k = await load("kits/{kit.name}"), no = await load("kits/{other.name}").then(() => "read", (e) => e.message);
+const X = J("_index/MRK.json"), U = J("_index/MRK_units.json"), T = J("tree/MRK_tree.json"), W = J("words.json"), C = J("cut.json"), S = J("out/MRK_00000000.sparse.json"), Q = J("out/MRK_00000000.parts.sparse.json");
+console.log(JSON.stringify([no, Object.keys(X).map((v, i) => unpackVerse(k, X[v], U[v], T[v], W[v], S[i], Q[i], (w) => C[w]))]));""")
+    no, got = json.loads(subprocess.run(["node", str(tmp_path / "t.mjs")], capture_output=True, text=True, check=True).stdout)
+    assert no.startswith("another kit") and [g["full"] for g in got] == F and [g["parts"] for g in got] == P
+
+
+def test_a_link_goes_to_the_piece_that_renders_it(tmp_path):
+    from lashon.kitengine import cutter as CT
+    ev = [[["ev", "stem"], ["de", "suffix"]]]; n = CT.learn_renders([(ev, [(0, "1722", 50, 0, {1}), (0, "3624", 1, 1, {1})])] * 6); assert ("suffix", "de", "1722", 6, 6) in n and not any(x[2] == "3624" for x in n)
+    CT.write_kit({"evde": ev[0]}, tmp_path / "k", {}); (tmp_path / "k" / "cut-renders.tsv").write_text("role\tletters\tsource\tn\tof\n" + "".join("\t".join(map(str, r)) + "\n" for r in n), encoding="utf-8")
+    assert CT.parts_line("0:0 1:0 2:1", [("1722", 50, 0), ("3624", 1, 1), ("3588", 2, 0)], [ev[0], [["o", "whole"]]], CT.read_renders(tmp_path / "k")) == "0:0.1 1:0.0"
+
+
+def test_the_same_stem_gets_the_same_cut_across_families():
+    """'wasi' stands with 'ta' and 'man' in one family; 'wasipi' lies in another and was left whole: it is cut the same way. A word whose rest is no known piece stays whole."""
+    from lashon.kitengine import cutlearn as CL
+    words = {"wasipi": [["wasipi", "whole"]], "wasixyz": [["wasixyz", "whole"]]}; G = {"wasipi": "temple", "wasixyz": "temple"}
+    for s in ("wasi", "runa", "llaqta", "simi", "sonqo"):
+        for e in ("ta", "man", "pi"):
+            if s + e != "wasipi": words[s + e] = [[s, "stem"], [e, "suffix"]]; G[s + e] = s
+    words["wasi"] = [["wasi", "whole"]]; G["wasi"] = "wasi"; R = {"same stem": 3, "same stem letters": 3, "longest beginning": 7}
+    words["orqopi"] = [["orqo", "stem"], ["pi", "suffix"]]; G["orqopi"] = "orqo"
+    O = CL.same_stem(words, G, R)
+    assert O["wasipi"] == [["wasi", "stem"], ["pi", "suffix"]] and O["wasixyz"] == [["wasixyz", "whole"]] and O["runata"] == [["runa", "stem"], ["ta", "suffix"]] and O["wasi"] == [["wasi", "whole"]]
+
+def test_cutting_instructions_are_learned_from_the_text(tmp_path):
+    """A made-up language: stem + (la = many) + (ko = in); forms of one source word are a family. A word that only looks as if it had the ending stays whole."""
+    import json
+    from pathlib import Path
+    from lashon.kitengine import cutlearn as CL, cutter as CT
+    R = {k: v for k, v in json.loads((Path(CL.__file__).parent / "data" / "settings.json").read_text())["cut"].items() if k != "about"}; R.update(margin=8, chains="square", square=1, repeat=2); R["square margin"] = 0
+    stems = ["buru", "tine", "sago", "mepi", "rudo", "vine", "gapu", "dose", "fimu", "nebo", "zuri", "pame"]; V = []; one = "teko"
+    for r in range(3):
+        for i, st in enumerate(stems):
+            for pl in (0, 1):
+                for in_ in (0, 1): V.append(([("1722", 50, False)] * in_ + [(f"{100 + i}", 1, True)] + [("~ending:oi", 901, False)] * pl, [st + "la" * pl + "ko" * in_]))
+        V.append(([("999", 1, True)], [one]))
+    def align(rows):      # the outside aligner's place: a piece goes to the unit it renders, a whole word to all
+        out = []
+        for src, tgt in rows:
+            say = {"1722": "ko", "~ending:oi": "la"}; out.append({(i, j) for i, s in enumerate(src) for j, t in enumerate(tgt) if len(tgt) == 1 or t == "+" + say.get(s, "") or (s not in say and t[0] != "+")})
+        return out
+    links = align([([u[0] for u in us], ws) for us, ws in V]); st = CL.learn([[(us, ws, a) for (us, ws), a in zip(V, links)]], R, tmp_path / "kit", {}, align=align); c = CT.Cutter(tmp_path / "kit"); assert st["forms cut"] == 36
+    assert c.cut("Burulako") == [["Buru", "stem"], ["la", "suffix"], ["ko", "suffix"]] and c.cut("sagoko") == [["sago", "stem"], ["ko", "suffix"]] and c.cut(one) == [[one, "whole"]]
+    ren = CT.read_renders(tmp_path / "kit"); assert ren["suffix", "ko", "1722"] == 1 and ren["suffix", "la", "~ending:oi"] == 1
+    assert CT.parts_line("0:0 1:0 2:0", [("1722", 50, False), ("102", 1, True), ("~ending:oi", 901, False)], [c.cut("sagolako")], ren) == "0:0.2 1:0.0 2:0.1"
+
+
+def test_a_kit_line_of_another_texts_form_speaks_by_its_beginning():
+    """A kit from two texts holds forms this text has not. Their beginnings and endings speak all the same: the web reader sees one verse only and cannot know the text's words."""
+    from types import SimpleNamespace as NS
+    from lashon.kitengine import fromkit as K, sparse as SP
+    fr = NS(num={"wasipi": 1}, letters={1: "wasipi"}, lex={}); rows = SP.rows_in(fr, ["wasita", "wasipi"], [(2, 1, 4, "3624", 9, 9), (1, 2, 0, "11", 5, 5)])
+    x = SP.lexnum("3624", False); assert [r[1] for r in rows] == [2, 1] and fr.num == {"wasipi": 1} and fr.letters[2] == "wasita"
+    got = K.make({0: [(0, 1, "wasipi")]}, {0: [(70, x)]}, rows, fr.letters); assert [s for s, _, _ in got[0]] == [70]
+
+
+# ---- word breaks (invented words, in letters of the Tibetan and the Burmese writing and in Latin ones)
+
+def _tib(*words): return "\u0f0b".join(words)
+
+def test_units_and_their_breaks():
+    from lashon.kitengine import wordbreaks as X
+    assert [(u[0], u[1]) for u in X.units("ab cd\u200bef, g")] == [("ab", 2), ("cd", 2), ("ef", 1), ("g", 2)]
+    assert [u[1] for u in X.units("\u1000\u102d\u1001\u102f\u200b\u1002")] == [2, 0, 1]          # two syllables written together, then a mark
+    assert [u[1] for u in X.units("ab\u200c\u200dcd")] == [2, 0]                                  # a joiner is no break
+
+def test_the_way_of_a_text():
+    from lashon.kitengine import wordbreaks as X
+    way = lambda s: X.way_of([X.units(s)] * 3)
+    assert way("one two three, four") == "as-written"
+    assert way(_tib("\u0f40", "\u0f41", "\u0f42", "\u0f44")) == "joined"
+    assert way("\u1000\u102d\u1001\u102f\u200b\u1002\u102d\u1005\u102f\u200b\u1006") == "publisher"
+    assert way("\u1000\u102d\u200b\u1001\u102f\u200b\u1002\u200b\u1005") == "joined"
+    assert way("\u1000\u102d\u1001\u102f\u1002\u102d\u1005\u102f") == "unbroken"
+    assert way("\u0e01\u0e32\u0e23\u200b\u0e07\u0e32\u0e19\u200b\u0e14\u0e35") == "as-written"      # Thai letters: the marks stand at words
+
+def test_a_table_in_the_tokenizers_places_and_the_text_with_its_words():
+    from lashon.kitengine import wordbreaks as X
+    s = "\u1000\u102d\u200b\u1001\u102f\u200b\u1002 \u1005\u200b\u1006\u104b"; pairs = {("\u1000\u102d", "\u1001\u102f"): .9, ("\u1005", "\u1006"): .6, ("\u1002", "\u1005"): .9}
+    U = X.units(s); J = X.join(U, pairs)
+    assert J == [0.0, .9, 0.0, 0.0, .6]                      # never across a blank
+    assert X.table(s, U, J) == [(0, 1, .9), (3, 4, .6)]
+    t = X.rewrite(s, pairs); assert t == "\u1000\u102d\u1001\u102f\u200b\u1002 \u1005\u1006\u104b"
+    from lashon.base.usj_source import tokenize
+    assert tokenize(t) == tokenize(s)
+    assert X.rewrite(t, pairs) == t
+    assert X.rewrite_usj({"type": "para", "content": [s, {"type": "note", "content": [s]}]}, pairs) == {"type": "para", "content": [t, {"type": "note", "content": [t]}]}
+
+def test_neighbours_with_one_source_word_are_joined():
+    """An invented language of two-syllable names and one-syllable small words: the names are found, the small words stay alone."""
+    import random
+    from lashon.kitengine import wordbreaks as X
+    R = random.Random(3); names = [(a + "a", b + "o") for a, b in zip("bdfgklmn", "prstvzhj")]; small = ["wi", "ye", "xu"]; T, S, L = [], [], []
+    for _ in range(400):
+        t, o, l = [], [], {}
+        for _ in range(4):
+            n = R.randrange(len(names)); l[len(t)] = l[len(t) + 1] = len(o); t += names[n]; o.append(f"N{n}")
+            k = R.randrange(3); l[len(t)] = len(o); t.append(small[k]); o.append(f"S{k}")
+        T.append((t, [2] + [1] * (len(t) - 1))); S.append(o); L.append(l)
+    got = X.learn_pairs(T, S, [L]); joined = {p for p, (_, share, _) in got.items() if share > .5}
+    assert joined == set(names)
+    assert X.learn_pairs(T, S, [L]) == got
+
+def test_a_computed_joining_needs_a_passed_check():
+    from lashon.kitengine import wordbreaks as X
+    assert X.in_use("publisher", None, False) and not X.in_use("as-written", None, True)
+    assert not X.in_use("joined", None, False) and X.in_use("joined", None, True)
+    assert X.in_use("joined", {"low": .02}, False) and not X.in_use("joined", {"low": -.004}, False)
+
+def test_pairs_are_written_and_read(tmp_path):
+    from lashon.kitengine import wordbreaks as X
+    assert X.write_pairs(tmp_path / "words.tsv", {("a", "b"): [5, .9, .8], ("b", "c"): [9, .2, .3]}, .5) == 1
+    assert X.read_pairs(tmp_path / "words.tsv") == {("a", "b"): .8}
+
+def test_a_language_may_bring_its_own_joining_rules(tmp_path):
+    import json, pytest
+    from lashon.kitengine import wordbreaks as X
+    T = [(["ba", "to", "wi"], [2, 1, 1])] * 30; S = [["N", "K"]] * 30; L = [{0: 0, 1: 0, 2: 1}] * 30; n = len(X.W()["weights"]); f = tmp_path / "rules.json"
+    f.write_text(json.dumps({"weights": [0.0] * (n - 1) + [9.0], "cut": .5, "learned on": "invented verses", "else": 1})); own = X.rules_of(f)
+    assert set(own) == {"weights", "cut", "learned on"}
+    assert all(share == 1 for _, share, _ in X.learn_pairs(T, S, [L], own).values())        # weights that always join
+    own["weights"][-1] = -9.0; assert not any(share for _, share, _ in X.learn_pairs(T, S, [L], own).values())
+    f.write_text(json.dumps({"weights": [1], "cut": .5, "learned on": "x"}))
+    with pytest.raises(SystemExit): X.rules_of(f)
+
+
+def test_an_outside_word_divider_gives_the_joints_and_may_change_no_letter():
+    import sys
+    import pytest
+    from lashon.kitengine import wordbreaks as X
+    run = lambda code: {"name": "toy", "command": [sys.executable, "-c", "import sys\nfor l in sys.stdin: print(" + code + ")"]}
+    s = "子孫の子"; U = X.units(s); assert [u[0] for u in U] == ["子", "孫", "の", "子"]
+    said = X.ask_tool(run("l.strip().replace('子孫の','子孫\\u200bの\\u200b')"), [s, s]); assert said == {s: {0, 2, 3, 4}}
+    J = X.join_by(U, said[s]); assert J == [0.0, 1.0, 0.0, 0.0] and X.table(s, U, J) == [(0, 1, 1.0)]
+    assert X.rewrite_by('使いを、あなたの', {0, 2, 3, 4, 7}) == '使い\u200bを、あなた\u200bの' and X.rewrite_by(s, None) == s
+    assert X.rewrite(s, lambda t: X.rewrite_by(t, said[t])) == "子孫\u200bの\u200b子"
+    assert X.ask_tool(run("l.strip()[1:]"), [s]) == {s: None} and not any(X.join_by(U, None))
+    with pytest.raises(SystemExit): X.ask_tool(run("'', end=''"), [s])
+
+
+def test_a_tool_must_say_what_it_is(tmp_path):
+    import pytest
+    from lashon.kitengine import wordbreaks as X
+    f = tmp_path / "t.json"; f.write_text('{"name": "x", "command": ["y"]}')
+    with pytest.raises(SystemExit): X.tool_of(f)
+    assert X.in_use("tool", None, True) and not X.in_use("tool", None, False)
+
+def test_dictionary_tables_give_the_lines_back(tmp_path):
+    from lashon.kitengine import dictionary, sexp
+    line = lambda s: sexp.parse(s)[0][0]
+    out = [("; form-link 'de': placed + a link (9 of 10, holds 90%)", line("(rule form-link-1 (block 0) (if (form ?a 1) (once ?a) (src ?g (6 1063) (8 ?c))) (then (row ?a (8 ?c) (97 1) (60 ?g) (at whole))) (weight 900) (seen 9) (sure 1) (origin 1))")),
+           ("; case-ending 'ler': x (5 of 5, holds 100%)", line("(piece case-ending-1 (block 1) (end 2) (values (14 4)) (weight 1000) (seen 5) (sure 1) (origin 1))")),
+           ("; form-class 'ler': x (5 of 5, holds 100%)", line("(rule form-class-1 (block 1) (if (form ?a 2)) (then (row ?a (8 51) (97 1) (at whole))) (weight 1000) (seen 5) (sure 1) (origin 1))")),
+           ("; form-odd 'de': x (5 of 5, holds 100%)", line("(rule form-odd-1 (block 1) (if (form ?a 1)) (then (row ?a (8 51) (at whole))) (weight 1000) (seen 5) (sure 1) (origin 1))")),
+           ("; form-odd 'ler': x (5 of 5, holds 100%)", line("(rule form-odd-2 (block 1) (if (form ?a 2) (once ?a)) (then (row ?a (8 51) (at whole))) (weight 1000) (seen 5) (sure 1) (origin 1))"))]
+    (tmp_path / "forms.tsv").write_text("form\tletters\n1\tde\n2\tler\n", encoding="utf-8")
+    rows = dictionary.write(tmp_path, out, {"is": ["form-class", "form-odd"], "renders": ["form-link"]})
+    assert rows == {"renders": 1, "is": 1}                       # form-odd is not one sentence: its lines stay rules
+    assert [l for l, _ in dictionary.lines(tmp_path)] == [l for _, l in out] and "form-link" not in (tmp_path / "rules.lisp").read_text(encoding="utf-8")
+    assert dictionary.lines(tmp_path)[0][1].startswith("form-link 'de'") and "de" not in (tmp_path / "renders.tsv").read_text(encoding="utf-8")      # letters only in forms.tsv
+    assert {r["id"] for r in engine.Kit(tmp_path).rules} == {"form-link-1", "case-ending-1", "form-class-1", "form-odd-1", "form-odd-2"}
+
+def test_held_back_rule_v1():
+    from lashon.kitengine import heldback
+    assert [heldback.held(k) for k in ("GEN 1:1", "GEN 1:2", "RUT 1:16", "JON 2:1", "MRK 1:1", "JHN 3:16", "REV 22:21")] == [True, True, True, False, False, False, False]
+    assert heldback.key_of(205015026001) == "DEU 15:26" and heldback.key("JHN", "003", "016") == "JHN 3:16"
+    V = [{"n": 0, "id": "JHN 3:16"}, {"n": 1, "id": "GEN 1:3", "more": 1}, {"n": 2, "id": "MRK 1:1"}]
+    got, J = heldback.without(V, {(1, 0): 1, (2, 4): 1}, lambda v: ["GEN 1:2"] if "more" in v else [])      # a merged verse goes when one of its source verses is held
+    assert [(v["n"], v["id"]) for v in got] == [(0, "JHN 3:16"), (1, "MRK 1:1")] and J == {(1, 4): 1}
+
+def test_the_letter_beside_the_number(tmp_path):
+    from lashon.kitengine import dictionary as D, sexp
+    held = D.code(7451, 2); line = lambda n: ["rule", "form-link-1", ["block", 0], ["if", ["form", "?a", 1], ["src", "?g", [6, n], [8, "?c"]]], ["then", ["row", "?a", [8, "?c"], [60, "?g"], ["at", "whole"]]], ["weight", 900], ["seen", 9], ["sure", 1], ["origin", 1]]
+    for n, said in ((held, "(6 7451) (7 2) (8 ?c)"), (7451, "(6 7451) (8 ?c)")):
+        w = D.parted(line(n)); assert said in sexp.dump(w) and D.joined(w) == line(n)
+        k = tmp_path / str(n); k.mkdir(); (k / "forms.tsv").write_text("form\tletters\n1\tde\n", encoding="utf-8")
+        assert D.write(k, [("; form-link 'de': placed + a link (9 of 10, holds 90%)", w)], {"renders": ["form-link"]}) == {"renders": 1}
+        assert (k / "renders.tsv").read_text().split("\n")[1].split("\t")[3:5] == ["7451", "2" if n == held else "0"] and D.joined(D.lines(k)[0][0]) == line(n)
+        assert ["src", "?g", [6, n], [8, "?c"]] in engine.Kit(k).rules[0]["body"]
+    (one, _), = [(x, 0) for x in [D.parted(["piece", "p", ["values", [6, held], [8, 50]]])]]; assert one[2] == ["values", [6, 7451], [7, 2], [8, 50]]
+
+def _carded_kit(tmp_path):
+    from lashon.kitengine import dictionary as D, kitcard, sexp
+    import json
+    k = tmp_path / "kit"; k.mkdir(); (k / "forms.tsv").write_text("form\tletters\n1\tkafu\n2\tka\n", encoding="utf-8")
+    D.write(k, [("; form-link 'kafu': a link (9 of 10, holds 90%)", sexp.parse("(rule form-link-1 (block 0) (if (form ?a 1) (src ?g (6 430) (8 ?c))) (then (row ?a (8 ?c) (60 ?g) (at whole))) (weight 900) (seen 9) (sure 1) (origin 1))")[0][0]),
+                ("; begin 'ka': x (5 of 5, holds 100%)", sexp.parse("(piece begin-1 (block 1) (start 2) (values (14 4)) (weight 1000) (seen 5) (sure 1) (origin 1))")[0][0])], {"renders": ["form-link"]})
+    json.dump({"format": 2}, open(k / "kit.json", "w")); (tmp_path / "in").mkdir(); (tmp_path / "in" / "words.tsv").write_text("n\tverse\tpart\tj\tword\tletters\tjoined\n0\tMRK 1:1\tread\t0\tkafu\t4\t0\n", encoding="utf-8")
+    return k, kitcard.write(k, tmp_path / "in", "xxx_ed1")
+
+def test_a_kit_says_what_it_is(tmp_path):
+    from lashon.kitengine import kitcard
+    k, card = _carded_kit(tmp_path)
+    assert card["id"].startswith("xxx-") and card["files"]["renders.tsv"]["rows"] == 1 and card["learned from"][0]["verses"] == 1 and kitcard.check(k) == [] and "/" not in "".join(card["source numbers"])
+    assert kitcard.write(k, tmp_path / "in", "xxx_ed1")["id"] == card["id"]
+    with open(k / "renders.tsv", "a") as f: f.write("x\n")
+    assert kitcard.check(k) == ["renders.tsv: changed"]
+
+def test_feedback_is_a_witness_and_never_from_the_held_back_part(tmp_path, monkeypatch):
+    import json, pytest
+    from lashon.kitengine import feedback, onboard
+    monkeypatch.setattr(onboard, "refuse", lambda e: None); k, card = _carded_kit(tmp_path); f = tmp_path / "x.kit-feedback.json"
+    head = {"format": "kit-feedback/0.1", "edition": "xxx_ed1", "kit": {"id": card["id"]}, "judges": {"runs3": "x"}, "held_back": {"rule": "v1", "places_from_held_back": False, "counts_from_held_back": False}}
+    rows = ["wrong\trenders:form-link-1\tkafu\thbo\t430\t0\truns3\t2\t17\tMRK 1:1.0\t", "wrong\trenders:form-link-1\tkafu\thbo\t431\t0\truns3\t2\t17\t\t", "wrong\trenders:form-link-9\tkafu\thbo\t430\t0\truns3\t2\t17\t\t",
+            "missing\t\ttavira\thbo\t3068\t0\truns3\t41\t0\tJHN 3:16.7\t", "missing\t\ttavira\thbo\t3068\t0\tother\t41\t0\t\t", "unused\trules:begin-1\t\t\t\t\t\t0\t0\t\t"]
+    def put(h, r): json.dump(h, open(f, "w")); f.with_suffix(".tsv").write_text("\t".join(feedback.COLS) + "\n" + "\n".join(r) + "\n", encoding="utf-8")
+    put(head, rows); rep = feedback.main(k, f, tmp_path / "out")
+    assert rep["taken"] == 3 and rep["not taken"] == {"the kit's row is about another source word": 1, "the kit has no such row": 1, "its judge is not named in the header": 1}
+    held = rows[:1] + ["open\t\tna\t\t\t\truns3\t0\t38\tGEN 1:2.4\t"]      # GEN 1:2 is held back
+    for h, r, m in ((head, held, None), (head, ["open\t\tna\t\t\t\truns3\t0\t38\tGEN 1:3.4\t"], {"GEN 1:2": "GEN 1:3"}), ({**head, "kit": {"id": "xxx-0"}}, rows, None), ({**head, "held_back": {}}, rows, None)):
+        put(h, r)
+        with pytest.raises(SystemExit): feedback.read(k, f, m)
+
+def test_a_kit_laid_over_another_build_fills_only_open_words(tmp_path, monkeypatch):
+    import json, pytest
+    from lashon.kitengine import dictionary as D, kitcard, lay
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n1\tmbwa\n2\tpaka\n3\tna\n", encoding="utf-8"); line = lambda s: sexp.parse(s)[0][0]; end = "(weight {}) (seen 9) (sure 1) (origin 1))"
+    link = lambda n, f, d, w: ("; form-link 'x': a link (9 of 10, holds 90%)", line(f"(rule form-link-{n} (block 0) (if (form ?a {f}) (once ?a) (not (tie ?a ?x)) (verse ?a ?g) (src ?g (6 {d}) (8 ?c)) (free ?g) (alone ?g)) (then (row ?a (8 ?c) (97 1) (60 ?g) (at whole))) " + end.format(w)))
+    up = ("; form-raise 'x': a link (9 of 10, holds 90%)", line("(rule form-raise-1 (block 0) (if (form ?a 3) (dropped ?a ?g) (free ?g) (src ?g (6 30) (8 ?c))) (then (row ?a (8 ?c) (97 1) (60 ?g) (at whole))) " + end.format(700)))
+    D.write(kit, [link(1, 1, 10, 900), link(2, 2, 10, 800), up], {"renders": ["form-link", "form-raise"]}); json.dump({"format": 2}, open(kit / "kit.json", "w"))
+    (tmp_path / "in").mkdir(); (tmp_path / "in" / "words.tsv").write_text("n\tverse\tpart\tj\tword\tletters\tjoined\n0\tMRK 1:1\tread\t0\tmbwa\t4\t0\n", encoding="utf-8"); kitcard.write(kit, tmp_path / "in", "xxx_ed1")
+    class Src(engine.Source):
+        def __init__(self, *a): self.w = {f"24100100{v}00{n}": {"6": str(x), "8": "10"} for v in (1, 2) for n, x in ((1, 10), (2, 20), (3, 30))}
+    monkeypatch.setattr(engine, "Source", Src)
+    W, L = tmp_path / "words.tsv", tmp_path / "links.tsv"; src = lambda v, n: f"24100100{v}00{n}"
+    W.write_text("\t".join(lay.WORDS) + "\nMRK 1:1\t0\t0\tMb\tMbwa\nMRK 1:1\t0\t1\twa\tMbwa\nMRK 1:1\t1\t0\tpaka\tpaka\nMRK 1:1\t2\t0\tna\tna\nMRK 1:2\t0\t0\tmbwa\tmbwa\nMRK 1:2\t1\t0\tpaka\tpaka\nGEN 1:1\t0\t0\tmbwa\tmbwa\n", encoding="utf-8")      # a book of the other source is passed over
+    put = lambda r: L.write_text("\t".join(lay.LINKS) + "\n" + "".join("\t".join(map(str, x)) + "\n" for x in r), encoding="utf-8")
+    put([("MRK 1:1", 2, 0, src(1, 3), "dropped", 1), ("MRK 1:2", 0, 0, src(2, 2), "held", 3)]); rep = lay.main(kit, W, L, tmp_path / "out")
+    got = [l.split("\t") for l in (tmp_path / "out" / "kit-links.tsv").read_text().splitlines()[1:]]
+    assert got == [["MRK 1:1", "0", src(1, 1), "renders:form-link-1", "900", "new"], ["MRK 1:1", "2", src(1, 3), "renders:form-raise-1", "700", "raised"], ["MRK 1:2", "1", src(2, 1), "renders:form-link-2", "800", "new"]]      # one source word for one token; the held link stays alone
+    assert rep["counts"] == {"tokens": 5, "open before": 4, "given by the kit": 3, "still open": 1, "new": 2, "raised": 1} and rep["kit"]["id"].startswith("xxx-")
+    W2 = tmp_path / "words2.tsv"; W2.write_text("\t".join(lay.WORDS) + "\nMRK 1:1\t0\t0\tMbwa\tMbwa\nMRK 1:1\t1\t0\tpaka\tpaka\nMRK 1:1\t2\t0\tsamaki\tsamaki\n", encoding="utf-8")
+    put([("MRK 1:1", 0, 0, src(1, 1), "held", 1), ("MRK 1:1", 1, "", src(1, 2), "held", 2), ("MRK 1:1", 2, "", src(1, 3), "held", 1), ("MRK 1:1", 2, "", src(1, 1), "held", 3), ("MRK 1:1", 0, "", src(1, 2), "dropped", 1)])
+    rep = lay.opinion(kit, W2, L, tmp_path / "op"); got = [l.split("\t") for l in (tmp_path / "op" / "kit-opinion.tsv").read_text().split("\n")[1:-1]]
+    assert got == [["MRK 1:1", "0", "0", src(1, 1), "1", "renders:form-link-1", "supported"], ["MRK 1:1", "1", "", src(1, 2), "2", "renders:form-link-2", "doubted"], ["MRK 1:1", "2", "", src(1, 3), "1", "", "none"]]      # 3 runs and dropped links get no word
+    assert rep["counts (runs, opinion)"] == {"1 none": 1, "1 supported": 1, "2 doubted": 1}
+    put([("MRK 1:9", 0, 0, src(1, 1), "held", 3)])
+    with pytest.raises(SystemExit): lay.main(kit, W, L, tmp_path / "out2")
+
+def test_the_own_order_is_not_the_order_kept_from_the_source(tmp_path, monkeypatch):
+    from lashon.kitengine import orders
+    w = {}; rows = ["\t".join(["60", "64", "65", "78", "79", "80", "81"])]; add = lambda g, v, t: rows.append(f"{g}\t3\t1\t41\t1\t{v}\t{t}")
+    for v in range(1, 61):      # the owner stands before in 40 verses of the source and after in 20; the translation puts it after, but keeps the source's order in 10 of the 40
+        first = v <= 40; a, b = f"2410010{v:02d}001", f"2410010{v:02d}002"; own, head = (a, b) if first else (b, a); w[own] = {"8": "10", "76": head, "85": "1"}; w[head] = {"8": "10"}
+        kept = v <= 10; add(own, v, 1 if kept else 2); add(head, v, 2 if kept else 1)
+    (tmp_path / "tree").mkdir(); (tmp_path / "tree" / "words.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    class Src:
+        def __init__(self, *a): self.w = w
+    monkeypatch.setattr(engine, "Source", Src); kit = tmp_path / "kit"; kit.mkdir(); orders.main(tmp_path, kit)
+    assert (kit / "orders.tsv").read_text().splitlines()[1:] == ["10\t10\t0\t1\t10\t40\t0\t20\t125\t2\t2"]
+    assert orders.own([9, 9, 3, 9]) is None and orders.own([5, 10, 0, 3]) == (500, 1, 3)
+
+def test_a_word_hangs_where_the_sources_trees_and_the_language_agree(tmp_path, monkeypatch):
+    import pytest; pytest.importorskip("numpy")
+    from lashon.kitengine import heads
+    # two trees agree, a third names another; a split vote and a lone voice give nothing; no head named is silence in the other trees and the top in the first
+    a, b, c, d = "a", "b", "c", "d"; at = {a: {(1, 1, 1, 1)}, b: {(1, 1, 1, 2)}, c: {(1, 1, 1, 3)}, d: {(1, 1, 2, 1)}}
+    T = [{a: b, b: "0", c: a, d: a}, {a: b, b: None, c: b}, {a: c, b: None, c: None}]; V = heads.votes(at, T)
+    assert V == {(1, 1, 1, 1): {0: (1, 1, 1, 2), 1: (1, 1, 1, 2), 2: (1, 1, 1, 3)}, (1, 1, 1, 2): {0: "top"}, (1, 1, 1, 3): {0: (1, 1, 1, 1), 1: (1, 1, 1, 2)}}      # d's head stands in another verse
+    assert heads.agreed(V, 2) == {(1, 1, 1, 1): ((1, 1, 1, 2), 2)} and heads.agreed(V, 1)[1, 1, 1, 2] == ("top", 1)
+    L, bad = heads.without_circles([(1, 2), (2, 3), (3, 1), (4, 1), (5, 5)]); assert (sorted(L), bad) == ([1, 2, 4], 2)
+    # a small language: noun, its describing word after it, verb last; in every fifth verse the source's trees name the wrong word, and in some the describing word is not tied
+    W = ["\t".join(["1", "98", "8", "60", "64", "65", "67", "78", "79", "80", "81"])]; src = {}; right = {}; wrong = set(); free = set()
+    for v in range(1, 301):
+        g = [f"24{v:03d}00100{i}" for i in (1, 2, 3)]; n, j, x = v % 7, v // 20 % 5, v % 6
+        for i, (f, k) in enumerate(((10 + n, "10"), (30 + j, "30"), (50 + x, "20"))):
+            i_ = f"40{v:03d}00100{i + 1}"; p = f"40\t{v}\t1\t{i + 1}"; loose = i == 1 and v % 10 == 3
+            W.append(f"{i_}00\t{i_}00\t0\t0\t0\t0\t{f}\t{p}")
+            if not loose: W.append(f"{i_}01\t{i_}00\t{k}\t{g[i]}\t3\t1\t0\t{p}")
+            else: free.add(i_ + "00")
+        src[g[0]] = {"76": g[2], "84": "3"}; src[g[1]] = {"76": g[2] if v % 20 == 5 else g[0]}; src[g[2]] = {}; (wrong.add(f"40{v:03d}00100200") if v % 20 == 5 else None)
+    (tmp_path / "tree").mkdir(); (tmp_path / "tree" / "words.tsv").write_text("\n".join(W) + "\n", encoding="utf-8")
+    class Src:
+        def __init__(self, *a): self.w = src
+    monkeypatch.setattr(engine, "Source", Src); monkeypatch.setitem(engine.SET["paths"], "source_heads", []); monkeypatch.delitem(engine.SET["paths"], "head_voices", raising=False); monkeypatch.setitem(heads.R, "alone", .7)
+    n = heads.main(tmp_path, tmp_path / "out"); R = {l.split("\t")[0]: l.split("\t")[1:] for l in (tmp_path / "out" / "heads.tsv").read_text().split("\n")[1:-1]}
+    assert all(R[f"40{v:03d}00100100"][:2] == [f"40{v:03d}00100300", "1"] for v in range(1, 301)) and R["4000100100300"][:2] == ["0", "1"] and R["4000100100100"][3] == "1"      # one tree only
+    assert R["4000100100100"][4:] == ["3", "0"] and R["4000300100200"][4:] == ["0", "0"]      # the object, as the source says; nothing said where the source is silent
+    assert not wrong & set(R) and n["projected, not the language's own"] == len(wrong) == 15      # the source's slip is not taken over
+    assert len(free) == 30 and all(R[w][:2] == [w[:-3] + "100", "2"] and R[w][3] == "1" for w in free)      # nothing in the source says it; the language does
+    first = (tmp_path / "out" / "heads.tsv").read_text(); heads.main(tmp_path, tmp_path / "again"); assert (tmp_path / "again" / "heads.tsv").read_text() == first
+    c = heads.main(tmp_path, ".", check=True); assert c["projected"] > 40 and c["right"] / c["projected"] > .85
+    with pytest.raises(SystemExit): heads.main(tmp_path, tmp_path / "out")
+
+def test_a_joining_word_hangs_on_the_later_of_the_two_in_every_source():
+    from lashon.kitengine import orders
+    s = {"101": {"8": "20"}, "102": {"8": "51", "76": "101", "85": "7"}, "103": {"8": "20", "76": "101", "85": "4"}, "104": {"8": "20", "76": "101", "85": "4"},      # A and B, C
+         "201": {"8": "51", "76": "202", "85": "7"}, "202": {"8": "20"},                                                                                       # and A: as it is
+         "301": {"8": "20"}, "302": {"8": "51", "76": "301", "85": "7"}, "303": {"8": "10", "76": "301", "84": "3"}}                                           # a particle in second place: nothing joined
+    h = orders.head_of(s); assert (h["102"], h["103"], h["201"], h["302"]) == ("103", "101", "202", "301") and "101" not in h
+
+
+def test_the_parts_propose_links_of_their_own(tmp_path):
+    """A pair the runs on whole words never saw comes in as a weak link; one they saw, and all part runs hold, is sure; a sure word is left alone."""
+    import shutil
+    from lashon.kitengine import partwitness, intake
+    src = tmp_path / "in"; shutil.copytree(Path(__file__).parent / "kitengine_toy" / "intake", src)
+    W = [l.split("\t") for l in (src / "words.tsv").read_text(encoding="utf-8").strip().split("\n")[1:]]; P = [l.split("\t") for l in (src / "pairs.tsv").read_text(encoding="utf-8").rstrip("\n").split("\n")[1:]]
+    (src / "source.tsv").write_text("n\ti\tsource\tclass\tword6\n" + "".join("\t".join(x) + "\n" for x in sorted({(z[0], z[2], z[3], z[4], z[5]) for z in P})), encoding="utf-8")
+    books = {l.split("\t")[1].strip(): int(l.split("\t")[0]) for l in list(open(engine.DATA / "books.tsv"))[1:]}
+    def uid(n, j):
+        b, cv = next(x for x in W if x[0] == n and x[3] == j)[1].split(" "); ch, vs = cv.split(":"); return str((((books[b] * 1000 + int(ch)) * 1000 + int(vs)) * 1000 + int(j) + 1) * 100)
+    G = {(z[0], z[2]): z[3] for z in P}; v = tmp_path / "view"; v.mkdir()
+    ties = [(uid("0", "1"), G["0", "1"], 3), (uid("1", "1"), G["1", "0"], 3), (uid("2", "1"), G["2", "1"], 1)]      # never seen; seen; one run only
+    (v / "parts.tsv").write_text("word\tfrom\tto\tpart\tsource\tkind\truns\tone\n" + "".join(f"{u}\t1\t2\t0\t{g}\tword\t{r}\t3\n" for u, g, r in ties), encoding="utf-8"); (v / "t.ids").write_text("", encoding="utf-8")
+    rep = partwitness.main(src, v, tmp_path / "in2"); assert rep["pairs only the part runs propose"] == 1
+    assert len((tmp_path / "in2" / "partruns.tsv").read_text().split("\n")) == 4      # the head, two lines, the end: one run is not enough
+    intake.main(tmp_path / "in2", tmp_path / "tree"); t = [l.rstrip("\n").split("\t") for l in open(tmp_path / "tree" / "words.tsv", encoding="utf-8")]; ix = {h: i for i, h in enumerate(t[0])}
+    sure = {(r[ix["98"]], r[ix["60"]]): r[ix["64"]] for r in t[1:] if r[ix["60"]] != "0"}
+    assert sure[ties[0][0], ties[0][1]] == "1" and int(sure[ties[1][0], ties[1][1]]) >= 2 and (ties[2][0], ties[2][1]) not in sure
+
+
+def test_a_weak_link_set_aside_still_fills_an_open_slot(tmp_path):
+    """The general line U0 sets weak links aside for the lines above it. In the tree the best one stays, weak, where the word has no other link; beside a sure link it goes to 0."""
+    import json
+    from lashon.kitengine import intake
+    intake.main(Path(__file__).parent / "kitengine_toy" / "intake", tmp_path / "t"); f = tmp_path / "t" / "words.tsv"; L = [l.split("\t") for l in f.read_text(encoding="utf-8").rstrip("\n").split("\n")]; ix = {h: i for i, h in enumerate(L[0])}
+    links = [r for r in L[1:] if r[ix["60"]] != "0"]; u1, u2 = links[0][ix["98"]], links[1][ix["98"]]; top = max(int(r[0]) for r in L[1:] if r[ix["98"]] == u1)
+    def put(r, s, w): r[ix["64"]] = s; r[ix["502"]] = w; return r
+    for r in links:
+        if r[ix["98"]] in (u1, u2): put(r, "1", "600")
+    a = put(list(links[0]), "1", "450"); a[0] = str(top + 1); a[ix["60"]] = links[-1][ix["60"]]; L.insert(L.index(links[0]) + 1, a)      # the first word: two weak links
+    b = put(list(links[1]), "3", "990"); b[0] = str(int(links[1][0]) + 50); b[ix["60"]] = links[-1][ix["60"]]; L.insert(L.index(links[1]) + 1, b)      # the second: a sure one beside the weak one
+    f.write_text("\n".join("\t".join(r) for r in L) + "\n", encoding="utf-8")
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n", encoding="utf-8"); (kit / "rules.lisp").write_text("", encoding="utf-8")
+    (kit / "kit.json").write_text(json.dumps({"inherits": [os.path.relpath(engine.DATA / "universal", kit)]}), encoding="utf-8")
+    class NoSource: w = {}; byverse = {}
+    engine.Run(engine.Text(tmp_path / "t"), engine.Kit(kit), NoSource()).run().write(tmp_path / "out")
+    got = {}
+    for r in [l.rstrip("\n").split("\t") for l in open(tmp_path / "out" / "words.tsv", encoding="utf-8")][1:]:
+        if r[ix["60"]] != "0": got.setdefault(r[ix["98"]], []).append((r[ix["64"]], r[ix["502"]]))
+    assert sorted(got[u1]) == [("0", "450"), ("1", "600")] and sorted(got[u2]) == [("0", "600"), ("3", "990")]
+
+
+def test_open_slots_are_filled_by_endings_not_by_stems(tmp_path):
+    """An invented language: nouns are cut stem + 'ta', 'li' says more than one. The aligner ties the stems only. Round 2 finds that 'li' says 'more than one'; the piece
+    'ru', which stands with one word only, is a stem's own and says nothing, though that word is always plural."""
+    import json
+    from lashon.kitengine import slots
+    stems = ["ba", "de", "gi", "ko", "mu", "pa", "so", "zu"]; W = ["verse\tt\tp\tpart\ttoken"]
+    class Source: w = {}; verse = staticmethod(lambda g: ("40", "1", str(int(g) // 10)))
+    for i in range(1, 161):
+        k = i % 8; plural = (i // 8) % 2 == 0 or k == 7; end = "ru" if k == 7 else "li" if plural else "ta"
+        Source.w[str(i * 10 + 1)] = {"6": str(100 + k), "8": "10", "12": "2" if plural else "1"}; W += [f"MAT 1:{i}\t0\t0\t{stems[k]}\t{stems[k]}{end}", f"MAT 1:{i}\t0\t1\t{end}\t{stems[k]}{end}"]
+    (tmp_path / "w.tsv").write_text("\n".join(W) + "\n", encoding="utf-8")
+    rep = slots.main(tmp_path / "w.tsv", tmp_path / "o", source=Source, align=lambda rows: [({(0, 0)}, {(0, 0)}) for _ in rows])
+    L = [l.split("\t") for l in (tmp_path / "o" / "links.tsv").read_text().rstrip("\n").split("\n")[1:]]; new = [x for x in L if x[6] == "2"]; n = sum(1 for i in range(1, 161) if i % 8 != 7 and (i // 8) % 2 == 0)
+    assert len(new) == n and all(x[2] == "1" and x[4] == "many" for x in new) and rep["slots"]["many"] == {"all": n + 20, "filled in round 1": 0, "after round 2": n, "open": 20, "said by a piece here": round(n / (n + 20), 3)}
+    assert [l.split("\t")[3] for l in (tmp_path / "o" / "signs.tsv").read_text().rstrip("\n").split("\n")[1:]] == ["li"]
+
+
+def test_an_ending_holds_without_its_commonest_word_and_a_stem_is_no_ending(tmp_path):
+    """'pa' says the genitive of eight nouns, though most of its cases come from one of them; 'ru', as the cut says a stem, is never a sign; the cut's own names of pieces stand in the signs."""
+    from lashon.kitengine import slots
+    stems = ["ba", "de", "gi", "ko", "mu", "pi", "so", "zu"]; W = ["verse\tt\tp\tpart\ttoken\tslot"]
+    class Source: w = {}; verse = staticmethod(lambda g: ("40", str(int(g) // 1000), str(int(g) // 10 % 100)))
+    for i in range(1, 301):
+        k = 0 if i % 3 else i // 6 % 8; of = i % 2 == 0; end = "pa" if of else "ta"; n = f"MAT {1 + i // 100}:{i % 100}"
+        Source.w[str(((1 + i // 100) * 100 + i % 100) * 10)] = {"6": str(100 + k), "8": "10", "14": "2" if of else "1"}
+        W += [f"{n}\t0\t0\t{stems[k]}\t{stems[k]}{end}ru\tstem", f"{n}\t0\t1\t{end}\t{stems[k]}{end}ru\tsuffix"] + ([f"{n}\t0\t2\tru\t{stems[k]}{end}ru\tstem"] if of else [])
+    (tmp_path / "w.tsv").write_text("\n".join(W) + "\n", encoding="utf-8")
+    rep = slots.main(tmp_path / "w.tsv", tmp_path / "o", source=Source, align=lambda rows: [({(0, 0)}, {(0, 0)}) for _ in rows])
+    S = [l.split("\t") for l in (tmp_path / "o" / "signs.tsv").read_text().rstrip("\n").split("\n")[1:]]
+    assert [(x[0], x[1], x[3], x[4]) for x in S] == [("case", "2", "pa", "suffix+")] and rep["slots"]["case"]["open"] == 0      # + : another piece stands behind it
+
+
+def test_what_a_piece_says_of_a_verb(tmp_path):
+    """'ra' ends the future of eight verbs, 'ke' begins the command, 'na' begins the negated verb; 'zo' stands with one verb only, which is always future, and says nothing."""
+    from lashon.kitengine import slots
+    stems = ["ba", "de", "gi", "ko", "mu", "pi", "so", "zu"]; W = ["verse\tt\tp\tpart\ttoken\tslot"]
+    class Source: w = {}; verse = staticmethod(lambda g: ("40", str(int(g) // 10000), str(int(g) // 100 % 100)))
+    for i in range(1, 601):
+        k = i % 8; kind = i // 8 % 10; fut = kind in (0, 1) or k == 7; com = kind == 2 and not fut; no = kind in (3, 4); c, v = 1 + i // 50, i % 50 + 1; g = c * 10000 + v * 100; n = f"MAT {c}:{v}"
+        if no: Source.w[str(g + 1)] = {"6": "3756", "8": "51"}
+        Source.w[str(g + 2)] = {"6": str(100 + k), "8": "20", "15": "3" if fut else "1", "17": "4" if com else "1"}
+        ps = [("ke", "prefix")] * com + [("na", "prefix")] * no + [(stems[k], "stem")] + [("zo" if k == 7 else "ra", "suffix")] * fut; tok = "".join(x for x, _ in ps)
+        W += [f"{n}\t0\t{j}\t{x}\t{tok}\t{r if len(ps) > 1 else 'whole'}" for j, (x, r) in enumerate(ps)]
+    (tmp_path / "w.tsv").write_text("\n".join(W) + "\n", encoding="utf-8")
+    def align(rows): return [(lambda z: (z, z))({(max(j for j, x in enumerate(s) if x not in ("g3756",) and x[0] == "g"), next(j for j, x in enumerate(t) if x.split("~")[0] in stems))}) for s, t in rows]
+    rep = slots.main(tmp_path / "w.tsv", tmp_path / "o", source=Source, align=align)
+    from lashon.kitengine import asker; q = tmp_path / "q.lisp"
+    q.write_text('(entry future-verb (asks source 15) (of (8 20) (17 1)) (only 3) (writes (category 15)))\n(entry order-verb (asks source 17) (of (8 20) (17 1 4)) (only 4) (writes (category 17)))\n'
+                 '(entry denied-verb (asks near-word 3 3756) (of (8 20)) (writes (category 6 3756)))\n(entry owned (asks layer 532) (of (8 20)) (else-none) (writes (category 532)))\n(entry inside (asks context-fabric "clause a=b" "word role=v") (writes (category 113 2)))\n(yes X1 (share 5) (from future-verb (says "15=3") (where "0 suffix")))\n(yes X2 (share 5) (from future-verb (where "0 prefix")))\n')
+    c = tmp_path / "cache"; c.mkdir(); rep = asker.main(tmp_path / "w.tsv", tmp_path / "o", tmp_path / "a", questions=q, source=Source, cache=c)
+    V = [l.split("\t") for l in (tmp_path / "a" / "asked.tsv").read_text().rstrip("\n").split("\n")[1:]]
+    assert [(x[0], x[1], x[3], x[4], x[-1]) for x in V] == [("future-verb", "15=3", "ra", "suffix", "1"), ("order-verb", "17=4", "ke", "prefix", "1"), ("denied-verb", "6=3756", "na", "prefix", "1")]
+    assert [l.split("\t")[0::2] for l in (tmp_path / "a" / "yes.tsv").read_text().split("\n")[1:-1]] == [["X1", "future-verb"]]
+    assert rep["not in the cache"] == ["inside"] and rep["questions"]["owned"]["with the answer"] == 0 and rep["questions"]["denied-verb"]["right"] == 1.0
+
+
+def test_two_source_trees_are_each_others_witness(tmp_path):
+    """What both trees find is one row that names both and may be sure; what only one finds stays and is not sure. An entry without a partner is left alone."""
+    from lashon.kitengine import asker, pieces
+    E = {"a": {"with": ["b"]}, "b": {"with": ["a"]}, "c": {}}; both, one = ("530=1", 0, "sha", "suffix", 9.0, 1), ("530=1", 0, "zu", "suffix", 9.0, 1)
+    kept = {"a": [both, one], "b": [both], "c": [one]}; assert [asker.witnessed(n, E, kept) for n in "abc"] == [{one[:4]}, set(), set()]
+    assert asker.witnessed("a", E, {"a": [one]}) == {one[:4]}      # the partner was not asked: nobody confirms it
+    (tmp_path / "s").mkdir(); (tmp_path / "s" / "signs.tsv").write_text("slot\tvalue\twhere\tletters\tplace\tratio\tseen\tof\n"); (tmp_path / "q").mkdir(); H = "question\twrites\twhere\tletters\tplace\todds\tseen\tof\thalves\theld\theld of\tsure\n"
+    (tmp_path / "q" / "asked.tsv").write_text(H + "".join(f"{q}\t530=1\t0\t{x}\tsuffix\t9.0\t30\t40\t2\t30\t40\t{s}\n" for q, x, s in (("a", "sha", 1), ("a", "zu", 0), ("b", "sha", 1))))
+    rows = pieces.sayings(tmp_path / "s", tmp_path / "q", lambda x: x); assert [(r[1], r[8], r[10]) for r in rows] == [("sha", 1, "a+b"), ("zu", 0, "a")]
+    (tmp_path / "t").mkdir(); (tmp_path / "t" / "asked.tsv").write_text(H + "a\t530=1\t0\tzu\tsuffix\t9.0\t30\t40\t2\t30\t40\t1\n")
+    rows = pieces.sayings(tmp_path / "s", tmp_path / "q", lambda x: x, also=[("hbo", tmp_path / "t")]); assert [(r[1], r[8], r[10]) for r in rows] == [("sha", 1, "a+b"), ("zu", 1, "a+a@hbo")]
+
+
+def test_the_hebrew_tree_has_questions_of_its_own_and_an_answer_may_have_to_vary(monkeypatch):
+    """With --source=hbo another file is asked. (varies 2): a verb that only stands in the causative says nothing of a causative ending, one that stands both ways does."""
+    from lashon.kitengine import asker
+    assert asker.file().name == "questions.lisp"; monkeypatch.setenv("LASHON_KITENGINE_SOURCE", "hbo"); assert asker.file().name == "questions-hbo.lisp"; E = asker.entries(); assert {"causative", "story-form", "owner"} <= set(E)
+    src = {str(i): {"6": l, "8": "20", "20": s} for i, (l, s) in enumerate([("7", "1"), ("7", "1"), ("7", "5"), ("7", "5"), ("8", "5"), ("8", "5"), ("9", "1"), ("9", "1"), ("9", "5"), ("7", "2")])}
+    A, _ = asker.answers({"causative": {**E["causative"], "varies": [2]}}, src, {"GEN 1:1": list(src)}); assert A["causative"] == {"0": "", "1": "", "2": "1", "3": "1"} and asker.says(E["causative"], "1") == "530=1" and asker.says(E["owner"], "3.2") == "11=3 12=2"
+
+
+def test_a_subject_of_exactly_two_is_followed_through_the_chapter():
+    """James and John (two single names joined) come: their later verbs in the chapter are of two, those of a crowd or of three names are not, nor those of the next chapter."""
+    from lashon.kitengine import asker
+    n, v = (lambda head, **k: {"8": "11", "12": "1", "14": "1", "76": head, **k}), (lambda who: {"8": "20", "12": "2", "525": who})
+    src = {"241010035001": v("J"), "241010035002": n("241010035001", **{"84": "2"}), "241010035003": {"8": "51", "76": "241010035004"}, "241010035004": n("241010035002", **{"85": "4"}), "241010037001": v("J"), "241011001001": v("J"),
+           "241010041001": v("P"), "241010041002": n("241010041001", **{"84": "2"}), "241010041003": {"8": "51", "76": "241010041004"}, "241010041004": n("241010041002", **{"85": "4"}), "241010041005": n("241010041002", **{"85": "4"}),
+           "241012001001": v("B"), "241012001002": {"8": "10", "12": "2", "76": "241012001001", "84": "2"}, "241012001003": {"6": "1417", "76": "241012001002"}}
+    assert asker.pairs(src, "4", {"1417"}) == {"241010035001": "1", "241010037001": "1", "241011001001": "", "241010041001": "", "241012001001": "1"}
+
+
+def test_a_small_word_beside_is_looked_at_whole():
+    """The cut takes 'ko' apart; beside a word it still counts as 'ko'. A longer word beside does not count."""
+    from lashon.kitengine import asker, slots
+    P = slots.Piece; W = {"MAT 1:1": {0: {0: P("ram", "whole")}, 1: {0: P("k", "stem"), 1: P("o", "suffix")}, 2: {0: P("dekhaiye", "whole")}}}
+    assert slots.small(W["MAT 1:1"][1]) == "ko" and not slots.small(W["MAT 1:1"][2]) and not slots.small(None)
+    X = asker.cases(W, {"1": {"6": "7", "8": "10"}, "2": {"6": "8", "8": "20"}}, [("MAT 1:1", 0, 0, "1", 3), ("MAT 1:1", 2, 0, "2", 3)]); S = {g: set(z) for g, _, z in X}
+    assert (2, "ko", "whole") in S["1"] and (1, "ko", "whole") in S["2"] and len(S["1"]) == 2
+
+
+def test_what_a_new_form_says_by_its_letters():
+    """Thirty stems with 'ra' (I), 'ke' (you) or nothing: a new form in -ra says I, one without an ending says nothing. Where the answers fall by chance no rule is taken."""
+    import random
+    from lashon.kitengine import newforms as N
+    rng = random.Random(4); stems = ["".join(rng.choice("bdgmnps") + rng.choice("aeiou") for _ in range(3)) + "t" for _ in range(60)]
+    F = {s + e: (a, s) for s in stems for e, a in (("ra", "1.1"), ("ke", "2.1"), ("", ""))}; known = {("ra", "suffix"), ("ke", "suffix")}
+    b = N.choose(F, known); assert b and b[3] > .95 and b[4] > .95
+    D = N.learn(F, known); assert set(D) == known and N.speaks("lolotra", D, .8) == "1.1" and N.speaks("lolotke", D, .8) == "2.1" and N.speaks("lolot", D, .8) is None and N.speaks("ra", D, .8) is None
+    K = N.read([{"question": "who", "form": str(i), "slot": "suffix", "share": q, "values": a, "row": f"new-{i}", "asks": "what"} for i, (q, a) in enumerate((("0.9000", "11=1"), ("0.9500", "")), 1)], {"1": "ra", "2": "tora"})
+    assert N.tells("lolora", K) == [("11=1", "new-1", "who")] and N.tells("lotora", K) == []        # the stronger rule says: no such mark
+    G = {**F, **{s + "ra" + "m": (None, s) for s in stems}, **{s + "m": (None, s) for s in stems}}      # nouns end in -m, and the question is not asked of them: -ra inside one says nothing
+    g = N.choose(G, known); assert g and g[4] > .95 and N.split(G)[1][stems[0] + "m"][0] == ""
+    V = {"1": "ra", "2": "ra", "3": "m"}; K = N.read([dict(zip(("question", "asks", "form", "slot", "share", "values", "row"), z)) for z in (("who", "what", "1", "suffix", ".9", "11=1", "a"), ("who", "whether", "2", "suffix", ".7", "yes", "b"), ("who", "whether", "3", "suffix", ".9", "", "c"))], V)
+    assert N.tells("lolotra", K) == [("11=1", "a", "who")] and N.tells("lolotta", K) == []
+    V["3"] = "ora"; K = N.read([dict(zip(("question", "asks", "form", "slot", "share", "values", "row"), z)) for z in (("who", "what", "1", "suffix", ".9", "11=1", "a"), ("who", "whether", "2", "suffix", ".7", "yes", "b"), ("who", "whether", "3", "suffix", ".9", "", "c"))], V)
+    assert N.tells("lolora", K) == [] and N.tells("lolotra", K) == [("11=1", "a", "who")]                # not a verb, says the stronger rule
+    assert N.choose({w: (rng.choice(["1.1", "2.1", ""]), l) for w, (_, l) in F.items()}, known) is None
+    assert N.learn({f"{'xy'[i % 2]}{i}ra": ("1.1", "one word") for i in range(20)}, known) == {}
+
+
+def test_the_septuagint_lays_its_marks_on_the_hebrew_words():
+    """A verb gets tense, voice and mood of its one Greek verb, a noun the case. Nothing where two Greek words stand for one, or another class."""
+    from lashon.kitengine import asker, septuagint
+    D = septuagint.layer([(1, 20, 20, 3, 1, 1, 0), (2, 10, 10, 0, 0, 0, 4), (3, 20, 20, 3, 1, 1, 0), (3, 20, 20, 4, 1, 1, 0), (4, 20, 10, 0, 0, 0, 2), (5, 10, 10, 0, 0, 0, 0)])
+    assert D == {"1": ("3", "1", "1", ""), "2": ("", "", "", "4")}
+    src = {"1": {"8": "20", "560": "3"}, "2": {"8": "20", "560": "4"}, "3": {"8": "20"}, "4": {"8": "10", "563": "1"}, "5": {"8": "10", "563": "4"}}
+    E = asker.entries(asker.engine.HERE / "data/questions-hbo.lisp"); A, _ = asker.answers({n: e for n, e in E.items() if n.startswith("septuagint")}, src, {})
+    assert A == {"septuagint-tense": {"1": "3", "2": "4"}, "septuagint-future": {"1": "3", "2": ""}, "septuagint-case": {"4": "", "5": "4"}}      # a word without a tie is not asked
+
+
+def test_what_holds_only_inside_the_choice_is_not_sure():
+    """-e says future among plain statements; over all verbs it is mostly a wish. -ta says future everywhere."""
+    from lashon.kitengine import asker
+    E = {"f": {"asks": ["source", 15], "of": [[8, 20], [17, 1]], "only": [3]}, "g": {"asks": ["source", 15], "of": [[8, 20]]}, "h": {"asks": ["source", 20], "of": [[8, 20], [20, 1, 5]], "varies": [3]}}
+    assert asker.widened(E) == {"f": {"asks": ["source", 15], "of": [[8, 20]], "only": [3]}}
+    e, ta = (0, "e", "suffix"), (0, "ta", "prefix"); rows = [("3", *e, 9, 40, 60, 2, .6, 60, 1), ("3", *ta, 9, 50, 60, 2, .8, 60, 1), ("3", 0, "x", "suffix", 5, 9, 30, 2, .3, 30, 0)]
+    X = [(str(i), i % 2, (e,), "3" if i < 40 else "") for i in range(300)] + [(str(i), i % 2, (ta,), "3" if i % 10 else "") for i in range(100)]
+    assert asker.holds(X, rows) == {(ta, "3")}
+
+
+def test_two_lines_run_together_are_refused():
+    """A queue that joins two lines must not make one language with the cut of another."""
+    import pytest; from lashon.kitengine.__main__ import main
+    for extra in (["swh-twin", "swh", "out2", "--cut=x"], ["--twin", "--twin"], ["--cut=a", "--cut=b"]):
+        with pytest.raises(SystemExit, match="run together"): main(["kitengine", "language", "aey", "/nowhere/out", *extra])
+
+
+def test_order_and_the_next_verb_are_facts():
+    """In the language's own order: before or after the word it hangs on, last of the verse, and what the next verb says."""
+    from lashon.kitengine import slots, when
+    P = slots.Piece; w = lambda x: {0: P(x, "whole")}; W = {"MAT 1:1": {0: w("a"), 1: w("b"), 2: w("c")}}
+    src = {"1": {"8": "20", "525": "7", "76": "9"}, "2": {"8": "20", "17": "4", "525": "7", "76": "1"}, "9": {"8": "10"}}
+    L = [("MAT 1:1", 0, 0, "1", 3), ("MAT 1:1", 1, 0, "9", 3), ("MAT 1:1", 2, 0, "2", 3)]
+    assert when.around({"order": [[]], "next": [[17]]}, W, src, L) == {"1": {"567=1", "569=1", ">17=4"}, "2": {"567=2", "568=1", "569=3"}}
+    X = [(str(i), i % 2, ((0, "x", "suffix"), (2, "y", "whole")) if i % 4 < 2 else ()) for i in range(800)]; f = {str(i): {"568=1"} if i % 4 < 2 else {"12=1"} for i in range(800)}
+    assert [z[0] for z in when.rules(X, {g: {k for k in v if k == "568=1"} for g, v in f.items()}, lambda g: str(int(g) % 40))[0]] == [(0, "x", "suffix")]      # never for the neighbour
+
+
+def test_a_piece_inside_the_word_has_a_place_of_its_own():
+    """si- in front and si- behind another beginning are two signs; of two endings the inner one is marked."""
+    from lashon.kitengine import asker, slots
+    P = slots.Piece; w = lambda *z: {i: P(x, a) for i, (x, a) in enumerate(z)}; spots = lambda x: [slots.spot(x, p) for p in sorted(x)]
+    a, b = w(("si", "prefix"), ("juzi", "stem")), w(("m", "prefix"), ("si", "prefix"), ("juzi", "stem"), ("ni", "suffix"), ("ko", "suffix"))
+    assert spots(a) == ["prefix", "stem"] and spots(b) == ["prefix", "prefix+", "stem", "suffix+", "suffix"] and slots.spot(w(("juzi", "whole")), 0) == "whole"
+    src = {"1": {"8": "20"}, "2": {"8": "20"}}; X = asker.cases({"MAT 1:1": {0: a, 1: b}}, src, [("MAT 1:1", 0, 0, "1", 3), ("MAT 1:1", 1, 0, "2", 3)])
+    assert [{z for z in s if z[1] == "si"} for _, _, s in X] == [{(0, "si", "prefix")}, {(0, "si", "prefix+")}]
+    row = ("1", 0, "si", "prefix+", 9, 9, 9, 2, 1, 9, 1); assert asker.carried([("2", 0, X[1][2], "1")], [row]) == {"1": {"0 prefix": 1.0}}      # the yes lines ask for a beginning of any place
+
+
+def test_a_word_for_a_small_word_is_not_cut_by_the_list():
+    """'bain' stands for a preposition ten times and once, by chance, for the verb of 'bata' and 'bana': it is no form of that verb."""
+    from lashon.kitengine import slots, steer
+    P = slots.Piece; W, tie = {}, {}
+    for i, (w, g) in enumerate([("bata", "7"), ("bana", "7"), ("bain", "7")] + [("bain", "")] * 10): W[f"MAT 1:{i + 1}"] = {0: {0: P(w, "whole")}}; tie[f"MAT 1:{i + 1}", 0] = {g} - {""}
+    K = {("ta", "suffix"), ("na", "suffix"), ("in", "suffix")}
+    assert steer.cuts(W, tie, K, lambda v: True) == {"bata": ("", "ba", "ta"), "bana": ("", "ba", "na")}
+
+
+def test_another_text_is_cut_by_what_this_one_knows():
+    """A form the text has is cut as it is there; a new form by the list where its stem is well known; any other new form stays whole."""
+    from lashon.kitengine import slots, steer
+    P = slots.Piece; W, tie = {}, {}
+    for i, e in enumerate(("ta", "ra", "ke", "mu")): W[f"MAT 1:{i + 1}"] = {0: {0: P("bado", "stem"), 1: P(e, "suffix")}}; tie[f"MAT 1:{i + 1}", 0] = {"7"}
+    W["MAT 1:9"] = {0: {0: P("si", "prefix"), 1: P("zolu", "stem")}}
+    D = steer.fresh(W, tie, {("ta", "suffix"), ("ra", "suffix"), ("ke", "suffix"), ("mu", "suffix"), ("no", "suffix")}, {"badota", "badono", "sizolu", "gepino"})
+    got = {w: [(str(x[p]), slots._place(x, p)) for p in sorted(x)] for w, x in D.items()}
+    assert got == {"badota": [("bado", "stem"), ("ta", "suffix")], "badono": [("bado", "stem"), ("no", "suffix")], "sizolu": [("si", "prefix"), ("zolu", "stem")], "gepino": [("gepino", "whole")]}
+
+
+def test_new_forms_from_the_text_to_the_kit(tmp_path):
+    """The whole step: 120 stems with 'pa' (genitive) or 'ta'; each form stands in one verse, so every form of a verse held back is a new one. The rules reach the kit with their letters."""
+    import json
+    from lashon.kitengine import newforms, pieces, slots
+    stems = [a + b + c for a in "bdgkmpsz" for b in "aeiou" for c in "lnr"]; W = ["verse\tt\tp\tpart\ttoken\tslot"]; L = ["verse\tt\tp\tsource\tkind\tgrade\truns"]
+    class Source: w = {}; verse = staticmethod(lambda g: ("40", str(int(g) // 10000), str(int(g) // 100 % 100)))
+    for i in range(480):
+        st = stems[i // 2 % 120]; of = i % 2; st += "" if i < 240 else "o"; c, v = 1 + i // 50, i % 50 + 1; g = str(c * 10000 + v * 100 + 1); end = "pa" if of else "ta"; n = f"MAT {c}:{v}"
+        Source.w[g] = {"6": str(100 + i // 2), "8": "10", "14": "2" if of else "1"}; W += [f"{n}\t0\t0\t{st}\t{st}{end}\tstem", f"{n}\t0\t1\t{end}\t{st}{end}\tsuffix"]; L.append(f"{n}\t0\t0\t{g}\tword\t3\t3")
+    (tmp_path / "w.tsv").write_text("\n".join(W) + "\n", encoding="utf-8"); (tmp_path / "s").mkdir(); (tmp_path / "s" / "links.tsv").write_text("\n".join(L) + "\n", encoding="utf-8")
+    r = newforms.main(tmp_path / "w.tsv", tmp_path / "s", tmp_path / "n", source=Source, keep_back=True)["questions"]
+    assert r["case"]["right"] > .95 and r["case"]["forms never seen"]["said"] >= 15 and r["case"]["forms never seen"]["right"] == 1 and not any("against" in e or "varies" in e for q, e in newforms.asker.entries().items() if q in r)
+    F = {}; rows = [l.split("\t") for l in pieces.new_rows(tmp_path / "n", lambda x: F.setdefault(x, len(F) + 1))]; name = {v: k for k, v in F.items()}
+    assert rows[0][:4] == ["row", "form", "slot", "values"] and ("pa", "suffix", "14=2") in {(name[int(z[1])], z[2], z[3]) for z in rows[1:] if z[6] == "case"}
+
+
+def test_when_a_piece_stands_there():
+    """'ko' stands on objects that are persons (556=1) and, of the things, on those with an article (557=1); 'ta' falls by chance; 'xi' goes with one word only and is not asked."""
+    import random
+    from lashon.kitengine import when
+    rng = random.Random(3); facts, X = {}, []
+    for i in range(1200):
+        g = str(i); person, article = i % 3 == 0, rng.random() < .5; facts[g] = {"556=1"} if person else {"556=2"}; facts[g] |= {"557=1"} if article else set(); facts[g].add(f"12={i % 2 + 1}")
+        X.append((g, rng.random() < .5 and 1 or 0, [(0, "ko", "suffix")] * (person or article) + [(0, "ta", "suffix")] * (rng.random() < .3) + [(0, "xi", "suffix")] * (i % 40 < 8)))
+    Z, asked, chance, n = when.rules(X, facts, lambda g: str(int(g) % 40)); assert (asked, chance, n) == (3, 0, 1200) or (asked, chance) == (2, 0)
+    by = {y[1]: (e, T) for y, e, T in Z}; assert "ko" in by and "ta" not in by and by["ko"][0] > .8
+    for way, (s, o) in by["ko"][1]: assert s in (0, o)
+    E = when.entries(); assert {"object", "subject", "verb"} <= set(E)
+    src = {"1": {"8": "10", "84": "3", "14": "4", "12": "1", "76": "9"}, "2": {"8": "40", "76": "1"}, "9": {"8": "20", "17": "4"}}; assert when.facts(E["object"], src, {"1": ["2"]}, "/none")["1"] == {"8=10", "12=1", "^17=4", "557=1"}
+
+
+def test_noun_classes_are_found_in_the_language_alone():
+    """120 nouns of two classes, five agreeing words: the forms go with the class. Dealt out without a class the same words have none, though each pair of words always has the same form."""
+    import pytest; pytest.importorskip("numpy")
+    import random
+    from lashon.kitengine import nounclass
+    def words(form): return [((str(d), "30", "1", "1", None, None), str(n), form(n, d), f"w{n}") for n in range(120) for d in range(5) if (n * 7 + d) % 5 < 3 for _ in range(2)]
+    rng = random.Random(5); fixed = {(n, d): rng.randrange(2) for n in range(120) for d in range(5)}
+    gain, own, _, _ = nounclass.model(nounclass.cells(words(lambda n, d: f"{'ki' if n % 2 else 'wa'}{d}"))); assert gain[2] > .5
+    assert len({own[str(n)][0] for n in range(1, 120, 2)}) == 1 and len({k for k, _ in own.values()}) == max(2, len({k for k, _ in own.values()}))
+    gain, *_ = nounclass.model(nounclass.cells(words(lambda n, d: f"{fixed[n, d]}{d}"))); assert max(gain[2], gain[3]) < nounclass.R["gain"]
+    assert nounclass.agreeing({"8": "12", "70": "1", "11": "1"}) and not nounclass.agreeing({"8": "12", "70": "1", "11": "3"})
+
+
+def test_a_list_of_pieces_steers_the_cut_where_the_text_bears_it_out(tmp_path):
+    """Uncut words: eight verb stems with 'ra' (I) or 'ke' (you), a name that only looks as if it ended in 'ra', and a word with a listed ending but no partner. The list names ra, ke, and zu, which no word has."""
+    from lashon.kitengine import slots, steer
+    stems = ["bam", "ded", "gig", "kok", "mum", "pip", "sos", "tut"]; rows = ["verse\tt\tp\tpart\ttoken\tslot"]; links = ["verse\tt\tp\tsource\tslot\tgrade\tround"]
+    class Source: w = {}; verse = staticmethod(lambda g: ("40", str(int(g) // 10000), str(int(g) // 100 % 100)))
+    for i in range(1, 401):
+        c, v = 1 + i // 50, i % 50 + 1; n = f"MAT {c}:{v}"; g = c * 10000 + v * 100
+        for t, (w, x) in enumerate(((stems[i % 8] + ("ra" if i // 8 % 2 else "ke"), {"6": str(100 + i % 8), "8": "20", "11": "1" if i // 8 % 2 else "2", "12": "1"}), ("sara", {"6": "300", "8": "11"}))):
+            Source.w[str(g + t)] = x; rows.append(f"{n}\t{t}\t0\t{w}\t{w}\twhole"); links.append(f"{n}\t{t}\t0\t{g + t}\tword\t3\t1")
+    (tmp_path / "w.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8"); (tmp_path / "s").mkdir(); (tmp_path / "s" / "links.tsv").write_text("\n".join(links) + "\n", encoding="utf-8")
+    (tmp_path / "l.tsv").write_text("letters\tslot\nra\tsuffix\nke\tsuffix\nzu\tsuffix\n", encoding="utf-8"); q = tmp_path / "q.lisp"; q.write_text("(entry person-and-number (asks source 11 12) (of (8 20)) (writes (category 11 12)))", encoding="utf-8")
+    r = steer.main(tmp_path / "w.tsv", tmp_path / "s", tmp_path / "o", lists=[("relative", tmp_path / "l.tsv")], source=Source, questions=q, everything=True)
+    assert r["taken"] == "given, suffix" and r["tried"]["as it was"]["reach"] == 0 and r["tried"][r["taken"]]["reach"] == 1
+    W = slots.words(tmp_path / "o" / "words.tsv"); assert {tuple(x.values()) for T in W.values() for x in T.values() if "sara" in "".join(x.values())} == {("sara",)} and W["MAT 1:2"][0] == {0: "ded", 1: "ke"} and W["MAT 1:2"][0][1].at == "suffix"
+    assert [l.split("\t") for l in (tmp_path / "o" / "tries.tsv").read_text().split("\n")[1:-1]] == [["ke", "suffix", "relative", "8"], ["ra", "suffix", "relative", "8"], ["zu", "suffix", "relative", "0"]]
+    both = lambda t: [(lambda z: (z, z))({(next(j for j, x in enumerate(s) if x.startswith("g" + k) ), i) for i, x in enumerate(t_) for k in [""] if x.split("~")[0] in stems + ["sara"]}) for s, t_ in t]
+    words, made, tries, said = steer.rounds(tmp_path / "w.tsv", tmp_path / "s", tmp_path / "r", align=both, lists=[("relative", tmp_path / "l.tsv")], source=Source, questions=q, everything=True)
+    print(said); assert said[0] == "round 1: given, suffix" and (words.parent.name, made.name, tries.name) in (("steer-1", "slots-1", "tries.tsv"),)
+
+
+def test_the_next_verb_is_asked_in_the_order_of_the_language():
+    """The source has the verbs a b c; the language says b a c. a and c have one subject, b another: in the language's order b is followed by another subject, a by the same."""
+    from lashon.kitengine import asker
+    src = {g: {"8": "20", "525": s} for g, s in (("a", "7"), ("b", "9"), ("c", "7"))}; W = {"MAT 1:1": {0: {0: "be"}, 1: {0: "a"}, 2: {0: "ce"}}}; L = [("MAT 1:1", t, 0, g, 3) for g, t in (("a", 1), ("b", 0), ("c", 2))]
+    assert asker.next_verb(W, src, L, "525", "same") == {"b": "", "a": "1"} and asker.next_verb(W, src, L, "525", "other") == {"b": "1", "a": ""}
+
+
+def test_kit_format_3_says_what_pieces_say(tmp_path):
+    """A small kit of format 2 gets the pieces of an invented language: 'pa' says the genitive, 'ba' as a stem renders word 100. The lines of the kit, and so its trees, stay; the kit lays its rows over a text."""
+    import json
+    from lashon.kitengine import dictionary, kitcard, pieces, slots
+    stems = ["ba", "de", "gi", "ko", "mu", "pi", "so", "zu"]; W = ["verse\tt\tp\tpart\ttoken\tslot"]; L = ["verse\tt\tp\tsource\tstate\truns"]
+    class Source: w = {}; verse = staticmethod(lambda g: ("40", str(int(g) // 10000), str(int(g) // 100 % 100)))
+    for i in range(1, 401):
+        k = i % 8; of = i // 8 % 2; c, v = 1 + i // 50, i % 50 + 1; g = str(c * 10000 + v * 100 + 1); end = "pa" if of else "ta"; n = f"MAT {c}:{v}"
+        Source.w[g] = {"6": str(100 + k), "8": "10", "14": "2" if of else "1"}; W += [f"{n}\t0\t0\t{stems[k]}\t{stems[k]}{end}\tstem", f"{n}\t0\t1\t{end}\t{stems[k]}{end}\tsuffix"]; L.append(f"{n}\t0\t\t{g}\theld\t3")
+    (tmp_path / "w.tsv").write_text("\n".join(W) + "\n", encoding="utf-8"); (tmp_path / "l.tsv").write_text("\n".join(L) + "\n", encoding="utf-8")
+    slots.main(tmp_path / "w.tsv", tmp_path / "s", source=Source, align=lambda rows: [({(0, 0)}, {(0, 0)}) for _ in rows])
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n7\tbapa\n", encoding="utf-8"); (kit / "kit.json").write_text(json.dumps({"format": 2}), encoding="utf-8")
+    line = ["rule", "form-link-1", ["block", "u"], ["if", ["form", "?a", 7], ["src", "?a", [6, 100]]], ["then", ["row", "?a", [60, "?a"]]], ["weight", 700], ["seen", 9], ["sure", 1], ["origin", 1]]
+    dictionary.write(kit, [("form-link 'bapa': x (9 of 10, holds 90%)", line)], {"renders": ["form-link"]}); before = dictionary.text(kit); assert (kit / "renders.tsv").exists()
+    n = pieces.add(kit, tmp_path / "s", tmp_path / "w.tsv", source=Source); assert dictionary.text(kit) == before and json.load(open(kit / "kit.json"))["format"] == 3
+    T = lambda f: [l.split("\t") for l in (kit / f).read_text(encoding="utf-8").rstrip("\n").split("\n")[1:]]; F = dict(T("forms.tsv"))
+    assert [(F[r[2]], r[3], r[11]) for r in T("renders.tsv") if r[1] == "piece" and F[r[2]] in stems] == [(s, str(100 + k), "stem") for k, s in enumerate(stems)] and n["says"] == 1
+    assert [(F[r[1]], r[2], r[4], r[8]) for r in T("says.tsv")] == [("pa", "suffix", "14=2", "1")]
+    assert pieces.weaken(kit, {("14=2", True): (30, 40), ("12=2", True): (1, 50)})["rows"] == 0 and T("says.tsv")[0][8] == "1"
+    assert pieces.weaken(kit, {("14=2", True): (10, 40)}) == {"rows": 1, "values": ["14=2 in the word"]} and T("says.tsv")[0][8] == "0"
+    meta = json.load(open(kit / "kit.json")); meta["card"] = {"id": "x-1", "twin": False, "files": kitcard.files(kit)}; (kit / "kit.json").write_text(json.dumps(meta), encoding="utf-8")
+    rep = pieces.lay(kit, tmp_path / "w.tsv", tmp_path / "l.tsv", tmp_path / "o", source=Source); assert rep["counts"] == {"said": 200, "as the source": 200}
+
+
+def test_word_files_may_have_further_columns_and_a_missing_tree_is_named(tmp_path, monkeypatch, capsys):
+    import pytest
+    from lashon.kitengine import __main__ as m, engine, lay
+    f = tmp_path / "w.tsv"; f.write_text("verse\tt\tp\tpart\ttoken\tslot\nMAT 1:1\t0\t0\tba\tbapa\tstem\n", encoding="utf-8"); assert list(lay.rows(f, lay.WORDS)) == [{"verse": "MAT 1:1", "t": "0", "p": "0", "part": "ba", "token": "bapa"}]
+    f.write_text("verse\tp\tt\tpart\ttoken\n", encoding="utf-8")
+    with pytest.raises(SystemExit): list(lay.rows(f, lay.WORDS))
+    monkeypatch.setitem(engine.SET["paths"], "source_tree", ""); assert m.main(["x", "partsays", "k", "w", "l", "o"]) == 2 and "LASHON_KITENGINE_PATHS" in capsys.readouterr().err
+
+
+def test_outside_facts_stand_in_one_file_and_go_out_again(tmp_path):
+    """A list's answer, a book's pieces and a model's check go into outside.tsv of a kit, each with its origin and what the text says to it; taken out, the kit's tables are as before."""
+    import json
+    from lashon.kitengine import outside
+    kit = tmp_path / "kit"; kit.mkdir(); (kit / "forms.tsv").write_text("form\tletters\n1\tpa\n2\tkotapa\n3\tmu\n", encoding="utf-8"); (kit / "kit.json").write_text('{"format": 3}', encoding="utf-8")
+    (kit / "says.tsv").write_text("row\tform\tslot\twhere\tvalues\tratio\tseen\tof\tsure\torigin\nsays-1\t1\tsuffix\t0\t14=2\t9\t50\t60\t1\t1\n", encoding="utf-8")
+    (tmp_path / "sheet.tsv").write_text("question\tanswer\torigin\tsteps\tfor\tof\texpected_right\nGB020\t1\tgrambank\t0\t1\t1\t\nGB021\t0\trelative:abcd1234\t1\t2\t3\t.8\n", encoding="utf-8")
+    b = tmp_path / "book"; b.mkdir(); (b / "lot00.tsv").write_text("PIECE\t-pa\tsuffix\tnoun\tof\tcase=2\t7\nPIECE\tpa\tsuffix\tnoun\tto\tcase=3\t8\nPIECE\tko\tprefix\tverb\twe two\twho=1.3\t9\nPIECE\txyz\tword\tany\tnot\tneg\t9\nANSWER\tGB020\t1\t4\n", encoding="utf-8")
+    (tmp_path / "checks.tsv").write_text("letters\tslot\tvalues\tanswer\torigin\npa\tsuffix\t14=2\tyes\tmodel\n", encoding="utf-8")
+    n = outside.add(kit, tmp_path / "sheet.tsv", [("some-1999", b)], tmp_path / "checks.tsv"); assert n == {"book answer": 1, "book piece": 4, "grambank answer": 1, "model check": 1, "relative answer": 1}
+    R = [l.split("\t") for l in (kit / "outside.tsv").read_text(encoding="utf-8").rstrip("\n").split("\n")[1:]]
+    assert [(r[5], r[6], r[7], r[11]) for r in R if r[1] == "piece"] == [("suffix", "14=2", "", "2"), ("suffix", "14=3", "", "-1"), ("prefix", "", "who=1.3", "1"), ("whole", "6=3756", "", "0")]
+    assert [r[2:4] for r in R if r[1] == "check"] == [["says:says-1", "yes"]] and "xyz" in (kit / "forms.tsv").read_text(encoding="utf-8")
+    assert outside.take_out(kit, "relative") == {k: v for k, v in n.items() if k != "relative answer"} and outside.take_out(kit) == {} and not (kit / "outside.tsv").exists()
+
+
+def test_case_learned_from_a_source_preposition():
+    from lashon.kitengine import classes
+    src = {"1": {"6": "70", "8": "10", "14": "3"}, "2": {"6": "1722", "8": "50", "76": "1"}, "3": {"6": "71", "8": "11", "14": "2"}, "4": {"6": "72", "8": "20"}}
+    before = {"1": "1722"}; v = lambda g, ask: classes.value(src, before, g, ask)
+    assert [v(g, "case") for g in "1234"] == ["6=1722 8=50", None, "14=2", None] and [v(g, "class") for g in "134"] == ["8=10", "8=10", "8=20"]
+
+def test_a_class_for_a_form_the_text_never_showed():
+    """Invented: verbs end in 'mek', nouns in 'lar', each shown by many words; 'zu-' stands on twelve forms of ONE verb and says nothing of other words that begin so."""
+    from lashon.kitengine import classes
+    v, n = ["ba", "de", "gi", "ko", "mu", "pa", "so", "ti", "ra", "ne", "lo", "fi"], ["ab", "ed", "ig", "ok", "um", "ap", "os", "it", "ar", "en", "ol", "if"]
+    known = {x + "mek": ("20", "v" + x) for x in v} | {x + "lar": ("10", "n" + x) for x in n} | {"zu" + x: ("20", "one verb") for x in n}
+    R = classes.learn(known)
+    two = {"tarvon": ("20", "w"), "tarvat": ("20", "w")}; assert any(x[0] == "stem" for x in classes.learn(two, .3)) and not classes.learn(two, .3, stems=False)
+    assert classes.say(R, "hatlar")[1] == "10" and classes.say(R, "hatmek")[1] == "20" and classes.say(R, "zurna") is None and classes.say(R, "hatis") is None

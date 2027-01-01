@@ -10,6 +10,11 @@
   "stem_len": 5,
   "min_support": 0.5
  },
+ "dictionary": {
+  "about": "kit format 2 (dictionary.py): the kinds of learned lines that are written as table rows. is: what a form is, the word alone; renders: which source word a form or stem renders. A kind not named here, or one whose lines are not one and the same sentence, stays a rule.",
+  "is": ["form-class", "form-class-likely", "form-word", "form-person", "form-plural", "form-case", "form-tense", "form-mood", "form-pronoun", "form-pronoun-third", "no-source-form", "negative-word", "force-word", "we-form"],
+  "renders": ["form-link", "form-raise", "stem-link", "stem-link-by-part", "stem-raise"]
+ },
  "combine": {
   "within_origin": "max",
   "across_origins": "noisy-or"
@@ -368,6 +373,27 @@
   "hanging": {"min_ties": 5, "rate": 0.5},
   "family": {"letters": 4, "min_ties": 3, "rate": 0.5}
  },
+ "cut": {
+  "about": "a language's cutting instructions learned from its text (cutlearn.py). margin: what a cut must win by (in nats) when no other form of the family has the stem; piece: what each further piece of a chain costs",
+  "seed": 1,
+  "share": 0.15,
+  "against small": 0.5,
+  "longest beginning": 7,
+  "longest ending": 9,
+  "rounds": 25,
+  "warm rounds": 15,
+  "margin": 3.0,
+  "repeat": 1,
+  "votes": 1,
+  "elsewhere": 2,
+  "elsewhere counts": 0.3,
+  "contrast families": 3,
+  "contrast share": 0.3,
+  "chains": "whole",
+  "piece": 0.7,
+  "square": 3,
+  "square margin": 6.0, "same stem": 3, "same stem letters": 3
+ },
  "sparse": {
   "about": "a full alignment file minus what the kit gives (sparse.py). form lines as in fromkit, from min_ties ties on; place lines: a form is named beside a unit if it stands `common` times or more, a line must save `gain` letters",
   "min_ties": 10,
@@ -649,5 +675,12 @@
   "content": [10, 11, 20, 30, 31],
   "sureness": [[0.85, 2], [0.5, 1]]
  },
- "solver": "rust"
+ "solver": "rust",
+ "words": {
+  "about": "word breaks in a writing without them (wordbreaks.py). Marks: zero width space, tsheg. The weights were learned on Burmese (New Testament, a publisher's word marks as the key); they did not carry over to Dzongkha",
+  "break_marks": ["200B", "0F0B", "0F0C"], "no_break": ["200C", "200D", "2060"], "syllable_writings": [["0F00", "0FFF"], ["1000", "109F"], ["A9E0", "A9FF"], ["AA60", "AA7F"]],
+  "least_marked": 0.05, "finer_than_marks": 0.1, "least_unbroken": 0.4, "runs": 3, "cut": 0.5,
+  "weights": [-0.1139, 0.2512, 0.5577, -1.9857, 0.9029, 2.0769, 1.4932, -0.7613, 5.2049, -0.401, -2.5197],
+  "dictionary": {"longest": 5, "least": 3, "rounds": 8, "free": 20, "source": 2, "bare": 2}
+ }
 }

@@ -5,12 +5,12 @@ python -m lashon.kitengine priors KIT_FOLDER OUT_FILE SOURCE_PREFIX [--min-weigh
 import collections as C
 from pathlib import Path
 from .engine import SET
-from . import sexp
+from . import dictionary
 
 def main(kit, out, prefix, min_weight=None):
     P = SET["priors"]; lo = P["min_weight"] if min_weight is None else min_weight; kit, out = Path(kit), Path(out); assert not out.exists(), out
     forms = dict(l.rstrip("\n").split("\t")[:2] for l in list(open(kit / "forms.tsv", encoding="utf-8"))[1:]); got = C.Counter()
-    for x, _ in sexp.parse(open(kit / "rules.lisp", encoding="utf-8").read()):
+    for x, _ in dictionary.lines(kit, notes=False):
         if x[0] != "rule": continue
         d = {y[0]: y[1:] for y in x[2:] if isinstance(y, list)}; body, head = d["if"], d["then"][0]
         if len(body) != 1 or body[0][0] != "form" or head[0] != "row": continue      # only: a form, whole, renders one dictionary word

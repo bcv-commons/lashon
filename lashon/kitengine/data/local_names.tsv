@@ -40,8 +40,6 @@ value	540	9	after the verb's pieces
 value	540	10	concord
 value	540	11	particle
 field	0	541	slot of a piece in the word's template
-field	0	542	first word of a group
-field	0	543	last word of a group
 field	0	544	words in the group's span
 field	0	545	words of the span surely tied under the source's group
 field	0	546	broad class of the word
@@ -49,3 +47,42 @@ value	546	1	a word of names
 value	546	2	a word of verbs
 field	0	547	witness: the old translation (Septuagint)
 field	0	548	witness: the language's run on the first source
+field	0	550	acts on another
+value	550	1	the one who acts, where the clause names the one acted on
+field	0	553	definite in the source
+value	553	1	with the article
+value	553	2	with the article in the Hebrew translation
+field	0	556	what kind of thing it names
+value	556	1	a person
+value	556	2	a thing
+value	556	3	a deity
+value	556	4	a place
+value	556	5	an animal
+field	0	557	what hangs on it
+value	557	1	an article
+value	557	2	its owner, a pronoun
+value	557	3	this or that
+value	557	4	a describing word
+field	0	555	acts on oneself
+value	555	1	yes
+field	0	560	tense of the Septuagint's word (values of field 15)
+field	0	561	voice of the Septuagint's word (values of field 16)
+field	0	562	mood of the Septuagint's word (values of field 17)
+field	0	563	case of the Septuagint's word (values of field 14)
+field	0	564	whether the thing was named before
+value	564	1	named before
+value	564	2	named for the first time
+field	0	565	near or far
+value	565	1	near (this)
+value	565	2	far (that)
+field	0	566	what follows the verb
+value	566	1	its speech
+field	0	567	its place beside the word it hangs on, in the language
+value	567	1	before it
+value	567	2	after it
+field	0	568	the last word of its verse, in the language
+value	568	1	yes
+field	0	569	the verb that follows in the language's own sentence
+value	569	1	with the same subject
+value	569	2	with another subject
+value	569	3	none in the verse
