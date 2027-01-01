@@ -18,11 +18,12 @@ A token tied surely (grade 2 or 3) to an asked word is a case. A piece SAYS the 
 without the commonest dictionary word behind it. A stem says nothing of another word's grammar. Every sign is looked for on one half of the verses and tried on the other, both ways round.
   asked.tsv   question, writes, where (0 in the word, 1 the word before, 2 after), letters, place, odds, seen, of, halves (in how many halves it was found), held (share right in the
               half it was not learned from), held of, sure (1: found in both halves and right at least half the time in each). Nothing is left out for being weak
-  yes.tsv     what the language surely has, by the numbers of a public list (the `yes` lines of the questions file), with the share in a thousand. Never a no
+  yes.tsv     what the language surely has, by the numbers of a public list (the `yes` lines of the questions file), with the share in a thousand, answer 1; and, from `silence`, what it
+              most likely has not, answer 0, with the chance of that in a thousand (orders.py adds to a kit's file what the order of the words says)
   asked.json  per question: cases, rows, rows found when the same answers are dealt out by chance among the cases, and, learned on one half and tried on the other, how often
               a case with the answer has a sign of it (reach) and how often a sign is right; carried: for each answer the share of its cases
               with a sure sign, by where and place (0 the word itself, 1 before, 2 after): what a yes or no about the language is read from"""
-import collections as C, hashlib, json, os, random
+import collections as C, hashlib, json, math, os, random
 from pathlib import Path
 from . import engine, sexp, slots
 
@@ -229,10 +230,39 @@ def yes(questions, rep):
         if got and max(got)[0] >= 10 * bar: out.append((e[1], *max(got)))
     return out
 
+def no(questions, rep):
+    """[(the list's number, the chance of a no in a thousand, "silence", 0)]: where little or nothing was found and that means something, by the (silence ...) line of the questions file."""
+    E = [e for e, _ in sexp.parse(Path(questions or file()).read_text(encoding="utf-8"))]; z = next((e for e in E if e[0] == "silence"), None)
+    if z is None: return []
+    o = {x[0]: x[1:] for x in z[1:]}; world = {str(p): n / 100 for p, n in o["world"]}; c, *u = (x / 1000 for x in o["weights"]); said = {y[0] for y in yes(questions, rep)}; Q = rep["questions"]; out = []
+    at = lambda w, places: sum(w.get(p, 0) for p in places); odds = lambda x: math.log(x / (1 - x))
+    for e in E:
+        if e[0] != "yes" or e[1] not in world or e[1] in said: continue
+        F = [(x[1], {y[0]: set(y[1:]) for y in x[2:]}) for x in e[2:] if x[0] == "from"]; places = set().union(*(f["where"] for _, f in F))
+        if sum(Q.get(n, {}).get("with the answer", 0) for n in {n for n, _ in F}) < o["cases"][0]: continue
+        found = max((at(w, f["where"]) for n, f in F for v, w in (Q.get(n, {}).get("carried") or {}).items() if "says" not in f or v in f["says"]), default=0)
+        others = sorted((max((at(w, places) for w in (r.get("carried") or {}).values()), default=0) for n, r in Q.items() if n not in {n for n, _ in F} and r.get("with the answer", 0) >= 100), reverse=True)[:5]
+        x = c + u[0] * odds(min(max(world[e[1]], .02), .98)) + u[1] * math.log(found + .005) + u[2] * math.log(sum(others) / 5 + .02); p = 1 / (1 + math.exp(-x))
+        if 100 * p >= o["bar"][0]: out.append((e[1], round(1000 * p), "silence", 0))
+    return out
+
 def witnessed(n, E, kept):
     """An entry (with OTHER) is asked of another source tree too, by OTHER: the (value, where, letters, place) that only this one found. They stay, but are not sure."""
     o = str(E[n]["with"][0]) if "with" in E[n] else None
     return set() if o is None else {z[:4] for z in kept[n]} - {z[:4] for z in kept.get(o, ())}
+
+def other_part(cut, out, source="hbo", least=300, call=None):
+    """The other part of the SAME text (the Tanakh of an edition whose New Testament the kit is made from), asked through its own source tree, in the kit's OWN cut: [(name, folder of its answers)], [] where
+    there is none. The cut must be the same: an ending the two parts cut otherwise is two endings, and what one part teaches fits no word of the other. In a program of its own, for a source is chosen before the settings are read."""
+    import subprocess, sys
+    from .onboard import BOOKS
+    if os.environ.get("LASHON_KITENGINE_SOURCE") or Path(cut).is_dir() or source not in (engine.SET["paths"].get("sources") or {}): return []
+    with open(cut, encoding="utf-8") as f: next(f); n = len({v for v in (l.split("\t", 1)[0] for l in f) if v[:3] in BOOKS[:39]})
+    if n < least: return []
+    out = Path(out); out.mkdir(parents=True); env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(Path(__file__).resolve().parents[2]), *filter(None, [os.environ.get("PYTHONPATH")])])}
+    for a in (["slots", cut, out / "slots"], ["ask", cut, out / "slots", out / "asked"]):
+        (call or subprocess.run)([sys.executable, "-m", "lashon.kitengine", *(str(Path(x).resolve()) if isinstance(x, Path) or x == cut else x for x in a), f"--source={source}"], check=True, env=env, stdout=subprocess.DEVNULL)
+    return [(source, out / "asked")]
 
 def main(path, slots_dir, out, questions=None, source=None, cache=None, seed=1):
     from . import onboard
@@ -262,5 +292,5 @@ def main(path, slots_dir, out, questions=None, source=None, cache=None, seed=1):
         for n, Z in kept.items():
             if alone[n]: rep["questions"][n]["sure rows"] = sum(1 for z in Z if z[-1] and z[:4] not in alone[n]); rep["questions"][n]["seen by one tree only"] = len(alone[n])
             f.writelines("\t".join(map(str, (n, *z[:-1], int(bool(z[-1]) and z[:4] not in alone[n])))) + "\n" for z in Z)
-    with open(out / "yes.tsv", "w", encoding="utf-8") as f: f.write("question\tshare\tfrom\n"); f.writelines("\t".join(map(str, z)) + "\n" for z in yes(questions, rep))
+    with open(out / "yes.tsv", "w", encoding="utf-8") as f: f.write("question\tshare\tfrom\tanswer\n"); f.writelines("\t".join(map(str, (*z, 1))) + "\n" for z in yes(questions, rep)); f.writelines("\t".join(map(str, z)) + "\n" for z in no(questions, rep))
     json.dump(rep, open(out / "asked.json", "w"), indent=1); return rep

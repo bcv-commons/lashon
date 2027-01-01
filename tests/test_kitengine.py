@@ -1939,3 +1939,59 @@ def test_a_class_for_a_form_the_text_never_showed():
     R = classes.learn(known)
     two = {"tarvon": ("20", "w"), "tarvat": ("20", "w")}; assert any(x[0] == "stem" for x in classes.learn(two, .3)) and not classes.learn(two, .3, stems=False)
     assert classes.say(R, "hatlar")[1] == "10" and classes.say(R, "hatmek")[1] == "20" and classes.say(R, "zurna") is None and classes.say(R, "hatis") is None
+
+
+def test_the_order_of_words_answers_questions_about_the_language(tmp_path):
+    """The table of orders, read by the lines of the questions file: a place of the verb says yes to one and no to the other two; too few cases say nothing."""
+    from lashon.kitengine import orders, pieces
+    q = tmp_path / "q.lisp"; q.write_text("(order X1 (class 30) (head 10) (relation 2) (says 1 before) (says 2 after) (says 3 either))\n(order X2 (class 50) (head 10) (least 300) (says 1 before))\n"
+                                          "(verb-place V1 first (subject 2) (object 3))\n(verb-place V2 middle (subject 2) (object 3))\n(verb-place V3 last (subject 2) (object 3))\n", encoding="utf-8")
+    def table(rows):
+        p = tmp_path / "orders.tsv"; p.write_text("\n".join("\t".join(map(str, r)) for r in [orders.HEAD, *rows]) + "\n", encoding="utf-8"); return p
+    rest = (0, 0, 0)
+    last = table([(30, 10, 0, 2, 5, 100, 0, 100, *rest), (50, 10, 0, 9, 100, 100, 0, 0, *rest), (10, 20, 2, 0, 90, 100, 80, 100, *rest), (10, 20, 3, 0, 90, 100, 90, 100, *rest)])
+    assert orders.points(last, q) == [("X1", 25, "order", 2), ("V1", 850, "verb-place", 0), ("V2", 850, "verb-place", 0), ("V3", 850, "verb-place", 1)]
+    first = table([(10, 20, 2, 0, 10, 100, 0, 100, *rest), (11, 20, 3, 0, 0, 100, 0, 100, *rest)]); assert [z[3] for z in orders.points(first, q)] == [1, 0, 0]
+    odd = table([(10, 20, 2, 0, 0, 100, 0, 100, *rest), (10, 20, 3, 0, 100, 100, 90, 100, *rest)]); assert [z[3] for z in orders.points(odd, q)] == [0, 0, 0]
+    (tmp_path / "yes.tsv").write_text("question\tshare\tfrom\nX9\t70\tcase\n", encoding="utf-8"); table([(30, 10, 0, 2, 95, 100, 90, 100, *rest)]); got = pieces.answered(tmp_path, tmp_path)
+    assert got[:2] == ["question\tshare\tfrom\tanswer", "X9\t70\tcase\t1"] and "GB193\t925\torder\t1" in got
+
+
+def test_silence_is_a_no_only_where_it_is_likely_enough(tmp_path):
+    """Nothing found and little found elsewhere: a no, with its chance. A little found and more elsewhere, much found elsewhere, too few cases, or a question that says yes: no such line."""
+    from lashon.kitengine import asker
+    q = tmp_path / "q.lisp"; q.write_text('(yes X1 (share 5) (from past (where "0 suffix")))\n(silence (bar 80) (cases 100) (weights -3254 902 -571 -493) (world (X1 75)))\n', encoding="utf-8")
+    def rep(found, other, cases=500): return {"questions": {"past": {"with the answer": cases, "carried": {"15=2": {"0 suffix": found}}}, **{f"o{i}": {"with the answer": 200, "carried": {"1": {"0 suffix": other}}} for i in range(5)}}}
+    got = asker.no(q, rep(0, 0)); assert [(z[0], z[2], z[3]) for z in got] == [("X1", "silence", 0)] and got[0][1] >= 800
+    for other in (rep(.03, .3), rep(0, .9), rep(0, 0, cases=20), rep(.2, 0)): assert asker.no(q, other) == []
+    assert asker.yes(q, rep(.2, 0)) == [("X1", 200, "past")]
+    q.write_text('(yes X1 (share 5) (from past (where "0 suffix")))\n', encoding="utf-8"); assert asker.no(q, rep(0, 0)) == []
+
+
+def test_the_new_testament_may_speak_against_a_sure_answer_of_the_tanakh(tmp_path):
+    """Two endings that the Tanakh is sure of: the one the New Testament bears out stays sure, the one it contradicts stays as a row but is not sure; one it hardly has is left as it is."""
+    from lashon.kitengine import pieces
+    for d in ("made", "own", "other"): (tmp_path / d).mkdir()
+    head = "question\twrites\twhere\tletters\tplace\todds\tseen\tof\thalves\theld\theld of\tsure\n"; (tmp_path / "own" / "asked.tsv").write_text(head, encoding="utf-8")
+    (tmp_path / "other" / "asked.tsv").write_text(head + "".join(f"person\t11={v}\t0\t{x}\tsuffix\t9\t30\t40\t2\t.9\t30\t1\n" for x, v in (("ka", 1), ("mo", 2), ("zi", 1))), encoding="utf-8")
+    text, links = [], []; src = {"1": {"8": "20", "11": "1"}, "2": {"8": "20", "11": "1"}}
+    for i in range(1, 9):
+        for t, (x, g) in enumerate((("ka", "1"), ("mo", "2"), *((("zi", "2"),) if i == 1 else ()))):
+            text += [f"MAT 1:{i}\t{t}\t0\tstem{t}\tw\tstem", f"MAT 1:{i}\t{t}\t1\t{x}\tw\tsuffix"]; links.append(f"MAT 1:{i}\t{t}\t0\t{g}\tword\t3\t1")
+    (tmp_path / "words.tsv").write_text("verse\tt\tp\tpart\ttoken\tslot\n" + "\n".join(text) + "\n", encoding="utf-8")
+    (tmp_path / "made" / "links.tsv").write_text("verse\tt\tp\tsource\tslot\tgrade\tshare\n" + "\n".join(links) + "\n", encoding="utf-8"); (tmp_path / "made" / "signs.tsv").write_text("letters\tplace\twhere\tslot\tvalue\tratio\tseen\tof\n", encoding="utf-8")
+    also = [("hbo", tmp_path / "other")]; no = pieces.contradicted(also, tmp_path / "made", tmp_path / "words.tsv", src); assert no == {("mo", "suffix", "0", "11=2")}
+    rows = pieces.sayings(tmp_path / "made", tmp_path / "own", lambda x: x, also, (), no); assert {r[1]: r[8] for r in rows} == {"ka": 1, "mo": 0, "zi": 1}
+
+
+def test_the_tanakh_of_the_same_text_is_asked_in_the_kits_own_cut(tmp_path, monkeypatch):
+    """Both steps get the kit's own cut and the other source; a text without these books, or with too few verses of them, or no such source: nothing is asked."""
+    from lashon.kitengine import asker, engine
+    monkeypatch.delenv("LASHON_KITENGINE_SOURCE", raising=False); monkeypatch.setitem(engine.SET["paths"], "sources", {"hbo": {}}); calls = []
+    def text(name, book, n):
+        p = tmp_path / name; p.write_text("verse\tt\tp\tpart\ttoken\tslot\n" + "".join(f"{book} 1:{i}\t0\t0\tka\tka\twhole\n" for i in range(1, n + 1)), encoding="utf-8"); return p
+    both = text("both.tsv", "GEN", 5); call = lambda c, **k: calls.append((c[3], c[4], c[-1]))
+    assert asker.other_part(both, tmp_path / "o", least=5, call=call) == [("hbo", tmp_path / "o" / "asked")]
+    assert calls == [("slots", str(both.resolve()), "--source=hbo"), ("ask", str(both.resolve()), "--source=hbo")]
+    assert asker.other_part(both, tmp_path / "p", call=call) == [] and asker.other_part(text("new.tsv", "MAT", 9), tmp_path / "p", least=5, call=call) == [] and len(calls) == 2 and not (tmp_path / "p").exists()
+    monkeypatch.setitem(engine.SET["paths"], "sources", {}); assert asker.other_part(both, tmp_path / "p", least=5, call=call) == []

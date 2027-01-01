@@ -4,7 +4,7 @@
   says.tsv      what a piece says beyond a word: field=value pairs (a person, more than one, a case, a future, a command, the word for 'not');
                 where: 0 the piece stands in the word itself, 1 the small word before it, 2 the small word after it;
                 question: the stored question it answers (data/questions.lisp)
-  yes.tsv       what the language surely has, by the numbers of a public list of questions (asker.py); there is no 'no'
+  yes.tsv       what the language surely has, by the numbers of a public list of questions, and its answer (asker.py; a no only where silence means one; orders.py for the order of words)
   newforms.tsv  for a form the text never showed: what its ending or beginning says, by its letters; of several rows for one form the highest share speaks (newforms.py)
   when.tsv      for a piece that stands in some places and not in others: the facts of the source that decide, one line for each leaf of the rule (when.py)
   nouns.tsv     only in a language with noun classes or genders: the class of each noun (the source's dictionary word); agree.tsv: the form an agreeing word takes with a class
@@ -34,7 +34,28 @@ def values(slot, value):
     return {"many": "12", "case": "14"}[slot] + f"={value}"
 
 OF = {"who": "person-and-number", "many": "number", "case": "case"}      # a slot of slots.py, and the stored question of the same matter
-def sayings(made, asked, form, also=(), quiet=()):
+def contradicted(also, made, words, src, least=5):
+    """{(letters, place, where, values)}: sure answers of another text of the language (its Tanakh) that this text has at least `least` times and mostly does not bear out. Judged only
+    where a token is tied surely to one source word that carries these fields. They stay as rows, but are not sure: each language decides on its own verses."""
+    S = C.defaultdict(set)
+    for _, f in also:
+        for r in table(Path(f) / "asked.tsv"):
+            if r["sure"] == "1": S[int(r["where"]), r["letters"], r["place"]].add(r["writes"])
+    if not S: return set()
+    W, tie, n = slots.words(words), C.defaultdict(set), C.Counter()
+    for r in table(Path(made) / "links.tsv"):
+        if r["slot"] == "word" and int(r["grade"]) >= 2 and r["source"] in src: tie[r["verse"], int(r["t"])].add(r["source"])
+    for (v, t), G in tie.items():
+        V = W.get(v, {})
+        if len(G) != 1 or t not in V: continue
+        w = src[next(iter(G))]; signs = {(0, str(V[t][p]), slots.spot(V[t], p)) for p in V[t]} | {(s, slots.small(V[j]), "whole") for s, j in ((1, t - 1), (2, t + 1)) if j in V and slots.small(V[j])}
+        for y in signs:
+            for x in S.get(y, ()):
+                P = [z.split("=") for z in x.split()]
+                if all(w.get(f, "0") != "0" for f, _ in P): n[y, x, all(w[f] == z for f, z in P)] += 1
+    return {(y[1], y[2], str(y[0]), x) for y, x in {k[:2] for k in n} if n[y, x, True] + n[y, x, False] >= least and n[y, x, True] < n[y, x, False]}
+
+def sayings(made, asked, form, also=(), quiet=(), against=()):
     """The rows of says.tsv: the signs of the slots (slots.py) and the answers to the stored questions (asker.py), one row for one piece, place and value. Where both found it, the
     slot's figures stand, (also: [(name, folder)], the answers of other texts of the language, as its Tanakh asked in Hebrew: their questions carry the name) for it also knows which word the piece belongs to. A row is sure when the question's answer held on both halves of the language's own verses."""
     rows, seen = [], {}
@@ -43,7 +64,7 @@ def sayings(made, asked, form, also=(), quiet=()):
         if k in seen:
             z = seen[k]; z[-1] += "" if name in z[-1].split("+") else f"+{name}"; z[-3] = max(z[-3], int(sure))      # another question, or another source tree, found the same: both are named
         else: seen[k] = z = [f"says-{len(rows) + 1}", form(r["letters"]), r["place"], r["where"], x, q, r["seen"], r["of"], int(sure), 1, name]; rows.append(z)
-    answers = list(table(Path(asked) / "asked.tsv")) if asked else []; answers += [{**r, "question": r["question"] + "@" + name} for name, f in also for r in table(Path(f) / "asked.tsv")]; held = {(r["letters"], r["place"], r["where"], r["writes"]) for r in answers if r["sure"] == "1"}
+    answers = list(table(Path(asked) / "asked.tsv")) if asked else []; answers += [{**r, "question": r["question"] + "@" + name, "sure": "0" if (r["letters"], r["place"], r["where"], r["writes"]) in against else r["sure"]} for name, f in also for r in table(Path(f) / "asked.tsv")]; held = {(r["letters"], r["place"], r["where"], r["writes"]) for r in answers if r["sure"] == "1"}
     for r in table(Path(made) / "signs.tsv"): x = values(r["slot"], r["value"]); put(r, x, float(r["ratio"]), not asked or (r["letters"], r["place"], r["where"], x) in held, OF[r["slot"]])
     for r in answers: put(r, r["writes"], float(r["odds"]), r["sure"] == "1", r["question"])
     for k, z in seen.items():
@@ -60,7 +81,14 @@ def new_rows(folder, form, quiet=()):
 def when_rows(when, form):
     return ["row\tform\tslot\twhere\tquestion\tif\tseen\tof\texplains"] + [f"when-{n}\t{form(r['letters'])}\t{r['place']}\t{r['where']}\t{r['question']}\t{r['if']}\t{r['seen']}\t{r['of']}\t{r['explains']}" for n, r in enumerate(table(Path(when) / "when.tsv"), 1)]
 
-def ask_again(kit, made, asked, out, also=(), new=None, when=None, sheet=None):
+def answered(asked, kit):
+    """The lines of yes.tsv: what the pieces say about the language (asker.py) and what the order of its words says (orders.py), under the same public numbers."""
+    from . import orders
+    l = (Path(asked) / "yes.tsv").read_text(encoding="utf-8").rstrip("\n").split("\n"); t = Path(kit) / "orders.tsv"
+    if "answer" not in l[0].split("\t"): l = [l[0] + "\tanswer", *(x + "\t1" for x in l[1:])]      # asked by an older program
+    return l + (["\t".join(map(str, z)) for z in orders.points(t)] if t.exists() else [])
+
+def ask_again(kit, made, asked, out, also=(), new=None, when=None, sheet=None, words=None, source=None):
     """A finished kit of format 3 with the rows of says.tsv written anew (with `new` and `when`, also those of newforms.tsv and when.tsv), as a new kit in a folder of its own; the old one stays. It has no card yet."""
     import shutil
     out = Path(out); meta = json.load(open(Path(kit) / "kit.json", encoding="utf-8"))
@@ -72,7 +100,7 @@ def ask_again(kit, made, asked, out, also=(), new=None, when=None, sheet=None):
         nonlocal free
         if x not in F: free += 1; F[x] = free; lines.append(f"{free}\t{x}")
         return F[x]
-    shutil.copyfile(Path(asked) / "yes.tsv", out / "yes.tsv"); settled = asker.chosen(sheet); rows = sayings(made, asked, form, also, {x[0] for x in settled})
+    (out / "yes.tsv").write_text("\n".join(answered(asked, out)) + "\n", encoding="utf-8"); settled = asker.chosen(sheet); rows = sayings(made, asked, form, also, {x[0] for x in settled}, contradicted(also, made, words, asker.mark((source or engine.Source(engine.SET["paths"]["source_tree"])).w)) if words and also else ())
     if new: (out / "newforms.tsv").write_text("\n".join(new_rows(new, form, {x[0] for x in settled})) + "\n", encoding="utf-8")
     if when: (out / "when.tsv").write_text("\n".join(when_rows(when, form)) + "\n", encoding="utf-8")
     (out / "says.tsv").write_text("\n".join(["\t".join(SAYS)] + ["\t".join(map(str, r)) for r in rows]) + "\n", encoding="utf-8"); (out / "forms.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -105,7 +133,7 @@ def add(kit, made, words, tree=None, source=None, asked=None, tries=None, also=(
             n = min(n, a); w = low(n, a); d = int(d); rows.append([f"piece-{len(rows) + 1}", "piece", form(x), d % dictionary.LETTER, d // dictionary.LETTER, "", round(w * 1000), n, a, int(n >= R["sure seen"] and w >= R["sure"]), 1, s])
     old = open(kit / "renders.tsv", encoding="utf-8").read().rstrip("\n").split("\n") if (kit / "renders.tsv").exists() else ["\t".join(dictionary.COLS)]; put = {}
     put["renders.tsv"] = ["\t".join([*dictionary.COLS, "slot"])] + [l + "\t" for l in old[1:]] + ["\t".join(map(str, r)) for r in rows]
-    settled = asker.chosen(sheet); quiet = {x[0] for x in settled}; said = sayings(made, asked, form, also, quiet); put["says.tsv"] = ["\t".join(SAYS)] + ["\t".join(map(str, r)) for r in said]
+    settled = asker.chosen(sheet); quiet = {x[0] for x in settled}; said = sayings(made, asked, form, also, quiet, contradicted(also, made, words, asker.mark(source.w)) if also else ()); put["says.tsv"] = ["\t".join(SAYS)] + ["\t".join(map(str, r)) for r in said]
     unseen = []
     if tree:
         from . import classes
@@ -119,7 +147,7 @@ def add(kit, made, words, tree=None, source=None, asked=None, tries=None, also=(
     if fresh: put["newforms.tsv"] = new_rows(fresh, form, quiet)
     if when: put["when.tsv"] = when_rows(when, form)
     if tries: put["tries.tsv"] = ["row\tform\tslot\torigin\tforms"] + [f"tries-{n}\t{form(r['letters'])}\t{r['slot']}\t{r['origin']}\t{r['forms']}" for n, r in enumerate(table(tries), 1)]
-    if asked: put["yes.tsv"] = (Path(asked) / "yes.tsv").read_text(encoding="utf-8").rstrip("\n").split("\n")
+    if asked: put["yes.tsv"] = answered(asked, kit)
     put["forms.tsv"] = lines + new; meta["format"] = 3; meta["pieces"] = {"renders": len(rows), "says": len(said), "unseen": len(unseen), "bars": R}; meta["settled"] = [dict(zip(("quiet", "question", "answer", "origin"), x)) for x in settled]
     for n, x in put.items(): (kit / (n + ".new")).write_text("\n".join(x) + "\n", encoding="utf-8")
     (kit / "kit.json.new").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")

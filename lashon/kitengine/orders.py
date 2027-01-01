@@ -11,7 +11,7 @@ counted apart, and the language's own order is the mean of the two shares. Where
 Numbers only, no letters. A row needs `least` cases on a side to count that side."""
 import collections as C, json
 from pathlib import Path
-from . import engine
+from . import engine, sexp
 R = {"least": 10, "before": 600, "after": 400, "sure": ("2", "3")}
 HEAD = ["class", "head_class", "role", "relation", "before", "of_before", "after", "of_after", "share", "sides", "order"]
 
@@ -54,6 +54,27 @@ def own(z):
     s = [z[i] / z[i + 1] for i in (0, 2) if z[i + 1] >= R["least"]]
     if not s: return None
     x = round(1000 * sum(s) / len(s)); return x, len(s), 1 if x >= R["before"] else 2 if x <= R["after"] else 3
+
+def points(table, questions=None):
+    """[(a public list's number, share, where it is read from, its answer)]: what the order of the words says about the language, by the `order` and `verb-place` lines of the questions file."""
+    from . import asker
+    with open(table, encoding="utf-8") as f: h = next(f).rstrip("\n").split("\t"); T = [dict(zip(h, l.rstrip("\n").split("\t"))) for l in f]
+    def place(o):
+        z = [0, 0, 0, 0]
+        for r in T:
+            if all(r[c] in {str(x) for x in o[k]} for k, c in (("class", "class"), ("head", "head_class"), ("role", "role"), ("relation", "relation")) if k in o): z = [a + int(r[c]) for a, c in zip(z, ("before", "of_before", "after", "of_after"))]
+        return own(z) if z[1] + z[3] >= (o["least"][0] if "least" in o else R["least"]) else None
+    out = []
+    for e, _ in sexp.parse(Path(questions or asker.file()).read_text(encoding="utf-8")):
+        if e[0] == "order":
+            o = {x[0]: x[1:] for x in e[2:] if x[0] != "says"}; p = place(o)
+            if p: out += [(e[1], p[0], "order", a) for _, a, when in (x for x in e[2:] if x[0] == "says") if when == ("before", "after", "either")[p[2] - 1]]
+        if e[0] == "verb-place":
+            o = {x[0]: x[1:] for x in e[3:]}; s, t = (place({"class": (10, 11), "head": (20,), "role": o[k]}) for k in ("subject", "object"))
+            if s and t:
+                is_ = "first" if s[0] < 500 and t[0] < 500 else "middle" if s[0] >= 500 > t[0] else "last" if s[0] >= 500 else None      # the object before and the subject after the verb: none of the three
+                out.append((e[1], min(max(x[0], 1000 - x[0]) for x in (s, t)), "verb-place", int(e[2] == is_)))      # the share: how firm the less firm of the two orders is
+    return out
 
 def main(run, kit):
     n = count(engine.Source(engine.SET["paths"]["source_tree"]).w, places(Path(run) / "tree")); kit = Path(kit); rows = []

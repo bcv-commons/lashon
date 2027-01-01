@@ -1119,11 +1119,17 @@ A kit of format 3 has everything a kit of format 2 has, and beside it:
   how many forms of the text are cut with it. Only in kits whose language took a new cut (`language ... [--book=NAME=FOLDER] [--list=NAME=FILE]`; a twin takes neither).
 - `newforms.tsv`: `row, form, slot, values, share, forms, question, asks` (`what`, `whether`). What a form the text never showed says by its ending or beginning.
 - `when.tsv`: `row, form, slot, where, question, if, seen, of, explains`. When a piece that is not always there stands there.
-- `yes.tsv`: `question, share, from`. What the language surely has, by Grambank's numbers, with the share (in a thousand) of the cases that carry a sure
-  piece. Forty-nine languages with Grambank's answers as the judge: a yes is right in 86 of 100 (60 by chance). Nothing found is no `no`, and none is written.
+- `yes.tsv`: `question, share, from, answer`. What the kit says of the language as a whole, by Grambank's numbers. `answer` is the list's own code. Three kinds of lines:
+  a question's name in `from`: a yes (1), with the share (in a thousand) of the cases that carry a sure piece. On 55 languages a yes is right in 87 of 100, and half of the list's yes are found.
+  `order` and `verb-place`: read from `orders.tsv` by the lines of that name in the questions file: whether a describing word, an owner, "this" or a number stands before its noun (1),
+  after it (2) or both (3), the same for the subject and its verb, and whether the verb stands first, in the middle or last, yes or no. The same answer as the list in 80 to 96 languages of 100.
+  `silence`: a no (0), where nothing or little was found and that makes a no likely (`share`: its chance in a thousand, at least 800). The line `silence` of the questions file holds the weights and how they
+  were learned; with each language family left out in its turn, 153 of 167 were right. Most points stay without an answer: no line means not known.
 - `says.tsv`: `row, form, slot, where, values, ratio, seen, of, sure, origin, question`. (`slot`: prefix, prefix+, stem, suffix+, suffix, whole.) What a piece says beyond a word, as field=value pairs of the
   numbered trees: a person, more than one, a case, a future, a command, the word for "not". `where` is 0 for a piece in the word itself, 1 for
   the small word before it, 2 for the small word after it.
+  Where the text has Tanakh books too, they are asked in Hebrew, in the kit's own cut (`asker.other_part`), and their answers are added (`--also` names the answers of another text instead). A sure one of these that the kit's own text has at least five times and mostly contradicts
+  stays as a row, but is not sure. Tried on four languages, screened on one half of the chapters and counted on the other: what stays is right in 86 to 91 of 100 words, what is set aside in 19 to 27.
 - `unseen.tsv`: `row, asks, where, form, values, weight, seen, of, sure, origin`. The class or the case of a form the text never showed, by its
   beginning, its ending or its stem (`classes.py`).
 

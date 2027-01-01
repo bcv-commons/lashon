@@ -157,8 +157,8 @@
 (when verb (of (8 20)) (facts 11 12 15 16 17 113 114 115 522) (order) (next 15 17))
 
 ; --- a yes about the language, by the number a public list of questions gives it (here Grambank's). (yes ID (share N) (from QUESTION (says VALUES...) (where PLACE...))...):
-; yes when at least N in a hundred cases of the meaning carry a sure piece in one of the places (0 the word itself, 1 the word before, 2 the word after). There is no 'no':
-; where nothing is found, nothing is said, for a text may be cut too little. The list's own answer for a language is a judge and never read here.
+; yes when at least N in a hundred cases of the meaning carry a sure piece in one of the places (0 the word itself, 1 the word before, 2 the word after). A 'no' comes only
+; from the line `silence` at the end, for a text may be cut too little. The list's own answer for a language is a judge and never read here.
 (yes GB089 (share 5) (from person-and-number (where "0 suffix")))
 (yes GB090 (share 5) (from person-and-number (where "0 prefix")))
 (yes GB044 (share 5) (from number (says "12=2") (where "0 suffix" "0 prefix")))
@@ -171,7 +171,8 @@
 (yes GB299 (share 5) (from denied-verb (where "1 whole" "2 whole")))
 (yes GB147 (share 5) (from passive-verb (where "0 suffix" "0 prefix")))
 (yes GB151 (share 5) (from chain-same (where "0 suffix" "0 prefix")) (from chain-other (where "0 suffix" "0 prefix")) (from next-subject-same-verb (where "0 suffix" "0 prefix")) (from next-subject-other-verb (where "0 suffix" "0 prefix")))
-(yes GB155 (share 5) (from hebrew-causative (where "0 suffix" "0 prefix")))
+(yes GB155 (share 5) (from hebrew-causative (where "0 suffix" "0 prefix")) (from causative-delitzsch (where "0 suffix" "0 prefix")) (from causative-salkinson (where "0 suffix" "0 prefix")))
+(yes GB113 (share 5) (from causative-delitzsch (where "0 suffix" "0 prefix")) (from causative-salkinson (where "0 suffix" "0 prefix")))
 (yes GB312 (share 5) (from mood (says "17=2" "17=4") (where "0 suffix" "0 prefix")))
 (yes GB028 (share 5) (from inclusive-we (where "0 suffix" "0 prefix" "0 whole" "1 whole" "2 whole")))
 (yes GB430 (share 5) (from case (says "14=2") (where "0 prefix")))
@@ -180,3 +181,22 @@
 (yes GB433 (share 5) (from owner (where "0 suffix")))
 (yes GB079 (share 5) (from tense (where "0 prefix")) (from mood (where "0 prefix")) (from denied-verb (where "0 prefix")))
 (yes GB080 (share 5) (from tense (where "0 suffix")) (from mood (where "0 suffix")) (from denied-verb (where "0 suffix")))
+
+; --- answers about the language read from its word order (orders.tsv, orders.py). (order ID (class C...) (head H...) (role R) (relation R) (says ANSWER WHEN)...): the rows of these two words together;
+; WHEN: before, after, either. (verb-place ID first|middle|last): where the verb stands to a noun that is its subject and one that is its object; here the order itself also says no.
+(order GB193 (class 30) (head 10) (relation 2) (says 1 before) (says 2 after) (says 3 either))
+(order GB065 (class 10 11) (head 10) (relation 1) (says 1 before) (says 2 after) (says 3 either))
+(order GB025 (class 12) (head 10) (relation 2) (says 1 before) (says 2 after) (says 3 either))
+(order GB024 (class 13) (head 10) (relation 2) (says 1 before) (says 2 after) (says 3 either))
+(order GB130 (class 10 11) (head 20) (role 2) (says 1 before) (says 2 after) (says 3 either))
+(order GB074 (class 50) (head 10 11 12) (least 300) (says 1 before))
+(order GB075 (class 50) (head 10 11 12) (least 300) (says 1 after))
+(verb-place GB131 first (subject 2) (object 3))
+(verb-place GB132 middle (subject 2) (object 3))
+(verb-place GB133 last (subject 2) (object 3))
+
+; --- when silence means no (asker.py, no): nothing found may be the language's no, or a text cut too little. The chance of a no = the world's share of no among languages (in a hundred), how much was found
+; after all, and how much OTHER questions find in the same places of this language's words. Weights in thousandths, learned on 55 languages of 20 families with Grambank as the judge; with each family left
+; out in its turn, a no of at least 80 in a hundred was right 153 of 167 times (the world's share alone: 69 of 77). It finds about a third of the no there are. Less than `cases` places: nothing is said.
+; The weight of the other questions is below nothing: a language in whose words little is found at all has few endings more often than it is cut too little. In the languages rich in endings a no was right 64 of 69 times.
+(silence (bar 80) (cases 100) (weights -3254 902 -571 -493) (world (GB028 47) (GB044 44) (GB070 66) (GB072 53) (GB079 32) (GB080 16) (GB082 66) (GB083 48) (GB084 55) (GB089 60) (GB090 58) (GB107 53) (GB113 30) (GB147 57) (GB151 83) (GB155 27) (GB299 35) (GB312 30) (GB430 92) (GB431 79) (GB432 72) (GB433 64)))
