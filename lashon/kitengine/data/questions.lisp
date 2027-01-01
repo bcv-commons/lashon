@@ -15,7 +15,16 @@
 ; (unmarked V): the value a word has when nothing marks it (the subject's case, the plain finite verb, the third person). Any frequent piece goes
 ; with it by chance, so an answer that names it needs a higher share and is never more than a likely answer.
 ; Does a piece go with one case of the source words? Then the pieces of its slot that do so form the language's case.
-(entry case (asks source 14) (unmarked 1) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 14)))
+(entry case (asks source 14) (unmarked 1) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 14)) (of-pieces (asks source 570) (of (8 10 11 12)) (only 2 3 4)))
+; Greek has four cases, many languages more: 'in', 'from', 'to', 'with' are asked by the preposition that hangs on the noun (570); 571: the dative and 'to' as one, as in Turkish
+(field 570 (from 14) (of 10 11 12) (hung 50) (says (503 (1722) (3)) (501 (575 1537) (2)) (500 (1519 4314) (4 3)) (504 (3326) (2)) (504 (4862) (3))))
+(field 571 (from 14) (of 10 11 12) (hung 50) (says (503 (1722) (3)) (501 (575 1537) (2)) (3 (1519 4314) (4 3)) (504 (3326) (2)) (504 (4862) (3))))
+; (of-pieces ...): how the question is asked of the pieces of words (asker.py); the rest of the entry is for the tree (answer.py). The three entries share their cases: a genitive without a preposition stands against 'from', which Greek also says with a genitive.
+(entry case-with-word (asks source 570) (of (8 10 11 12)) (only 500 501 503 504) (writes (category 570)))
+(entry case-to (asks source 571) (of (8 10 11 12)) (only 3) (writes (category 571)))
+; A public list's answer about the language decides between two true ways to say it: many cases (WALS 49A: 8 or more): 'to' is a case of its own; fewer: one with the dative. No answer: both stay.
+(choose (by WALS49A 7 8) (quiet 571 3))
+(choose (by WALS49A 2 3 4 5 6) (quiet 570 500))
 ; The same for person.
 (entry person (asks source 11) (unmarked 3) (looks after before word-before word-after) (min 150) (share 40) (lift 20) (writes (category 11)))
 ; The same for number.

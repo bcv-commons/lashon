@@ -1757,6 +1757,23 @@ def test_order_and_the_next_verb_are_facts():
     assert [z[0] for z in when.rules(X, {g: {k for k in v if k == "568=1"} for g, v in f.items()}, lambda g: str(int(g) % 40))[0]] == [(0, "x", "suffix")]      # never for the neighbour
 
 
+def test_case_is_asked_with_the_word_that_hangs_on_the_noun(tmp_path):
+    """in + dative, from + genitive, to + accusative are answers of their own; a noun with another preposition is not asked; a public list says whether 'to' is a case of its own; 'from' is no genitive."""
+    from lashon.kitengine import asker, pieces
+    n = lambda c, **k: {"8": "10", "6": "9", "14": c, **k}; p = lambda l, h: {"8": "50", "6": l, "76": h}
+    src = {"1": n("3"), "2": p("1722", "1"), "3": n("2"), "4": p("575", "3"), "5": n("4"), "6": p("1519", "5"), "7": n("2"), "8": n("2"), "9": p("1223", "8"), "10": n("1")}; asker.mark(src)
+    assert [src[g].get("570") for g in ("1", "3", "5", "7", "8", "10")] == ["503", "501", "500", "2", None, "1"] and src["5"]["571"] == "3"
+    E = {k: e for k, e in asker.entries().items() if k in ("case-with-word", "case-to")}; A, _ = asker.answers(E, src, {})
+    assert A["case-with-word"] == {"1": "503", "3": "501", "5": "500", "7": "", "10": ""} and A["case-to"] == {"1": "", "3": "", "5": "3", "7": "", "10": ""}
+    def sheet(x): f = tmp_path / f"{x}.tsv"; f.write_text(f"question\tanswer\torigin\nWALS49A\t{x}\twals\n"); return f
+    assert asker.chosen(None) == [] and asker.chosen(sheet(8)) == [("571=3", "WALS49A", "8", "wals")] and asker.chosen(sheet(6)) == [("570=500", "WALS49A", "6", "wals")] and asker.chosen(sheet(1)) == []
+    for f in ("s", "q"): (tmp_path / f).mkdir()
+    (tmp_path / "s" / "signs.tsv").write_text("slot\tvalue\twhere\tletters\tplace\tratio\tseen\tof\n"); H = "question\twrites\twhere\tletters\tplace\todds\tseen\tof\thalves\theld\theld of\tsure\n"
+    (tmp_path / "q" / "asked.tsv").write_text(H + "".join(f"{q}\t{w}\t0\t{l}\tsuffix\t9\t30\t40\t2\t.8\t40\t1\n" for q, w, l in (("case", "14=2", "dan"), ("case-with-word", "570=501", "dan"), ("case", "14=3", "e"), ("case-with-word", "570=500", "e"), ("case-to", "571=3", "e"))))
+    sure = lambda quiet: {(r[1], r[4]) for r in pieces.sayings(tmp_path / "s", tmp_path / "q", lambda x: x, quiet=quiet) if r[8]}
+    assert sure({"570=500"}) == {("dan", "570=501"), ("e", "14=3"), ("e", "571=3")} and sure({"571=3"}) == {("dan", "570=501"), ("e", "570=500")}
+
+
 def test_a_piece_inside_the_word_has_a_place_of_its_own():
     """si- in front and si- behind another beginning are two signs; of two endings the inner one is marked."""
     from lashon.kitengine import asker, slots

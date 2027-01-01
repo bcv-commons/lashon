@@ -35,12 +35,28 @@ def file():
 def entries(path=None):
     """{name: {what: values}} of the entries this program carries out."""
     E = {e[1]: {x[0]: x[1:] for x in e[2:]} for e, _ in sexp.parse(Path(path or file()).read_text(encoding="utf-8")) if e[0] == "entry"}
+    E = {n: {**{k: v for k, v in e.items() if k not in ("of-pieces", "unmarked")}, **{x[0]: x[1:] for x in e["of-pieces"]}} if "of-pieces" in e else e for n, e in E.items()}
     return {n: e for n, e in E.items() if e["asks"][0] in ("source", "layer", "context-fabric", "near-word", "next-verb", "pair-subject") and e["writes"][0][0] in ("category", "renders")}
+
+def mark(src, path=None):
+    """The `field` lines of the questions file: a field of a source word read from the word that hangs on it (a noun's case with its preposition). A noun with another such word gets none:
+    it is not asked. Written into the source words themselves, so that a statement of a kit can be held against them."""
+    for e, _ in sexp.parse(Path(path or file()).read_text(encoding="utf-8")):
+        if e[0] != "field": continue
+        name = str(e[1]); o = {x[0]: x[1:] for x in e[2:]}; base, host = str(o["from"][0]), {str(x) for x in o["of"]}; kind = str(o["hung"][0]); say = {(str(l), str(c)): str(v) for v, ls, cs in o["says"] for l in ls for c in cs}; on = C.defaultdict(set)
+        for g, w in src.items():
+            if w.get("8") == kind and "76" in w: on[w["76"]].add(w.get("6"))
+        for g, w in src.items():
+            c = w.get(base, "0")
+            if c == "0" or w.get("8") not in host: continue
+            z = {say.get((l, c)) for l in on.get(g, ())} or {c}
+            if len(z) == 1 and None not in z: w[name] = z.pop()
+    return src
 
 def answers(E, src, S, cache=None):
     """{question: {source word: its answer, '' for none}} and [questions whose query is not in the cache]"""
     from .answer import key
-    cache = cache or engine.SET["paths"].get("question_cache"); out, missing, inside = {}, [], {}
+    mark(src); cache = cache or engine.SET["paths"].get("question_cache"); out, missing, inside = {}, [], {}
     for n, e in E.items():
         if e["asks"][0] == "context-fabric":
             f = Path(cache) / (key(e["asks"][1:]) + ".tsv") if cache else None
@@ -187,6 +203,18 @@ def carried(X, rows):
     for g, h, z, x in X:
         if x: N[x] += 1; n.update((x, w) for w in {sure[x, y] for y in z if (x, y) in sure})
     return {x: {w: round(n[x, w] / N[x], 3) for y, w in sorted(n) if y == x} for x in sorted(N)}
+
+def chosen(sheet, questions=None):
+    """[(field=value no longer sure, the list's number, its answer, where that is from)]: what a public list's answers about the language settle, by the `choose` lines of the questions file.
+    sheet: a TSV with question, answer, origin. A guess from a relative counts like the language's own answer and is named as such."""
+    import csv
+    if not sheet: return []
+    A = {r["question"]: r for r in csv.DictReader(open(sheet, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE)}; out = []
+    for e, _ in sexp.parse(Path(questions or file()).read_text(encoding="utf-8")):
+        if e[0] != "choose": continue
+        o = {x[0]: [str(y) for y in x[1:]] for x in e[1:]}; n, *when = o["by"]
+        if n in A and A[n]["answer"] in when: out.append((f"{o['quiet'][0]}={o['quiet'][1]}", n, A[n]["answer"], A[n]["origin"]))
+    return out
 
 def yes(questions, rep):
     """[(the list's number, share in a thousand, the question it is read from)]: what the language surely has, by the (yes ...) lines of the questions file."""

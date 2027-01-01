@@ -298,6 +298,11 @@ named before was weak everywhere, and politeness has too few places. How far bac
 **Sure only where it is used.** Some questions are asked of a choice inside a class of words: the future, of plain statements only. A kit's row is used on every verb, so such a row is sure only
 if it holds over all verbs too, in both halves; otherwise it stays, marked as not sure (without this, Swahili *-e* and the Polish infinitive *-ć* were sure futures, and mostly wrong).
 
+**Case with the preposition.** Greek has four cases, many languages more. The `field` lines of `questions.lisp` read a noun's case together with the preposition that hangs on it into field 570 (in, from, to, with;
+none for another preposition), and into 571, where 'to' counts as dative. A sign that surely says 'from' is no sure genitive. Whether 'to' is a case of its own is settled by a public list's answer about the
+language (`choose` lines; WALS 49A, the number of cases; `language ... --sheet=FILE`), written into `kit.json` under `settled`; without an answer both readings stay. Outside the Bible (treebanks, the case named is right):
+Turkish .34 to .93 on known and .44 to .84 on unseen words, Finnish .16 to .57 and .16 to .84.
+
 **Where in the word a piece stands.** A beginning with another piece before it has the place `prefix+`, an ending with another piece behind it `suffix+`: Swahili *si-* in front says 'I ... not',
 inside (*m-si-*, *tu-si-*) only 'not'. The signs of `says.tsv` and `when.tsv` keep the two apart. Asked so, reach times right rose from .226 to .251 in Finnish, .308 to .321 in Polish, .208 to .212
 in Swahili; Turkish stayed the same. `renders.tsv`, `tries.tsv` and the cut keep the plain places. A kit without the finer places is read as before.

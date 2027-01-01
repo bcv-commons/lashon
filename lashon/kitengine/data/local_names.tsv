@@ -86,3 +86,13 @@ field	0	569	the verb that follows in the language's own sentence
 value	569	1	with the same subject
 value	569	2	with another subject
 value	569	3	none in the verse
+field	0	570	case, with the preposition that hangs on the noun
+value	570	2	genitive, no preposition
+value	570	3	dative, no preposition
+value	570	4	accusative, no preposition
+value	570	500	to, into
+value	570	501	from, out of
+value	570	503	in
+value	570	504	with
+field	0	571	the same, 'to' counted as dative
+value	571	3	dative or 'to'

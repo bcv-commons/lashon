@@ -83,7 +83,7 @@ def main(argv):
         else: begin = lambda to: onboard.main(p[0], to, sister=sis, twin=twin)
         if cmd == "onboard": print(json.dumps(begin(p[1]), ensure_ascii=False)); return 0
         if Path(p[1]).exists(): raise SystemExit(f"exists: {p[1]}")
-        rep = {"onboarding": begin(Path(p[1]) / "in")}; rep["run"] = run.main(Path(p[1]) / "in", Path(p[1]) / "run", options=[x for x in a if x.startswith("--") and x != "--twin" and not x.startswith(("--sister=", "--knows=", "--words=", "--cut=", "--book=", "--list=", "--also="))])
+        rep = {"onboarding": begin(Path(p[1]) / "in")}; rep["run"] = run.main(Path(p[1]) / "in", Path(p[1]) / "run", options=[x for x in a if x.startswith("--") and x != "--twin" and not x.startswith(("--sister=", "--knows=", "--words=", "--cut=", "--book=", "--list=", "--also=", "--sheet="))])
         if wd: wordbreaks.into_kit(wd, Path(p[1]) / "run" / "kit")
         from . import orders; rep["orders"] = orders.main(Path(p[1]) / "run", Path(p[1]) / "run" / "kit")
         from . import asker, slots, pieces, steer      # every part of the source and every piece of the text as a slot: filled, weak or open (--cut=WORDS.tsv: the text in that cut, else in the cut of the kit's view)
@@ -93,7 +93,7 @@ def main(argv):
         import importlib.util
         if importlib.util.find_spec("numpy"): from . import nounclass; rep["noun classes"] = nounclass.main(cut, made, Path(p[1]) / "nounclass")
         else: rep["noun classes"] = "not looked for: numpy is not here"
-        rep["pieces"] = pieces.add(Path(p[1]) / "run" / "kit", made, cut, Path(p[1]) / "run" / "tree", asked=Path(p[1]) / "asked", tries=tries, when=Path(p[1]) / "when", nouns=Path(p[1]) / "nounclass", fresh=Path(p[1]) / "newforms", also=[tuple(x.split("=", 2)[1:]) for x in a if x.startswith("--also=")])      # --also=NAME=ASKED: what another text of the language answered
+        rep["pieces"] = pieces.add(Path(p[1]) / "run" / "kit", made, cut, Path(p[1]) / "run" / "tree", asked=Path(p[1]) / "asked", tries=tries, when=Path(p[1]) / "when", nouns=Path(p[1]) / "nounclass", fresh=Path(p[1]) / "newforms", also=[tuple(x.split("=", 2)[1:]) for x in a if x.startswith("--also=")], sheet=None if twin else next((x[8:] for x in a if x.startswith("--sheet=")), None))      # --sheet=FILE: what public lists say of the language (asker.chosen). --also=NAME=ASKED: what another text of the language answered
         from . import kitcard; rep["kit"] = kitcard.write(Path(p[1]) / "run" / "kit", Path(p[1]) / "in", p[0], twin=twin)["id"]      # the last step: what the kit says of itself
         if twin: print(json.dumps(rep, ensure_ascii=False)); return 0        # a twin is for measuring: no alignment file is made from it
         from . import alignment              # the second end product: the alignment file, beside the kit
