@@ -41,14 +41,22 @@ def entries(path=None):
 
 def mark(src, path=None):
     """The `field` lines of the questions file: a field of a source word read from the word that hangs on it (a noun's case with its preposition). A noun with another such word gets none:
-    it is not asked. A line with (verb F) reads it from the word's role and its verb: 1 acts on another, 2 only acts, 3 is acted on. Written into the source words themselves, so that a statement of a kit can be held against them."""
+    it is not asked. A line with (verb F) reads it from the word's role and its verb: 1 acts on another, 2 only acts, 3 is acted on;
+    2 only at a verb that seldom has an object: one who says or sees something without a noun for it is not asked. Written into the source words themselves, so that a statement of a kit can be held against them."""
     for e, _ in sexp.parse(Path(path or file()).read_text(encoding="utf-8")):
         if e[0] != "field": continue
         name = str(e[1]); o = {x[0]: x[1:] for x in e[2:]}
         if "verb" in o:
-            role, up, acts, done = (str(o[k][0]) for k in ("from", "verb", "acts", "acted-on")); f, v = map(str, o["not"]); host = {str(x) for x in o["of"]}; full = {w[up] for w in src.values() if w.get(role) == done and up in w}
+            role, up, acts, done = (str(o[k][0]) for k in ("from", "verb", "acts", "acted-on")); f, *bad = map(str, o["not"]); least = int(o["seldom"][0]); host = {str(x) for x in o["of"]}; full = {w[up] for w in src.values() if w.get(role) == done and up in w}; kind = lambda m: (m.get("6"), m.get("20")); A, B = C.Counter(), C.Counter()
+            for g, w in src.items():
+                if w.get("8") == slots.VERB and w.get(f) not in bad: A[kind(w)] += 1; B[kind(w)] += g in full
             for w in src.values():
-                if w.get("8") in host and w.get(role) in (acts, done) and w.get(up) in src and src[w[up]].get(f) != v: w[name] = "3" if w[role] == done else "1" if w[up] in full else "2"
+                if w.get("8") not in host or w.get(role) not in (acts, done) or w.get(up) not in src: continue
+                m = src[w[up]]
+                if m.get("8") != slots.VERB or m.get(f) in bad: continue
+                if w[role] == done: w[name] = "3"
+                elif w[up] in full: w[name] = "1"
+                elif A[kind(m)] >= 5 and 100 * B[kind(m)] < least * A[kind(m)]: w[name] = "2"
             continue
         base, host = str(o["from"][0]), {str(x) for x in o["of"]}; kind = str(o["hung"][0]); say = {(str(l), str(c)): str(v) for v, ls, cs in o["says"] for l in ls for c in cs}; on = C.defaultdict(set)
         for g, w in src.items():

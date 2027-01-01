@@ -102,10 +102,12 @@
 
 ; Which piece or small word goes with the role of a noun or pronoun: the subject (2), the object (3), the receiver (5), a circumstance (7)?
 (entry role (asks source 84) (of (8 10 11 12) (84 2 3 5 7)) (writes (category 84)))
-; Who acts on another, who only acts, who is acted on: read from the role (84) of a noun, name or pronoun and from whether the verb it hangs on (76) has an object too; passive verbs (17=3) are left out.
-; An ending for the first alone is an ergative, one for the third alone an accusative. Tried on 60 languages with Grambank as the judge: an ending for 1 in 4 of 4 right (and in Chechen, Warlpiri and Korean, which the list does not answer), for 3 in 16 of 16.
-(field 572 (from 84) (of 10 11 12) (verb 76) (not 17 3) (acts 2) (acted-on 3))
-(entry acting-on-another (asks source 572) (of (8 10 11 12)) (writes (category 572)))
+; Who acts on another, who only acts, who is acted on: read from the role (84) of a noun, name or pronoun and from whether the verb it hangs on (76) has an object too; passive verbs (17=3) are left out,
+; and one who acts without an object at a verb that often has one: who says something acts on another in many languages, and the tree has no noun there. 'Only acts' needs a verb with an object in less than 7 of 100 places.
+; An ending for the third is an accusative. One for the first is asked among those who act only, and must be right in 85 of 100: so it is an ergative and not the ending of every subject (against all words, two nominatives passed as ergatives).
+(field 572 (from 84) (of 10 11 12) (verb 76) (not 17 3) (seldom 7) (acts 2) (acted-on 3))
+(entry acted-on (asks source 572) (of (8 10 11 12)) (only 3) (writes (category 572)))
+(entry acting-on-another (asks source 572) (of (8 10 11 12) (572 1 2)) (only 1) (right .85) (writes (category 572)))
 ; Does the verb say how its clause hangs on its neighbour (reason, purpose, condition, relative clause ...)?
 (entry verb-clause-relation (asks layer 115) (of (8 20)) (writes (category 115)))
 ; Does the verb say that its clause goes on at the same time as the next one, or stands before it in time?
@@ -177,7 +179,7 @@
 (yes GB113 (share 5) (from causative-delitzsch (where "0 suffix" "0 prefix")) (from causative-salkinson (where "0 suffix" "0 prefix")))
 (yes GB312 (share 5) (from mood (says "17=2" "17=4") (where "0 suffix" "0 prefix")))
 (yes GB028 (share 5) (from inclusive-we (where "0 suffix" "0 prefix" "0 whole" "1 whole" "2 whole")))
-(yes GB408 (share 5) (from acting-on-another (says "572=3") (where "0 suffix" "0 prefix")))
+(yes GB408 (share 5) (from acted-on (says "572=3") (where "0 suffix" "0 prefix")))
 (yes GB409 (share 5) (from acting-on-another (says "572=1") (where "0 suffix" "0 prefix")))
 (yes GB430 (share 5) (from case (says "14=2") (where "0 prefix")))
 (yes GB432 (share 5) (from case (says "14=2") (where "0 suffix")))

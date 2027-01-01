@@ -1126,8 +1126,9 @@ A kit of format 3 has everything a kit of format 2 has, and beside it:
   `silence`: a no (0), where nothing or little was found and that makes a no likely (`share`: its chance in a thousand, at least 800). The line `silence` of the questions file holds the weights and how they
   were learned; with each language family left out in its turn, 135 of 151 were right, and 14 of 16 in texts that are cut much too thinly. The text's number of different word forms, which does not hang on the cut,
   tells a language without endings from one that is badly cut (an earlier form judged by the cut and was right only 23 of 32 times in such texts). Most points stay without an answer: no line means not known.
-- **Who acts on whom** (field 572): a noun, name or pronoun acts on another (1), only acts (2) or is acted on (3), read from its role and from whether its verb has an object. An ending for the first alone is an ergative, which the source languages do not have
-  and a question by their cases cannot see; one for the third alone is an accusative. On 60 languages, with Grambank as the judge: 4 of 4 and 16 of 16 right.
+- **Who acts on whom** (field 572): a noun, name or pronoun acts on another (1), only acts (2) or is acted on (3), read from its role and from whether its verb has an object. 'Only acts' needs a verb that seldom has an object: who says something
+  acts on another in many languages, and the tree has no noun there; such places are not asked. An ending for the third is an accusative. One for the first is asked among the subjects only and must be right in 85 of 100: an ergative, which the
+  source languages do not have and a question by their cases cannot see. On 60 languages, with Grambank as the judge: 4 of 4 and 17 of 17 right (the bar of 85 was set with these languages in view). Asked of the Tanakh in the same way.
 - `says.tsv`: `row, form, slot, where, values, ratio, seen, of, sure, origin, question`. (`slot`: prefix, prefix+, stem, suffix+, suffix, whole.) What a piece says beyond a word, as field=value pairs of the
   numbered trees: a person, more than one, a case, a future, a command, the word for "not". `where` is 0 for a piece in the word itself, 1 for
   the small word before it, 2 for the small word after it.

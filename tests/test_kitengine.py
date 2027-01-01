@@ -1958,11 +1958,12 @@ def test_the_order_of_words_answers_questions_about_the_language(tmp_path):
 
 
 def test_who_acts_on_another_is_read_from_the_verb(tmp_path):
-    """The subject of a verb with an object, of one without, and the object; a passive verb's words get none, nor does a word of another class."""
+    """The subject of a verb with an object, of a verb that never has one, and the object. Not asked: a passive verb's words, a word of another class, and who acts without an object at a verb that often has one (to say)."""
     from lashon.kitengine import asker
-    q = tmp_path / "q.lisp"; q.write_text("(field 572 (from 84) (of 10 11 12) (verb 76) (not 17 3) (acts 2) (acted-on 3))\n", encoding="utf-8"); n = lambda role, verb, kind="10": {"8": kind, "84": role, "76": verb}
-    src = {"1": {"8": "20"}, "2": n("2", "1"), "3": n("3", "1"), "4": {"8": "20"}, "5": n("2", "4"), "6": {"8": "20", "17": "3"}, "7": n("2", "6"), "8": n("3", "1", "20"), "9": n("5", "1"), "a": n("2", "zz")}
-    got = asker.mark(src, q); assert {g: w["572"] for g, w in got.items() if "572" in w} == {"2": "1", "3": "3", "5": "2"}
+    q = tmp_path / "q.lisp"; q.write_text("(field 572 (from 84) (of 10 11 12) (verb 76) (not 17 3 4) (seldom 7) (acts 2) (acted-on 3))\n", encoding="utf-8"); n = lambda role, verb, kind="10": {"8": kind, "84": role, "76": verb}; v = lambda l, **k: {"8": "20", "6": l, **k}
+    src = {**{f"say{i}": v("say") for i in range(5)}, **{f"go{i}": v("go") for i in range(5)}, "bad": v("say", **{"17": "3"}), "bad2": v("go", **{"17": "4"}), "rare": v("run"),
+           "a": n("2", "say0"), "b": n("3", "say0"), "c": n("2", "say1"), "d": n("2", "go0"), "e": n("2", "bad"), "f": n("3", "say2", "20"), "g": n("5", "say0"), "h": n("2", "zz"), "i": n("2", "bad2"), "j": n("2", "rare")}
+    got = asker.mark(src, q); assert {g: w["572"] for g, w in got.items() if "572" in w} == {"a": "1", "b": "3", "d": "2"}
 
 
 def test_silence_is_a_no_only_where_it_is_likely_enough(tmp_path):

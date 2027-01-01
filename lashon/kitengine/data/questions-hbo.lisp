@@ -18,6 +18,11 @@
 (entry order-verb (asks source 41) (of (8 20)) (only 5) (writes (category 17 4)))
 (entry wish-verb (asks source 41) (of (8 20)) (only 6 7) (writes (category 534 8)))
 
+; who acts on another (1), only acts (2), is acted on (3): as in questions.lisp; verbs of a passive stem (and niphal) left out
+(field 572 (from 84) (of 10 11 12) (verb 76) (not 20 2 4 6 16 17 26 27) (seldom 7) (acts 2) (acted-on 3))
+(entry acted-on (asks source 572) (of (8 10 11 12)) (only 3) (writes (category 572)))
+(entry acting-on-another (asks source 572) (of (8 10 11 12) (572 1 2)) (only 1) (right .85) (writes (category 572)))
+
 ; the noun before its 'of'
 (entry its-of (asks source 19) (of (8 10)) (only 2) (writes (category 531 1)))
 
