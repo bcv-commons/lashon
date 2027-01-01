@@ -1129,6 +1129,8 @@ A kit of format 3 has everything a kit of format 2 has, and beside it:
 - **Who acts on whom** (field 572): a noun, name or pronoun acts on another (1), only acts (2) or is acted on (3), read from its role and from whether its verb has an object. 'Only acts' needs a verb that seldom has an object: who says something
   acts on another in many languages, and the tree has no noun there; such places are not asked. An ending for the third is an accusative. One for the first is asked among the subjects only and must be right in 85 of 100: an ergative, which the
   source languages do not have and a question by their cases cannot see. On 60 languages, with Grambank as the judge: 4 of 4 and 17 of 17 right (the bar of 85 was set with these languages in view). Asked of the Tanakh in the same way.
+- **Who is acted on, seen at the verb** (field 573): me, you, him or her, us, you all, them, by the one pronoun that is the verb's object; a noun as the object is the background. A sign for it on the verb is an object marker (Swahili ni-, ku-, tu-). On 60
+  languages, with Grambank as the judge: 5 of 5 right, of 25 places where the list has such a marker; most of the others are not cut finely enough. Asked of both source trees.
 - `says.tsv`: `row, form, slot, where, values, ratio, seen, of, sure, origin, question`. (`slot`: prefix, prefix+, stem, suffix+, suffix, whole.) What a piece says beyond a word, as field=value pairs of the
   numbered trees: a person, more than one, a case, a future, a command, the word for "not". `where` is 0 for a piece in the word itself, 1 for
   the small word before it, 2 for the small word after it.

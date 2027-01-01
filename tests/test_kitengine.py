@@ -1966,6 +1966,14 @@ def test_who_acts_on_another_is_read_from_the_verb(tmp_path):
     got = asker.mark(src, q); assert {g: w["572"] for g, w in got.items() if "572" in w} == {"a": "1", "b": "3", "d": "2"}
 
 
+def test_the_verb_is_told_who_is_acted_on(tmp_path):
+    """The person and number of a pronoun as the object, or a noun; nothing at a passive verb, at one with two different objects, or with an object of another class."""
+    from lashon.kitengine import asker
+    q = tmp_path / "q.lisp"; q.write_text("(field 573 (from 84 3) (of 10 11) (verb-of 76) (not 17 3) (says (1 1 1) (5 2 2)) (else 7))\n", encoding="utf-8"); o = lambda verb, kind="12", **k: {"8": kind, "84": "3", "76": verb, **k}; me, you = {"11": "1", "12": "1"}, {"11": "2", "12": "2"}
+    src = {**{f"v{i}": {"8": "20"} for i in range(6)}, "p": {"8": "20", "17": "3"}, "a": o("v0", **me), "b": o("v1", **you), "c": o("v2", "10"), "d": o("v3", **me), "e": o("v3", "11"), "f": o("p", **me), "g": o("v4", "30"), "h": {"8": "12", "84": "2", "76": "v5", **me}}
+    got = asker.mark(src, q); assert {g: w["573"] for g, w in got.items() if "573" in w} == {"v0": "1", "v1": "5", "v2": "7"}
+
+
 def test_silence_is_a_no_only_where_it_is_likely_enough(tmp_path):
     """Nothing found in a text of few different word forms: a no, with its chance. In one of many forms, or with something found, too few cases, or a yes: none. How the words are cut plays no part."""
     from lashon.kitengine import asker

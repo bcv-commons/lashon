@@ -98,5 +98,13 @@ field	0	572	acting and being acted on
 value	572	1	acts on another
 value	572	2	acts, nothing acted on
 value	572	3	is acted on
+field	0	573	who is acted on, at the verb
+value	573	1	me
+value	573	2	you (one)
+value	573	3	him, her or it
+value	573	4	us
+value	573	5	you (several)
+value	573	6	them
+value	573	7	a noun or name
 field	0	571	the same, 'to' counted as dative
 value	571	3	dative or 'to'

@@ -42,10 +42,18 @@ def entries(path=None):
 def mark(src, path=None):
     """The `field` lines of the questions file: a field of a source word read from the word that hangs on it (a noun's case with its preposition). A noun with another such word gets none:
     it is not asked. A line with (verb F) reads it from the word's role and its verb: 1 acts on another, 2 only acts, 3 is acted on;
-    2 only at a verb that seldom has an object: one who says or sees something without a noun for it is not asked. Written into the source words themselves, so that a statement of a kit can be held against them."""
+    2 only at a verb that seldom has an object: one who says or sees something without a noun for it is not asked. A line with (verb-of F) writes on the
+    verb who is acted on, when one word alone says it: the person and number of a pronoun, or that it is a noun. Written into the source words themselves, so that a statement of a kit can be held against them."""
     for e, _ in sexp.parse(Path(path or file()).read_text(encoding="utf-8")):
         if e[0] != "field": continue
         name = str(e[1]); o = {x[0]: x[1:] for x in e[2:]}
+        if "verb-of" in o:
+            role, done = map(str, o["from"]); up = str(o["verb-of"][0]); f, *bad = map(str, o["not"]); host = {str(x) for x in o["of"]}; code = {(str(p), str(n)): str(v) for v, p, n in o["says"]}; on = C.defaultdict(set)
+            for w in src.values():
+                if w.get(role) == done and up in w: on[w[up]].add(code.get((w.get("11", "0"), w.get("12", "0"))) if w.get("8") == "12" else str(o["else"][0]) if w.get("8") in host else None)
+            for m, z in on.items():
+                if m in src and src[m].get("8") == slots.VERB and src[m].get(f) not in bad and len(z) == 1 and None not in z: src[m][name] = z.pop()
+            continue
         if "verb" in o:
             role, up, acts, done = (str(o[k][0]) for k in ("from", "verb", "acts", "acted-on")); f, *bad = map(str, o["not"]); least = int(o["seldom"][0]); host = {str(x) for x in o["of"]}; full = {w[up] for w in src.values() if w.get(role) == done and up in w}; kind = lambda m: (m.get("6"), m.get("20")); A, B = C.Counter(), C.Counter()
             for g, w in src.items():

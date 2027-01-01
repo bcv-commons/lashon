@@ -106,6 +106,9 @@
 ; and one who acts without an object at a verb that often has one: who says something acts on another in many languages, and the tree has no noun there. 'Only acts' needs a verb with an object in less than 7 of 100 places.
 ; An ending for the third is an accusative. One for the first is asked among those who act only, and must be right in 85 of 100: so it is an ergative and not the ending of every subject (against all words, two nominatives passed as ergatives).
 (field 572 (from 84) (of 10 11 12) (verb 76) (not 17 3) (seldom 7) (acts 2) (acted-on 3))
+; who is acted on, seen at the verb: me (1), you (2), him / her / it (3), us (4), you all (5), them (6), or a noun (7): does the verb carry a sign for it? Tried on 60 languages with Grambank as the judge: 3 of 3 right from 5 in 100
+(field 573 (from 84 3) (of 10 11) (verb-of 76) (not 17 3) (says (1 1 1) (2 2 1) (3 3 1) (4 1 2) (5 2 2) (6 3 2)) (else 7))
+(entry object-person (asks source 573) (of (8 20) (573 1 2 3 4 5 6 7)) (unmarked 7) (writes (category 573)))
 (entry acted-on (asks source 572) (of (8 10 11 12)) (only 3) (writes (category 572)))
 (entry acting-on-another (asks source 572) (of (8 10 11 12) (572 1 2)) (only 1) (right .85) (writes (category 572)))
 ; Does the verb say how its clause hangs on its neighbour (reason, purpose, condition, relative clause ...)?
@@ -179,6 +182,8 @@
 (yes GB113 (share 5) (from causative-delitzsch (where "0 suffix" "0 prefix")) (from causative-salkinson (where "0 suffix" "0 prefix")))
 (yes GB312 (share 5) (from mood (says "17=2" "17=4") (where "0 suffix" "0 prefix")))
 (yes GB028 (share 5) (from inclusive-we (where "0 suffix" "0 prefix" "0 whole" "1 whole" "2 whole")))
+(yes GB093 (share 5) (from object-person (where "0 suffix")))
+(yes GB094 (share 5) (from object-person (where "0 prefix")))
 (yes GB408 (share 5) (from acted-on (says "572=3") (where "0 suffix" "0 prefix")))
 (yes GB409 (share 5) (from acting-on-another (says "572=1") (where "0 suffix" "0 prefix")))
 (yes GB430 (share 5) (from case (says "14=2") (where "0 prefix")))
