@@ -41,10 +41,16 @@ def entries(path=None):
 
 def mark(src, path=None):
     """The `field` lines of the questions file: a field of a source word read from the word that hangs on it (a noun's case with its preposition). A noun with another such word gets none:
-    it is not asked. Written into the source words themselves, so that a statement of a kit can be held against them."""
+    it is not asked. A line with (verb F) reads it from the word's role and its verb: 1 acts on another, 2 only acts, 3 is acted on. Written into the source words themselves, so that a statement of a kit can be held against them."""
     for e, _ in sexp.parse(Path(path or file()).read_text(encoding="utf-8")):
         if e[0] != "field": continue
-        name = str(e[1]); o = {x[0]: x[1:] for x in e[2:]}; base, host = str(o["from"][0]), {str(x) for x in o["of"]}; kind = str(o["hung"][0]); say = {(str(l), str(c)): str(v) for v, ls, cs in o["says"] for l in ls for c in cs}; on = C.defaultdict(set)
+        name = str(e[1]); o = {x[0]: x[1:] for x in e[2:]}
+        if "verb" in o:
+            role, up, acts, done = (str(o[k][0]) for k in ("from", "verb", "acts", "acted-on")); f, v = map(str, o["not"]); host = {str(x) for x in o["of"]}; full = {w[up] for w in src.values() if w.get(role) == done and up in w}
+            for w in src.values():
+                if w.get("8") in host and w.get(role) in (acts, done) and w.get(up) in src and src[w[up]].get(f) != v: w[name] = "3" if w[role] == done else "1" if w[up] in full else "2"
+            continue
+        base, host = str(o["from"][0]), {str(x) for x in o["of"]}; kind = str(o["hung"][0]); say = {(str(l), str(c)): str(v) for v, ls, cs in o["says"] for l in ls for c in cs}; on = C.defaultdict(set)
         for g, w in src.items():
             if w.get("8") == kind and "76" in w: on[w["76"]].add(w.get("6"))
         for g, w in src.items():
@@ -230,19 +236,23 @@ def yes(questions, rep):
         if got and max(got)[0] >= 10 * bar: out.append((e[1], *max(got)))
     return out
 
+def variety(W, verses, most=20000):
+    """How many different word forms there are among the words of the text, in an even sample of at most `most` of them: a measure that does not hang on the cut."""
+    T = [["".join(str(x[p]) for p in sorted(x)) for _, x in sorted(W[v].items())] for v in sorted(W) if v in verses]; k = max(1, sum(map(len, T)) // most)
+    z = [w for w in [w for v in T[::k] for w in v][:most] if any(c.isalpha() for c in w)]; return round(len(set(z)) / len(z), 4) if z else 0
+
 def no(questions, rep):
     """[(the list's number, the chance of a no in a thousand, "silence", 0)]: where little or nothing was found and that means something, by the (silence ...) line of the questions file."""
     E = [e for e, _ in sexp.parse(Path(questions or file()).read_text(encoding="utf-8"))]; z = next((e for e in E if e[0] == "silence"), None)
-    if z is None: return []
+    if z is None or not rep.get("variety"): return []
     o = {x[0]: x[1:] for x in z[1:]}; world = {str(p): n / 100 for p, n in o["world"]}; c, *u = (x / 1000 for x in o["weights"]); said = {y[0] for y in yes(questions, rep)}; Q = rep["questions"]; out = []
     at = lambda w, places: sum(w.get(p, 0) for p in places); odds = lambda x: math.log(x / (1 - x))
     for e in E:
         if e[0] != "yes" or e[1] not in world or e[1] in said: continue
-        F = [(x[1], {y[0]: set(y[1:]) for y in x[2:]}) for x in e[2:] if x[0] == "from"]; places = set().union(*(f["where"] for _, f in F))
+        F = [(x[1], {y[0]: set(y[1:]) for y in x[2:]}) for x in e[2:] if x[0] == "from"]
         if sum(Q.get(n, {}).get("with the answer", 0) for n in {n for n, _ in F}) < o["cases"][0]: continue
         found = max((at(w, f["where"]) for n, f in F for v, w in (Q.get(n, {}).get("carried") or {}).items() if "says" not in f or v in f["says"]), default=0)
-        others = sorted((max((at(w, places) for w in (r.get("carried") or {}).values()), default=0) for n, r in Q.items() if n not in {n for n, _ in F} and r.get("with the answer", 0) >= 100), reverse=True)[:5]
-        x = c + u[0] * odds(min(max(world[e[1]], .02), .98)) + u[1] * math.log(found + .005) + u[2] * math.log(sum(others) / 5 + .02); p = 1 / (1 + math.exp(-x))
+        p = 1 / (1 + math.exp(-(c + u[0] * odds(min(max(world[e[1]], .02), .98)) + u[1] * math.log(found + .005) + u[2] * math.log(rep["variety"]))))
         if 100 * p >= o["bar"][0]: out.append((e[1], round(1000 * p), "silence", 0))
     return out
 
@@ -274,7 +284,7 @@ def main(path, slots_dir, out, questions=None, source=None, cache=None, seed=1):
     with open(Path(slots_dir) / "links.tsv", encoding="utf-8") as f:
         next(f); L = [(v, int(t), int(p), g, int(q)) for v, t, p, g, k, q, _ in (l.rstrip("\n").split("\t") for l in f) if k == "word"]
     E = entries(questions); A, missing = answers(E, src, S, cache); A.update({n: next_verb(W, src, L, str(e["asks"][1]), e["asks"][2]) for n, e in E.items() if e["asks"][0] == "next-verb"}); X = cases(W, src, L); lemma = lambda g: src[g].get("6"); rng = random.Random(seed)
-    rep = {"what": "the stored questions, asked of the pieces of words", "questions": {}, "not in the cache": missing}; out.mkdir(parents=True)
+    rep = {"what": "the stored questions, asked of the pieces of words", "variety": variety(W, S), "questions": {}, "not in the cache": missing}; out.mkdir(parents=True)
     with open(out / "asked.tsv", "w", encoding="utf-8") as f:
         kept = {}; wide = widened(E); AW, _ = answers(wide, src, S, cache)
         f.write("question\twrites\twhere\tletters\tplace\todds\tseen\tof\thalves\theld\theld of\tsure\n")

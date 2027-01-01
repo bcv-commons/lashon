@@ -102,8 +102,10 @@
 
 ; Which piece or small word goes with the role of a noun or pronoun: the subject (2), the object (3), the receiver (5), a circumstance (7)?
 (entry role (asks source 84) (of (8 10 11 12) (84 2 3 5 7)) (writes (category 84)))
-; Is the one who acts marked when the clause also names the one acted on (an ergative), against the subjects of all other clauses?
-(entry acting-on-another (asks context-fabric "raw" "text name=greek_nt" "  clause cc_undergoer=overt" "    phrase ar_macrorole=A0" "      word") (of (8 10 11 12) (84 2)) (writes (category 550 1)))
+; Who acts on another, who only acts, who is acted on: read from the role (84) of a noun, name or pronoun and from whether the verb it hangs on (76) has an object too; passive verbs (17=3) are left out.
+; An ending for the first alone is an ergative, one for the third alone an accusative. Tried on 60 languages with Grambank as the judge: an ending for 1 in 4 of 4 right (and in Chechen, Warlpiri and Korean, which the list does not answer), for 3 in 16 of 16.
+(field 572 (from 84) (of 10 11 12) (verb 76) (not 17 3) (acts 2) (acted-on 3))
+(entry acting-on-another (asks source 572) (of (8 10 11 12)) (writes (category 572)))
 ; Does the verb say how its clause hangs on its neighbour (reason, purpose, condition, relative clause ...)?
 (entry verb-clause-relation (asks layer 115) (of (8 20)) (writes (category 115)))
 ; Does the verb say that its clause goes on at the same time as the next one, or stands before it in time?
@@ -175,6 +177,8 @@
 (yes GB113 (share 5) (from causative-delitzsch (where "0 suffix" "0 prefix")) (from causative-salkinson (where "0 suffix" "0 prefix")))
 (yes GB312 (share 5) (from mood (says "17=2" "17=4") (where "0 suffix" "0 prefix")))
 (yes GB028 (share 5) (from inclusive-we (where "0 suffix" "0 prefix" "0 whole" "1 whole" "2 whole")))
+(yes GB408 (share 5) (from acting-on-another (says "572=3") (where "0 suffix" "0 prefix")))
+(yes GB409 (share 5) (from acting-on-another (says "572=1") (where "0 suffix" "0 prefix")))
 (yes GB430 (share 5) (from case (says "14=2") (where "0 prefix")))
 (yes GB432 (share 5) (from case (says "14=2") (where "0 suffix")))
 (yes GB431 (share 5) (from owner (where "0 prefix")))
@@ -195,8 +199,8 @@
 (verb-place GB132 middle (subject 2) (object 3))
 (verb-place GB133 last (subject 2) (object 3))
 
-; --- when silence means no (asker.py, no): nothing found may be the language's no, or a text cut too little. The chance of a no = the world's share of no among languages (in a hundred), how much was found
-; after all, and how much OTHER questions find in the same places of this language's words. Weights in thousandths, learned on 55 languages of 20 families with Grambank as the judge; with each family left
-; out in its turn, a no of at least 80 in a hundred was right 153 of 167 times (the world's share alone: 69 of 77). It finds about a third of the no there are. Less than `cases` places: nothing is said.
-; The weight of the other questions is below nothing: a language in whose words little is found at all has few endings more often than it is cut too little. In the languages rich in endings a no was right 64 of 69 times.
-(silence (bar 80) (cases 100) (weights -3254 902 -571 -493) (world (GB028 47) (GB044 44) (GB070 66) (GB072 53) (GB079 32) (GB080 16) (GB082 66) (GB083 48) (GB084 55) (GB089 60) (GB090 58) (GB107 53) (GB113 30) (GB147 57) (GB151 83) (GB155 27) (GB299 35) (GB312 30) (GB430 92) (GB431 79) (GB432 72) (GB433 64)))
+; --- when silence means no (asker.py, no): nothing found may be the language's no, or a text cut too little. The chance of a no = the world's share of no among languages (in a hundred), how much was found after all,
+; and how many DIFFERENT word forms the text has in 20,000 words (few in a language without endings, many in one with them, however it was cut). Weights in thousandths (a fixed part, world, found, forms), learned on 55
+; languages of 20 families, nine of them also in a second, much too thin cut, with Grambank as the judge. With each family left out in its turn a no of at least 80 in a hundred was right 135 of 151 times, in the thin cuts 14
+; of 16. What other questions find in the same places was tried in place of the forms and is not safe: a text that is hardly cut looks like a language without endings (23 of 32 in the thin cuts). Less than `cases` places: nothing is said.
+(silence (bar 80) (cases 100) (weights -4044 952 -581 -817) (world (GB028 47) (GB044 44) (GB070 66) (GB072 53) (GB079 32) (GB080 16) (GB082 66) (GB083 48) (GB084 55) (GB089 60) (GB090 58) (GB107 53) (GB113 30) (GB147 57) (GB151 83) (GB155 27) (GB299 35) (GB312 30) (GB430 92) (GB431 79) (GB432 72) (GB433 64)))

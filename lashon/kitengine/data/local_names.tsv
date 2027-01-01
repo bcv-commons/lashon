@@ -94,5 +94,9 @@ value	570	500	to, into
 value	570	501	from, out of
 value	570	503	in
 value	570	504	with
+field	0	572	acting and being acted on
+value	572	1	acts on another
+value	572	2	acts, nothing acted on
+value	572	3	is acted on
 field	0	571	the same, 'to' counted as dative
 value	571	3	dative or 'to'

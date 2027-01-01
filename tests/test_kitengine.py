@@ -1957,15 +1957,24 @@ def test_the_order_of_words_answers_questions_about_the_language(tmp_path):
     assert got[:2] == ["question\tshare\tfrom\tanswer", "X9\t70\tcase\t1"] and "GB193\t925\torder\t1" in got
 
 
-def test_silence_is_a_no_only_where_it_is_likely_enough(tmp_path):
-    """Nothing found and little found elsewhere: a no, with its chance. A little found and more elsewhere, much found elsewhere, too few cases, or a question that says yes: no such line."""
+def test_who_acts_on_another_is_read_from_the_verb(tmp_path):
+    """The subject of a verb with an object, of one without, and the object; a passive verb's words get none, nor does a word of another class."""
     from lashon.kitengine import asker
-    q = tmp_path / "q.lisp"; q.write_text('(yes X1 (share 5) (from past (where "0 suffix")))\n(silence (bar 80) (cases 100) (weights -3254 902 -571 -493) (world (X1 75)))\n', encoding="utf-8")
-    def rep(found, other, cases=500): return {"questions": {"past": {"with the answer": cases, "carried": {"15=2": {"0 suffix": found}}}, **{f"o{i}": {"with the answer": 200, "carried": {"1": {"0 suffix": other}}} for i in range(5)}}}
-    got = asker.no(q, rep(0, 0)); assert [(z[0], z[2], z[3]) for z in got] == [("X1", "silence", 0)] and got[0][1] >= 800
-    for other in (rep(.03, .3), rep(0, .9), rep(0, 0, cases=20), rep(.2, 0)): assert asker.no(q, other) == []
-    assert asker.yes(q, rep(.2, 0)) == [("X1", 200, "past")]
-    q.write_text('(yes X1 (share 5) (from past (where "0 suffix")))\n', encoding="utf-8"); assert asker.no(q, rep(0, 0)) == []
+    q = tmp_path / "q.lisp"; q.write_text("(field 572 (from 84) (of 10 11 12) (verb 76) (not 17 3) (acts 2) (acted-on 3))\n", encoding="utf-8"); n = lambda role, verb, kind="10": {"8": kind, "84": role, "76": verb}
+    src = {"1": {"8": "20"}, "2": n("2", "1"), "3": n("3", "1"), "4": {"8": "20"}, "5": n("2", "4"), "6": {"8": "20", "17": "3"}, "7": n("2", "6"), "8": n("3", "1", "20"), "9": n("5", "1"), "a": n("2", "zz")}
+    got = asker.mark(src, q); assert {g: w["572"] for g, w in got.items() if "572" in w} == {"2": "1", "3": "3", "5": "2"}
+
+
+def test_silence_is_a_no_only_where_it_is_likely_enough(tmp_path):
+    """Nothing found in a text of few different word forms: a no, with its chance. In one of many forms, or with something found, too few cases, or a yes: none. How the words are cut plays no part."""
+    from lashon.kitengine import asker
+    q = tmp_path / "q.lisp"; line = '(yes X1 (share 5) (from past (where "0 suffix")))\n'; q.write_text(line + '(silence (bar 80) (cases 100) (weights -4044 952 -581 -817) (world (X1 60)))\n', encoding="utf-8")
+    rep = lambda found, variety, cases=500: {"variety": variety, "questions": {"past": {"with the answer": cases, "carried": {"15=2": {"0 suffix": found}}}}}
+    got = asker.no(q, rep(0, .06)); assert [(z[0], z[2], z[3]) for z in got] == [("X1", "silence", 0)] and got[0][1] >= 800
+    for other in (rep(.04, .3), rep(0, .45), rep(0, .06, cases=20), rep(.2, .06), rep(0, 0)): assert asker.no(q, other) == []
+    assert asker.yes(q, rep(.2, .06)) == [("X1", 200, "past")]
+    q.write_text(line, encoding="utf-8"); assert asker.no(q, rep(0, .06)) == []
+    W = {"MAT 1:1": {0: {0: "ka", 1: "n"}, 1: {0: "kan"}, 2: {0: "7"}, 3: {0: "mo"}}, "GEN 1:1": {0: {0: "zu"}}}; assert asker.variety(W, {"MAT 1:1"}) == .6667 and asker.variety(W, set()) == 0
 
 
 def test_the_new_testament_may_speak_against_a_sure_answer_of_the_tanakh(tmp_path):
