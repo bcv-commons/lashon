@@ -352,6 +352,9 @@ It also asks whether "this" and describing words change with the number of their
 noun's number, learned on one half of the nouns and tried on the other. Words of quantity and owners are left out: "every" with one and "all" with many is no agreement.
 The built questions against Grambank in the same 60 languages: a yes for "this" right in 18 of 18, for describing words in 13 of 13; a no, given only for "this" below a low bar
 with 200 cases or more, right in 22 of 26.
+Gender or noun class in "this": does a noun take the same "this" in all chapters, and another noun another one? Learned in the odd chapters, tried in the even ones and the other
+way round. The eight languages with the highest figure all have it by Grambank; languages with little of it in the text are missed, so there is no "no". Describing words and
+numerals were tried the same way and did not pass.
 
 **An outside list is proven piece by piece, on new ties.** `steer` judges a cut by the ties the text already has, and where a language is hardly cut those ties sit on
 whole words, so that a good list wins nothing. `proven` takes the other way round: it cuts by the whole list, ties the text anew, keeps the pieces that come out sure on

@@ -1902,6 +1902,20 @@ def test_doubled_words_are_found_by_the_text_itself():
     E = [["itself", "Q1", "doubled", ["of", 20], ["share", 12]], ["itself", "Q2", "doubled", ["of", 10], ["share", 21]]]; assert itself.yes(E, W, S, src, L)[0] == [("Q1", 400, "doubled", 1)]      # with the usual share taken off for chance
 
 
+def test_this_changes_with_the_class_of_its_noun_or_does_not():
+    """Twenty nouns in ten chapters: in one language half of them always take kiki and the others huyu, in the other the two words change without regard to the noun."""
+    from lashon.kitengine import itself, slots
+    def text(pick):
+        W, S, src, L = {}, {}, {}, []
+        for i in range(400):
+            v = f"MAT {1 + i // 40}:{i % 40 + 1}"; y = i % 20; S[v] = [f"{i}a", f"{i}b"]; src[f"{i}a"] = {"6": "3778", "8": "12", "70": "2", "76": f"{i}b"}; src[f"{i}b"] = {"6": str(100 + y), "8": "10", "12": "1", "14": "1"}
+            W[v] = {0: {0: slots.Piece(("kiki", "huyu")[pick(i, y)], "whole")}, 1: {0: slots.Piece(f"noun{y}", "whole")}}; L += [(v, 0, 0, f"{i}a", 3), (v, 1, 0, f"{i}b", 3)]
+        return W, S, src, L
+    E = [["itself", "Q", "classes", ["of", ["8", 12], ["70", 2]], ["share", 120], ["cases", 200]]]
+    out, rep, _, forms = itself.yes(E, *text(lambda i, y: y % 2)); assert out == [("Q", rep["Q"]["classes"], "classes", 1)] and rep["Q"]["classes"] > 700 and forms == []
+    assert itself.yes(E, *text(lambda i, y: (i * 7919 // 13) % 2))[0] == []
+
+
 def test_this_changes_with_the_number_of_its_noun_or_does_not():
     """'this' hangs on twenty nouns, each ten times one and ten times many. One language says huyu and hawa, the other bu in both cases; a third word, tiny, is left out by name."""
     from lashon.kitengine import itself, slots

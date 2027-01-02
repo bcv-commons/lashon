@@ -215,6 +215,9 @@
 ; other (this: 15 of 15 and 4 of 5; describing words: 10 of 10 and 2 of 2). Only 'this' has a no: many languages agree in describing words too seldom to be seen.
 (itself GB184 agrees (of (8 30)) (but 3956 537 1520 4183 5140 3650 1699 4674 2251 5212 2398 3745 5118) (share 80) (cases 200))
 (itself GB185 agrees (of (8 12) (70 2)) (share 80) (none 40) (cases 200))
+; the same for gender or noun class: does a noun take the same 'this' in all chapters, and another noun another? The eight highest of 60 languages all have it by Grambank; of 34 others not looked at before
+; seven are above the bar, and the four WALS speaks of are as it says. No 'no': four languages with gender stay below the bar. Describing words and numerals did not pass.
+(itself GB171 classes (of (8 12) (70 2)) (share 120) (cases 200))
 
 ; --- when silence means no (asker.py, no): nothing found may be the language's no, or a text cut too little. The chance of a no = the world's share of no among languages (in a hundred), how much was found after all,
 ; and how many DIFFERENT word forms the text has in 20,000 words (few in a language without endings, many in one with them, however it was cut). Weights in thousandths (a fixed part, world, found, forms), learned on 55

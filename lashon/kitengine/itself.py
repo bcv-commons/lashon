@@ -57,21 +57,34 @@ def told(D, key, R=A):
             p = (b[d, m] + .5) / (b[d, "1"] + b[d, "2"] + 1); k = key(d, x); bits += math.log2((f[k, m] + R["weight"] * p) / (f[k, "1"] + f[k, "2"] + R["weight"]) / p); n += 1
     return bits / max(1, n)
 
+def classed(D, R=A):
+    """Bits a case the NOUN gives about the form of its agreeing word, within one dictionary word, number and case: learned in the chapters of one half (odd, even), tried in the other. Much = a noun always
+    takes the same 'this', another noun another: gender or noun class. D: [((agreeing word, number, case), noun, form, chapter)]"""
+    bits = n = 0
+    for h in (0, 1):
+        b, f, V = C.Counter(), C.Counter(), C.defaultdict(set)
+        for c, y, x, k in D:
+            if k % 2 != h: b[c, x] += 1; b[c] += 1; f[c, y, x] += 1; f[c, y] += 1; V[c].add(x)
+        for c, y, x, k in D:
+            if k % 2 == h: p = (b[c, x] + 1 / (len(V[c]) + 1)) / (b[c] + 1); bits += math.log2((f[c, y, x] + R["weight"] * p) / (f[c, y] + R["weight"]) / p); n += 1
+    return bits / max(1, n)
+
 def agreeing(W, src, L, of, but=(), R=A):
-    """({"cases", "share" (bits a case, in thousandths)}, rows of agreeing.tsv) for the words with the values `of`: {field: {values}}, without the dictionary words `but`"""
-    at = {}; D = []; tok = lambda x: "".join(str(x[p]) for p in sorted(x)).lower()
+    """({"cases", "share" (bits a case, in thousandths), "classes" (the same for the noun's class)}, rows of agreeing.tsv) for the words with the values `of`: {field: {values}}, without the dictionary words `but`"""
+    at = {}; D = []; E = []; tok = lambda x: "".join(str(x[p]) for p in sorted(x)).lower()
     for v, t, p, g, q in L:
         if q >= R["tie"] and t in W.get(v, ()): at.setdefault(g, (v, t))
     for g, (v, t) in at.items():
         x = src.get(g, {}); h = x.get(HEAD); y = src.get(h, {})
-        if all(x.get(f) in a for f, a in of.items()) and x.get("6") not in but and y.get("8") == NOUN and y.get(NUMBER) in ("1", "2") and h in at and at[h][0] == v and at[h][1] != t: D.append((x["6"], y["6"], y[NUMBER], tok(W[v][t])))
+        if all(x.get(f) in a for f, a in of.items()) and x.get("6") not in but and y.get("8") == NOUN and y.get(NUMBER) in ("1", "2") and h in at and at[h][0] == v and at[h][1] != t: D.append((x["6"], y["6"], y[NUMBER], tok(W[v][t]))); E.append(((x["6"], y[NUMBER], y.get("14")), y["6"], tok(W[v][t]), int(v.split(":")[0].split()[-1])))
     n = C.Counter((x, d, m) for d, _, m, x in D); N = C.Counter((x, d) for d, _, _, x in D); keys = [lambda d, x: (d, x)] + [(lambda d, x, k=k: x[-k:]) for k in (1, 2)] + [lambda d, x: x[:2]]
-    return {"cases": len(D), "share": round(1000 * max((told(D, k) for k in keys), default=0)) if D else 0}, [(x, d, m, k, N[x, d]) for (x, d, m), k in sorted(n.items()) if k >= R["form"] and k >= R["one"] * N[x, d]]
+    return {"cases": len(D), "share": round(1000 * max((told(D, k) for k in keys), default=0)) if D else 0, "classes": round(1000 * classed(E))}, [(x, d, m, k, N[x, d]) for (x, d, m), k in sorted(n.items()) if k >= R["form"] and k >= R["one"] * N[x, d]]
 
 def yes(lines, W, S, src, L):
     """The `itself` lines of the questions file -> (lines of yes.tsv, figures, rows of doubled.tsv, rows of agreeing.tsv)
       (itself ID doubled (of CLASS...) (share N))                                     yes from N doubled forms in a thousand
-      (itself ID agrees (of (FIELD VALUES)...) (but WORD...) (share N) (none M) (cases K))   yes from N thousandths of a bit, no up to M, either with K cases or more"""
+      (itself ID agrees (of (FIELD VALUES)...) (but WORD...) (share N) (none M) (cases K))   yes from N thousandths of a bit, no up to M, either with K cases or more
+      (itself ID classes (of ...) (share N) (cases K))                                 the same, for the class or gender of the noun in place of its number"""
     lines = [(e[1], e[2], {x[0]: x[1:] for x in e[3:]}) for e in lines if e[0] == "itself"]; out, rep, twice, forms = [], {}, [], []
     if any(k == "doubled" for _, k, _ in lines): rep["doubled"], twice = doubled(W, S, src, L)
     for q, k, o in lines:
@@ -79,8 +92,8 @@ def yes(lines, W, S, src, L):
             s = max((rep["doubled"][str(c)]["share"] for c in o["of"] if str(c) in rep["doubled"]), default=0)
             if s >= o["share"][0]: out.append((q, s, k, 1))
         else:
-            rep[q], rows = agreeing(W, src, L, {str(f[0]): {str(a) for a in f[1:]} for f in o["of"]}, {str(x) for x in o.get("but", ())}); s, n = rep[q]["share"], rep[q]["cases"]
+            rep[q], rows = agreeing(W, src, L, {str(f[0]): {str(a) for a in f[1:]} for f in o["of"]}, {str(x) for x in o.get("but", ())}); s, n = rep[q]["classes" if k == "classes" else "share"], rep[q]["cases"]
             if n < o["cases"][0]: continue
-            if s >= o["share"][0]: out.append((q, s, k, 1)); forms += rows
+            if s >= o["share"][0]: out.append((q, s, k, 1)); forms += rows if k == "agrees" else []
             elif "none" in o and s <= o["none"][0]: out.append((q, max(0, s), k, 0))
     return out, rep, twice, forms
