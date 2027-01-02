@@ -6,6 +6,8 @@
                 question: the stored question it answers (data/questions.lisp)
   yes.tsv       what the language surely has, by the numbers of a public list of questions, and its answer (asker.py; a no only where silence means one; orders.py for the order of words)
   newforms.tsv  for a form the text never showed: what its ending or beginning says, by its letters; of several rows for one form the highest share speaks (newforms.py)
+  doubled.tsv   words that are another word doubled, whole or by a syllable, with the plain word and the class of source word they stand for (itself.py)
+  agreeing.tsv  forms of 'this' and of describing words that go with one thing or with many (itself.py)
   when.tsv      for a piece that stands in some places and not in others: the facts of the source that decide, one line for each leaf of the rule (when.py)
   nouns.tsv     only in a language with noun classes or genders: the class of each noun (the source's dictionary word); agree.tsv: the form an agreeing word takes with a class
   tries.tsv     the beginnings and endings the cut of this language was steered by, where each comes from, and how many forms bear it out (steer.py)
@@ -88,6 +90,13 @@ def answered(asked, kit):
     if "answer" not in l[0].split("\t"): l = [l[0] + "\tanswer", *(x + "\t1" for x in l[1:])]      # asked by an older program
     return l + (["\t".join(map(str, z)) for z in orders.points(t)] if t.exists() else [])
 
+def itself_rows(asked, form):
+    """{file: lines} of what the text says by itself (itself.py); a file without a row is not written."""
+    out = {}
+    if (Path(asked) / "doubled.tsv").exists(): out["doubled.tsv"] = ["row\tform\tbase\tclass\thow\tseen"] + [f"doubled-{n}\t{form(r['letters'])}\t{form(r['base']) if r['base'] else ''}\t{r['class']}\t{r['how']}\t{r['seen']}" for n, r in enumerate(table(Path(asked) / "doubled.tsv"), 1)]
+    if (Path(asked) / "agreeing.tsv").exists(): out["agreeing.tsv"] = ["row\tform\tsource\tnumber\tseen\tof"] + [f"agreeing-{n}\t{form(r['letters'])}\t{r['source']}\t{r['number']}\t{r['seen']}\t{r['of']}" for n, r in enumerate(table(Path(asked) / "agreeing.tsv"), 1)]
+    return {n: x for n, x in out.items() if len(x) > 1}
+
 def ask_again(kit, made, asked, out, also=(), new=None, when=None, sheet=None, words=None, source=None):
     """A finished kit of format 3 with the rows of says.tsv written anew (with `new` and `when`, also those of newforms.tsv and when.tsv), as a new kit in a folder of its own; the old one stays. It has no card yet."""
     import shutil
@@ -102,6 +111,7 @@ def ask_again(kit, made, asked, out, also=(), new=None, when=None, sheet=None, w
         return F[x]
     (out / "yes.tsv").write_text("\n".join(answered(asked, out)) + "\n", encoding="utf-8"); settled = asker.chosen(sheet); rows = sayings(made, asked, form, also, {x[0] for x in settled}, contradicted(also, made, words, asker.mark((source or engine.Source(engine.SET["paths"]["source_tree"])).w)) if words and also else ())
     if new: (out / "newforms.tsv").write_text("\n".join(new_rows(new, form, {x[0] for x in settled})) + "\n", encoding="utf-8")
+    for n, x in itself_rows(asked, form).items(): (out / n).write_text("\n".join(x) + "\n", encoding="utf-8")
     if when: (out / "when.tsv").write_text("\n".join(when_rows(when, form)) + "\n", encoding="utf-8")
     (out / "says.tsv").write_text("\n".join(["\t".join(SAYS)] + ["\t".join(map(str, r)) for r in rows]) + "\n", encoding="utf-8"); (out / "forms.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     meta["pieces"]["says"] = len(rows); meta["settled"] = [dict(zip(("quiet", "question", "answer", "origin"), x)) for x in settled]
@@ -148,6 +158,7 @@ def add(kit, made, words, tree=None, source=None, asked=None, tries=None, also=(
     if when: put["when.tsv"] = when_rows(when, form)
     if tries: put["tries.tsv"] = ["row\tform\tslot\torigin\tforms"] + [f"tries-{n}\t{form(r['letters'])}\t{r['slot']}\t{r['origin']}\t{r['forms']}" for n, r in enumerate(table(tries), 1)]
     if asked: put["yes.tsv"] = answered(asked, kit)
+    if asked: put.update(itself_rows(asked, form))
     put["forms.tsv"] = lines + new; meta["format"] = 3; meta["pieces"] = {"renders": len(rows), "says": len(said), "unseen": len(unseen), "bars": R}; meta["settled"] = [dict(zip(("quiet", "question", "answer", "origin"), x)) for x in settled]
     for n, x in put.items(): (kit / (n + ".new")).write_text("\n".join(x) + "\n", encoding="utf-8")
     (kit / "kit.json.new").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")

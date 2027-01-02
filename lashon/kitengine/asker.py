@@ -325,5 +325,9 @@ def main(path, slots_dir, out, questions=None, source=None, cache=None, seed=1):
         for n, Z in kept.items():
             if alone[n]: rep["questions"][n]["sure rows"] = sum(1 for z in Z if z[-1] and z[:4] not in alone[n]); rep["questions"][n]["seen by one tree only"] = len(alone[n])
             f.writelines("\t".join(map(str, (n, *z[:-1], int(bool(z[-1]) and z[:4] not in alone[n])))) + "\n" for z in Z)
-    with open(out / "yes.tsv", "w", encoding="utf-8") as f: f.write("question\tshare\tfrom\tanswer\n"); f.writelines("\t".join(map(str, (*z, 1))) + "\n" for z in yes(questions, rep)); f.writelines("\t".join(map(str, z)) + "\n" for z in no(questions, rep))
+    from . import itself
+    own, rep["itself"], twice, agree = itself.yes([e for e, _ in sexp.parse(Path(questions or file()).read_text(encoding="utf-8"))], W, S, src, L)
+    with open(out / "agreeing.tsv", "w", encoding="utf-8") as f: f.write("letters\tsource\tnumber\tseen\tof\n"); f.writelines("\t".join(map(str, z)) + "\n" for z in agree)
+    with open(out / "doubled.tsv", "w", encoding="utf-8") as f: f.write("letters\tbase\tclass\thow\tseen\n"); f.writelines("\t".join(map(str, z)) + "\n" for z in twice)
+    with open(out / "yes.tsv", "w", encoding="utf-8") as f: f.write("question\tshare\tfrom\tanswer\n"); f.writelines("\t".join(map(str, (*z, 1))) + "\n" for z in yes(questions, rep)); f.writelines("\t".join(map(str, z)) + "\n" for z in [*no(questions, rep), *own])
     json.dump(rep, open(out / "asked.json", "w"), indent=1); return rep

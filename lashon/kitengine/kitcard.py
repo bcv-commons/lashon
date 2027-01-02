@@ -14,7 +14,7 @@ import hashlib, json, os, re
 from pathlib import Path
 from . import engine, heldback
 
-FILES = ("rules.lisp", "shapes.lisp", "is.tsv", "renders.tsv", "says.tsv", "yes.tsv", "newforms.tsv", "when.tsv", "nouns.tsv", "agree.tsv", "tries.tsv", "unseen.tsv", "outside.tsv", "forms.tsv", "classes.tsv", "patterns.tsv", "lists.tsv", "exceptions.tsv", "words.json", "words.tsv", "orders.tsv")
+FILES = ("rules.lisp", "shapes.lisp", "is.tsv", "renders.tsv", "says.tsv", "yes.tsv", "newforms.tsv", "when.tsv", "nouns.tsv", "agree.tsv", "doubled.tsv", "agreeing.tsv", "tries.tsv", "unseen.tsv", "outside.tsv", "forms.tsv", "classes.tsv", "patterns.tsv", "lists.tsv", "exceptions.tsv", "words.json", "words.tsv", "orders.tsv")
 
 APPLY = "3.0"                             # 3.0: kit format 3, pieces of words (pieces.py); the trees are those of 2.2
                                           # 2.2: what a kit says of a form holds against its ending, also where the place in the word is not known (2027-01-01); 2.1: a weak link set aside stays as a weak link where the word has no other (2027-01-01)

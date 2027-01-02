@@ -1885,6 +1885,37 @@ def test_a_pronoun_is_one_word_of_the_source_in_all_its_places(tmp_path):
     assert said({"0 whole": .7}, {"0 whole": .4}) == [("Q1", 400), ("Q2", 700)] and said({"0 whole": .7}, {"0 whole": .04}) == [("Q2", 700)] and said({"0 whole": .7}, {}) == [("Q2", 700)]
 
 
+def test_doubled_words_are_found_by_the_text_itself():
+    """tatangis beside tangis (weep), lakalaka (walk) and 'sulat sulat' are doubled; 'papa' is too short, 'kukura' stands beside 'kura' but means something else, and where the source says one word
+    twice (MAT 1:2) the repetition is the source's."""
+    from lashon.kitengine import itself, slots
+    say = {"MAT 1:1": "tangis tatangis lakalaka laka papa kura kukura", "MAT 1:2": "amen amen tangis", "MAT 1:3": "sulat sulat"}; lem = {"tangis": "1", "tatangis": "1", "lakalaka": "2", "laka": "2", "papa": "3", "kura": "4", "kukura": "5", "amen": "6", "sulat": "7"}
+    W, S, src, L = {}, {}, {}, []
+    for v, l in say.items():
+        W[v] = {t: {0: slots.Piece(x, "whole")} for t, x in enumerate(l.split())}; S[v] = []
+        for t, x in enumerate(l.split()):
+            g = f"{v}-{t}"
+            if x == "sulat" and t: L.append((v, t, 0, f"{v}-0", 3)); continue
+            src[g] = {"6": lem[x], "8": "10" if x in ("papa", "kura", "kukura", "amen") else "20"}; S[v].append(g); L.append((v, t, 0, g, 3))
+    got, rows = itself.doubled(W, S, src, L, {**itself.D, "off": 0, "chance": 0}); assert {r[:4] for r in rows} == {("tatangis", "tangis", "20", "front"), ("lakalaka", "laka", "20", "whole"), ("sulat sulat", "sulat", "20", "two")}
+    assert got["10"]["share"] == 0 and got["20"]["share"] == 600
+    E = [["itself", "Q1", "doubled", ["of", 20], ["share", 12]], ["itself", "Q2", "doubled", ["of", 10], ["share", 21]]]; assert itself.yes(E, W, S, src, L)[0] == [("Q1", 400, "doubled", 1)]      # with the usual share taken off for chance
+
+
+def test_this_changes_with_the_number_of_its_noun_or_does_not():
+    """'this' hangs on twenty nouns, each ten times one and ten times many. One language says huyu and hawa, the other bu in both cases; a third word, tiny, is left out by name."""
+    from lashon.kitengine import itself, slots
+    def text(one, many):
+        W, S, src, L = {}, {}, {}, []
+        for i in range(400):
+            v = f"MAT {1 + i // 40}:{i % 40 + 1}"; m = "12"[i // 20 % 2]; S[v] = [f"{i}a", f"{i}b"]; src[f"{i}a"] = {"6": "3778", "8": "12", "70": "2", "76": f"{i}b"}; src[f"{i}b"] = {"6": str(100 + i % 20), "8": "10", "12": m}
+            W[v] = {0: {0: slots.Piece(one if m == "1" else many, "whole")}, 1: {0: slots.Piece(f"noun{i % 20}", "whole")}}; L += [(v, 0, 0, f"{i}a", 3), (v, 1, 0, f"{i}b", 3)]
+        return W, S, src, L
+    E = [["itself", "Q", "agrees", ["of", ["8", 12], ["70", 2]], ["share", 80], ["none", 40], ["cases", 200]]]
+    out, rep, _, forms = itself.yes(E, *text("huyu", "hawa")); assert out == [("Q", rep["Q"]["share"], "agrees", 1)] and rep["Q"]["share"] > 800 and forms == [("hawa", "3778", "2", 200, 200), ("huyu", "3778", "1", 200, 200)]
+    assert itself.yes(E, *text("bu", "bu"))[0] == [("Q", 0, "agrees", 0)] and itself.yes([[*E[0][:3], *E[0][3:], ["but", 3778]]], *text("huyu", "hawa"))[0] == []
+
+
 def test_an_outside_list_is_cut_by_what_the_text_knows():
     """ka- carries four endings of the list, so a stem of two letters is good enough; 'sara' has no partner; only the proven endings are cut, the whole list is the evidence; a finer cut stays."""
     from lashon.kitengine import slots, steer

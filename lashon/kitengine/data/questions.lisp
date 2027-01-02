@@ -206,6 +206,16 @@
 (verb-place GB132 middle (subject 2) (object 3))
 (verb-place GB133 last (subject 2) (object 3))
 
+; --- asked of the text itself (itself.py): (itself ID doubled (of CLASS...) (share N)): yes when of a thousand forms for source words of the class at least N are doubled. The bars were learned
+; on one half of the language families and were right on the other for 10 of 10 (verbs) and 10 of 11 (nouns); for other words no bar was better than always yes. Silence is no 'no'.
+(itself GB158 doubled (of 20) (share 12))
+(itself GB159 doubled (of 10) (share 21))
+; (itself ID agrees (of (FIELD VALUES)...) (but WORDS) (share N) (none M) (cases K)): does the form of a word that hangs on a noun tell whether the noun is one or many? Yes from N thousandths of a bit
+; a case, no up to M. Left out: words of quantity (all, one, much, three, whole) and owners, which change with the number without agreeing. A bar from either half of the families was right on the
+; other (this: 15 of 15 and 4 of 5; describing words: 10 of 10 and 2 of 2). Only 'this' has a no: many languages agree in describing words too seldom to be seen.
+(itself GB184 agrees (of (8 30)) (but 3956 537 1520 4183 5140 3650 1699 4674 2251 5212 2398 3745 5118) (share 80) (cases 200))
+(itself GB185 agrees (of (8 12) (70 2)) (share 80) (none 40) (cases 200))
+
 ; --- when silence means no (asker.py, no): nothing found may be the language's no, or a text cut too little. The chance of a no = the world's share of no among languages (in a hundred), how much was found after all,
 ; and how many DIFFERENT word forms the text has in 20,000 words (few in a language without endings, many in one with them, however it was cut). Weights in thousandths (a fixed part, world, found, forms), learned on 55
 ; languages of 20 families, nine of them also in a second, much too thin cut, with Grambank as the judge. With each family left out in its turn a no of at least 80 in a hundred was right 135 of 151 times, in the thin cuts 14

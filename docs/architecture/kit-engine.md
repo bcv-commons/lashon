@@ -343,6 +343,16 @@ where none wins at least 5 in a hundred (the books of unrelated languages win up
 gained a little, and Swahili, Turkish, Finnish, Huli, Dimli and Siroi kept what they had. With only the books of its
 relatives Amele still gained, with those of unrelated languages nothing. `tries.tsv` names the origin of every piece and how many forms bear it out.
 
+**Questions the text answers by itself.** `itself` looks for doubled words: a word twice over, in one or two words, or a syllable before or behind a word that begins or ends with
+it. The syllable counts only where the plain word stands in the text too and both are tied to one dictionary word of the source, and two words in a row only where the
+source does not say one twice; what chance would give is taken off. Of 60 languages 15 have more than twelve doubled verb forms in a thousand, and Grambank gives a yes to each
+of the 14 it has an answer for; for nouns (21 in a thousand) 11 languages, one of them wrong. Most languages that double words do it too seldom in a New Testament to
+be seen, so nothing is said of them.
+It also asks whether "this" and describing words change with the number of their noun: within one dictionary word of the source, how many bits a case the form gives about the
+noun's number, learned on one half of the nouns and tried on the other. Words of quantity and owners are left out: "every" with one and "all" with many is no agreement.
+The built questions against Grambank in the same 60 languages: a yes for "this" right in 18 of 18, for describing words in 13 of 13; a no, given only for "this" below a low bar
+with 200 cases or more, right in 22 of 26.
+
 **An outside list is proven piece by piece, on new ties.** `steer` judges a cut by the ties the text already has, and where a language is hardly cut those ties sit on
 whole words, so that a good list wins nothing. `proven` takes the other way round: it cuts by the whole list, ties the text anew, keeps the pieces that come out sure on
 the chapters with an even number, cuts by these alone, ties anew, and compares with the cut the language has on the chapters with an odd number. What is left of a word must be
@@ -1134,6 +1144,8 @@ A kit of format 3 has everything a kit of format 2 has, and beside it:
   how many forms of the text are cut with it. Only in kits whose language took a new cut (`language ... [--book=NAME=FOLDER] [--list=NAME=FILE]`; a twin takes neither).
 - `newforms.tsv`: `row, form, slot, values, share, forms, question, asks` (`what`, `whether`). What a form the text never showed says by its ending or beginning.
 - `when.tsv`: `row, form, slot, where, question, if, seen, of, explains`. When a piece that is not always there stands there.
+- `doubled.tsv`: `row, form, base, class, how, seen`. Words that are another word doubled: `whole` (the word twice over), `two` (written as two words), `front` and `end` (by a syllable).
+- `agreeing.tsv`: `row, form, source, number, seen, of`. In a language where they agree: forms of "this" and of describing words that go with one thing (1) or with many (2).
 - `yes.tsv`: `question, share, from, answer`. What the kit says of the language as a whole, by Grambank's numbers. `answer` is the list's own code. Three kinds of lines:
   a question's name in `from`: a yes (1), with the share (in a thousand) of the cases that carry a sure piece. On 55 languages a yes is right in 87 of 100, and half of the list's yes are found.
   `order` and `verb-place`: read from `orders.tsv` by the lines of that name in the questions file: whether a describing word, an owner, "this" or a number stands before its noun (1),
