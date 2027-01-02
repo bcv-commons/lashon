@@ -1734,6 +1734,8 @@ def test_what_holds_only_inside_the_choice_is_not_sure():
     from lashon.kitengine import asker
     E = {"f": {"asks": ["source", 15], "of": [[8, 20], [17, 1]], "only": [3]}, "g": {"asks": ["source", 15], "of": [[8, 20]]}, "h": {"asks": ["source", 20], "of": [[8, 20], [20, 1, 5]], "varies": [3]}}
     assert asker.widened(E) == {"f": {"asks": ["source", 15], "of": [[8, 20]], "only": [3]}}
+    e = {"asks": ["source", 572], "of": [[8, 10], [572, 1, 2]], "only": [1], "right": [.85], "wide": [.5, [572, 1, 2, 3]]}      # the wider choice named by the entry, with a bar of its own
+    got = asker.widened({"a": e})["a"]; assert got["of"] == [[8, 10], [572, 1, 2, 3]] and got["right"] == [.5] and e["right"] == [.85]
     e, ta = (0, "e", "suffix"), (0, "ta", "prefix"); rows = [("3", *e, 9, 40, 60, 2, .6, 60, 1), ("3", *ta, 9, 50, 60, 2, .8, 60, 1), ("3", 0, "x", "suffix", 5, 9, 30, 2, .3, 30, 0)]
     X = [(str(i), i % 2, (e,), "3" if i < 40 else "") for i in range(300)] + [(str(i), i % 2, (ta,), "3" if i % 10 else "") for i in range(100)]
     assert asker.holds(X, rows) == {(ta, "3")}

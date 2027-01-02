@@ -110,7 +110,7 @@
 (field 573 (from 84 3) (of 10 11) (verb-of 76) (not 17 3) (says (1 1 1) (2 2 1) (3 3 1) (4 1 2) (5 2 2) (6 3 2)) (else 7))
 (entry object-person (asks source 573) (of (8 20) (573 1 2 3 4 5 6 7)) (unmarked 7) (writes (category 573)))
 (entry acted-on (asks source 572) (of (8 10 11 12)) (only 3) (writes (category 572)))
-(entry acting-on-another (asks source 572) (of (8 10 11 12) (572 1 2)) (only 1) (right .85) (writes (category 572)))
+(entry acting-on-another (asks source 572) (of (8 10 11 12) (572 1 2)) (only 1) (right .85) (wide .5 (572 1 2 3)) (writes (category 572)))
 ; Does the verb say how its clause hangs on its neighbour (reason, purpose, condition, relative clause ...)?
 (entry verb-clause-relation (asks layer 115) (of (8 20)) (writes (category 115)))
 ; Does the verb say that its clause goes on at the same time as the next one, or stands before it in time?

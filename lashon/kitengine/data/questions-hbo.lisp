@@ -24,7 +24,7 @@
 (field 573 (from 84 3) (of 10 11) (verb-of 76) (not 20 2 4 6 16 17 26 27) (says (1 1 1) (2 2 1) (3 3 1) (4 1 2) (5 2 2) (6 3 2)) (else 7))
 (entry object-person (asks source 573) (of (8 20) (573 1 2 3 4 5 6 7)) (unmarked 7) (writes (category 573)))
 (entry acted-on (asks source 572) (of (8 10 11 12)) (only 3) (writes (category 572)))
-(entry acting-on-another (asks source 572) (of (8 10 11 12) (572 1 2)) (only 1) (right .85) (writes (category 572)))
+(entry acting-on-another (asks source 572) (of (8 10 11 12) (572 1 2)) (only 1) (right .85) (wide .5 (572 1 2 3)) (writes (category 572)))
 
 ; the noun before its 'of'
 (entry its-of (asks source 19) (of (8 10)) (only 2) (writes (category 531 1)))

@@ -209,8 +209,9 @@ def ask(X, lemma, right=None):
 
 def widened(E):
     """The entries asked of a choice inside a class of words (the future: of plain statements only), asked of the whole class. A kit's row is used on every word, and nobody tells it which
-    verb is a plain statement: what holds only inside the choice stays as a row, but is not sure. Not for a choice the question itself needs: against another entry, verbs that vary."""
-    return {n: {**e, "of": [x for x in e["of"] if str(x[0]) == "8"]} for n, e in E.items() if any(str(x[0]) != "8" for x in e.get("of", ())) and any(str(x[0]) == "8" for x in e["of"]) and not {"against", "varies"} & set(e)}
+    verb is a plain statement: what holds only inside the choice stays as a row, but is not sure. Not for a choice the question itself needs: against another entry, verbs that vary.
+    An entry may name the wider choice and its bar itself: (wide BAR (FIELD VALUES)), where the other words of the class have no answer at all and so prove nothing."""
+    return {n: {**e, "of": [x for x in e["of"] if str(x[0]) == "8"] + list(e["wide"][1:] if "wide" in e else []), **({"right": e["wide"][:1]} if "wide" in e else {})} for n, e in E.items() if any(str(x[0]) != "8" for x in e.get("of", ())) and any(str(x[0]) == "8" for x in e["of"]) and not {"against", "varies"} & set(e)}
 
 def holds(X, rows, right=None):
     """The signs of the sure rows that hold in both halves of these cases too."""
@@ -310,7 +311,7 @@ def main(path, slots_dir, out, questions=None, source=None, cache=None, seed=1):
             if not any(y[3] for y in Y): rep["questions"][n] = {"cases": len(Y), "with the answer": 0}; continue
             rows, r = ask(Y, lemma, float(e["right"][0]) if "right" in e else None); dealt = [y[3] for y in Y]; rng.shuffle(dealt)
             if n in AW:
-                good = holds([(g, h, z, AW[n][g]) for g, h, z in X if g in AW[n]], rows, float(e["right"][0]) if "right" in e else None); r["sure only inside the choice"] = sum(1 for z in rows if z[-1] and (z[1:4], z[0]) not in good)
+                good = holds([(g, h, z, AW[n][g]) for g, h, z in X if g in AW[n]], rows, float(wide[n]["right"][0]) if "right" in wide[n] else None); r["sure only inside the choice"] = sum(1 for z in rows if z[-1] and (z[1:4], z[0]) not in good)
                 rows = [(*z[:-1], int(bool(z[-1]) and (z[1:4], z[0]) in good)) for z in rows]
             r["rows"] = len(rows); r["sure rows"] = sum(z[-1] for z in rows); r["rows by chance"] = len(found([(g, z, x) for (g, h, z, _), x in zip(Y, dealt)], lemma, R["seen"])); rep["questions"][n] = r
             r["carried"] = {says(e, x): w for x, w in carried(Y, rows).items()}; kept[n] = [(says(e, z[0]), *z[1:]) for z in rows]
