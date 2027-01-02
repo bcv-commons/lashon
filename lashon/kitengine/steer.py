@@ -14,7 +14,8 @@ and it wins at least `gain` (the books of unrelated languages win up to 3 in a h
 else the cut stays. The language decides for itself: no figure of another language is used. Without --all the verses held back (heldback.py) are neither learned from nor judged on.
   words.tsv    the text in the cut taken (the input of `slots`, for a next round)
   tries.tsv    the list: letters, slot, origin (text, or the names given), forms: how many forms are cut with it in the cut taken (0: the text does not bear it out)
-  steer.json   every cut tried with its figures, and which was taken"""
+  steer.json   every cut tried with its figures, and which was taken
+`proven` (the same arguments) judges an outside list on NEW ties, piece by piece; `rounds` repeats steer with the text tied anew in between."""
 import collections as C, csv, json
 from pathlib import Path
 from . import asker, engine, heldback, slots
@@ -109,6 +110,102 @@ def main(path, slots_dir, out, books=(), lists=(), source=None, questions=None, 
             for t, x in T.items(): w = tok(x); f.writelines(f"{v}\t{t}\t{n}\t{x[p]}\t{w}\t{slots._place(x, p)}\n" for n, p in enumerate(sorted(x)))
     with open(out / "tries.tsv", "w", encoding="utf-8") as f: f.write("letters\tslot\torigin\tforms\n"); f.writelines(f"{x}\t{s}\t{' '.join(sorted(o))}\t{used[x, s]}\n" for (x, s), o in sorted(origin.items()))
     rep = {"what": "a list of pieces steers the cut; decided by the language's own verses", "held back": not everything, "taken": best, "tried": tried, "list": {"text": len(text), "given": len(given), "given and used": sum(1 for k in given if used[k])}}
+    json.dump(rep, open(out / "steer.json", "w"), indent=1); return rep
+
+PROVEN = {"stem": 3, "others": 2, "short": 2, "more": 4, "most": 3, "lower": .03, "gain": .05, "runs": 2, "alone": .7}
+
+def peel(forms, pieces, take, R=PROVEN):
+    """{form: ((beginnings), stem, (endings))}: the pieces of `take` cut off, up to `most` on a side. What is left must be a stem the text knows: it stands bare or with other pieces of the
+    whole list, at least `others` of them, a stem shorter than `stem` letters with at least `more`. No tie is asked: a cut that is new has none yet."""
+    with_ = C.defaultdict(set); off = lambda w, x, s: w[:-len(x)] if s == "suffix" else w[len(x):]; ends = lambda w, x, s: len(w) - len(x) >= R["short"] and (w.endswith(x) if s == "suffix" else w.startswith(x))
+    for w in forms:
+        with_[w].add("")
+        for x, s in pieces:
+            if ends(w, x, s): with_[off(w, x, s)].add((x, s))
+    good = lambda r, k: len(with_[r] - {k}) >= R["others"] if len(r) >= R["stem"] else len(with_[r]) >= R["more"]; out = {}
+    for w in forms:
+        r, got = w, {"prefix": [], "suffix": []}
+        for side in ("suffix", "prefix"):
+            for _ in range(R["most"]):
+                c = [(len(with_[off(r, *k)]), len(k[0]), k) for k in take if k[1] == side and ends(r, *k) and good(off(r, *k), k)]
+                if not c: break
+                k = max(c)[2]; got[side].append(k[0]); r = off(r, *k)
+        if r != w: out[w] = (tuple(got["prefix"]), r, tuple(reversed(got["suffix"])))
+    return out
+
+def recut(W, how):
+    """The text with these cuts; a word its own cut already takes into as many pieces keeps that."""
+    new = {w: {n: slots.Piece(x, a) for n, (x, a) in enumerate([(x, "prefix") for x in b] + [(r, "stem")] + [(x, "suffix") for x in e])} for w, (b, r, e) in how.items()}
+    return {v: {t: new[tok(x)] if len(new.get(tok(x), ())) > len(x) else x for t, x in T.items()} for v, T in W.items()}
+
+def write(W, path):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("verse\tt\tp\tpart\ttoken\tslot\n")
+        for v, T in W.items():
+            for t, x in T.items(): w = tok(x); f.writelines(f"{v}\t{t}\t{n}\t{x[p]}\t{w}\t{slots._place(x, p)}\n" for n, p in enumerate(sorted(x)))
+
+def tried_out(words, made, out, src, source, questions, learn):
+    """Asked on the chapters with an even number, tried on those with an odd one: (the sure pieces, {"right", "said", "words"})."""
+    even = lambda v: int(v.split()[1].split(":")[0]) % 2 == 0; out.mkdir(); S, tie, n = C.defaultdict(list), C.defaultdict(set), C.Counter()
+    for a, b in ((words, "words.tsv"), (made / "links.tsv", "links.tsv")):
+        with open(a, encoding="utf-8") as f, open(out / b, "w", encoding="utf-8") as g: g.write(next(f)); g.writelines(l for l in f if even(l.split("\t", 1)[0]) and learn(l.split("\t", 1)[0]))
+    asker.main(out / "words.tsv", out, out / "asked", questions, source); W = slots.words(words)
+    for r in csv.DictReader(open(out / "asked" / "asked.tsv", encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
+        if r["sure"] == "1" and r["where"] == "0" and r["place"] != "whole": S[r["letters"], r["place"]].append([x.split("=") for x in r["writes"].split()])
+    with open(made / "links.tsv", encoding="utf-8") as f:
+        next(f)
+        for v, t, p, g, k, q, _ in (l.rstrip("\n").split("\t") for l in f):
+            if k == "word" and int(q) >= asker.R["tie"] and g in src and not even(v) and learn(v): tie[v, int(t)].add(g)
+    for (v, t), G in tie.items():
+        if len(G) != 1: continue
+        x, c = W[v][t], src[next(iter(G))]; u = [all(c.get(f) == b for f, b in z) for p in x for z in S.get((str(x[p]), slots.spot(x, p)), ()) if all(c.get(f, "0") != "0" for f, _ in z)]; n.update(right=sum(u), said=len(u), words=bool(u))
+    return set(S), {"right": round(n["right"] / max(1, n["said"]), 4), "said": n["said"], "words": n["words"]}
+
+def worth(z):
+    return (2 * z["right"] - 1) * z["said"]      # right less wrong
+
+def better(a, b, R=PROVEN):
+    """Is the cut with the runs b better than the one with the runs a? Its worse run wins over the better one, and of all it says about as much is right; where the old cut says nothing, `alone`."""
+    n = sum(z["said"] for z in a); share = lambda y: sum(z["right"] * z["said"] for z in y) / max(1, sum(z["said"] for z in y))
+    return min(map(worth, b)) > max(0, (1 + R["gain"]) * max(map(worth, a))) and share(b) >= (share(a) - R["lower"] if n else R["alone"])
+
+def proven(path, slots_dir, out, lists=(), books=(), source=None, questions=None, everything=False, align=None, before=None):
+    """The outside list one by one: cut by all of it, tie ANEW (a new cut judged by the old ties finds nothing new), keep the pieces that come out sure on the chapters with an even number, cut by
+    these alone, tie anew, and try both cuts on the chapters with an odd number. The aligner works partly by chance, so each is tied twice; the new cut is taken only when its worse run wins
+    over the better run of the cut it has (right less wrong), and it is right about as often. Writes what main writes; steer.json names the folder with the ties of the cut taken. before: the tries.tsv of the cut it has, whose
+    pieces stay in the list."""
+    from . import outside
+    out = Path(out)
+    if out.exists(): raise SystemExit(f"exists: {out}")
+    out.mkdir(parents=True); source = source or engine.Source(engine.SET["paths"]["source_tree"]); src = asker.mark(source.w); W = slots.words(path); learn = (lambda v: True) if everything else (lambda v: not heldback.held(v)); origin = C.defaultdict(set)
+    for name, folder in books:
+        for x, s, _ in outside.books(folder)[0]:
+            if s in ("prefix", "suffix"): origin[x, s].add(name)
+    for name, f in lists:
+        for r in csv.DictReader(open(f, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
+            if r["slot"] in ("prefix", "suffix"): origin[r["letters"], r["slot"]].add(name)
+    forms = {tok(x) for T in W.values() for x in T.values()}; rep = {"what": "an outside list, each piece proven by itself", "held back": not everything, "taken": "as it was", "runs": {}}; slot = {**({"align": align} if align else {}), "source": source}
+    def go(name, U):
+        got = []; words = out / f"{name}.tsv"; write(U, words)
+        for i in range(PROVEN["runs"]):
+            made = out / f"{name}-slots-{i + 1}"
+            if name == "was" and i == 0: made = Path(slots_dir)
+            else: slots.main(words, made, **slot)
+            got.append((*tried_out(words, made, out / f"{name}-asked-{i + 1}", src, source, questions, learn), made)); rep["runs"].setdefault(name, []).append(got[-1][1])
+        return got
+    all_ = recut(W, peel(forms, origin, origin)); changed = all_ != W; sure = set()
+    if changed: sure = {k for z in go("list", all_) for k in z[0]} & set(origin)
+    how = peel(forms, origin, sure) if sure else {}; used = C.Counter(); U = recut(W, how)
+    if sure and U != W:
+        a, b = go("was", W), go("proven", U)
+        if better([z[1] for z in a], [z[1] for z in b]):
+            rep["taken"] = "proven"; rep["slots"] = max(b, key=lambda z: worth(z[1]))[2].name; W = U
+            for p, _, s in (how[w] for w in forms if w in how): used.update([(x, "prefix") for x in p] + [(x, "suffix") for x in s])
+    given = len(origin)
+    if before:
+        for r in csv.DictReader(open(before, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE): k = r["letters"], r["slot"]; origin[k] |= set(r["origin"].split()); used[k] = max(used[k], int(r["forms"]))
+    rep["list"] = {"given": given, "cut by": changed, "proven": sorted(map(list, sure))}; write(W, out / "words.tsv")
+    with open(out / "tries.tsv", "w", encoding="utf-8") as f: f.write("letters\tslot\torigin\tforms\n"); f.writelines(f"{x}\t{s}\t{' '.join(sorted(o))}\t{used[x, s]}\n" for (x, s), o in sorted(origin.items()))
     json.dump(rep, open(out / "steer.json", "w"), indent=1); return rep
 
 def fresh(W, tie, pieces, words):

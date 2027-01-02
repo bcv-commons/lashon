@@ -3,10 +3,10 @@ for _x in [x for x in sys.argv[2:] if x.startswith("--source=")]: os.environ["LA
 from . import learner, build, bystep, gap
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("slots", "ask", "when", "nounclass", "newforms", "septuagint", "steer", "pieces", "partsays", "outside", "classes", "orders", "heads", "lay", "opinion", "kitcard", "kitcheck", "feedback", "words", "tietable", "rest", "sparse", "languagekit", "splitfile", "treefiles", "cutlearn", "cutkit", "cutwords", "cutline", "learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "modern-verses", "freeness", "database", "ask", "answer", "questions"):
+    if len(argv) < 2 or argv[1] not in ("slots", "ask", "when", "nounclass", "newforms", "septuagint", "steer", "proven", "pieces", "partsays", "outside", "classes", "orders", "heads", "lay", "opinion", "kitcard", "kitcheck", "feedback", "words", "tietable", "rest", "sparse", "languagekit", "splitfile", "treefiles", "cutlearn", "cutkit", "cutwords", "cutline", "learn", "build", "bystep", "gap", "intake", "priors", "anchor", "weigh", "judge", "layers", "view", "partwitness", "beginwitness", "alignment", "framewitness", "answerwitness", "wholetext", "headpiece", "secondword", "factmarks", "articles", "given", "run", "onboard", "language", "modern-verses", "freeness", "database", "ask", "answer", "questions"):
         import lashon.kitengine as k; print(k.__doc__); return 2
     cmd, a = argv[1], argv[2:]
-    if cmd in ("lay", "opinion", "partsays", "pieces", "slots", "ask", "when", "nounclass", "newforms", "steer"):      # these read the source tree: say what is missing, not that a query failed
+    if cmd in ("lay", "opinion", "partsays", "pieces", "slots", "ask", "when", "nounclass", "newforms", "steer", "proven"):      # these read the source tree: say what is missing, not that a query failed
         from . import engine
         if not engine.SET["paths"].get("source_tree"): print("no source tree: set LASHON_KITENGINE_PATHS to the local paths file (data/settings.json, \"paths\")", file=sys.stderr); return 2
     if cmd == "freeness":                    # freeness EDITION...: how freely each edition is translated, before any run; the smallest number first
@@ -34,6 +34,9 @@ def main(argv):
         import json; from . import nounclass; print(json.dumps(nounclass.main(*a[:3]))); return 0
     if cmd == "when":                        # when WORDS.tsv|RUN SLOTS OUT [--questions=FILE]: which facts of the source decide whether a piece stands there
         import json; from . import when; p = [x for x in a if not x.startswith("--")]; print(json.dumps(when.main(*p[:3], questions=next((x[12:] for x in a if x.startswith("--questions=")), None)))); return 0
+    if cmd == "proven":                      # proven WORDS.tsv|RUN SLOTS OUT [--book=NAME=FOLDER]... [--list=NAME=FILE]... [--all]: an outside list, each piece proven by itself after the text is tied anew
+        import json; from . import steer; p = [x for x in a if not x.startswith("--")]; o = lambda n: [tuple(x.split("=", 2)[1:]) for x in a if x.startswith(f"--{n}=")]
+        print(json.dumps(steer.proven(*p[:3], books=o("book"), lists=o("list"), everything="--all" in a))); return 0
     if cmd == "steer":                       # steer WORDS.tsv|RUN SLOTS OUT [--book=NAME=FOLDER]... [--list=NAME=FILE]... [--all]: a list of pieces steers the cut, decided by the language's own verses
         import json; from . import steer; p = [x for x in a if not x.startswith("--")]; o = lambda n: [tuple(x.split("=", 2)[1:]) for x in a if x.startswith(f"--{n}=")]
         r = steer.main(*p[:3], books=o("book"), lists=o("list"), everything="--all" in a); print(json.dumps({"taken": r["taken"], "list": r["list"]})); return 0
@@ -89,7 +92,11 @@ def main(argv):
         from . import asker, slots, pieces, steer      # every part of the source and every piece of the text as a slot: filled, weak or open (--cut=WORDS.tsv: the text in that cut, else in the cut of the kit's view)
         cut = slots.cut_of(next((x[6:] for x in a if x.startswith("--cut=")), None), Path(p[1]) / "cut.tsv", twin) or Path(p[1]) / "run"
         rep["slots"] = slots.main(cut, Path(p[1]) / "slots"); named = lambda n: [] if twin else [tuple(x.split("=", 2)[1:]) for x in a if x.startswith(f"--{n}=")]      # a twin measures the text alone: no book steers it
-        cut, made, tries, rep["cut"] = steer.rounds(cut, Path(p[1]) / "slots", Path(p[1]) / "cuts", books=named("book"), lists=named("list"), everything=not twin); rep["asked"] = len(asker.main(cut, made, Path(p[1]) / "asked")["questions"]); from . import when; rep["when"] = when.main(cut, made, Path(p[1]) / "when"); from . import newforms; rep["new forms"] = newforms.main(cut, made, Path(p[1]) / "newforms")
+        cut, made, tries, rep["cut"] = steer.rounds(cut, Path(p[1]) / "slots", Path(p[1]) / "cuts", books=named("book"), lists=named("list"), everything=not twin)
+        if named("book") or named("list"):       # what the outside names, piece by piece, tied anew (rounds judges by the ties there are)
+            rep["proven"] = steer.proven(cut, made, Path(p[1]) / "proven", books=named("book"), lists=named("list"), everything=True, before=tries)
+            if rep["proven"]["taken"] == "proven": o = Path(p[1]) / "proven"; cut, made, tries = o / "words.tsv", o / rep["proven"]["slots"], o / "tries.tsv"
+        rep["asked"] = len(asker.main(cut, made, Path(p[1]) / "asked")["questions"]); from . import when; rep["when"] = when.main(cut, made, Path(p[1]) / "when"); from . import newforms; rep["new forms"] = newforms.main(cut, made, Path(p[1]) / "newforms")
         import importlib.util
         if importlib.util.find_spec("numpy"): from . import nounclass; rep["noun classes"] = nounclass.main(cut, made, Path(p[1]) / "nounclass")
         else: rep["noun classes"] = "not looked for: numpy is not here"

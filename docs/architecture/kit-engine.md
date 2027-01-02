@@ -326,6 +326,12 @@ questions file) and looks for the one or two facts of the source that decide: a 
 before an object: 221 of 274 names and pronouns, 18 of 3,719 other nouns that name no deity. The rules are in `when.tsv` (`if`: field=value of the word, `^` of the word it hangs on, `!` not
 so). The same pieces dealt out by chance gave no rule in five languages.
 
+**A pronoun is one word.** A sign has to go with more than one dictionary word of the source, else it may belong to that word and not to the grammar. But "we" is one
+dictionary word in all its places, so the words for "we" could never come out. With `(one-word 12)` in an entry the books take the place of the dictionary words for that
+class. On 60 languages the sure signs for a "we" with or without the hearer went from 96 to 171; 62 of them stand in lists made apart from the texts, all with the same
+meaning. `(both)` in a `yes` line wants a sign for each of the two things told apart, and the weaker one counts: 17 languages then get a yes, Grambank agrees for 16
+(for the other, Waray-Waray, the text plainly tells them apart) and has 4 more that are missed.
+
 **Noun classes and genders.** No source tree knows those of the language. `nounclass` finds them in the language alone: nouns that take the same form of "my" take the same
 form of "this" too. It found three for Polish, Russian and German, two for Hindi and Spanish, and none for Korean, Finnish or Turkish. Against Grambank 7 of 8 yes and 33 of 34 no
 were right (the seven had been looked at while the model was made); some languages with classes are missed, so a no is never written. `nouns.tsv` has the class of each noun, `agree.tsv` the form each agreeing word takes with it.
@@ -336,6 +342,15 @@ letters of a book are taken, not its meanings. Several lists and sides are tried
 where none wins at least 5 in a hundred (the books of unrelated languages win up to 3 by chance). Of ten languages four took a new cut; on verses held back Amele's signs went from .61 to .73 right while more words were reached, three others with a grammar book
 gained a little, and Swahili, Turkish, Finnish, Huli, Dimli and Siroi kept what they had. With only the books of its
 relatives Amele still gained, with those of unrelated languages nothing. `tries.tsv` names the origin of every piece and how many forms bear it out.
+
+**An outside list is proven piece by piece, on new ties.** `steer` judges a cut by the ties the text already has, and where a language is hardly cut those ties sit on
+whole words, so that a good list wins nothing. `proven` takes the other way round: it cuts by the whole list, ties the text anew, keeps the pieces that come out sure on
+the chapters with an even number, cuts by these alone, ties anew, and compares with the cut the language has on the chapters with an odd number. What is left of a word must be
+a stem that stands bare or with two other pieces of the list (a stem of two letters with four). No tie is asked for. Where the language's own cut is as fine, it stays. The
+aligner works partly by chance, so each cut is tied twice, and the worse run of the new one has to win over the better run of the old one. `language` does this by itself when
+it is given a `--list` or a `--book`, never for a twin. With lists made from glossed examples of linguists, letters only, Natügu's endings explained more than twice
+as many words (about 4,700 against 2,000), right in .82 against .82 to .84, and Warlpiri, where hardly a word was cut, gained a little; the list of an
+unrelated language gave next to nothing.
 
 Without any model: on 94 languages the share of source words with a sign near them was set against what linguists say of the language
 (Grambank, 83 of the 94 have rows of their own). Where 1 is perfect and 0.5 is chance, plural by a piece of the noun comes to 0.88, person

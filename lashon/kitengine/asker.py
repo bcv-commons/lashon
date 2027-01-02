@@ -171,6 +171,11 @@ def cases(W, src, L):
     return out
 
 odds = lambda a, b: (a + .5) / (b + .5)
+def many(e, src, verse):
+    """What a sign has to go with more than one of: the dictionary words of the source. Where the entry says (one-word CLASS...), a word of that class is one dictionary word in all its places
+    (we), and a sign of it could never do so: there it is the books."""
+    k = {str(x) for x in e.get("one-word", ())}; return lambda g: (src[g].get("6"), verse(g)[0]) if src[g].get("8") in k else src[g].get("6")
+
 def found(X, lemma, seen):
     """{(sign, answer): (odds, with the answer, all)} in the cases [(source word, signs, answer)]"""
     n, N, B = C.Counter(), C.Counter(), C.Counter()
@@ -249,7 +254,8 @@ def yes(questions, rep):
         for x in e[2:]:
             if x[0] != "from": continue
             o = {y[0]: set(y[1:]) for y in x[2:]}
-            got += [(round(1000 * sum(w.get(p, 0) for p in o["where"])), x[1]) for v, w in (rep["questions"].get(x[1], {}).get("carried") or {}).items() if "says" not in o or v in o["says"]]
+            had = [(round(1000 * sum(w.get(p, 0) for p in o["where"])), x[1]) for v, w in (rep["questions"].get(x[1], {}).get("carried") or {}).items() if "says" not in o or v in o["says"]]
+            got += had if "both" not in o else [sorted(had)[-2]] if len(had) > 1 else []      # both: a language that tells two things apart has a sign for each, so the weaker of the two counts
         if got and max(got)[0] >= 10 * bar: out.append((e[1], *max(got)))
     return out
 
@@ -300,7 +306,7 @@ def main(path, slots_dir, out, questions=None, source=None, cache=None, seed=1):
         b, c, v = source.verse(g); S[f"{onboard.BOOKS[int(b) - 1]} {int(c)}:{int(v)}"].append(g)
     with open(Path(slots_dir) / "links.tsv", encoding="utf-8") as f:
         next(f); L = [(v, int(t), int(p), g, int(q)) for v, t, p, g, k, q, _ in (l.rstrip("\n").split("\t") for l in f) if k == "word"]
-    E = entries(questions); A, missing = answers(E, src, S, cache); A.update({n: next_verb(W, src, L, str(e["asks"][1]), e["asks"][2]) for n, e in E.items() if e["asks"][0] == "next-verb"}); X = cases(W, src, L); lemma = lambda g: src[g].get("6"); rng = random.Random(seed)
+    E = entries(questions); A, missing = answers(E, src, S, cache); A.update({n: next_verb(W, src, L, str(e["asks"][1]), e["asks"][2]) for n, e in E.items() if e["asks"][0] == "next-verb"}); X = cases(W, src, L); rng = random.Random(seed)
     rep = {"what": "the stored questions, asked of the pieces of words", "variety": variety(W, S), "questions": {}, "not in the cache": missing}; out.mkdir(parents=True)
     with open(out / "asked.tsv", "w", encoding="utf-8") as f:
         kept = {}; wide = widened(E); AW, _ = answers(wide, src, S, cache)
@@ -309,7 +315,7 @@ def main(path, slots_dir, out, questions=None, source=None, cache=None, seed=1):
             if n not in A: continue
             Y = [(g, h, z, A[n][g]) for g, h, z in X if g in A[n]]
             if not any(y[3] for y in Y): rep["questions"][n] = {"cases": len(Y), "with the answer": 0}; continue
-            rows, r = ask(Y, lemma, float(e["right"][0]) if "right" in e else None); dealt = [y[3] for y in Y]; rng.shuffle(dealt)
+            lemma = many(e, src, source.verse); rows, r = ask(Y, lemma, float(e["right"][0]) if "right" in e else None); dealt = [y[3] for y in Y]; rng.shuffle(dealt)
             if n in AW:
                 good = holds([(g, h, z, AW[n][g]) for g, h, z in X if g in AW[n]], rows, float(wide[n]["right"][0]) if "right" in wide[n] else None); r["sure only inside the choice"] = sum(1 for z in rows if z[-1] and (z[1:4], z[0]) not in good)
                 rows = [(*z[:-1], int(bool(z[-1]) and (z[1:4], z[0]) in good)) for z in rows]

@@ -1871,6 +1871,63 @@ def test_a_list_of_pieces_steers_the_cut_where_the_text_bears_it_out(tmp_path):
     print(said); assert said[0] == "round 1: given, suffix" and (words.parent.name, made.name, tries.name) in (("steer-1", "slots-1", "tries.tsv"),)
 
 
+def test_a_pronoun_is_one_word_of_the_source_in_all_its_places(tmp_path):
+    """'we' is one dictionary word: kita goes with the one kind, kami with the other, in four books. A sign has to go with several words of the source, so neither comes out; with (one-word 12)
+    the books stand for them. 'tofu' stands for the one kind too, but in one book only, and does not. The yes wants a sign for each kind."""
+    from lashon.kitengine import asker
+    src, X = {}, []
+    for i in range(480):
+        b = 40 + i // 2 % 4; g = f"{b}{i:04d}"; k = str(1 + i % 2); src[g] = {"6": "1", "8": "12"}; X.append((g, i // 8 % 2, frozenset({(0, "tofu" if b == 40 and k == "1" else ("kita", "kami")[i % 2], "whole")}), k))
+    verse = lambda g: (g[:2], "1", "1"); sure = lambda e: {(z[2], z[0]) for z in asker.ask(X, asker.many(e, src, verse))[0] if z[-1]}
+    assert sure({}) == set() and sure({"one-word": ["12"]}) == {("kita", "1"), ("kami", "2")}
+    q = tmp_path / "q.lisp"; q.write_text('(yes Q1 (share 5) (from we (both) (where "0 whole")))\n(yes Q2 (share 5) (from we (where "0 whole")))', encoding="utf-8")
+    said = lambda a, b: [z[:2] for z in asker.yes(q, {"questions": {"we": {"carried": {"109=1": a, "109=2": b}}}})]
+    assert said({"0 whole": .7}, {"0 whole": .4}) == [("Q1", 400), ("Q2", 700)] and said({"0 whole": .7}, {"0 whole": .04}) == [("Q2", 700)] and said({"0 whole": .7}, {}) == [("Q2", 700)]
+
+
+def test_an_outside_list_is_cut_by_what_the_text_knows():
+    """ka- carries four endings of the list, so a stem of two letters is good enough; 'sara' has no partner; only the proven endings are cut, the whole list is the evidence; a finer cut stays."""
+    from lashon.kitengine import slots, steer
+    L = {(x, "suffix") for x in ("rna", "npa", "lu", "ngu", "ra")} | {("ba", "prefix"), ("mo", "prefix")}; forms = {"karna", "kanpa", "kalu", "kangu", "sara", "wangka", "wangkarna", "wangkalu", "batana", "motana", "tana"}
+    how = steer.peel(forms, L, {("rna", "suffix"), ("ba", "prefix")}); assert how == {"karna": ((), "ka", ("rna",)), "wangkarna": ((), "wangka", ("rna",)), "batana": (("ba",), "tana", ())}
+    P = slots.Piece; W = {"MAT 1:1": {0: {0: P("karna", "whole")}, 1: {0: P("wang", "stem"), 1: P("ka", "suffix"), 2: P("rna", "suffix")}}}
+    assert [list(x.values()) for x in steer.recut(W, how)["MAT 1:1"].values()] == [["ka", "rna"], ["wang", "ka", "rna"]]
+
+
+def test_a_cut_that_says_more_but_is_right_less_often_is_not_better():
+    from lashon.kitengine import steer
+    z = lambda *y: [{"right": r, "said": n} for r, n in y]; new = z((.63, 2276), (.65, 2345))
+    assert not steer.better(z((0, 0), (.95, 168)), new)      # a run that says nothing does not lower the bar
+    assert not steer.better(z((0, 0), (0, 0)), new) and steer.better(z((0, 0), (0, 0)), z((.8, 300), (.75, 200)))
+    assert steer.better(z((.69, 602), (.71, 666)), z((.79, 2211), (.79, 1858))) and not steer.better(z((.75, 31288), (.76, 30983)), z((.76, 30800), (.75, 31289)))
+
+
+def test_an_outside_list_is_proven_piece_by_piece(tmp_path):
+    """Uncut verbs: eight stems with ra (I), ke (you) or zu (he); every word is tied whole. The list names the three and 'no', which a name ends in. Cut, tied anew and asked, the three are proven
+    on the even chapters and win on the odd ones; 'no' never comes out. With a list of other endings nothing is cut and the text stays as it was."""
+    from lashon.kitengine import slots, steer
+    stems = ["bam", "ded", "gig", "kok", "mum", "pip", "sos", "tut"]; rows = ["verse\tt\tp\tpart\ttoken\tslot"]; links = ["verse\tt\tp\tsource\tslot\tgrade\tround"]
+    class Source: w = {}; verse = staticmethod(lambda g: ("40", str(int(g) // 10000), str(int(g) // 100 % 100)))
+    for i in range(1, 801):
+        c, v = 1 + i // 50, i % 50 + 1; n = f"MAT {c}:{v}"; g = c * 10000 + v * 100; e = i // 8 % 3
+        for t, (w, x) in enumerate(((stems[i % 8] + ("ra", "ke", "zu")[e], {"6": str(100 + i % 8), "8": "20", "11": str(e + 1), "12": "1"}), ("milano", {"6": "300", "8": "11"}))):
+            Source.w[str(g + t)] = x; rows.append(f"{n}\t{t}\t0\t{w}\t{w}\twhole"); links.append(f"{n}\t{t}\t0\t{g + t}\tword\t3\t1")
+    (tmp_path / "w.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8"); (tmp_path / "s").mkdir(); (tmp_path / "s" / "links.tsv").write_text("\n".join(links) + "\n", encoding="utf-8")
+    q = tmp_path / "q.lisp"; q.write_text("(entry person-and-number (asks source 11 12) (of (8 20)) (writes (category 11 12)))", encoding="utf-8")
+    def tie(path, out, align=None, source=None):      # a stand-in for the aligner: word by word, every piece
+        out.mkdir(parents=True); W = slots.words(path)
+        (out / "links.tsv").write_text("verse\tt\tp\tsource\tslot\tgrade\tround\n" + "".join(f"{v}\t{t}\t{p}\t{int(v[4:].split(':')[0]) * 10000 + int(v.split(':')[1]) * 100 + t}\tword\t3\t1\n" for v, T in W.items() for t, x in T.items() for p in list(x)[:1]), encoding="utf-8")
+    was, slots.main = slots.main, tie
+    try:
+        for name, L in (("good", "ra ke zu no"), ("other", "lar ler den")):
+            (tmp_path / f"{name}.tsv").write_text("letters\tslot\n" + "".join(f"{x}\tsuffix\n" for x in L.split()), encoding="utf-8")
+            r = steer.proven(tmp_path / "w.tsv", tmp_path / "s", tmp_path / name, lists=[("book", tmp_path / f"{name}.tsv")], source=Source, questions=q, everything=True); W = slots.words(tmp_path / name / "words.tsv")
+            if name == "other": assert r["taken"] == "as it was" and not r["runs"] and W["MAT 1:2"][0] == {0: "dedra"}; continue
+            assert r["taken"] == "proven" and r["list"]["proven"] == [["ke", "suffix"], ["ra", "suffix"], ["zu", "suffix"]] and (tmp_path / name / r["slots"] / "links.tsv").exists()
+            assert W["MAT 1:2"][0] == {0: "ded", 1: "ra"} and W["MAT 1:2"][1] == {0: "milano"} and r["runs"]["was"][0]["said"] == 0 and r["runs"]["proven"][0]["right"] == 1
+    finally: slots.main = was
+
+
 def test_the_next_verb_is_asked_in_the_order_of_the_language():
     """The source has the verbs a b c; the language says b a c. a and c have one subject, b another: in the language's order b is followed by another subject, a by the same."""
     from lashon.kitengine import asker

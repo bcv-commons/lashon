@@ -81,9 +81,9 @@
 ; Does a piece go with the gender the Hebrew translations give the word?
 (entry gender (asks layer 533) (unmarked 1) (looks after before word-before word-after) (min 100) (share 70) (lift 15) (writes (category 533)))
 ; Does a piece go with the number of the ones spoken to (a 'you' that is one or many)?
-(entry spoken-to-number (asks layer 524) (looks after before word-before word-after) (min 60) (share 40) (lift 20) (writes (category 524)))
+(entry spoken-to-number (asks layer 524) (one-word 12) (looks after before word-before word-after) (min 60) (share 40) (lift 20) (writes (category 524)))
 ; Does a piece go with a 'we' that includes or leaves out the ones spoken to?
-(entry inclusive-we (asks layer 109) (looks after before word-before word-after) (min 15) (share 30) (lift 50) (writes (category 109)))
+(entry inclusive-we (asks layer 109) (one-word 12) (looks after before word-before word-after) (min 15) (share 30) (lift 50) (writes (category 109)))
 ; Does a piece go with one relation of the clause to its neighbour (cause, purpose, condition, time ...)?
 (entry clause-relation (asks layer 115) (looks after before word-before word-after) (min 60) (share 30) (lift 40) (writes (category 115)))
 
@@ -164,7 +164,7 @@
 (when verb (of (8 20)) (facts 11 12 15 16 17 113 114 115 522) (order) (next 15 17))
 
 ; --- a yes about the language, by the number a public list of questions gives it (here Grambank's). (yes ID (share N) (from QUESTION (says VALUES...) (where PLACE...))...):
-; yes when at least N in a hundred cases of the meaning carry a sure piece in one of the places (0 the word itself, 1 the word before, 2 the word after). A 'no' comes only
+; yes when at least N in a hundred cases of the meaning carry a sure piece in one of the places (0 the word itself, 1 the word before, 2 the word after). (both): a sign for each of two answers, the weaker counts. A 'no' comes only
 ; from the line `silence` at the end, for a text may be cut too little. The list's own answer for a language is a judge and never read here.
 (yes GB089 (share 5) (from person-and-number (where "0 suffix")))
 (yes GB090 (share 5) (from person-and-number (where "0 prefix")))
@@ -181,7 +181,7 @@
 (yes GB155 (share 5) (from hebrew-causative (where "0 suffix" "0 prefix")) (from causative-delitzsch (where "0 suffix" "0 prefix")) (from causative-salkinson (where "0 suffix" "0 prefix")))
 (yes GB113 (share 5) (from causative-delitzsch (where "0 suffix" "0 prefix")) (from causative-salkinson (where "0 suffix" "0 prefix")))
 (yes GB312 (share 5) (from mood (says "17=2" "17=4") (where "0 suffix" "0 prefix")))
-(yes GB028 (share 5) (from inclusive-we (where "0 suffix" "0 prefix" "0 whole" "1 whole" "2 whole")))
+(yes GB028 (share 5) (from inclusive-we (both) (where "0 suffix" "0 prefix" "0 whole" "1 whole" "2 whole")))
 (yes GB093 (share 5) (from object-person (where "0 suffix")))
 (yes GB094 (share 5) (from object-person (where "0 prefix")))
 (yes GB408 (share 5) (from acted-on (says "572=3") (where "0 suffix" "0 prefix")))
